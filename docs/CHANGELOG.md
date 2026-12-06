@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 6 Dec 2026 · S5 follow-up · timeline time
+
+portfolio/case.toml timeline line for S5 corrected from 17:27 (the commit that added the row) to 17:40 (the S5 build commit 7474780). Run chat Sonnet 5.5; no agents.
+
 ## 6 Dec 2026 · S5 · Full export
 
 Row added by Pedro the same day: "I want to be able to export all the data from ram. All done and not done tasks per day, all the backlog, parked items, etc." Run chat Sonnet 5.5; builder a fresh Opus 5.5 agent; reviewer a fresh Opus 5.5 agent. Builder's notes: `docs/archive/2026-12-06-S5-build.md`; review: `docs/archive/2026-12-06-S5-review.md`; the prompt that ran: `docs/archive/2026-12-06-prompt-S5.md`; the spec before this row: `docs/archive/2026-12-06-spec-pre-S5.md`. The prompt's `Notes:` line was empty.
