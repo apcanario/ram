@@ -30,7 +30,7 @@ Record everything: every session and every change to this repo gets a docs/CHANG
    - `docs/CHANGELOG.md`: date, row, what was built, the reviewer's findings and what was done about each, the models that actually ran.
    - `docs/BACKLOG.md`: the row moves to Done with the commit.
    - `portfolio/`: run rule below.
-   - `docs/NEXT.md`: the next row's paste-ready prompt, also printed at the end of the reply.
+   - `docs/NEXT.md`: the next row's paste-ready prompt, also printed at the end of the reply. Every prompt written here carries the RULE line of the record rule right after its clone line, so the rule travels with every future session.
 5. Fetch and rebase before pushing. Never force.
 
 ## Portfolio run rule
