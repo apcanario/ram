@@ -8,7 +8,7 @@ Purpose: each evening pick tomorrow's focus slots (up to 4); anything outside th
 1. Baseline (health, daily, outside slots): no takeout · meds · ataraxia · water. Editable list, tick chips.
 2. Slots: 1 to 4 per day (4 is the ceiling, not a target). A day can be saved with a single slot. Types, hue, baked-in items:
    - work #B6DB3F (pistachio) — 3 fields: Big 3 (weekdays only by default)
-   - personal #FF8F80 (salmon) — baked in: Teresa · house · meals · chores · inbox (respond to all)
+   - personal #FF8F80 (salmon) — baked in: partner (renamed on the phone) · house · meals · chores · inbox (respond to all)
    - family #A98BF0 (violet) — baked in chips: parents · best friends; plus named people
    - sports #5AA7F2 (soft sky blue) — free text (karate, run, gym, swim, bike)
    - shomen #F2503F (coral red) — free text items
@@ -34,15 +34,15 @@ Slots are defaults, not locks: any can be swapped.
 
 ## Capture (S2)
 - Entry: manifest shortcut "Capture" (long-press icon) → opens listening; in-app mic on Today.
-- Web Speech API (webkitSpeechRecognition), en-GB default, pt-PT selectable.
+- Web Speech API (webkitSpeechRecognition), English (en-GB) only.
 - POST to Anthropic Messages API, model claude-haiku-5-5, header anthropic-dangerous-direct-browser-access: true, key from settings.
 - System prompt includes slot types + baked-in names + today's date; returns JSON {title, slot, who, why, due (ISO or null), transcript}.
-- Auto-file, no confirmation; toast with Undo (6 s). Unknown slot → "personal".
+- Auto-file, no confirmation; toast with Undo (6 s). If Haiku cannot place the slot (slot null or not one of the types): no auto-file; a toast "Couldn't place this" with a dropdown of slot types stays until a slot is picked, then the task is parked there.
 - Offline or API error: store raw transcript as pending, retry on next app open/online.
 - Typed fallback field.
 
 ## Data
-settings{apiKey, lang, baseline[]}
+settings{apiKey, baseline[]}
 slotTypes{id, name, hue, inkInverted, bakedIn[]}
 days{date, slots[4]{type, items[]{text, done}}, baseline{item: bool}}
 tasks{id, slot, title, who, why, due, transcript, createdAt, status: parked|pulled|done}
@@ -63,3 +63,6 @@ Any new idea during the build is captured in ram under "apps", not built.
 ## Sessions
 S1 shell+data+style · S2 capture · S3 Plan (day stepper) + history · S4 Today + Parked + APK (same wrap as grv).
 Each session ends by writing the next prompt to docs/NEXT.md.
+
+## Names
+The repo is public: mockups, sample content and seeds use invented names ("partner", Sofia, Marta, Leo, Tomás). Real names are typed into the installed app on the phone only.

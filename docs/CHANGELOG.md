@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 6 Dec 2026 · S0 · Design, review pass
+
+- Real names removed from everything public: SPEC's personal chip is now "partner" (renamed on the phone), the archived spec page and the eight mockup shots use invented names. Real names are typed into the installed app only.
+- Capture: English only. A voice note Haiku cannot place now raises a "Couldn't place this" toast with a slot dropdown instead of defaulting to personal (SPEC, BACKLOG S2).
+- Pedro confirmed the slot defaults and the 6 s Undo; his `why` words and the approved quote edit are recorded in portfolio/notes.md. Case-study verdicts and final text wait for the end of the build.
+- Models: Claude Opus 5.5 (design chat).
+
 ## 6 Dec 2026 · S0 · Design
 
 One design chat in claude.ai (mobile), 13:31 to about 14:30, Claude Opus 5.5. No code.
