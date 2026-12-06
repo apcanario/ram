@@ -8,6 +8,7 @@ How ram is built, so every session runs the same way and the development record 
 |---|---|---|
 | Pedro | | Writes the briefs, makes every call, tests on his phone. |
 | Design chat | Claude in claude.ai | Spec and mockups. Touches the repo only when Pedro says so. |
+| Plan review | Fable, alone | Reviews the plan before code (row R0) and again if the plan changes a lot. No agents, no code. |
 | Run chat | Sonnet 5.5 | Reads the row, launches agents, keeps the records. Thin. |
 | Builder | Opus 5.5, fresh agent | Builds the row. |
 | Reviewer | Opus 5.5, fresh agent | Checks the row's "Done when" and the spec without having seen the build. |

@@ -4,6 +4,10 @@ One row per session, in order. The next row's prompt is in `docs/NEXT.md`. A clo
 
 ## Queue
 
+### R0 · Plan review (Fable, no agents)
+A fresh review of the spec, rows and process before any code: Android feasibility of speech, shortcut, storage and the direct API call inside the APK wrapper; gaps and edge cases; contradictions; row sizing for agent cost; testable done-whens. Fixes applied to the docs, findings in docs/REVIEW-R0.md, questions for Pedro.
+**Done when:** docs/REVIEW-R0.md exists, blockers are fixed or escalated, and docs/NEXT.md holds the final S1 prompt.
+
 ### S1 · Shell, data, style
 Static web app on GitHub Pages. The Look section of `docs/SPEC.md` exactly (tokens, Anton + Newsreader bundled, tile rules). IndexedDB store: settings, slotTypes, days, items, tasks, seeded from the spec. Days keyed by local date (YYYY-MM-DD, never toISOString). Tab shell Today · Plan · Parked with empty states; Today shows a static equal 2×2 placeholder in the slot hues. Settings sheet: API key, baseline list, baked-in lists. JSON export (copy) and import (paste).
 **Done when:** opens on the phone via Pages in the new look, data survives a reload, export → import round-trips.

@@ -1,28 +1,48 @@
 # Next prompt
 
-Paste the block below into a new Claude Code chat on Sonnet 5.5.
+Paste the block below into a new Claude Code chat on **Fable**. No build agents.
 
 ```
-Clone apcanario/ram (shallow, push access). Also clone apcanario/portfolio (shallow, read only).
+Clone apcanario/ram (shallow, push access).
 
-Row S1 of docs/BACKLOG.md: Shell, data, style.
+Row R0 of docs/BACKLOG.md: plan review before any code. You are on Fable, alone: no agents, no code, no builds.
+You are the fresh eye on a plan written in one design chat (Claude Opus 5.5, 6 Dec 2026). Pedro approved its product
+decisions; your job is to make sure four build sessions (thin Sonnet 5.5 main chat, fresh Opus 5.5 builder, fresh
+Opus 5.5 reviewer) can execute it without guessing, at the lowest agent cost that keeps quality.
 
-Read CLAUDE.md, docs/PROCESS.md, docs/SPEC.md, docs/BACKLOG.md and portfolio/notes.md first, and follow PROCESS.md exactly.
-Thin main chat on Sonnet 5.5; a fresh Opus 5.5 agent builds, a second fresh Opus 5.5 agent reviews without having seen the build; fix every finding and re-review before closing.
+Read, in full: CLAUDE.md, docs/PROCESS.md, docs/SPEC.md, docs/BACKLOG.md, docs/prompts/S1.md,
+docs/archive/spec-v1.html (the approved spec page with mockups), docs/CHANGELOG.md, portfolio/notes.md.
 
-Build S1 as the row states:
-- Static web app, no framework unless it earns its place; deploy to GitHub Pages from this repo.
-- The Look section of docs/SPEC.md exactly: cream ground, black ink only, the seven slot hues, Anton + Newsreader bundled for offline, 2px black rules, light only, 44px targets.
-- IndexedDB store: settings, slotTypes, days, items, tasks, seeded from the spec. Days keyed by local date (YYYY-MM-DD, never toISOString).
-- Tab shell Today · Plan · Parked, empty states only; Today shows a static equal 2x2 placeholder in the slot hues.
-- Settings sheet: API key field (stored on the device only), baseline list, baked-in lists.
-- JSON export (copy to clipboard) and import (paste).
-Done when: opens on the phone via Pages in the new look, data survives a reload, export -> import round-trips.
+Locked (Pedro's calls; flag a problem with one, never change it): up to 4 slots a day, 1 allowed; max 3 items per slot;
+health baseline; equal tiles; one day on screen only, no week/calendar/counts; parked tasks never deleted and never
+surfaced unasked; voice capture outside Claude via Haiku 5.5, English only, "Couldn't place this" toast with a slot
+dropdown; Undo 6 s; the look (cream, black ink only, the seven hues, Anton + Newsreader); invented names in anything
+public; phone-only development; the API key never in a chat, prompt or file.
 
-End of session, in the same commit as the work (PROCESS.md, "A session" step 4):
-- docs/CHANGELOG.md entry with the review findings and the models that actually ran.
-- S1 moved to Done in docs/BACKLOG.md.
-- portfolio/: updated by the run rule (updated date, [role].state, [links].live once Pages serves the app, timeline lines with real times from the commit log, ia.json screens built move to live, a 720px screenshot of the built Today screen added beside the mockup), one dated line in portfolio/notes.md for anything worth telling. Run python3 tools/check.py on portfolio/ from the portfolio clone.
-- The S2 prompt written to docs/NEXT.md in this same format, and printed at the end of your reply.
-Fetch and rebase before pushing. Never force.
+Review for:
+1. Feasibility on Android, checked against current documentation (search; do not answer from memory):
+   - Web Speech API inside the planned APK wrapper. Name the wrapper the rows should use (TWA, Capacitor, WebView)
+     and whether speech recognition, the manifest "Capture" shortcut and IndexedDB persistence work in it.
+   - Direct browser calls to the Anthropic Messages API (CORS header, key on device): current rules and risks.
+   - Offline: fonts bundled, the pending-capture queue.
+   If something will not work, propose the smallest change that keeps the locked decisions.
+2. Gaps a builder would have to guess: undefined behaviour, edge cases (midnight, a day planned then edited, swapping a
+   slot that has items, pulling a parked task into a full slot, a parked task whose slot type is not on the board),
+   data migrations, empty states, the Haiku prompt and JSON contract, error states.
+3. Contradictions between SPEC, BACKLOG, the S1 prompt and the mockups in the archived page.
+4. Row sizing and cost: is each row one builder plus one reviewer's worth of work? Split or merge rows where it lowers
+   cost or risk. Is every "Done when" testable by Pedro on his phone in minutes? Is the review gate in PROCESS enough,
+   or does a row need a scripted check (e.g. the 3-item cap on every entry point, no parked count on any screen)?
+5. Process: does every row keep docs/ and portfolio/ current as PROCESS.md says, without bloating the run chat?
+
+Then, in this repo:
+- Apply the fixes directly to docs/SPEC.md, docs/BACKLOG.md, docs/PROCESS.md and docs/prompts/S1.md. Mark each
+  change in the changelog entry. Do not edit portfolio/case.md, case.toml or the archived page.
+- Write docs/REVIEW-R0.md: findings ranked by severity (blocker, gap, nit), each with what you changed or why not,
+  and a short list of questions only Pedro can answer (at most five, each with your recommended answer).
+- docs/CHANGELOG.md entry (models that ran: Fable), R0 to Done in BACKLOG, one line in portfolio/notes.md naming the
+  biggest finding.
+- Copy the final S1 prompt into docs/NEXT.md (replace this one) and print it at the end of your reply.
+Fetch and rebase before pushing. Never force. Reply with: verdict (go / go with changes / stop), the blockers, the
+questions for Pedro, then the S1 prompt.
 ```
