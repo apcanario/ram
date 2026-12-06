@@ -8,6 +8,8 @@
     "smoke": "node tools/smoke.js",
     "serve": "node tools/serve.js",
     "icon": "python3 tools/make_icon.py",
+    "play-shots": "node tools/play-shots.js",
+    "privacy": "node tools/make_privacy.js",
     "sync": "cap sync android"
   },
   "devDependencies": {

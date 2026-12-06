@@ -2,7 +2,7 @@
 
 Tagline: Don't overfill your RAM slots.
 
-Revised by the R0 plan review, 6 Dec 2026 (`docs/REVIEW-R0.md`), and by row S4 the same day (untouched defaults and the snapshot mark: sections 5, 6.2, 7.1 and 7.4; the spec before S4 is `docs/archive/2026-12-06-spec-pre-S4.md`), and by row S5 (Copy export, section 10; the spec before S5 is `docs/archive/2026-12-06-spec-pre-S5.md`). The spec as the design chat left it is `docs/archive/2026-12-06-spec-pre-r0.md`; the approved mockups are `docs/archive/2026-12-06-spec-page.html`. Where a mockup and this file differ, this file wins and section 13 says why. Lines marked **(R0 proposal)** are the review's additions that Pedro may veto (`docs/REVIEW-R0.md`, Questions). Pedro answered two of them the same day (tap to start and stop; an Unfiltered group): sections 8.1, 8.4 and 9.
+Revised by the R0 plan review, 6 Dec 2026 (`docs/REVIEW-R0.md`), and by row S4 the same day (untouched defaults and the snapshot mark: sections 5, 6.2, 7.1 and 7.4; the spec before S4 is `docs/archive/2026-12-06-spec-pre-S4.md`), and by row S5 (Copy export, section 10; the spec before S5 is `docs/archive/2026-12-06-spec-pre-S5.md`), and by row S6 (the icon's empty tile, section 11; the Play Store kit, sections 14 and 15; the spec before S6 is `docs/archive/2026-12-06-spec-pre-S6.md`). The spec as the design chat left it is `docs/archive/2026-12-06-spec-pre-r0.md`; the approved mockups are `docs/archive/2026-12-06-spec-page.html`. Where a mockup and this file differ, this file wins and section 13 says why. Lines marked **(R0 proposal)** are the review's additions that Pedro may veto (`docs/REVIEW-R0.md`, Questions). Pedro answered two of them the same day (tap to start and stop; an Unfiltered group): sections 8.1, 8.4 and 9.
 
 ## 1. Rules that override everything
 
@@ -236,6 +236,7 @@ A sheet: API key (APK only; a password field, shown as dots, "Paste" and "Clear"
 - Ticked items: strikethrough, 50 % opacity.
 - 44 px targets. Text never wraps or overflows on chips, tiles or buttons: it shrinks to fit down to 12 px, then ends in an ellipsis; the focus view shows an item in full, wrapping there is allowed.
 - Motion: the strikethrough draw and sheet slides only; none if the phone asks for reduced motion.
+- **App icon** (row S6, Pedro, 6 Dec 2026: "the 4 squares, one of them empty and to be added"): the Today board as a tiny poster, a 2x2 grid held by 2 dp black rules and a 2 dp black frame on the cream ground. Three tiles in their flat hues (work, personal, family); **the bottom-right tile is empty**: the same size and rules, filled with the cream ground, nothing inside (no plus, no dashes, no outline-only tile). In the monochrome themed icon the empty tile stays empty (transparent). No text, radius, shadow or grey. Drawn by `tools/make_icon.py`, which also renders the Play art in `kit/play/`.
 
 ## 12. Checks
 
@@ -258,10 +259,12 @@ Run by the builder before handing over and by the reviewer before anything else.
 
 ## 14. Out of v1
 
-Week or month views, calendar, starvation stats, notifications, widget, Telegram/AIssistant, sync, server, Play Store, dark theme, random Shuffle layouts, new slot types, on-device speech, a service worker, iOS.
+Week or month views, calendar, starvation stats, notifications, widget, Telegram/AIssistant, sync, server, dark theme, random Shuffle layouts, new slot types, on-device speech, a service worker, iOS.
+
+The Play Store was on this list until row S6, added by Pedro on 6 Dec 2026, which builds the store kit (`kit/play/`), the privacy policy page and a signed-AAB workflow that runs only when Pedro adds the signing secrets. Publishing itself is Pedro's (tasks H6 to H9 in `docs/BACKLOG.md`); the app's behaviour is unchanged by it.
 
 A new idea during a build is not built. Pedro's go into ram under "apps"; a chat's go to "Ideas" in `docs/BACKLOG.md`, one line.
 
 ## 15. Rows
 
-S1 shell, data, look, APK shell · S2 capture and Parked · S3 Plan · S4 Today and history · S5 full export (added by Pedro). `docs/BACKLOG.md` has each row; each session ends by writing the next prompt to `docs/NEXT.md`.
+S1 shell, data, look, APK shell · S2 capture and Parked · S3 Plan · S4 Today and history · S5 full export (added by Pedro) · S6 app icon and Play Store kit (added by Pedro). `docs/BACKLOG.md` has each row; each session ends by writing the next prompt to `docs/NEXT.md`.

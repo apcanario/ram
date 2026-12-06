@@ -21,11 +21,16 @@
 // board, the picker or a collapsed slot sheet; "Look in parked" lists only that slot type's parked tasks; a swap and
 // swap-back restores the items; a pulled task leaves the Parked tab and comes back when removed; remove slot; + person;
 // every change survives a reload; Save day stamps savedAt and goes to Today.
+// S6 cases: tools/play-shots.js takes the six Play screenshots (Today, the focus view, Plan, a slot sheet, Parked,
+// Settings without a key) from the fixture; each file is 1080x1920; no request leaves the page; no key is set or shown;
+// rule 2 and rule 4 hold on the screens they cover; only invented names appear. The privacy page (www/privacy.html)
+// opens at 360 px with no overflow, in the look, with the bundled fonts and no outside request.
 // Writes 720 px screenshots (360 css px at 2x) to portfolio/shots/.
 import { chromium } from "playwright";
 import { mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { serve } from "./serve.js";
+import { playShots, SHOTS as PLAY_SHOTS } from "./play-shots.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SHOTS = `${ROOT}portfolio/shots/`;
@@ -325,6 +330,9 @@ try {
 
   // ---------------- S5: Full export ----------------
   await s5();
+
+  // ---------------- S6: the Play screenshots and the privacy page ----------------
+  await s6();
 } catch (err) {
   console.error(err);
   failures++;
@@ -1530,4 +1538,62 @@ async function s5() {
   await look(q, "S5 settings (fallback box)");
   ok(q.errors.length === 0, `S5 fallback: no page errors${q.errors.length ? ` (${q.errors.join(" | ")})` : ""}`);
   await c2.close();
+}
+
+// ---- S6 ----
+
+/** Width and height from a PNG's IHDR, and whether it has alpha (colour type 6). */
+function pngSize(path) {
+  const b = readFileSync(path);
+  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), alpha: b[25] === 6 };
+}
+
+async function s6() {
+  const r = await playShots(browser, BASE);
+  ok(JSON.stringify(r.shots.map((x) => x.name)) === JSON.stringify(PLAY_SHOTS), `S6 play shots: the six screens (${r.shots.map((x) => x.name).join(", ")})`);
+  for (const x of r.shots) {
+    const d = pngSize(x.file);
+    ok(d.w === 1080 && d.h === 1920 && !d.alpha, `S6 play shot ${x.name}: 1080x1920, no alpha (${d.w}x${d.h})`);
+    ok(!/sk-ant-/.test(x.text) && !x.text.includes(KEY), `S6 play shot ${x.name}: no key on screen`);
+  }
+  ok(r.outside.length === 0, `S6 play shots: no request left the page${r.outside.length ? ` (${r.outside.join(", ")})` : ""}`);
+  ok(r.errors.length === 0, `S6 play shots: no page errors${r.errors.length ? ` (${r.errors.join(" | ")})` : ""}`);
+  ok(r.keyField === "" && r.storedKey === null, `S6 play shots: Settings without a key (field ${JSON.stringify(r.keyField)}, stored ${JSON.stringify(r.storedKey)})`);
+  const text = Object.fromEntries(r.shots.map((x) => [x.name, x.text]));
+  const parked = seed.tasks.filter((t) => t.title !== "Fix the leaking kitchen tap").map((t) => t.title); // that one is pulled onto today
+  for (const name of ["1-today", "2-focus", "3-plan", "4-slot-sheet"]) {
+    const shown = parked.filter((t) => text[name].includes(t));
+    ok(shown.length === 0, `S6 play shot ${name}: no parked title${shown.length ? ` (${shown.join(", ")})` : ""}`);
+    ok(!/\d\s*parked|parked\s*[·:(]?\s*\d/i.test(text[name]), `S6 play shot ${name}: no number next to "parked"`);
+  }
+  for (const name of ["1-today", "2-focus"]) {
+    ok(!/\d\s*(\/|of)\s*\d/i.test(text[name]) && !/streak/i.test(text[name]), `S6 play shot ${name}: no counter (rule 4)`);
+  }
+  ok(text["5-parked"].includes("Send the roadmap draft to Marta"), "S6 play shot 5-parked: the parked tasks are there");
+  // Invented names only (SPEC rule 7): every capitalised word that is not a UI word, a slot or a sentence start is one
+  // of the seed's invented people.
+  const people = new Set(["Sofia", "Marta", "Leo", "Tomás"]);
+  const names = new Set();
+  for (const x of r.shots) for (const m of x.text.matchAll(/(?<=[a-z,] )([A-Z][a-zá-ú]+)/g)) names.add(m[1]);
+  const unknown = [...names].filter((n) => !people.has(n) && !["Tuesday", "Shōmen", "Big"].includes(n));
+  ok(unknown.length === 0, `S6 play shots: only invented names (${[...names].join(", ")})${unknown.length ? `; unknown: ${unknown.join(", ")}` : ""}`);
+
+  // The privacy page on Pages.
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2 });
+  const page = await context.newPage();
+  page.outside = [];
+  page.errors = [];
+  page.on("request", (q) => { if (!q.url().startsWith(BASE)) page.outside.push(q.url()); });
+  page.on("pageerror", (e) => page.errors.push(String(e)));
+  const res = await page.goto(`${BASE}privacy.html`);
+  await page.evaluate(() => document.fonts.ready);
+  ok(res.status() === 200 && (await page.locator("h1").textContent()).includes("Privacy policy"), "S6 privacy page: opens");
+  const body = await page.locator("main").innerText();
+  ok(body.includes("https://api.anthropic.com/v1/messages") && body.includes("Uninstall ram"), "S6 privacy page: names the call and uninstall");
+  await noOverflow(page, "S6 privacy page");
+  await look(page, "S6 privacy page");
+  const fonts = await page.evaluate(() => [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family));
+  ok(fonts.includes("Anton") && fonts.includes("Newsreader"), `S6 privacy page: the bundled fonts (${[...new Set(fonts)].join(", ")})`);
+  ok(page.outside.length === 0 && page.errors.length === 0, `S6 privacy page: no outside request, no error${page.outside.length ? ` (${page.outside.join(", ")})` : ""}`);
+  await context.close();
 }

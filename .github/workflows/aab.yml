@@ -1,0 +1,101 @@
+name: Build release AAB
+
+# S6: builds the release Android App Bundle for Google Play (bundleRelease), signs it with Pedro's upload key from four
+# repository secrets, and keeps it as a workflow artifact (Actions › this run › Artifacts). Never a release, never public.
+# Separate from apk.yml, so the debug APK workflow and its release `latest` are untouched.
+#
+# Without the secrets (task H7 in docs/BACKLOG.md) the `gate` job finds them missing and `aab` is skipped: the run ends
+# green with nothing built. No keystore, password or key is in this repo: the upload keystore exists only on Pedro's
+# computer and, base64-encoded, in the secret ANDROID_KEYSTORE_B64; during a run it is written to the runner's temp
+# directory and deleted at the end. android/app/build.gradle keeps no release signingConfig (test/repo.test.js): the AAB is
+# built unsigned and signed here with jarsigner, as Play expects for an upload key.
+#
+# versionCode is this workflow's run number (GITHUB_RUN_NUMBER, android/app/build.gradle), so it rises with every run;
+# versionName is package.json's version plus that number. docs/archive/2026-12-06-S6-build.md says how each is raised.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aab
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      signing: ${{ steps.check.outputs.signing }}
+    steps:
+      # The secrets context cannot be read in a job's `if`, so this step says whether all four are set.
+      - id: check
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS" ] && [ -n "$KS_PASS" ] && [ -n "$ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "signing=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "signing=no" >> "$GITHUB_OUTPUT"
+            echo "::notice::The four signing secrets are not all set (task H7): the release AAB is skipped."
+          fi
+
+  aab:
+    needs: gate
+    if: needs.gate.outputs.signing == 'yes'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # As apk.yml: Capacitor 8 needs Java 21; the SDK is preinstalled; compileSdk 36 and build-tools 35.0.0.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Android SDK licences and packages
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;35.0.0" "platform-tools"
+      - run: npm ci
+      - name: Stamp the build number
+        run: sed -i "s/^export const BUILD = \"local\";/export const BUILD = \"${GITHUB_RUN_NUMBER}\";/" www/js/version.js && grep -q "BUILD = \"${GITHUB_RUN_NUMBER}\"" www/js/version.js
+      - run: npm run check
+      - run: npx cap sync android
+      - name: bundleRelease (unsigned)
+        working-directory: android
+        run: ./gradlew bundleRelease --no-daemon
+      - name: Sign with the upload key
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          KEYSTORE="$RUNNER_TEMP/upload.keystore"
+          printf '%s' "$KS" | base64 -d > "$KEYSTORE"
+          cp android/app/build/outputs/bundle/release/app-release.aab "ram-release-${GITHUB_RUN_NUMBER}.aab"
+          jarsigner -keystore "$KEYSTORE" -storepass:env KS_PASS -keypass:env KEY_PASS \
+            -sigalg SHA256withRSA -digestalg SHA-256 "ram-release-${GITHUB_RUN_NUMBER}.aab" "$ALIAS" > /dev/null
+          jarsigner -verify "ram-release-${GITHUB_RUN_NUMBER}.aab" > /dev/null
+          echo "Signed ram-release-${GITHUB_RUN_NUMBER}.aab (versionCode ${GITHUB_RUN_NUMBER})."
+      - name: Remove the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.keystore"
+      # A workflow artifact, visible to people with access to the repo's Actions, kept 30 days. Never a release.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ram-release-aab-${{ github.run_number }}
+          path: ram-release-${{ github.run_number }}.aab
+          if-no-files-found: error
+          retention-days: 30

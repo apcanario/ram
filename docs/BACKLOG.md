@@ -6,15 +6,7 @@ Each row has two tests. **Done when** is what the agents prove before the row cl
 
 ## Queue
 
-### S6 · App icon and Play Store kit
-`docs/SPEC.md` section 11 (the look). Added by Pedro, 6 Dec 2026: "build the full app icon and play store kit ... The icon should be the 4 squares, one of them empty and to be added." Prompt: `docs/prompts/S6.md` (the draft copy in `docs/archive/` is superseded). Queued behind H3's day of use; run when Pedro says so.
-- Icon: the 2x2 grid with the bottom-right tile empty (cream, same rules), adaptive, monochrome and legacy, every density; the rejected variants archived.
-- `kit/play/`: 512 icon, feature graphic 1024x500, phone screenshots from smoke fixtures, listing, release notes, privacy policy (also on Pages), Data safety and content-rating answers derived from the code, a Play Console checklist with cited rules, and a signed-AAB workflow that skips without secrets.
-
-**Done when:** check and smoke pass with the icon, size and length cases; the APK run is green and the AAB job skips cleanly; the review's findings are applied.
-**Phone check (3 min):** install the APK: the launcher icon shows three coloured tiles and one empty; the themed icon (Android 13) keeps the empty tile; the app still opens and works as before.
-
-(S1 to S5 are built. Next is task H3, one full day of use, then a follow-up chat.)
+(S1 to S6 are built. Next is task H3, one full day of use, then a follow-up chat.)
 
 ## For Pedro
 
@@ -22,9 +14,13 @@ Tasks no agent can do. Each stays listed in every delivery until Pedro says it i
 
 - **H1. Pages source.** Done 6 Dec 2026 (Pedro). Repo Settings → Pages → Source: GitHub Actions.
 - **H2. The key.** ram sends each transcript to Claude Haiku through Anthropic's API, and the API only answers a request that carries an API key: a long password that says whose account pays. It is made in the Claude Console (the developer side, billed by use, separate from the Claude app subscription): one key used only by ram, with a low monthly spend limit, pasted once into the installed app's Settings and nowhere else. Before the S2 phone check.
-- **H3. One full day.** Now (S4 and S5 are built): use ram from one evening to the next. What it was like goes into the `Notes:` line of a follow-up chat, which records it in `portfolio/notes.md` and sets `status` to `live`. This was S4's done-when in the design; R0 moved it here so a row never waits a day to close.
+- **H3. One full day.** Now (S4 to S6 are built): use ram from one evening to the next. What it was like goes into the `Notes:` line of a follow-up chat, which records it in `portfolio/notes.md` and sets `status` to `live`. This was S4's done-when in the design; R0 moved it here so a row never waits a day to close.
 - **H4. The case study's words.** `why` in `docs/NARRATIVE.md` of apcanario/portfolio, and the review of the final text and verdicts at the end of the build (portfolio/notes.md, 14:32).
 - **H5. Names in the archived S1 review.** `docs/archive/2026-12-06-S1-review.md` line 35 quotes four real first names (S3 review, minor 5). The archive is never edited, so only Pedro can decide whether to accept it or have a chat rewrite that file. The names are also in git history.
+- **H6. Play Console account.** Create the Google Play Console developer account (personal): a one-time registration fee and an identity check by Google, then the device check in the Play Console app. Rules and sources: `kit/play/checklist.md`, section 0.
+- **H7. The upload keystore.** Make the upload keystore on your own computer (Android Studio or `keytool`; RSA 2048 or more), keep it and its passwords out of every chat, prompt and file in the repo, and add the four secrets in the repo's Settings › Secrets and variables › Actions: `ANDROID_KEYSTORE_B64` (the keystore, base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Until then the AAB workflow (`.github/workflows/aab.yml`) skips. Keep a backup of the keystore: Google can reset a lost upload key, but only on request.
+- **H8. Contact and privacy URL.** Supply the contact email (it replaces "Contact: to be added." in `kit/play/listing.md` and `kit/play/privacy-policy.md`, then `npm run privacy`) and give Play the privacy policy URL once Pages serves it: https://apcanario.github.io/ram/privacy.html. Play also asks for a link to the policy inside the app, which ram does not have (SPEC 10 lists none; see Ideas): decide before H9.
+- **H9. Closed test, then production.** Run the closed test the current rules require before production (for a personal account made after 13 Nov 2023: at least 12 testers opted in for 14 days in a row, then "Apply for production"; `kit/play/checklist.md`, section 1), with the testers Google asks for. Before installing the Play build on your own phone: Copy backup, uninstall the debug APK (a different signature cannot install over it, and the uninstall deletes ram's data), install from Play, Paste backup.
 
 ## Ideas
 
@@ -32,8 +28,13 @@ New ideas from build chats land here as one line each. They are not built in v1.
 
 - (R0) Surface a parked task on the day it is due. Conflicts with "never surfaced unasked"; Pedro's call after a week of use (`docs/REVIEW-R0.md`, Question 1).
 - (R0) A day that starts at 04:00 instead of midnight, for planning after midnight.
+- (S6 review) A "Privacy policy" link in Settings to https://apcanario.github.io/ram/privacy.html, which Play asks for inside the app; Pedro's call with H8.
 
 ## Done
+
+### S6 · App icon and Play Store kit · 6 Dec 2026
+Added by Pedro. The icon is the 2x2 grid with the bottom-right tile empty (cream, same rules), in the adaptive, monochrome and legacy forms at every density, the plus and dashed variants archived; `kit/play/` holds the 512 icon and 1024 masters, the feature graphic, six phone screenshots from `npm run play-shots`, the listing, release notes, privacy policy (also at `www/privacy.html` on Pages), Data safety and content-rating answers from the code, and a Play Console checklist with cited rules; `.github/workflows/aab.yml` builds a signed AAB as a workflow artifact and skips without the secrets. Check 116 and smoke pass. Review: 0 error, 2 should-fix, 7 minor; both should-fix and minors 3, 4, 6 and 8 applied, 7 to Ideas and H8, 5 and 9 left for Pedro's veto. The APK and AAB runs are reported by the run chat after the push. `docs/archive/2026-12-06-S6-build.md`.
+**Phone check (3 min):** install the APK: the launcher icon shows three coloured tiles and one empty; the themed icon (Android 13) keeps the empty tile; the app still opens and works as before.
 
 ### S5 · Full export · 6 Dec 2026
 Added by Pedro. Settings, "Copy export": everything in ram as readable Markdown (planned days newest first with every item done or not done, baseline chips and stash; every task with its state and dates; the captures; the baseline list) and a CSV of every item, with no API key and no state move. Check 98 and smoke pass. Review: 0 error, 0 should-fix, 5 minor; minors 1, 2, 4 and 5 applied, 3 (the fallback box) kept for Pedro's veto. Phone check and the APK run still to report. `docs/archive/2026-12-06-S5-build.md`.

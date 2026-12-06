@@ -558,3 +558,14 @@ button.tile.open { border: 0; border-radius: 0; color: var(--ink); text-align: l
 .frow.done .t { opacity: .5; text-decoration-color: var(--ink); }
 #view-today .micbar { min-height: 52px; padding: 4px 4px 4px 12px; }
 #view-today .micbar i { width: 44px; height: 44px; }
+
+/* S6: the privacy policy page (www/privacy.html, written by tools/make_privacy.js from kit/play/privacy-policy.md).
+   A plain document in the look: Anton headings, Newsreader body, cream ground, 2 px rules under the headings. */
+.doc { max-width: 680px; margin: 0 auto; padding: 20px 16px 48px; overflow-wrap: anywhere; }
+.doc h1 { font: 400 40px/1.05 var(--head); text-transform: uppercase; padding-bottom: 10px; border-bottom: var(--rule); }
+.doc h2 { font: 400 22px/1.2 var(--head); text-transform: uppercase; margin-top: 28px; padding-bottom: 6px; border-bottom: var(--rule); }
+.doc p, .doc ul, .doc ol { margin: 12px 0 0; }
+.doc ul, .doc ol { padding-left: 22px; }
+.doc li + li { margin-top: 6px; }
+.doc code { font: inherit; font-style: italic; }
+.doc a { color: var(--ink); }
