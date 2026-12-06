@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 6 Dec 2026 · S6 queued · Icon and Play Store kit
+
+Pedro asked for the full app icon and the Play Store kit, the icon being four squares with one empty "to be added". Run chat Sonnet 5.5 wrote the prompt and the BACKLOG row S6; nothing built, no agents. Decided: the empty tile is the bottom-right one, plain cream with the same rules; a plus or a dashed outline is rejected for the builder to archive (a plus reads as a button, a dash breaks the rule of SPEC 11). The coaching tile is the one removed. Signing stays with Pedro: agents never create or hold a keystore, so the AAB job runs only when he adds the secrets (H6 to H9). Files: `docs/prompts/S6.md`, `docs/archive/2026-12-06-prompt-S6-draft.md`.
+
 ## 6 Dec 2026 · S5 follow-up · timeline time
 
 portfolio/case.toml timeline line for S5 corrected from 17:27 (the commit that added the row) to 17:40 (the S5 build commit 7474780). Run chat Sonnet 5.5; no agents.

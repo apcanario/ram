@@ -6,7 +6,15 @@ Each row has two tests. **Done when** is what the agents prove before the row cl
 
 ## Queue
 
-(empty: S1 to S5 are built. Next is task H3, one full day of use, then a follow-up chat; Pedro adds any new row here.)
+### S6 · App icon and Play Store kit
+`docs/SPEC.md` section 11 (the look). Added by Pedro, 6 Dec 2026: "build the full app icon and play store kit ... The icon should be the 4 squares, one of them empty and to be added." Prompt: `docs/prompts/S6.md` (copy `docs/archive/2026-12-06-prompt-S6-draft.md`). Queued behind H3's day of use; run when Pedro says so.
+- Icon: the 2x2 grid with the bottom-right tile empty (cream, same rules), adaptive, monochrome and legacy, every density; the rejected variants archived.
+- `kit/play/`: 512 icon, feature graphic 1024x500, phone screenshots from smoke fixtures, listing, release notes, privacy policy (also on Pages), Data safety and content-rating answers derived from the code, a Play Console checklist with cited rules, and a signed-AAB workflow that skips without secrets.
+
+**Done when:** check and smoke pass with the icon, size and length cases; the APK run is green and the AAB job skips cleanly; the review's findings are applied.
+**Phone check (3 min):** install the APK: the launcher icon shows three coloured tiles and one empty; the themed icon (Android 13) keeps the empty tile; the app still opens and works as before.
+
+(S1 to S5 are built. Next is task H3, one full day of use, then a follow-up chat.)
 
 ## For Pedro
 
