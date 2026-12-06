@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ram</string>
+    <string name="title_activity_main">ram</string>
+    <string name="package_name">com.apcanario.ram</string>
+    <string name="custom_url_scheme">com.apcanario.ram</string>
+</resources>

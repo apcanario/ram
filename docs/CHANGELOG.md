@@ -2,6 +2,29 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 6 Dec 2026 · S1 · Shell, data, look, APK shell
+
+Run chat Sonnet 5.5; builder a fresh Opus 5.5 agent; reviewer a fresh Opus 5.5 agent. Builder's notes: `docs/archive/2026-12-06-S1-build.md`; the prompt that ran: `docs/archive/2026-12-06-prompt-S1.md`.
+
+- **Built.** `www/` (plain HTML, CSS, ES modules): the tab shell Today · Plan · Parked with their empty states (Today a static equal 2×2 placeholder in four hues until S4; Plan's board inert until S3; Parked "Nothing parked." and the Settings text button at its foot); the Settings sheet of section 10 (key field only in the APK, baseline list, personal and family chips, Copy backup without the key, Paste backup with one confirm that keeps the key, version); the look of section 11 with Anton and Newsreader bundled from `@fontsource` 5.3.1, Latin and Latin Extended, OFL texts beside them.
+- **Data.** `www/js/store.js` and `www/js/rules.js`: IndexedDB `ram` v1 with meta, settings, slotTypes, days, tasks exactly as section 5, seeded from section 3; one upgrade step per version (`UPGRADE_STEPS`) and one data step per version for backups (`DATA_STEPS`), both tested with invented v2 and v3 steps; local date keys; the cap only in `rules.addItem`, reached by every entry point through `Store.addItem`.
+- **Checks.** `npm run check`: 24 node tests (cap from typing, chip and pulled task; date keys in three time zones and across DST; export without the key; import round trip keeping the key; a key inside a pasted backup dropped; migration; repo scans for key-shaped strings, keystores other than `android/app/debug.keystore`, release signing, manifest permissions, network loads, the CSS palette). `npm run smoke`: 42 Playwright cases at 360×740 with `tools/seed-demo.json` (invented names, parked tasks in every slot type), including the S1 phone check scripted (copy, rename, reload, paste, old name back); writes `portfolio/shots/{today,plan,parked,settings}.png`.
+- **Pages.** `.github/workflows/pages.yml` publishes `www/` (grv's, without the build step).
+- **APK shell.** Capacitor 8.6.3 as grv: `capacitor.config.ts`, `android/` (portrait, `allowBackup="false"`, INTERNET only, FileProvider removed, cream splash, light theme), a new committed debug keystore and signing as grv's G6 E2, versionCode from the run number; `.github/workflows/apk.yml` (grv's, Java 21 and SDK steps, plus `npm run check` and the build number stamped into Settings) publishing `ram-debug.apk` to the prerelease `latest`; `docs/INSTALL.md`; an original icon (`tools/make_icon.py`: four hue tiles in black rules on cream). No speech, shortcut or microphone.
+- **Decided.** The key scan matches `sk-ant-` followed by a key-length run, not the bare prefix the spec itself prints. Clipboard fallbacks for the WebView (paste box with Restore; `execCommand` copy). Parked with tasks before S2 says they are listed from the next update instead of building S2's groups early. Chrome draws "Ō" from the Latin face by decomposition, so the smoke test checks which face drew the glyph (CDP) and loads the Latin Extended faces on their own.
+- **Not done here.** Gradle did not run in the agent's workspace (no Android SDK); the workflow builds the APK. Playwright's Chromium could not be downloaded; smoke ran on the installed Chrome. The portfolio check's one error (ram not yet a source in apcanario/portfolio) predates S1.
+- **Review** (`docs/archive/2026-12-06-S1-review.md`): 0 error, 3 should-fix, 6 minor; verdict fix. All nine applied by the builder (continued), so no second review round:
+  - should-fix 1, `putDay` wrote a day past the cap: `rules.dayError` (at most 4 slots, no type twice, at most 3 items, section 5's shape) and `putDay` refuses what it rejects; store test.
+  - should-fix 2, a pasted backup could rename or recolour a slot type: names and hues now always come from section 3; only the chips come from the backup; tested.
+  - should-fix 3, real names in `portfolio/notes.md` (from commit 600754c, not S1): the line now says "four real names". They remain in git history; Pedro's call.
+  - minor 4, looser validation: a type twice, items and titles over 80, an unparsable `createdAt` and a date twice are refused (13 spoiled-backup cases tested); a 0-slot day stays valid, with the reason in a comment (the trip default is 4 open positions).
+  - minor 5, chips on any type: refused outside personal and family and for a chip id not in that type's list; tested.
+  - minor 6, row buttons could not shrink: `.row .btn.fit` may shrink to 45 % of the row; a smoke case shows a long label ending at 12 px with an ellipsis.
+  - minor 7, the 3 px focus ring: now 2 px.
+  - minor 8 and 9, records written before the review and "No code has run": this bullet, the Done line and `case.toml`'s evidence finished after the fixes.
+  - After the fixes: `npm run check` 27 pass; `npm run smoke` 43 pass.
+- Models: Claude Sonnet 5.5 (run chat), Claude Opus 5.5 (builder), Claude Opus 5.5 (reviewer).
+
 ## 6 Dec 2026 · R0 · Pedro's answers
 
 Same Fable chat, after the review was delivered. No agents, no code.

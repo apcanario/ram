@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F1E9DA">
+<title>ram</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div id="app">
+  <main id="views">
+    <section id="view-today" class="view" role="tabpanel" aria-labelledby="tab-today">
+      <header class="head">
+        <h1 class="date fit" id="today-date"></h1>
+      </header>
+      <!-- S1: a static placeholder in four slot hues. The real board (1 to 4 equal slots, items, ticks) is S4. -->
+      <div class="board placeholder" aria-hidden="true">
+        <div class="tile" style="--c: var(--work)"></div>
+        <div class="tile" style="--c: var(--personal)"></div>
+        <div class="tile" style="--c: var(--family)"></div>
+        <div class="tile" style="--c: var(--sports)"></div>
+      </div>
+    </section>
+
+    <section id="view-plan" class="view" role="tabpanel" aria-labelledby="tab-plan" hidden>
+      <header class="head">
+        <h1 class="date fit" id="plan-date"></h1>
+        <p class="sub" id="plan-sub"></p>
+      </header>
+      <!-- S1: the board with its four open positions. Picking a slot, the sheets and saving are S3. -->
+      <div class="board plan-board" id="plan-board"></div>
+      <div class="foot">
+        <button class="btn primary wide fit" type="button" disabled>Save day</button>
+      </div>
+    </section>
+
+    <section id="view-parked" class="view" role="tabpanel" aria-labelledby="tab-parked" hidden>
+      <header class="head">
+        <h1 class="date fit">Parked</h1>
+      </header>
+      <div class="parked-body" id="parked-body"></div>
+      <div class="foot">
+        <button class="textbtn fit" type="button" id="open-settings">Settings</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs" role="tablist" aria-label="ram">
+    <button class="fit" type="button" role="tab" id="tab-today" data-tab="today" aria-controls="view-today">Today</button>
+    <button class="fit" type="button" role="tab" id="tab-plan" data-tab="plan" aria-controls="view-plan">Plan</button>
+    <button class="fit" type="button" role="tab" id="tab-parked" data-tab="parked" aria-controls="view-parked">Parked</button>
+  </nav>
+</div>
+
+<section class="sheet" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+  <header class="sheet-head">
+    <h1 class="date fit" id="settings-title">Settings</h1>
+    <button class="btn fit" type="button" id="close-settings">Done</button>
+  </header>
+
+  <div class="sec" id="sec-key">
+    <h2>API key</h2>
+    <div id="key-body"></div>
+  </div>
+
+  <div class="sec">
+    <h2>Baseline</h2>
+    <div id="baseline-list"></div>
+  </div>
+
+  <div class="sec">
+    <h2>Baked in</h2>
+    <div id="chips-personal"></div>
+    <div id="chips-family"></div>
+  </div>
+
+  <div class="sec">
+    <h2>Backup</h2>
+    <div class="row">
+      <button class="btn grow fit" type="button" id="copy-backup">Copy backup</button>
+      <button class="btn grow fit" type="button" id="paste-backup">Paste backup</button>
+    </div>
+    <div id="paste-fallback" hidden>
+      <label class="label" for="paste-area">Paste the backup here</label>
+      <textarea class="field area" id="paste-area" rows="4" autocomplete="off" spellcheck="false"></textarea>
+      <button class="btn fit" type="button" id="paste-restore">Restore</button>
+    </div>
+    <p class="status" id="backup-status" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="sec last">
+    <h2>Version</h2>
+    <p id="version"></p>
+  </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,228 @@
+/* ram · the look (docs/SPEC.md section 11): rstr pseudo-Swiss. Cream ground, one black ink, flat slot hues,
+   2 px black rules, no radius, no shadow, no gradient, no grey. Disabled = the same ink at 35 % opacity. */
+
+/* Fonts, bundled from @fontsource (OFL, licences beside them): Latin and Latin Extended, so "SHŌMEN" and "Tomás"
+   render in these faces, never a fallback. No request leaves the app for a font. */
+@font-face {
+  font-family: "Anton"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(../fonts/anton-latin-ext-400-normal.woff2) format("woff2");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: "Anton"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(../fonts/anton-latin-400-normal.woff2) format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Newsreader"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(../fonts/newsreader-latin-ext-400-normal.woff2) format("woff2");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: "Newsreader"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(../fonts/newsreader-latin-400-normal.woff2) format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+:root {
+  color-scheme: light;
+  --cream: #F1E9DA;
+  --ink: #0b0b0b;
+  --work: #B6DB3F;
+  --personal: #FF8F80;
+  --family: #A98BF0;
+  --sports: #5AA7F2;
+  --shomen: #F2503F;
+  --coaching: #FFC233;
+  --apps: #3FD0AC;
+  --rule: 2px solid var(--ink);
+  --head: "Anton", Impact, sans-serif;
+  --body: "Newsreader", Georgia, serif;
+  --dim: .35;
+}
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font: 17px/1.4 var(--body);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+h1, h2, h3, p { margin: 0; }
+[hidden] { display: none !important; }
+::selection { background: var(--ink); color: var(--cream); }
+
+/* Text on chips, tiles and buttons never wraps or overflows: js/fit.js shrinks it to 12 px, then the ellipsis. */
+.fit { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- Shell ---- */
+#app {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100vh;
+  height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+}
+#views { display: grid; min-height: 0; }
+.view { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+
+.head { padding: 14px 12px 12px; }
+.date {
+  font: 400 44px/.92 var(--head);
+  text-transform: uppercase;
+  letter-spacing: -.005em;
+}
+.sub { font-size: 15px; margin-top: 4px; min-height: 21px; }
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: var(--rule);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabs button {
+  font: 400 19px/1 var(--head);
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--cream);
+  border: 0;
+  border-radius: 0;
+  min-height: 54px;
+  padding: 0 8px;
+  cursor: pointer;
+}
+.tabs button + button { border-left: var(--rule); }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--cream); }
+
+/* ---- Boards: equal tiles held by 2 px black rules (the gap shows the ink behind) ---- */
+.board {
+  flex: 1;
+  min-height: 240px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  background: var(--ink);
+  border-top: var(--rule);
+  border-bottom: var(--rule);
+}
+.tile { background: var(--c, var(--cream)); color: var(--ink); padding: 10px; }
+.tile.open {
+  background: var(--cream);
+  outline: 2px dashed var(--ink);
+  outline-offset: -10px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.tile.open b { font: 400 24px/1 var(--head); text-transform: uppercase; }
+.tile.open span { font-size: 15px; margin-top: 4px; }
+.placeholder { border-bottom: 0; }
+
+.foot { padding: 12px; }
+.parked-body { flex: 1; padding: 4px 12px 12px; border-top: var(--rule); }
+.parked-body p { font-size: 20px; padding-top: 12px; }
+
+/* ---- Controls: Anton uppercase, 2 px black, square, 44 px targets ---- */
+.btn {
+  font: 400 18px/1 var(--head);
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--cream);
+  border: var(--rule);
+  border-radius: 0;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+.btn.primary { background: var(--ink); color: var(--cream); }
+.btn.wide { width: 100%; min-height: 52px; font-size: 22px; }
+.btn.sq { width: 44px; padding: 0; flex: none; font: 400 26px/1 var(--body); }
+.row .btn { flex: none; }
+.row .btn.fit { flex: 0 1 auto; max-width: 45%; } /* may shrink, so fit.js can act */
+.row .btn.grow { flex: 1 1 0; }
+.btn:disabled, .textbtn:disabled { opacity: var(--dim); cursor: default; }
+.grow { flex: 1 1 0; }
+.textbtn {
+  font: 400 20px/1 var(--head);
+  text-transform: uppercase;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  min-height: 44px;
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  max-width: 100%;
+}
+button:focus-visible, .field:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.field {
+  font: 400 17px/1.2 var(--body);
+  color: var(--ink);
+  background: var(--cream);
+  border: var(--rule);
+  border-radius: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.field::placeholder { color: var(--ink); opacity: var(--dim); }
+.field.area { padding: 8px 10px; min-height: 96px; resize: vertical; font-size: 14px; }
+.row { display: flex; gap: 6px; align-items: stretch; margin-bottom: 6px; }
+.row .field { flex: 1 1 auto; }
+
+/* ---- Settings sheet ---- */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--cream);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: slide-up .22s ease-out;
+}
+@keyframes slide-up { from { transform: translateY(100%); } to { transform: none; } }
+.sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--cream);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 12px 12px;
+  border-bottom: var(--rule);
+}
+.sec { padding: 12px; border-bottom: var(--rule); }
+.sec.last { border-bottom: 0; }
+.sec h2 { font: 400 20px/1 var(--head); text-transform: uppercase; margin-bottom: 10px; }
+.band {
+  background: var(--c);
+  border: var(--rule);
+  font: 400 18px/1 var(--head);
+  text-transform: uppercase;
+  padding: 8px 10px;
+  margin: 12px 0 6px;
+}
+.band:first-child { margin-top: 0; }
+.label { display: block; font-size: 15px; margin: 6px 0 4px; }
+.note { font-size: 15px; margin-top: 4px; }
+.status { font-size: 15px; min-height: 21px; margin-top: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

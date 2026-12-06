@@ -6,20 +6,6 @@ Each row has two tests. **Done when** is what the agents prove before the row cl
 
 ## Queue
 
-### S1 · Shell, data, look, APK shell
-`docs/SPEC.md` sections 2, 3, 5, 10, 11, 12.
-- `www/`: plain HTML, CSS and ES modules. The Look exactly (tokens, Anton + Newsreader bundled with Latin Extended, tile rules, shrink-to-fit).
-- `store.js` and `rules.js`: the IndexedDB database of section 5 (meta, settings, slotTypes, days, tasks), seeded from section 3, the migration mechanism, local date keys, the cap in `addItem`.
-- Tab shell Today · Plan · Parked with their empty states; Today shows a static equal 2×2 placeholder in four slot hues until S4.
-- Settings sheet: API key (APK only), baseline list, baked-in chips, Copy backup (no key in it), Paste backup (one confirm).
-- `npm run check` and `npm run smoke` with the demo seed (section 12).
-- Pages: `.github/workflows/pages.yml` publishes `www/`.
-- APK shell: Capacitor, modelled on `apcanario/groovebox` (`capacitor.config.ts`, `android/`, `apk.yml` to the release `latest`, committed debug keystore, `docs/INSTALL.md`). App id `com.apcanario.ram`, name "ram", portrait, cream background, an original icon. No speech, no shortcut yet.
-
-**Done when:** check and smoke pass; the Pages run and the APK run are green (or, if the chat cannot see the runs, it says so); the review's findings are applied.
-**Phone check (3 min):** the Pages link opens in the new look with no sideways scroll; `ram-debug.apk` from the release `latest` installs and opens the same; add a baseline item in Settings, close the app from recents, reopen: it is still there; tap Copy backup, rename the item, tap Paste backup and confirm: the old name is back.
-**For Pedro before the run:** in the repo's Settings → Pages, set Source to "GitHub Actions" (one tap; an agent cannot).
-
 ### S2 · Capture and Parked
 `docs/SPEC.md` sections 8 and 9, and the task states of section 5.
 - `speech.js` with both back ends; the native plugin, `RECORD_AUDIO` and the `<queries>` entry in the APK.
@@ -73,6 +59,10 @@ New ideas from build chats land here as one line each. They are not built in v1.
 - (R0) A day that starts at 04:00 instead of midnight, for planning after midnight.
 
 ## Done
+
+### S1 · Shell, data, look, APK shell · 6 Dec 2026
+The tab shell, the IndexedDB store with the cap in one place, Settings with a key-free backup, the look with bundled fonts, Pages and the Capacitor APK shell; check (27) and smoke (43) pass. Review: 0 error, 3 should-fix, 6 minor, all applied. Phone check and H1 (Pages source) still with Pedro. `docs/archive/2026-12-06-S1-build.md`.
+**Phone check (3 min):** the Pages link opens in the new look with no sideways scroll; `ram-debug.apk` from the release `latest` installs and opens the same; add a baseline item in Settings, close the app from recents, reopen: it is still there; tap Copy backup, rename the item, tap Paste backup and confirm: the old name is back.
 
 ### R0 · Plan review · 6 Dec 2026
 Fable, alone. Verdict: go with changes. One blocker (the APK wrap has no Web Speech API) and one near-blocker (the backup would have copied the API key) fixed in the spec; rows reordered; checks added. `docs/REVIEW-R0.md`.

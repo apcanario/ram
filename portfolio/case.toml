@@ -15,8 +15,8 @@ live = "https://apcanario.github.io/ram/"
 [role]
 me = "Product owner and designer. The system, the rules, every cut and every colour. The only test that counts: whether today feels smaller."
 ai = "Claude in one design chat for critique, cost research, spec and mockups. Sonnet run chats and fresh Opus agents build the rows."
-stack = "Static web app on GitHub Pages, data on the phone in IndexedDB, Web Speech API, Claude Haiku 5.5 to parse voice notes, sideloaded APK."
-state = "Specified and mocked on 6 Dec 2026. Repo, process and backlog in place; the four build rows have not started."
+stack = "Plain HTML, CSS and JavaScript wrapped as a Capacitor Android APK, data on the phone in IndexedDB, Android's own speech service for voice notes, Claude Haiku 5.5 to file them. The same pages are a preview on GitHub Pages."
+state = "First of four build rows done on 6 Dec 2026: the app shell, the data store, Settings with backup, the look and an installable APK. Capture, planning and the Today board are next."
 
 [[stats]]
 value = "53 min"
@@ -65,6 +65,14 @@ text = "Fourteen revisions: rstr's poster style, the week view cut, colours, the
 [[timeline]]
 at = "14:24"
 text = "Spec, process and this case study pushed to the repo."
+
+[[timeline]]
+at = "14:55"
+text = "Plan review before any code: the app as planned could not have heard me. Fixed on paper."
+
+[[timeline]]
+at = "15:18"
+text = "First build row: the app shell, its data and an installable APK, with a fresh reviewer's fixes applied."
 
 [[orchestration]]
 role = "Design"
@@ -124,9 +132,9 @@ my_test = "One full day, evening to evening"
 
 [outcome]
 result = "Nothing for the user yet. The design is settled: four slots, three items each, a voice note for everything else."
-evidence = "docs/SPEC.md and the archived spec page, 6 Dec 2026. No code has run."
+evidence = "Row S1 built and checked on 6 Dec 2026; nothing used yet."
 not_measured = "Whether a nightly plan and voice parking change what I say yes to. Nothing has been used yet."
-next = "Row S1: the shell, the data store and the look, live on GitHub Pages."
+next = "Row S2: voice capture and the Parked tab."
 
 [cleared]
 people = []

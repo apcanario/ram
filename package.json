@@ -1,0 +1,23 @@
+{
+  "name": "ram",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "check": "node --test test/*.test.js",
+    "smoke": "node tools/smoke.js",
+    "serve": "node tools/serve.js",
+    "icon": "python3 tools/make_icon.py",
+    "sync": "cap sync android"
+  },
+  "devDependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/cli": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/newsreader": "^5.3.1",
+    "fake-indexeddb": "^6.2.9",
+    "playwright": "^1.65.2"
+  },
+  "description": "ram: Don't overfill your RAM slots. A one-day planner for Android (Capacitor APK) and its web preview."
+}

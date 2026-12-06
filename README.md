@@ -11,4 +11,9 @@ A personal Android app for one day at a time. Each evening I pick up to four foc
 - The design chat's spec page, as approved: [docs/archive/2026-12-06-spec-page.html](docs/archive/2026-12-06-spec-page.html)
 - Case study for the portfolio: [portfolio/](portfolio/)
 
-Static web app on GitHub Pages, data stored on the phone (IndexedDB), wrapped as a sideloaded APK. Status: specified, build not started.
+- Install on Android: [docs/INSTALL.md](docs/INSTALL.md) (the debug APK from the release `latest`)
+- Web preview: https://apcanario.github.io/ram/ (screens only; capture files in the installed app)
+
+Stack: plain HTML, CSS and ES modules in `www/` (no framework, no bundler), data on the phone in IndexedDB, wrapped as a Capacitor Android APK built by GitHub Actions; the same `www/` is the web preview on GitHub Pages. Voice capture uses Android's own speech service through a native plugin, from S2, and Claude Haiku 5.5 files each note. `npm run check` (unit tests and repo scans) and `npm run smoke` (Playwright at 360×740) are the gate.
+
+Status: S1 built (6 Dec 2026): the tab shell Today · Plan · Parked with its empty states, the data store, Settings with backup, the look, the APK shell. Next: S2, capture and the Parked tab.

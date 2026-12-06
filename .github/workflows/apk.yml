@@ -1,0 +1,70 @@
+name: Build debug APK
+
+# S1, copied from apcanario/groovebox's apk.yml (G6): on every push to main, build the debug APK and put it on the
+# release named `latest` (docs/INSTALL.md). Separate from pages.yml: its own concurrency group, nothing shared.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Not cancelled in progress (as grv, G6 review M1): a cancel between `gh release delete` and `create` would leave no
+# release. A newer push waits; GitHub drops any older run still waiting. The APK's versionCode is GITHUB_RUN_NUMBER
+# (android/app/build.gradle) and it is signed with the committed debug key android/app/debug.keystore.
+concurrency:
+  group: apk
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # Capacitor 8 compiles its Android library for Java 21 (JavaVersion.VERSION_21), so 17 cannot build it.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      # The Android SDK is preinstalled on ubuntu-latest (ANDROID_HOME=/usr/local/lib/android/sdk). No setup-android:
+      # its v3 asks sdkmanager for the removed package `tools` and fails (grv run 46046532163). `yes` stops on SIGPIPE
+      # once the prompts end, so only the licence pipe carries `|| true`. Then install what android/ needs: compileSdk
+      # 36 (android/variables.gradle) and build-tools 35.0.0 (the default of AGP 8.13, android/build.gradle).
+      - name: Android SDK licences and packages
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;35.0.0" "platform-tools"
+      - run: npm ci
+      # The build number Settings shows (www/js/version.js), the same as the APK's versionCode. Only the copy inside
+      # the APK changes; the repo keeps "local".
+      - name: Stamp the build number
+        run: sed -i "s/^export const BUILD = \"local\";/export const BUILD = \"${GITHUB_RUN_NUMBER}\";/" www/js/version.js && grep -q "BUILD = \"${GITHUB_RUN_NUMBER}\"" www/js/version.js
+      - run: npm run check
+      - run: npx cap sync android
+      - name: assembleDebug
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: testDebugUnitTest
+        working-directory: android
+        run: ./gradlew testDebugUnitTest --no-daemon
+      - name: Rename the APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk ram-debug.apk
+      # The release `latest` is recreated on each push, so its tag points at the commit the APK was built from.
+      - name: Publish release latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest ram-debug.apk \
+            --title latest \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --notes "Debug APK built from ${GITHUB_SHA}. Install: https://github.com/apcanario/ram/blob/main/docs/INSTALL.md"
