@@ -12,7 +12,7 @@ Each row has two tests. **Done when** is what the agents prove before the row cl
 
 Tasks no agent can do. Each stays listed in every delivery until Pedro says it is done.
 
-- **H1. Pages source.** Repo Settings → Pages → Source: GitHub Actions. Before S1.
+- **H1. Pages source.** Done 6 Dec 2026 (Pedro). Repo Settings → Pages → Source: GitHub Actions.
 - **H2. The key.** ram sends each transcript to Claude Haiku through Anthropic's API, and the API only answers a request that carries an API key: a long password that says whose account pays. It is made in the Claude Console (the developer side, billed by use, separate from the Claude app subscription): one key used only by ram, with a low monthly spend limit, pasted once into the installed app's Settings and nowhere else. Before the S2 phone check.
 - **H3. One full day.** Now (S4 is built): use ram from one evening to the next. What it was like goes into the `Notes:` line of a follow-up chat, which records it in `portfolio/notes.md` and sets `status` to `live`. This was S4's done-when in the design; R0 moved it here so a row never waits a day to close.
 - **H4. The case study's words.** `why` in `docs/NARRATIVE.md` of apcanario/portfolio, and the review of the final text and verdicts at the end of the build (portfolio/notes.md, 14:32).

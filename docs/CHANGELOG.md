@@ -273,3 +273,6 @@ One design chat in claude.ai (mobile), 13:31 to about 14:30, Claude Opus 5.5. No
 
 ### 2026-12-06 · S4 follow-up
 Timeline time of the S4 line in portfolio/case.toml corrected from 16:58 to the real commit time 16:54 (9f4e6b0). Model: Sonnet 5.5.
+
+### 2026-12-06 · H1 closed
+Pedro: "H1 is done." H1 (Pages source: GitHub Actions) marked done in docs/BACKLOG.md. Model: Sonnet 5.5.
