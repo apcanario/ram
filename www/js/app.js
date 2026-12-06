@@ -783,6 +783,8 @@ function openSettings() {
   $("settings").hidden = false;
   $("backup-status").textContent = "";
   $("paste-fallback").hidden = true;
+  $("export-fallback").hidden = true;
+  $("export-area").value = "";
   renderSettings();
   $("close-settings").focus();
 }
@@ -924,6 +926,20 @@ async function copyBackup() {
     : "Could not reach the clipboard.";
 }
 
+// Section 10, "Copy export": the readable text (rules.exportText), a read of the store with no state move. The same
+// clipboard fallback as Copy backup; if both ways to the clipboard fail, the text is shown in a box to copy by hand.
+async function copyExport() {
+  const text = await store.exportText();
+  const ok = await copyText(text);
+  $("export-area").value = ok ? "" : text;
+  $("export-fallback").hidden = ok;
+  if (!ok) $("paste-fallback").hidden = true; // one fallback box at a time (review minor 4)
+  $("backup-status").textContent = ok
+    ? "Export copied. No API key in it; your names are: keep it private."
+    : "Could not reach the clipboard: copy the export from the box.";
+  if (!ok) $("export-area").select();
+}
+
 async function restore(text) {
   const status = $("backup-status");
   const r = Store.check(text);
@@ -953,6 +969,8 @@ async function pasteBackup() {
   if (!text.trim()) {
     // The Android WebView may refuse to read the clipboard: paste by hand instead.
     $("paste-fallback").hidden = false;
+    $("export-fallback").hidden = true; // one fallback box at a time (review minor 4)
+    $("export-area").value = "";
     $("backup-status").textContent = "";
     $("paste-area").focus();
     return;
@@ -979,6 +997,7 @@ async function start() {
   $("close-settings").addEventListener("click", closeSettings);
   $("copy-backup").addEventListener("click", copyBackup);
   $("paste-backup").addEventListener("click", pasteBackup);
+  $("copy-export").addEventListener("click", copyExport);
   $("paste-restore").addEventListener("click", () => restore($("paste-area").value));
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;

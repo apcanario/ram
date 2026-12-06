@@ -2,7 +2,7 @@
 
 Tagline: Don't overfill your RAM slots.
 
-Revised by the R0 plan review, 6 Dec 2026 (`docs/REVIEW-R0.md`), and by row S4 the same day (untouched defaults and the snapshot mark: sections 5, 6.2, 7.1 and 7.4; the spec before S4 is `docs/archive/2026-12-06-spec-pre-S4.md`). The spec as the design chat left it is `docs/archive/2026-12-06-spec-pre-r0.md`; the approved mockups are `docs/archive/2026-12-06-spec-page.html`. Where a mockup and this file differ, this file wins and section 13 says why. Lines marked **(R0 proposal)** are the review's additions that Pedro may veto (`docs/REVIEW-R0.md`, Questions). Pedro answered two of them the same day (tap to start and stop; an Unfiltered group): sections 8.1, 8.4 and 9.
+Revised by the R0 plan review, 6 Dec 2026 (`docs/REVIEW-R0.md`), and by row S4 the same day (untouched defaults and the snapshot mark: sections 5, 6.2, 7.1 and 7.4; the spec before S4 is `docs/archive/2026-12-06-spec-pre-S4.md`), and by row S5 (Copy export, section 10; the spec before S5 is `docs/archive/2026-12-06-spec-pre-S5.md`). The spec as the design chat left it is `docs/archive/2026-12-06-spec-pre-r0.md`; the approved mockups are `docs/archive/2026-12-06-spec-page.html`. Where a mockup and this file differ, this file wins and section 13 says why. Lines marked **(R0 proposal)** are the review's additions that Pedro may veto (`docs/REVIEW-R0.md`, Questions). Pedro answered two of them the same day (tap to start and stop; an Unfiltered group): sections 8.1, 8.4 and 9.
 
 ## 1. Rules that override everything
 
@@ -75,7 +75,7 @@ tasks     {id, slot|null, title, who|null, why|null, due|null, transcript, creat
 - Ids are `crypto.randomUUID()`.
 - Text limits: an item or title is at most 80 characters; a chip label 24.
 - **Migrations:** `onupgradeneeded` runs one function per version step; an export carries `schemaVersion` and an import of an older version runs the same steps. v1 has no steps; the mechanism and its test exist from S1.
-- **Export** (Settings, "Copy backup"): the whole database as JSON on the clipboard, **without `apiKey`**. **Import** (Settings, "Paste backup"): validates shape and version, then asks once "Replace everything on this phone?" and replaces everything except `apiKey`. This is the only confirm dialog in the app.
+- **Export** (Settings, "Copy backup"): the whole database as JSON on the clipboard, **without `apiKey`**. **Import** (Settings, "Paste backup"): validates shape and version, then asks once "Replace everything on this phone?" and replaces everything except `apiKey`. This is the only confirm dialog in the app. The readable "Copy export" (S5) is a different thing, for reading only: section 10.
 
 ### Task states
 
@@ -214,7 +214,17 @@ On Pages the Settings sheet has no API key field and a line "Capture files in th
 
 ## 10. Settings
 
-A sheet: API key (APK only; a password field, shown as dots, "Paste" and "Clear"), baseline list (add, rename, remove, reorder), baked-in chips for personal and family (add, rename, remove), "Copy backup", "Paste backup", the app version (the APK's build number).
+A sheet: API key (APK only; a password field, shown as dots, "Paste" and "Clear"), baseline list (add, rename, remove, reorder), baked-in chips for personal and family (add, rename, remove), "Copy backup", "Copy export", "Paste backup", the app version (the APK's build number).
+
+**Copy export** (row S5, added by Pedro, 6 Dec 2026): everything in ram as readable text on the clipboard, for reading and keeping. It is not a backup and cannot be pasted back; "Copy backup" and "Paste backup" (section 5) stay as they are.
+- Built by one pure function, `rules.exportText`, from the store's baseline list, slot types, days and tasks, read in one read-only transaction (`store.exportText`). It is never handed the settings row, so **no `apiKey`** can reach it. No state moves: nothing on Today, Plan, Parked, the focus view or a past day changes, and the export appears nowhere but Settings (rules 2 and 4).
+- Markdown. A heading and one line saying when it was made, that `[x]` is done and `[ ]` not done, and that it holds names and is private (rule 7). Then:
+  - **Days**, newest first, only planned days (`rules.isPlanned`, 6.2: an untouched default is left out, even with baseline ticks). One block per day: the date, its preset and whether it was saved; each slot by name with its items marked `[x]` or `[ ]` (a chip or pulled task says so; a slot with no items says "nothing"); the baseline snapshot, each chip ticked or not; the stash, if any, by slot.
+  - **Parked**: every task that has a slot, parked, pulled or done, grouped by slot type in the order of section 3, newest first, with its state, created date, the day it was pulled onto, due, who, why and the words as said.
+  - **Unplaced captures**: the `unplaced` tasks and the `pending` ones (not filed yet), the same way.
+  - **Baseline list**: the Settings list.
+  - **Every item (CSV)**: a fenced CSV of every item of the listed days, stash included (its slot reads "Name (stash)"): `date,slot,text,kind,done`, `done` as yes or no, fields quoted as RFC 4180 asks.
+- The same clipboard fallback as "Copy backup"; if the clipboard cannot be reached at all, the text is shown in a read-only box under the buttons to copy by hand.
 
 ## 11. Look: rstr pseudo-Swiss (from rstr's Shuffle poster mode)
 
@@ -231,7 +241,7 @@ A sheet: API key (APK only; a password field, shown as dots, "Paste" and "Clear"
 
 Run by the builder before handing over and by the reviewer before anything else. A row is not done while either fails.
 
-- `npm run check`: unit tests (`node --test`) of `rules.js` and of the store with a fake IndexedDB: the cap (a fourth item is refused from each entry point), task state moves, date keys, swap and stash, export without the key, import round trip, migration; from S2 the parse validation and the error table of 8.5 against recorded fixture responses (never a live call, never a key). Plus a scan that fails on anything shaped like an Anthropic key (`sk-ant-`) or a keystore other than the debug one.
+- `npm run check`: unit tests (`node --test`) of `rules.js` and of the store with a fake IndexedDB: the cap (a fourth item is refused from each entry point), task state moves, date keys, swap and stash, backup and the readable export (S5) without the key, import round trip, migration; from S2 the parse validation and the error table of 8.5 against recorded fixture responses (never a live call, never a key). Plus a scan that fails on anything shaped like an Anthropic key (`sk-ant-`) or a keystore other than the debug one.
 - `npm run smoke`: Playwright against `www/` at 360×740 with a demo seed (`tools/seed-demo.json`, invented names, including parked tasks in every slot type): no horizontal overflow on any screen; every screen built so far opens; **no parked title and no number next to the word "parked" on Today, the Plan board, the picker or a collapsed slot sheet**; the cap cannot be passed through the UI; the bundled fonts are the ones rendered. It also writes the 720 px screenshots the portfolio needs.
 - Each row adds its own cases; none is removed.
 
@@ -254,4 +264,4 @@ A new idea during a build is not built. Pedro's go into ram under "apps"; a chat
 
 ## 15. Rows
 
-S1 shell, data, look, APK shell · S2 capture and Parked · S3 Plan · S4 Today and history. `docs/BACKLOG.md` has each row; each session ends by writing the next prompt to `docs/NEXT.md`.
+S1 shell, data, look, APK shell · S2 capture and Parked · S3 Plan · S4 Today and history · S5 full export (added by Pedro). `docs/BACKLOG.md` has each row; each session ends by writing the next prompt to `docs/NEXT.md`.

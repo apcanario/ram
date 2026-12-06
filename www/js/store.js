@@ -2,7 +2,7 @@
 // Database `ram`, stores meta, settings, slotTypes, days, tasks. The rules live in rules.js; the cap is rules.addItem.
 
 import {
-  SCHEMA_VERSION, seed, addItem as addItemRule, dayError, makeBackup, readBackup, cleanLabels, clampText, CHIP_TYPES,
+  SCHEMA_VERSION, seed, addItem as addItemRule, dayError, makeBackup, readBackup, exportText, cleanLabels, clampText, CHIP_TYPES,
   makePending, applyOutcome, moveTask, canUndo,
   plannedDay, addSlot, swapSlot, removeSlot, applyPreset, removeItem, setItemText, saveDay, releaseTask, CHIP_MAX, newId,
   baselineSnapshot, previousDay, tickItem, tickBaseline, taskAfterTick, staleTasks, dropTaskItem, localDateKey,
@@ -472,6 +472,20 @@ export class Store {
 
   async exportJSON(now = new Date()) {
     return JSON.stringify(await this.exportBackup(now), null, 1);
+  }
+
+  /**
+   * Section 10, "Copy export": the readable text of rules.exportText, from one read-only transaction. Only the
+   * baseline list leaves the settings row, so the API key never reaches the text. Nothing is written.
+   */
+  async exportText(now = new Date()) {
+    const snap = await this._read(["settings", "slotTypes", "days", "tasks"], async (tx) => ({
+      baseline: (await this._settings(tx)).baseline ?? [],
+      slotTypes: await done(tx.objectStore("slotTypes").getAll()),
+      days: await done(tx.objectStore("days").getAll()),
+      tasks: await done(tx.objectStore("tasks").getAll()),
+    }));
+    return exportText(snap, now);
   }
 
   /** Parses and validates a backup without touching the database. {ok, data} or {ok: false, reason}. */

@@ -2,6 +2,25 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 6 Dec 2026 · S5 · Full export
+
+Row added by Pedro the same day: "I want to be able to export all the data from ram. All done and not done tasks per day, all the backlog, parked items, etc." Run chat Sonnet 5.5; builder a fresh Opus 5.5 agent; reviewer a fresh Opus 5.5 agent. Builder's notes: `docs/archive/2026-12-06-S5-build.md`; review: `docs/archive/2026-12-06-S5-review.md`; the prompt that ran: `docs/archive/2026-12-06-prompt-S5.md`; the spec before this row: `docs/archive/2026-12-06-spec-pre-S5.md`. The prompt's `Notes:` line was empty.
+
+- **Rules (`www/js/rules.js`, pure).** `exportText({baseline, slotTypes, days, tasks}, now)` and `csvField`. Markdown: planned days newest first (each slot's items `[x]` or `[ ]`, chips and pulled tasks marked as such, the baseline snapshot ticked or not, the stash); every task with a slot (parked, pulled or done) with its state, dates, who, why and words as said; the unplaced and pending captures; the baseline list; a fenced CSV of every item (`date,slot,text,kind,done`). It is never handed the settings row, so no `apiKey` can reach it.
+- **Store (`www/js/store.js`).** `exportText(now)`: one read-only transaction; only the baseline list leaves the settings row. Nothing is written.
+- **Settings.** "Copy export" between "Copy backup" and "Paste backup", with Copy backup's clipboard fallback; if both ways to the clipboard fail, a read-only box shows the text to copy by hand. "Copy backup" and "Paste backup" are unchanged.
+- **Spec.** Section 10 describes Copy export; sections 5, 12 and 15 and the header name it.
+- **Checks.** `npm run check`: 98 pass (S4's 92 kept; new `test/export.test.js`, 6 cases): a fixture database with every kind of day and task in every state; only planned days, newest first; every item, chip, stash item, task and capture; the CSV row for row; no key even when one is handed in; the input not mutated; through the store with a key set, the database identical before and after. `npm run smoke`: all passed, new S5 cases in APK mode with a key typed in: the button next to Copy backup and only in Settings; the clipboard text with the done and not-done marks, both days, every task title, the capture, the baseline list, the CSV and no key; the store unchanged; Today, the focus view, the past day, Parked and the Plan board read the same before and after; the fallback box with no clipboard. No case was removed.
+- **Decided, for Pedro's veto.**
+  - Only `rules.isPlanned` days are exported (the row's words; S4's call): a default with only baseline ticks is left out, so those ticks are not in the export.
+  - "The parked list" is every task that has a slot, whatever its state; unplaced and pending tasks are under "Unplaced captures". Every task appears once, with the words as said.
+  - The visible fallback box (review minor 3): Copy backup has none, but the row's smoke wording asked for one, and without it the export cannot be reached on a WebView that refuses the clipboard. It shows parked titles and several days, in Settings, only after a tap and only when the clipboard fails.
+  - Rejected: a CSV-injection guard (the export is Pedro's private text).
+- **Review:** 0 error, 0 should-fix, 5 minor; verdict pass. The builder (continued) applied minors 1 (a transcript with line breaks stays on one line), 2 (the CSV fence outgrows any backticks in an item), 4 (one fallback box at a time) and 5 (smoke also compares the focus view and a past day), and kept 3 for Pedro's veto, with answers appended to the review. No second review round (no error).
+- **Portfolio.** `notes.md` line; `case.toml`: `state`, a timeline line at 17:27 (the real commit time of the row Pedro added; the build commit has no time yet), `[outcome].evidence`. The run chat corrects the timeline time if the build commit should be the one it names. `tools/check.py` from the portfolio clone, on a copy named `ram`: one error, the same as before (ram is not a `[[source]]` in the portfolio's `sources.toml`, task H4). No screen moved in `ia.json` (Settings was already live) and no shot changed (the Backup row is below the fold of `settings.png`).
+- **Not done:** the phone check and the APK run (the run chat reports it after the push).
+- **Models that ran:** run chat Sonnet 5.5; builder Opus 5.5 (fresh, continued once for the fixes and records); reviewer Opus 5.5 (fresh).
+
 ## 6 Dec 2026 · S4 · Today and history
 
 Run chat Sonnet 5.5; builder a fresh Opus 5.5 agent; reviewer a fresh Opus 5.5 agent. Builder's notes: `docs/archive/2026-12-06-S4-build.md`; review: `docs/archive/2026-12-06-S4-review.md`; the prompt that ran: `docs/archive/2026-12-06-prompt-S4.md`; the spec before this row: `docs/archive/2026-12-06-spec-pre-S4.md`. The prompt's `Notes:` line was empty.

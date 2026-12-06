@@ -12,6 +12,10 @@
 // ticks on items and baseline chips, in place, surviving a reload and shared with the focus view; no counter and nothing
 // parked on Today, the focus view or a past day; the next day (foreground and midnight) sends an unticked pulled task
 // back to Parked and puts yesterday one "‹" away, read-only but for ticks and with no mic bar; the baseline snapshot.
+// S5 cases: Settings shows "Copy export" next to "Copy backup"; with a fixture (two planned days, ticks, the seed's
+// parked tasks and capture, a key set in the APK) the clipboard text has the done and not-done marks, every planned day
+// newest first, the parked titles, the capture, the baseline list and the CSV, and no key; the copy changes nothing in
+// the store, on Today, the Plan board or Parked; with no clipboard the text is shown in the fallback box.
 // S3 cases: Plan opens on tomorrow with its default, steps one day at a time and never before today, shows one day
 // and no list; the chips re-apply; the cap through typing, a chip and a pulled task; no parked title or count on the
 // board, the picker or a collapsed slot sheet; "Look in parked" lists only that slot type's parked tasks; a swap and
@@ -318,6 +322,9 @@ try {
 
   // ---------------- S4: Today and history ----------------
   await s4();
+
+  // ---------------- S5: Full export ----------------
+  await s5();
 } catch (err) {
   console.error(err);
   failures++;
@@ -1391,5 +1398,136 @@ async function s4() {
   await settled(q);
   ok((await readStore(q, "tasks")).find((t) => t.title === "Fix the leaking kitchen tap").status === "parked", "on app open the next day: the unticked pulled task is back to parked");
   ok(await q.locator("#today-prev").isVisible(), "on app open the next day: yesterday is one \"‹\" away");
+  await c2.close();
+}
+
+// ---- S5: Full export ----
+
+/** The whole database as Copy backup reads it, without its timestamp, plus the meta rows: for "nothing changed". */
+function storeState(page) {
+  return inStore(page, async (s) => {
+    const b = await s.exportBackup(new Date(0));
+    const shown = await s._read(["meta"], (tx) => new Promise((res) => { tx.objectStore("meta").get("shown").onsuccess = (e) => res(e.target.result ?? null); }));
+    return JSON.stringify({ b, key: await s.apiKey(), meta: await s.meta(), shown });
+  });
+}
+
+async function s5() {
+  const MON = new Date(2026, 11, 7, 9, 0, 0); // Monday 7 Dec 2026, the fake clock
+  const { context, page: p } = await newPage({ native: true, clockAt: MON });
+  await loadSeed(p);
+  await settled(p);
+  // A fixture: yesterday and today planned and saved, with ticks on items and a baseline chip; one task pulled.
+  await putPlannedDay(p, "2026-12-06", [{ type: "sports", items: ["Swim 2 km", "Stretch"] }]);
+  await putPlannedDay(p, "2026-12-07", [
+    { type: "work", items: ["Draft the brief", "Call the printer"] },
+    { type: "personal", items: [{ chip: "partner" }, { task: "Fix the leaking kitchen tap" }] },
+  ]);
+  await inStore(p, async (s) => {
+    const sun = await s.day("2026-12-06");
+    await s.tickItem("2026-12-06", "sports", sun.slots[0].items[0].id, "2026-12-07");
+    const mon = await s.day("2026-12-07");
+    await s.tickItem("2026-12-07", "work", mon.slots[0].items[0].id, "2026-12-07");
+    await s.tickItem("2026-12-07", "personal", mon.slots[1].items[0].id, "2026-12-07");
+    await s.tickBaseline("2026-12-07", mon.baseline[1].id, "2026-12-07");
+  });
+  await p.reload();
+  await p.waitForSelector("body[data-ready='1']");
+  await settled(p);
+
+  const board = async () => ({
+    today: await p.locator("#view-today").innerText(),
+    // Review minor 5: the focus view of a slot and the past day ("‹") too.
+    focus: await (async () => {
+      await p.click("#today-board [data-type=work] .tile-name");
+      await p.waitForSelector("#focus:not([hidden])");
+      await settled(p);
+      const t = await p.locator("#focus").innerText();
+      await p.click("#focus-back");
+      await p.waitForSelector("#focus", { state: "hidden" });
+      return t;
+    })(),
+    past: await (async () => {
+      await p.click("#today-prev");
+      await p.waitForSelector("#today-back:not([hidden])");
+      await settled(p);
+      const t = await p.locator("#view-today").innerText();
+      await p.click("#today-back");
+      await p.waitForSelector("#today-back", { state: "hidden" });
+      await settled(p);
+      return t;
+    })(),
+    parked: await (async () => { await tab(p, "parked"); return p.locator("#view-parked").innerText(); })(),
+    plan: await (async () => { await tab(p, "plan"); return p.locator("#plan-board").innerText(); })(),
+  });
+  await tab(p, "today");
+  const screensBefore = await board();
+
+  await tab(p, "parked");
+  await p.click("#open-settings");
+  await p.waitForSelector("#settings:not([hidden])");
+  await settled(p);
+  await p.fill("#api-key", KEY);
+  await p.locator("#api-key").dispatchEvent("change");
+  await p.waitForTimeout(100);
+  const before = await storeState(p);
+  ok(await p.locator("#copy-export").isVisible() && (await p.locator("#copy-export").innerText()).trim().toLowerCase() === "copy export", "S5 settings: \"Copy export\" is there");
+  const near = await p.evaluate(() => document.getElementById("copy-export").parentElement === document.getElementById("copy-backup").parentElement
+    && document.getElementById("copy-backup").nextElementSibling === document.getElementById("copy-export"));
+  ok(near, "S5 settings: \"Copy export\" sits next to \"Copy backup\"");
+  ok(await p.locator("#view-today, #view-plan, #view-parked").evaluateAll((els) => els.every((e) => !e.querySelector("#copy-export"))), "S5: the export lives only in Settings");
+  await p.click("#copy-export");
+  await p.waitForFunction(() => document.getElementById("backup-status").textContent.startsWith("Export copied"));
+  const clip = await p.evaluate(() => navigator.clipboard.readText());
+  ok(clip.startsWith("# ram export"), "S5 copy export: the readable export is on the clipboard");
+  ok(clip.includes("- [x] Draft the brief") && clip.includes("- [ ] Call the printer"), "S5 copy export: done and not-done marks on items");
+  ok(clip.includes("- [x] partner · chip") && clip.includes("- [ ] Fix the leaking kitchen tap · parked task"), "S5 copy export: a chip and a pulled task, with their marks");
+  ok(/Baseline: \[ \] no takeout · \[x\] meds/.test(clip), "S5 copy export: the baseline chips, ticked or not");
+  ok(clip.indexOf("· 2026-12-07") < clip.indexOf("· 2026-12-06") && clip.includes("- [x] Swim 2 km") && clip.includes("- [ ] Stretch"), "S5 copy export: every planned day, newest first");
+  const tasks = await readStore(p, "tasks");
+  const missing = tasks.filter((t) => !clip.includes(t.title));
+  ok(missing.length === 0, `S5 copy export: every task listed (parked, pulled and the capture)${missing.length ? ` (missing ${missing.map((t) => t.title).join(", ")})` : ""}`);
+  ok(clip.includes("Look into the thing Tomás mentioned (unplaced"), "S5 copy export: the unplaced capture");
+  ok(/## Baseline list\n\n- no takeout\n- meds\n- ataraxia\n- water/.test(clip), "S5 copy export: the baseline list");
+  ok(clip.includes("date,slot,text,kind,done") && clip.includes("2026-12-07,Work,Draft the brief,text,yes") && clip.includes("2026-12-07,Work,Call the printer,text,no"), "S5 copy export: the CSV of every item");
+  ok(!clip.includes(KEY) && !/apiKey/i.test(clip) && !/sk-ant-/.test(clip), "S5 copy export (APK, key set): no key in it");
+  ok(await storeState(p) === before, "S5 copy export: nothing in the store changed");
+  await noOverflow(p, "S5 settings");
+  await look(p, "S5 settings");
+  await p.click("#close-settings");
+  await settled(p);
+  await tab(p, "today");
+  const screensAfter = await board();
+  ok(screensBefore.past.includes("Swim 2 km") && screensBefore.focus.includes("Draft the brief"), "S5: the past day and the focus view were read");
+  ok(JSON.stringify(screensAfter) === JSON.stringify(screensBefore), "S5: Today, the focus view, the past day, Parked and the Plan board are as they were");
+  for (const name of ["today", "plan", "parked"]) {
+    await tab(p, name);
+    ok(!/export/i.test(await p.locator(`#view-${name}`).innerText()), `S5 ${name}: nothing about the export`);
+  }
+  ok(p.errors.length === 0, `S5: no page errors${p.errors.length ? ` (${p.errors.join(" | ")})` : ""}`);
+  await context.close();
+
+  // No clipboard at all (both ways refused): the export is shown in the fallback box to copy by hand.
+  const blocked = () => {
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("no")), readText: () => Promise.reject(new Error("no")) }, configurable: true });
+    document.execCommand = () => false;
+  };
+  const { context: c2, page: q } = await newPage({ clockAt: MON, init: blocked });
+  await loadSeed(q);
+  await putPlannedDay(q, "2026-12-07", [{ type: "work", items: ["Draft the brief", "Call the printer"] }]);
+  await inStore(q, async (s) => { const d = await s.day("2026-12-07"); await s.tickItem("2026-12-07", "work", d.slots[0].items[0].id, "2026-12-07"); });
+  await tab(q, "parked");
+  await q.click("#open-settings");
+  await q.waitForSelector("#settings:not([hidden])");
+  await settled(q);
+  ok(await q.locator("#export-fallback").isHidden(), "S5 fallback: the box is hidden until needed");
+  await q.click("#copy-export");
+  await q.waitForSelector("#export-fallback:not([hidden])");
+  const box = await q.locator("#export-area").inputValue();
+  ok(box.includes("- [x] Draft the brief") && box.includes("- [ ] Call the printer") && !/apiKey/i.test(box), "S5 fallback: no clipboard, the export is in the box with its marks");
+  ok((await q.locator("#backup-status").innerText()).startsWith("Could not reach the clipboard"), "S5 fallback: the status says so");
+  await noOverflow(q, "S5 settings (fallback box)");
+  await look(q, "S5 settings (fallback box)");
+  ok(q.errors.length === 0, `S5 fallback: no page errors${q.errors.length ? ` (${q.errors.join(" | ")})` : ""}`);
   await c2.close();
 }

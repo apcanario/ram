@@ -798,3 +798,103 @@ export function msToMidnight(now = new Date()) {
   const next = dateFromKey(addDays(localDateKey(now), 1));
   return Math.max(0, next - now);
 }
+
+// ---- Full export (section 10, "Copy export", row S5): a readable text of the store, for reading and keeping ----
+
+/** One CSV field (RFC 4180): quoted when it holds a comma, a quote or a line break; quotes doubled. */
+export function csvField(v) {
+  const s = String(v ?? "");
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+const mark = (done) => (done ? "[x]" : "[ ]");
+const hm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const localStamp = (iso) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? String(iso) : `${localDateKey(d)} ${hm(d)}`;
+};
+const kindNote = (i) => (i.kind === "chip" ? " · chip" : i.kind === "task" ? " · parked task" : "");
+
+/**
+ * Section 10, "Copy export": the whole store as text for reading, in Markdown with a CSV below it. A pure read: it
+ * takes {baseline, slotTypes, days, tasks} (the settings' baseline list, never the settings row, so the API key cannot
+ * reach it) and returns a string; nothing is changed. Days newest first, only planned days (isPlanned: an untouched
+ * default is not one); per day its slots and items with done or not done, the baseline snapshot ticked or not, and the
+ * stash. Then every task that has a slot (parked, pulled or done, with its dates), the unplaced and pending captures,
+ * the baseline list, and a CSV of every item: date, slot, text, kind, done. It cannot be pasted back (that is the backup).
+ */
+export function exportText({ baseline = [], slotTypes = SLOT_TYPES, days = [], tasks = [] } = {}, now = new Date()) {
+  const name = (id) => slotTypes.find((t) => t.id === id)?.name ?? slotName(id);
+  const planned = days.filter(isPlanned).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  const out = [
+    "# ram export",
+    "",
+    `Exported ${localDateKey(now)} ${hm(now)}. Newest day first. [x] done, [ ] not done.`,
+    "For reading and keeping; it cannot be pasted back (use Copy backup for that). No API key in it; your names are: keep it private.",
+    "",
+    "## Days",
+    "",
+  ];
+  if (!planned.length) out.push("No planned days.", "");
+  const csv = [["date", "slot", "text", "kind", "done"]];
+  for (const d of planned) {
+    out.push(`### ${dayLabel(d.date)} ${d.date.slice(0, 4)} · ${d.date}`, "");
+    out.push(`${d.preset[0].toUpperCase()}${d.preset.slice(1)} · ${d.savedAt ? `saved ${localStamp(d.savedAt)}` : "not saved"}`, "");
+    for (const s of d.slots) {
+      out.push(`**${name(s.type)}**`);
+      if (!s.items.length) out.push("- nothing");
+      for (const i of s.items) {
+        out.push(`- ${mark(i.done)} ${i.text}${kindNote(i)}`);
+        csv.push([d.date, name(s.type), i.text, i.kind, i.done ? "yes" : "no"]);
+      }
+      out.push("");
+    }
+    out.push(`Baseline: ${d.baseline?.length ? d.baseline.map((c) => `${mark(c.done)} ${c.label}`).join(" · ") : "none"}`, "");
+    const stash = Object.entries(d.stash ?? {}).filter(([, items]) => items?.length);
+    if (stash.length) {
+      out.push("Stash (swapped out of the day):");
+      for (const [type, items] of stash) {
+        for (const i of items) {
+          out.push(`- ${name(type)}: ${mark(i.done)} ${i.text}${kindNote(i)}`);
+          csv.push([d.date, `${name(type)} (stash)`, i.text, i.kind, i.done ? "yes" : "no"]);
+        }
+      }
+      out.push("");
+    }
+  }
+
+  const taskLine = (t) => {
+    const parts = [t.status, `created ${localStamp(t.createdAt)}`];
+    if (t.day) parts.push(`on ${t.day}`);
+    if (t.due) parts.push(`due ${t.due}`);
+    if (t.who) parts.push(`who: ${t.who}`);
+    if (t.why) parts.push(`why: ${t.why}`);
+    // A typed capture may hold line breaks; in the export the words stay on the entry's one line (review minor 1).
+    return [`- ${mark(t.status === "done")} ${t.title} (${parts.join(" · ")})`, `  said: "${String(t.transcript ?? "").replace(/\s+/g, " ").trim()}"`];
+  };
+  const byAge = (a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0);
+
+  out.push("## Parked", "", "Every task with a slot, newest first: parked, pulled onto a day, or done.", "");
+  const slotted = tasks.filter((t) => t.slot && ["parked", "pulled", "done"].includes(t.status));
+  if (!slotted.length) out.push("Nothing parked.", "");
+  for (const id of SLOT_IDS) {
+    const group = slotted.filter((t) => t.slot === id).sort(byAge);
+    if (!group.length) continue;
+    out.push(`**${name(id)}**`, ...group.flatMap(taskLine), "");
+  }
+
+  out.push("## Unplaced captures", "", "Unfiltered (no slot yet), and notes not filed yet (pending).", "");
+  const loose = tasks.filter((t) => !slotted.includes(t)).sort(byAge);
+  if (!loose.length) out.push("None.", "");
+  else out.push(...loose.flatMap(taskLine), "");
+
+  out.push("## Baseline list", "");
+  if (!baseline.length) out.push("Empty.");
+  for (const c of baseline) out.push(`- ${c.label}`);
+  // The fence is one backtick longer than any run of backticks in the CSV, so an item cannot close it (review minor 2).
+  const body = csv.map((r) => r.map(csvField).join(","));
+  const run = Math.max(0, ...body.map((l) => Math.max(0, ...(l.match(/`+/g) ?? []).map((m) => m.length))));
+  const fence = "`".repeat(Math.max(3, run + 1));
+  out.push("", "## Every item (CSV)", "", `${fence}csv`, ...body, fence, "");
+  return out.join("\n");
+}

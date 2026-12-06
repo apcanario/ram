@@ -147,7 +147,12 @@
     <h2>Backup</h2>
     <div class="row">
       <button class="btn grow fit" type="button" id="copy-backup">Copy backup</button>
+      <button class="btn grow fit" type="button" id="copy-export">Copy export</button>
       <button class="btn grow fit" type="button" id="paste-backup">Paste backup</button>
+    </div>
+    <div id="export-fallback" hidden>
+      <label class="label" for="export-area">Select all and copy the export</label>
+      <textarea class="field area" id="export-area" rows="4" readonly autocomplete="off" spellcheck="false"></textarea>
     </div>
     <div id="paste-fallback" hidden>
       <label class="label" for="paste-area">Paste the backup here</label>

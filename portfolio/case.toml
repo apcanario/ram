@@ -16,7 +16,7 @@ live = "https://apcanario.github.io/ram/"
 me = "Product owner and designer. The system, the rules, every cut and every colour. The only test that counts: whether today feels smaller."
 ai = "Claude in one design chat for critique, cost research, spec and mockups. Sonnet run chats and fresh Opus agents build the rows."
 stack = "Plain HTML, CSS and JavaScript wrapped as a Capacitor Android APK, data on the phone in IndexedDB, Android's own speech service for voice notes, Claude Haiku 5.5 to file them. The same pages are a preview on GitHub Pages."
-state = "All four build rows done on 6 Dec 2026: the app shell, data, Settings and APK; voice capture filed by Claude Haiku and the Parked tab; planning tomorrow's slots; and the Today board, where a tap crosses an item out and yesterday is one step back. Next: one full day of real use."
+state = "All five build rows done on 6 Dec 2026: the app shell, data, Settings and APK; voice capture filed by Claude Haiku and the Parked tab; planning tomorrow's slots; the Today board, where a tap crosses an item out and yesterday is one step back; and a full export of everything as readable text. Next: one full day of real use."
 
 [[stats]]
 value = "53 min"
@@ -86,6 +86,10 @@ text = "Third build row: planning. The reviewer caught words typed but not yet s
 at = "16:54"
 text = "Fourth build row: Today and history. The fresh reviewer agreed that a day nobody touched is not a plan, and asked for it in the spec."
 
+[[timeline]]
+at = "17:27"
+text = "A fifth row I added: export everything, done and not done, to read and keep. Built the same evening, without the API key."
+
 [[orchestration]]
 role = "Design"
 model = "Opus 5.5"
@@ -144,7 +148,7 @@ my_test = "One full day, evening to evening"
 
 [outcome]
 result = "Nothing for the user yet. The design is settled: four slots, three items each, a voice note for everything else."
-evidence = "Rows S1 to S4 built and checked on 6 Dec 2026, capture tested only against hand-written API replies; nothing used yet."
+evidence = "Rows S1 to S5 built and checked on 6 Dec 2026, capture tested only against hand-written API replies; nothing used yet."
 not_measured = "Whether a nightly plan and voice parking change what I say yes to. Nothing has been used yet."
 next = "The phone checks of S1 to S4, then one full day of use, evening to evening."
 
