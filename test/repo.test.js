@@ -40,11 +40,48 @@ test("the APK is signed only with the debug key: no release signing", () => {
   assert.match(g, /versionCode runNumber/);
 });
 
-test("the manifest: INTERNET only, no backup, portrait", () => {
+test("the manifest: INTERNET and RECORD_AUDIO only, the speech service query, no backup, portrait", () => {
   const m = readFileSync(join(ROOT, "android/app/src/main/AndroidManifest.xml"), "utf8");
-  assert.deepEqual([...m.matchAll(/uses-permission[^>]*android:name="([^"]+)"/g)].map((x) => x[1]), ["android.permission.INTERNET"]);
+  assert.deepEqual([...m.matchAll(/uses-permission[^>]*android:name="([^"]+)"/g)].map((x) => x[1]),
+    ["android.permission.INTERNET", "android.permission.RECORD_AUDIO"]);
+  assert.match(m, /<queries>\s*<intent>\s*<action android:name="android\.speech\.RecognitionService" \/>\s*<\/intent>\s*<\/queries>/);
   assert.match(m, /android:allowBackup="false"/);
   assert.match(m, /android:screenOrientation="portrait"/);
+  assert.match(m, /<meta-data android:name="android\.app\.shortcuts" android:resource="@xml\/shortcuts" \/>/);
+});
+
+test("the Capture shortcut: a static shortcut whose intent www/ reads as com.apcanario.ram://capture", () => {
+  const x = readFileSync(join(ROOT, "android/app/src/main/res/xml/shortcuts.xml"), "utf8");
+  assert.match(x, /android:shortcutId="capture"/);
+  assert.match(x, /android:shortcutShortLabel="@string\/shortcut_capture"/);
+  assert.match(x, /android:action="android\.intent\.action\.VIEW"/);
+  assert.match(x, /android:data="com\.apcanario\.ram:\/\/capture"/);
+  assert.match(x, /android:targetClass="com\.apcanario\.ram\.MainActivity"/);
+  assert.match(readFileSync(join(ROOT, "android/app/src/main/res/values/strings.xml"), "utf8"), /<string name="shortcut_capture">Capture<\/string>/);
+  assert.ok(files.includes("android/app/src/main/res/drawable/ic_shortcut_capture.xml"));
+  assert.match(readFileSync(join(ROOT, "www/js/app.js"), "utf8"), /com\\\.apcanario\\\.ram:\\\/\\\/capture/);
+});
+
+test("the native plugins: pinned to Capacitor 8, synced into android/, reached only through window.Capacitor", () => {
+  const p = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+  assert.equal(p.devDependencies["@capacitor-community/speech-recognition"], "8.0.0");
+  assert.equal(p.devDependencies["@capacitor/app"], "8.1.2");
+  assert.equal(p.devDependencies["@capacitor/core"], "8.6.3");
+  const g = readFileSync(join(ROOT, "android/app/capacitor.build.gradle"), "utf8");
+  assert.match(g, /implementation project\(':capacitor-community-speech-recognition'\)/);
+  assert.match(g, /implementation project\(':capacitor-app'\)/);
+  const sp = readFileSync(join(ROOT, "www/js/speech.js"), "utf8");
+  assert.match(sp, /Capacitor\.Plugins\.SpeechRecognition/);
+  assert.match(sp, /"en-GB"/);
+});
+
+test("no request or header is logged, and the key never leaves Settings and the parse call", () => {
+  for (const f of files.filter((f) => f.startsWith("www/js/"))) {
+    const s = readFileSync(join(ROOT, f), "utf8");
+    assert.doesNotMatch(s, /console\.(log|info|debug|warn|error|trace)/, f);
+  }
+  const callers = files.filter((f) => f.startsWith("www/js/") && /\bapiKey\(\)/.test(readFileSync(join(ROOT, f), "utf8")));
+  assert.deepEqual(callers.sort(), ["www/js/app.js", "www/js/filing.js", "www/js/store.js"]);
 });
 
 test("www loads nothing from the network and imports no package", () => {

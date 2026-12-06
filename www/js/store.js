@@ -1,7 +1,10 @@
 // ram store: the one module that reads and writes IndexedDB (docs/SPEC.md section 5).
 // Database `ram`, stores meta, settings, slotTypes, days, tasks. The rules live in rules.js; the cap is rules.addItem.
 
-import { SCHEMA_VERSION, seed, addItem as addItemRule, dayError, makeBackup, readBackup, cleanLabels, clampText, CHIP_TYPES } from "./rules.js";
+import {
+  SCHEMA_VERSION, seed, addItem as addItemRule, dayError, makeBackup, readBackup, cleanLabels, clampText, CHIP_TYPES,
+  makePending, applyOutcome, moveTask, canUndo,
+} from "./rules.js";
 
 const META = "meta";
 const SETTINGS = "settings";
@@ -201,6 +204,62 @@ export class Store {
 
   putTask(task) {
     return this._write(["tasks"], (tx) => done(tx.objectStore("tasks").put({ ...task, title: clampText(task.title) })));
+  }
+
+  // ---- Capture (section 8): every state move of a captured task, each in one transaction ----
+
+  /** spoken → pending: the transcript is saved before anything else happens to it (8.5). Returns the task. */
+  capture(transcript, now = new Date()) {
+    const t = makePending(transcript, now);
+    if (!t.transcript) return Promise.reject(new Error("nothing to capture"));
+    return this._write(["tasks"], async (tx) => {
+      await done(tx.objectStore("tasks").put(t));
+      return t;
+    });
+  }
+
+  /**
+   * pending → parked, unplaced, or still pending, by the outcome of one parse (rules.applyOutcome). Returns the task
+   * as stored, or null when it is no longer pending (undone, or filed by another trigger meanwhile).
+   */
+  file(id, result) {
+    return this._write(["tasks"], async (tx) => {
+      const t = await done(tx.objectStore("tasks").get(id));
+      if (!t || t.status !== "pending") return null;
+      const next = applyOutcome(t, result);
+      await done(tx.objectStore("tasks").put({ ...next, title: clampText(next.title) }));
+      return next;
+    });
+  }
+
+  /** The pending tasks, oldest first (8.5's retry order). */
+  async pending() {
+    const all = await this._read(["tasks"], (tx) => done(tx.objectStore("tasks").index("status").getAll("pending")));
+    return all.sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0));
+  }
+
+  /** "Move to": an unplaced or parked task goes under `slot`, or back to Unfiltered with null. Returns the task. */
+  moveTo(id, slot) {
+    return this._write(["tasks"], async (tx) => {
+      const t = await done(tx.objectStore("tasks").get(id));
+      if (!t) return null;
+      const next = moveTask(t, slot);
+      await done(tx.objectStore("tasks").put(next));
+      return next;
+    });
+  }
+
+  /**
+   * Undo (rule 5): the only deletion in the app, refused once the toast that offered it (opened at `shownAt`) has
+   * run out, and for a pulled or done task. Returns whether the task was deleted.
+   */
+  undoCapture(id, shownAt, now = Date.now()) {
+    return this._write(["tasks"], async (tx) => {
+      const t = await done(tx.objectStore("tasks").get(id));
+      if (!canUndo(t, shownAt, now)) return false;
+      await done(tx.objectStore("tasks").delete(id));
+      return true;
+    });
   }
 
   // ---- Backup (section 5): export without the key, import replaces everything but the key ----

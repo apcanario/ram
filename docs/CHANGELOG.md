@@ -2,6 +2,36 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 6 Dec 2026 · S2 · Capture and Parked
+
+Run chat Sonnet 5.5; builder a fresh Opus 5.5 agent; reviewer a fresh Opus 5.5 agent. Builder's notes: `docs/archive/2026-12-06-S2-build.md`; review: `docs/archive/2026-12-06-S2-review.md`; the prompt that ran: `docs/archive/2026-12-06-prompt-S2.md`. The prompt's `Notes:` line was empty.
+
+- **Speech.** `www/js/speech.js`: one interface (`start`, `stop`, `onPartial`, `onFinal`, `onError`, plus `cancel`), en-GB only. Two back ends: in the APK, Android's recogniser through `@capacitor-community/speech-recognition` 8.0.0, pinned (its peer is `@capacitor/core >=8.0.0`, so no own plugin was needed), reached through `window.Capacitor.Plugins`; on the web, `webkitSpeechRecognition` where the browser has it. The recogniser is restarted after each silence and the pieces are joined into one session. The plugin reports no error to the page after `start`, so its listening flag is polled, and three empty segments in a row count as failed.
+- **Android.** Exactly two permissions, `INTERNET` and `RECORD_AUDIO`, plus the `<queries>` entry for `android.speech.RecognitionService`. The static "Capture" shortcut is in `res/xml/shortcuts.xml` (a VIEW intent to `com.apcanario.ram://capture`). www/ reads it through `@capacitor/app` 8.1.2: `getLaunchUrl` on a cold start, `appUrlOpen` when the app is already open. The 9.x line of `@capacitor/app` needs Capacitor 9, so 8.1.2. `cap sync` regenerated the two plugin Gradle files.
+- **The parse (8.3).** Read from platform.claude.com/docs on 6 Dec 2026 (API overview, Developer API keys, Authentication, Structured outputs):
+  - auth header `Authorization: Bearer <key>` (`x-api-key` is the legacy fallback; send only one);
+  - `anthropic-version: 2026-10-21`;
+  - structured output as `output_config: {format: {type: "json_schema", schema}}`, with no beta header (the old `output_format` is deprecated and needs one) and `additionalProperties: false` on objects;
+  - browser requests need `anthropic-dangerous-direct-browser-access: true`, and ZDR or a customer-managed key refuses them with 401 "CORS requests are not allowed for this Organization".
+
+  The request is `POST https://api.anthropic.com/v1/messages`, `claude-haiku-5-5`, `max_tokens` 300, 15 s timeout, the system prompt of 8.3 word for word (a test compares it with this spec), and the transcript alone as the user message. Validation is as 8.3 says, and nothing is logged. The schema has never been sent to the API: if every capture lands in Unfiltered on the phone, suspect the schema.
+- **Filing (8.4 to 8.6).** Every state move is in `store.js` (`capture`, `file`, `pending`, `moveTo`, `undoCapture`, the only deletion); every rule is in `rules.js`; `filing.js` decides the move and the toast.
+  - Toasts: "Parked in {slot} · Undo" and "Saved · files when online" last 6 s with Undo. "Couldn't place this" shows the title and a slot dropdown and stays until a pick or a swipe. "API key rejected · check Settings".
+  - Retries happen on app open, on return to the foreground and on `online`: oldest first, once per trigger, silently. The third failed attempt sends a task to Unfiltered. A 401/403 and an offline capture spend no attempt. Any other 4xx goes to Unfiltered silently.
+  - Web preview: no key field, no call; a capture is saved as unplaced.
+- **Screens.** The mic bar "Park something" sits above the tab bar on Today; S1's placeholder board stays until S4. The capture sheet has Listening…, the transcript, Stop, Cancel and "Type instead", with a 60 s safety stop. The Parked tab of section 9: groups under their hue tiles, Unfiltered last, newest 5 and "+N older", a row that opens in place with why, due, the transcript and "Move to", and Settings at the foot. S1's interim line is gone. `docs/CAPTURE-TESTS.md`: 12 sentences.
+- **Checks.** `npm run check`: 57 pass. It adds the request field for field, validation against 11 hand-written 200 replies, every row of the 8.5 table through the code and through the store with the toasts, retries, offline, no key, the web preview, Undo, Move to, the groups, ages and both speech back ends against fakes. The manifest case was changed to INTERNET and RECORD_AUDIO, not removed. `npm run smoke`: 125 pass. It adds the capture sheet with a fake recogniser (a pause keeps listening), typed captures with mocked replies landing under Coaching and in Unfiltered, the toasts, Undo, the pick, retries on `online`, the shortcut cold and warm, the Parked tab, and nothing parked on Today, the mic bar or the sheet after captures. The fixtures are hand-written in the documented shapes; no agent made a live call. Shots: `capture.png` is new; `parked.png` and `today.png` were redone.
+- **Decided.** After a pick from "Couldn't place this", Undo sends the task back to Unfiltered instead of deleting it (rule 5 allows deletion only within 6 s of capture). The mic button is square (section 11: no radius).
+- **Not done here.** Gradle did not run (no Android SDK); the workflow builds the APK. No real speech, Haiku reply or phone: that is the phone check, after H2.
+- **Review**: 0 error, 2 should-fix, 4 minor; verdict fix. All six applied by the builder (continued). No second review round (no error).
+  - should-fix 1: the "Couldn't place this" toast covered the mic bar and Parked's Settings. While a toast is up, the views give up its height. Smoke cases prove both stay clickable with the toast up.
+  - should-fix 2: an unknown slot string kept the model's title. By the run chat's ruling it now follows 8.3 exactly: the transcript's first 80 characters, nothing else. This reverses the builder's decision in the build notes. A null slot with valid fields keeps them.
+  - minor 1: a 4xx on a fresh capture showed a toast. It is now silent, as 8.5 says.
+  - minor 2: the shortcut smoke cases did not prove listening. They now fake the speech plugin and assert `data-mode=listening` and one start.
+  - minor 3: the `slot` schema had no type. It is now `{type: ["string", "null"], enum: [...]}`.
+  - minor 4: a shortcut fired while typing threw the text away. The open sheet is now left as it is.
+- Models: Claude Sonnet 5.5 (run chat), Claude Opus 5.5 (builder), Claude Opus 5.5 (reviewer).
+
 ## 6 Dec 2026 · S1 fix · APK run red
 
 - The first APK run failed at `npx cap sync android`: Capacitor needs TypeScript installed to read `capacitor.config.ts`. Added `typescript` as a dev dependency (package.json, package-lock.json). Pages run was green.

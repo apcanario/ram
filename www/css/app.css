@@ -223,6 +223,102 @@ button:focus-visible, .field:focus-visible { outline: 2px solid var(--ink); outl
 .note { font-size: 15px; margin-top: 4px; }
 .status { font-size: 15px; min-height: 21px; margin-top: 4px; }
 
+/* ---- Mic bar on Today (8.1): "Park something", tap to start ---- */
+.micbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 8px 8px 12px;
+  border: 0;
+  border-top: var(--rule);
+  border-radius: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font: 400 20px/1 var(--head);
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+.micbar span { flex: 1 1 auto; }
+.micbar i { flex: none; width: 48px; height: 48px; display: grid; place-items: center; background: var(--ink); color: var(--cream); }
+
+/* ---- Capture sheet (8.1): cream, full screen ---- */
+.sheet.capture { display: flex; flex-direction: column; }
+.sheet.capture[hidden] { display: none !important; }
+.cap-body { flex: 1; padding: 18px 12px 12px; }
+.cap-body .date { font-size: 52px; }
+.cap-line { font-size: 17px; margin-top: 10px; min-height: 0; }
+.cap-line:empty { display: none; }
+.cap-text { font: 400 24px/1.3 var(--body); margin-top: 14px; overflow-wrap: anywhere; }
+.cap-input { min-height: 140px; font-size: 19px; margin-bottom: 10px; }
+.cap-foot { padding: 12px; border-top: var(--rule); }
+.cap-stop { min-height: 96px; font-size: 36px; margin-bottom: 10px; }
+.cap-foot .row { margin-bottom: 0; }
+.cap-foot .row .btn.grow { max-width: none; flex: 1 1 0; }
+
+/* ---- Toast (8.4, 8.5): one at a time, above the tab bar ---- */
+#app { position: relative; }
+.toast {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: var(--cream);
+  border-top: var(--rule);
+  border-bottom: var(--rule);
+  padding: 8px 12px;
+  touch-action: pan-y;
+}
+.toast-line { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.toast-text { flex: 1 1 auto; font: 400 20px/1.1 var(--head); text-transform: uppercase; }
+.toast .btn.toast-undo { flex: none; background: var(--ink); color: var(--cream); }
+.toast-title { font-size: 17px; margin: 2px 0 8px; }
+
+/* ---- Select ("Move to", "Pick a slot"): a field with a drawn arrow, no image ---- */
+.selectwrap { position: relative; }
+.selectwrap .select { padding-right: 36px; cursor: pointer; font-family: var(--head); text-transform: uppercase; font-size: 18px; }
+.selectwrap i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; pointer-events: none; }
+
+/* ---- Parked tab (9): groups headed by their hue tile; Unfiltered last, cream with a black outline ---- */
+.parked-body .empty { font-size: 20px; padding-top: 12px; }
+.pgroup { margin-top: 12px; }
+.ptile {
+  background: var(--c);
+  border: var(--rule);
+  font: 400 26px/1 var(--head);
+  text-transform: uppercase;
+  padding: 12px 10px 10px;
+}
+.ptile.unfiltered { background: var(--cream); }
+.plist { list-style: none; margin: 0; padding: 0; }
+.prow { border: var(--rule); border-top: 0; }
+.prow-head {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 10px;
+  background: var(--cream);
+  color: var(--ink);
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.prow-title { font-size: 18px; line-height: 1.25; }
+.prow-meta { font-size: 14px; line-height: 1.3; }
+.prow-more { margin: 0; padding: 0 10px 6px; font-size: 16px; }
+.prow-more dt { font: 400 14px/1 var(--head); text-transform: uppercase; margin-top: 8px; }
+.prow-more dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.prow .selectwrap { padding: 4px 10px 10px; }
+.prow .selectwrap i { right: 22px; top: calc(50% - 3px); }
+.more { margin-top: 4px; font-size: 18px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

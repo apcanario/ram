@@ -287,3 +287,202 @@ export function cleanLabels(list) {
     .map((c) => ({ id: c.id, label: clampText(c.label, CHIP_MAX) }))
     .filter((c) => c.label);
 }
+
+// ---- Capture (section 8): the parse request, its validation, the outcome of a reply, and task moves ----
+
+export const API_URL = "https://api.anthropic.com/v1/messages";
+export const MODEL = "claude-haiku-5-5";
+export const MAX_TOKENS = 300;
+export const TIMEOUT_MS = 15000;
+// Read from platform.claude.com/docs on 6 Dec 2026 (API overview, Developer API keys, Structured outputs):
+// `Authorization: Bearer <key>` (x-api-key is the legacy form; send one of the two), `anthropic-version: 2026-10-21`,
+// structured output as `output_config.format` of type `json_schema`. Recorded in docs/CHANGELOG.md.
+export const API_VERSION = "2026-10-21";
+export const UNDO_MS = 6000; // the timed toasts and their Undo (8.4, 8.5)
+export const MAX_ATTEMPTS = 3; // 8.5: three failed attempts and a pending task goes to Unfiltered
+export const SAFETY_STOP_MS = 60000; // 8.1
+
+const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+/** Section 8.3's system prompt, word for word, with the braces filled from the date and the chips. */
+export function systemPrompt(today, slotTypes) {
+  const people = (id) => (slotTypes.find((t) => t.id === id)?.bakedIn ?? []).map((c) => c.label).join(", ");
+  return [
+    "You file one spoken note into a personal task list. Reply with JSON only.",
+    `Today is ${WEEKDAY_NAMES[dateFromKey(today).getDay()]}, ${today}.`,
+    "Slots:",
+    "- work: the job, colleagues, meetings, hiring, roadmaps.",
+    `- personal: partner, home, meals, chores, admin, inbox. People: ${people("personal")}`,
+    `- family: parents, relatives, friends. People: ${people("family")}`,
+    "- sports: own training: karate, running, gym, swimming, cycling.",
+    "- shomen: the Shōmen apparel brand: products, sponsors, orders, suppliers.",
+    "- coaching: coaching athletes and the karate team: rosters, federation, trips.",
+    "- apps: building apps and side projects with AI.",
+    "Fields:",
+    "- title: the task in at most 60 characters, starting with a verb, in the speaker's words.",
+    "- slot: one slot id, or null if the note fits none or fits two equally. Do not guess.",
+    "- who: the person who asked or is concerned, as spoken, or null.",
+    "- why: the reason given, in at most 80 characters, or null.",
+    "- due: a date as YYYY-MM-DD if one was said (\"Thursday\" is the next Thursday after today; \"tomorrow\" is today plus one), or null.",
+  ].join("\n");
+}
+
+/** Section 8.3's schema: five fields, all required, no other properties. */
+export const PARSE_SCHEMA = {
+  type: "object",
+  properties: {
+    title: { type: "string" },
+    slot: { type: ["string", "null"], enum: [...SLOT_IDS, null] },
+    who: { type: ["string", "null"] },
+    why: { type: ["string", "null"] },
+    due: { type: ["string", "null"] },
+  },
+  required: ["title", "slot", "who", "why", "due"],
+  additionalProperties: false,
+};
+
+/** The request body: the transcript is the user message and nothing else. */
+export function parseRequest(transcript, today, slotTypes) {
+  return {
+    model: MODEL,
+    max_tokens: MAX_TOKENS,
+    system: systemPrompt(today, slotTypes),
+    messages: [{ role: "user", content: transcript }],
+    output_config: { format: { type: "json_schema", schema: PARSE_SCHEMA } },
+  };
+}
+
+/** The request headers. The WebView sends an Origin, so this is a CORS request and needs the browser header. */
+export function parseHeaders(key) {
+  return {
+    "content-type": "application/json",
+    authorization: `Bearer ${key}`,
+    "anthropic-version": API_VERSION,
+    "anthropic-dangerous-direct-browser-access": "true",
+  };
+}
+
+/** The title a note gets when it cannot be placed: the transcript's first 80 characters. */
+export function fallbackTitle(transcript) {
+  return clampText(transcript) || "Untitled note";
+}
+
+const strOrNull = (v, max = TEXT_MAX) => (typeof v === "string" && clampText(v, max) ? clampText(v, max) : null);
+
+/**
+ * 8.3's validation of a 200 reply. Returns {placed: true, fields} or {placed: false, fields}. fields are
+ * {title, slot, who, why, due}. Valid JSON with a good title and a null slot keeps its fields ("could not place",
+ * 8.4, but valid); anything else (a slot that is not one of the seven, an empty title, unparseable JSON), a refusal or
+ * a max_tokens stop is "could not place" with the transcript's first 80 characters as the title and nothing else.
+ */
+export function readParse(body, transcript) {
+  const bare = { placed: false, fields: { title: fallbackTitle(transcript), slot: null, who: null, why: null, due: null } };
+  if (!isObj(body) || body.stop_reason === "refusal" || body.stop_reason === "max_tokens") return bare;
+  const text = Array.isArray(body.content) ? body.content.find((b) => isObj(b) && b.type === "text")?.text : null;
+  if (typeof text !== "string") return bare;
+  let j;
+  try {
+    j = JSON.parse(text);
+  } catch {
+    return bare;
+  }
+  if (!isObj(j)) return bare;
+  const title = strOrNull(j.title);
+  if (!title) return bare;
+  // 8.3: the slot lower-cased is one of the seven ids or null; anything else fails validation as a whole.
+  const lower = typeof j.slot === "string" ? j.slot.trim().toLowerCase() : j.slot;
+  if (!(lower === null || SLOT_IDS.includes(lower))) return bare;
+  const slot = lower;
+  const due = typeof j.due === "string" && isDateKey(j.due.trim()) ? j.due.trim() : null;
+  return { placed: slot !== null, fields: { title, slot, who: strOrNull(j.who), why: strOrNull(j.why), due } };
+}
+
+/**
+ * What a reply means (8.3, 8.5). `status` is the HTTP status, or "network" or "timeout" when no reply came.
+ * placed: parked under fields.slot · unplaced: to Unfiltered · retry: stays pending, one attempt spent ·
+ * rejected: 401 or 403, stays pending, no attempt spent (the key is wrong, not the note).
+ */
+export function readOutcome(status, body, transcript) {
+  if (status === "network" || status === "timeout" || status === 429 || (Number.isInteger(status) && status >= 500)) return { outcome: "retry" };
+  if (status === 401 || status === 403) return { outcome: "rejected" };
+  if (Number.isInteger(status) && status >= 200 && status < 300) {
+    const r = readParse(body, transcript);
+    return { outcome: r.placed ? "placed" : "unplaced", fields: r.fields };
+  }
+  // Any other 4xx (and anything stranger): the note itself will not go through, so it waits in Unfiltered, silently
+  // (8.5): `silent` tells filing.js to show no toast.
+  return { outcome: "unplaced", silent: true, fields: readParse(null, transcript).fields };
+}
+
+/** A new task, as spoken: pending, shown nowhere (section 5). */
+export function makePending(transcript, now = new Date(), makeId = newId) {
+  return {
+    id: makeId(), slot: null, title: fallbackTitle(transcript), who: null, why: null, due: null,
+    transcript: String(transcript ?? "").trim(), createdAt: now.toISOString(), status: "pending", day: null, attempts: 0,
+  };
+}
+
+/**
+ * A pending task after one parse (section 5: pending → parked or unplaced). Returns the next task. A retry spends an
+ * attempt, and the third goes to Unfiltered with the transcript's first 80 characters as its title (8.5).
+ */
+export function applyOutcome(task, result) {
+  if (task.status !== "pending") throw new Error(`only a pending task is filed (this one is ${task.status})`);
+  const { outcome, fields } = result;
+  if (outcome === "placed") return { ...task, ...fields, status: "parked" };
+  if (outcome === "unplaced") return { ...task, ...fields, slot: null, status: "unplaced" };
+  if (outcome === "rejected") return { ...task };
+  if (outcome === "retry") {
+    const attempts = task.attempts + 1;
+    if (attempts >= MAX_ATTEMPTS) return { ...task, attempts, slot: null, title: fallbackTitle(task.transcript), status: "unplaced" };
+    return { ...task, attempts };
+  }
+  throw new Error(`unknown outcome ${outcome}`);
+}
+
+/** "Move to" (8.4, 9): an unplaced or parked task goes under a slot; `null` sends it back to Unfiltered. */
+export function moveTask(task, slot) {
+  if (task.status !== "parked" && task.status !== "unplaced") throw new Error(`a ${task.status} task cannot be moved`);
+  if (slot === null) return { ...task, slot: null, status: "unplaced" };
+  if (!SLOT_IDS.includes(slot)) throw new Error(`not a slot: ${slot}`);
+  return { ...task, slot, status: "parked" };
+}
+
+/**
+ * Rule 5: the app deletes a task only through Undo, while its toast is up. The toast opened at `shownAt` and lasts
+ * UNDO_MS; a pulled or done task is never deleted.
+ */
+export function canUndo(task, shownAt, now) {
+  return !!task && ["pending", "parked", "unplaced"].includes(task.status) && now - shownAt >= 0 && now - shownAt <= UNDO_MS + 500;
+}
+
+// ---- Parked tab (section 9) ----
+
+export const SHOWN = 5; // newest 5 per group, the rest under "+N older"
+
+const newestFirst = (a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0);
+
+/**
+ * The groups of the Parked tab: the slot types in section 3's order with their `parked` tasks, newest first, empty
+ * groups left out; then `unplaced`, the Unfiltered group. Pending, pulled and done tasks are in neither.
+ */
+export function parkedGroups(tasks, slotTypes = SLOT_TYPES) {
+  const groups = SLOT_IDS.map((id) => {
+    const t = slotTypes.find((x) => x.id === id) ?? SLOT_TYPES.find((x) => x.id === id);
+    return { type: id, name: t.name, hue: t.hue, tasks: tasks.filter((k) => k.status === "parked" && k.slot === id).sort(newestFirst) };
+  }).filter((g) => g.tasks.length > 0);
+  const unfiltered = tasks.filter((k) => k.status === "unplaced").sort(newestFirst);
+  return { groups, unfiltered };
+}
+
+/** A task's age on the day `today`: "today", "yesterday", "N days ago" (by local calendar day). */
+export function ageLabel(createdAt, today) {
+  const made = localDateKey(new Date(createdAt));
+  const days = Math.round((dateFromKey(today) - dateFromKey(made)) / 86400000);
+  if (days <= 0) return "today";
+  if (days === 1) return "yesterday";
+  return `${days} days ago`;
+}
+
+/** The slot's display name, for the toasts and "Move to". */
+export const slotName = (id) => SLOT_TYPES.find((t) => t.id === id)?.name ?? id;

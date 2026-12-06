@@ -1,8 +1,11 @@
-// ram · S1 shell: the tabs Today · Plan · Parked, their empty states, and the Settings sheet (docs/SPEC.md 7, 6, 9, 10).
-// Everything that reads or writes data goes through store.js; the rules are in rules.js.
+// ram · the tabs Today · Plan · Parked, the capture sheet and its toasts, the Parked tab, and the Settings sheet
+// (docs/SPEC.md 7, 6, 8, 9, 10). Everything that reads or writes data goes through store.js; the rules are in
+// rules.js; filing a capture is filing.js; speech is speech.js.
 
 import { openStore, Store } from "./store.js";
-import { localDateKey, addDays, dayLabel, CHIP_MAX, newId } from "./rules.js";
+import { localDateKey, addDays, dayLabel, CHIP_MAX, newId, parkedGroups, ageLabel, SLOT_TYPES, SHOWN, UNDO_MS, SAFETY_STOP_MS } from "./rules.js";
+import { makeFiler } from "./filing.js";
+import { createSpeech, ERROR_LINES } from "./speech.js";
 import { fitAll } from "./fit.js";
 import { VERSION, BUILD } from "./version.js";
 
@@ -39,7 +42,19 @@ function showTab(name) {
   render();
 }
 
+let renders = 0; // renders in flight; body[data-busy] while any is (the smoke run waits on it)
+
 async function render() {
+  renders++;
+  document.body.dataset.busy = "1";
+  try {
+    await draw();
+  } finally {
+    if (--renders === 0) delete document.body.dataset.busy;
+  }
+}
+
+async function draw() {
   const today = localDateKey();
   if (tab === "today") {
     $("today-date").textContent = dayLabel(today);
@@ -52,12 +67,267 @@ async function render() {
       ...[0, 1, 2, 3].map(() => el("div", { class: "tile open" }, el("b", { class: "fit", text: "+ Slot" }), el("span", { class: "fit", text: "optional" }))),
     );
   } else if (tab === "parked") {
-    // Section 9's empty state. The groups themselves are S2; until then a store with tasks says only that.
-    const tasks = await store.tasks();
-    const waiting = tasks.filter((t) => t.status === "parked" || t.status === "unplaced").length > 0;
-    $("parked-body").replaceChildren(el("p", { text: waiting ? "Parked tasks are listed here from the next update." : "Nothing parked." }));
+    await renderParked();
   }
   requestAnimationFrame(() => fitAll());
+}
+
+// ---- Parked tab (section 9) ----
+
+let openRow = null; // the task id whose row is open in place
+const showAll = new Set(); // groups whose "+N older" was tapped
+
+/** "Move to": the slot names; the same control as the "Couldn't place this" toast (8.4). */
+function slotSelect(current, label, onPick) {
+  const sel = el("select", { class: "field select", "aria-label": label });
+  sel.append(el("option", { value: "", text: label, disabled: true, selected: !current }));
+  for (const t of SLOT_TYPES) sel.append(el("option", { value: t.id, text: t.name, selected: t.id === current }));
+  sel.addEventListener("change", () => { if (sel.value) onPick(sel.value); });
+  return el("div", { class: "selectwrap" }, sel, el("i", { "aria-hidden": "true", text: "▾" }));
+}
+
+function parkedRow(task, today) {
+  const open = openRow === task.id;
+  const meta = [ageLabel(task.createdAt, today), task.who].filter(Boolean).join(" · ");
+  const row = el("li", { class: `prow${open ? " open" : ""}`, "data-task": task.id });
+  const head = el("button", { class: "prow-head", type: "button", "aria-expanded": String(open),
+    onclick: () => { openRow = open ? null : task.id; render(); } },
+  el("span", { class: "prow-title fit", text: task.title }), el("span", { class: "prow-meta fit", text: meta }));
+  row.append(head);
+  if (open) {
+    const dl = el("dl", { class: "prow-more" });
+    const add = (k, v) => { if (v) dl.append(el("dt", { text: k }), el("dd", { text: v })); };
+    add("Why", task.why);
+    add("Due", task.due ? dayLabel(task.due) : null);
+    add("Said", task.transcript);
+    row.append(dl, slotSelect(task.status === "parked" ? task.slot : null, "Move to", async (slot) => {
+      await store.moveTo(task.id, slot);
+      await render();
+    }));
+  }
+  return row;
+}
+
+function parkedGroup(key, name, hue, tasks, today) {
+  const all = showAll.has(key);
+  const shown = all ? tasks : tasks.slice(0, SHOWN);
+  const list = el("ul", { class: "plist" }, ...shown.map((t) => parkedRow(t, today)));
+  const kids = [el("h2", { class: `ptile fit${hue ? "" : " unfiltered"}`, style: hue ? `--c: ${hue}` : null, text: name }), list];
+  if (tasks.length > SHOWN && !all) {
+    kids.push(el("button", { class: "textbtn more fit", type: "button", text: `+${tasks.length - SHOWN} older`,
+      onclick: () => { showAll.add(key); render(); } }));
+  }
+  return el("section", { class: "pgroup", "data-group": key }, ...kids);
+}
+
+async function renderParked() {
+  const today = localDateKey();
+  const { groups, unfiltered } = parkedGroups(await store.tasks(), await store.slotTypes());
+  const body = $("parked-body");
+  if (!groups.length && !unfiltered.length) {
+    body.replaceChildren(el("p", { class: "empty", text: "Nothing parked." }));
+    return;
+  }
+  const out = groups.map((g) => parkedGroup(g.type, g.name, g.hue, g.tasks, today));
+  if (unfiltered.length) out.push(parkedGroup("unfiltered", "Unfiltered", null, unfiltered, today));
+  body.replaceChildren(...out);
+  requestAnimationFrame(() => fitAll(body));
+}
+
+// ---- Toasts (8.4, 8.5): one at a time, above the tab bar; a new one replaces the one showing ----
+
+let toastTimer = null;
+
+/**
+ * The toast sits above the tab bar; the views give up its height while it is up, so nothing under it (the mic bar on
+ * Today, Settings at the foot of Parked) is ever covered: the mic bar moves up, Parked scrolls to its foot.
+ */
+function makeRoom() {
+  const box = $("toast");
+  $("views").style.paddingBottom = box.hidden ? "" : `${box.offsetHeight}px`;
+}
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  toastTimer = null;
+  $("toast").hidden = true;
+  $("toast").replaceChildren();
+  makeRoom();
+}
+
+function showToast(t) {
+  hideToast();
+  const box = $("toast");
+  const shownAt = Date.now();
+  box.dataset.kind = t.kind;
+  const line = el("div", { class: "toast-line" }, el("span", { class: "toast-text fit", text: t.text.replace(/ · Undo$/, "") }));
+  const kids = [line];
+  if (t.undo) {
+    line.append(el("button", { class: "btn toast-undo fit", type: "button", text: "Undo", onclick: async () => {
+      hideToast();
+      await t.undo(shownAt);
+      render();
+    } }));
+  }
+  if (t.kind === "couldnt") {
+    kids.push(el("p", { class: "toast-title fit", text: t.task.title }));
+    kids.push(slotSelect(null, "Pick a slot", async (slot) => {
+      const next = await store.moveTo(t.task.id, slot);
+      if (!next) return hideToast();
+      showToast(pickedToast(next));
+      render();
+    }));
+  }
+  box.replaceChildren(...kids);
+  box.style.bottom = `${document.querySelector(".tabs").offsetHeight}px`;
+  box.hidden = false;
+  makeRoom();
+  requestAnimationFrame(() => { fitAll(box); makeRoom(); });
+  if (t.kind !== "couldnt") toastTimer = setTimeout(hideToast, UNDO_MS);
+}
+
+/** After a pick in the "Couldn't place this" toast: 6 s, and Undo puts it back in Unfiltered (rule 5: no deletion now). */
+function pickedToast(task) {
+  const name = SLOT_TYPES.find((x) => x.id === task.slot)?.name;
+  return { kind: "picked", text: `Parked in ${name} · Undo`, undo: () => store.moveTo(task.id, null) };
+}
+
+/** What filing.js hands over, given its Undo where it has one. */
+function toastFromFiler(t) {
+  if (t.kind === "parked" || t.kind === "saved") t.undo = (shownAt) => store.undoCapture(t.task.id, shownAt);
+  showToast(t);
+  render();
+}
+
+/** Swipe a toast sideways to put it away (8.4). */
+function swipeable(box) {
+  let x0 = null;
+  box.addEventListener("pointerdown", (e) => { if (!e.target.closest("button, select")) x0 = e.clientX; });
+  box.addEventListener("pointermove", (e) => {
+    if (x0 === null) return;
+    box.style.transform = `translateX(${e.clientX - x0}px)`;
+  });
+  const end = (e) => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0;
+    x0 = null;
+    box.style.transform = "";
+    if (Math.abs(dx) > 80) hideToast();
+  };
+  box.addEventListener("pointerup", end);
+  box.addEventListener("pointercancel", () => { x0 = null; box.style.transform = ""; });
+}
+
+// ---- Capture sheet (8.1) ----
+
+let speech = null;
+let safety = null;
+let filer;
+
+function capMode(mode, line = "") {
+  const typed = mode === "typed";
+  $("cap-head").textContent = typed ? "Park something" : mode === "stopping" ? "Filing…" : "Listening…";
+  $("cap-line").textContent = line;
+  $("cap-typed").hidden = !typed;
+  $("cap-stop").hidden = typed;
+  $("cap-type").hidden = typed;
+  $("cap-stop").disabled = mode === "stopping";
+  $("capture").dataset.mode = mode;
+  requestAnimationFrame(() => fitAll($("capture")));
+}
+
+function endSpeech() {
+  clearTimeout(safety);
+  safety = null;
+  const s = speech;
+  speech = null;
+  return s;
+}
+
+function typed(line = "") {
+  endSpeech()?.cancel();
+  const heard = $("cap-text").textContent;
+  $("cap-text").textContent = "";
+  capMode("typed", line);
+  if (heard && !$("cap-input").value) $("cap-input").value = heard;
+  $("cap-input").focus();
+}
+
+/** Opens the capture sheet, listening (the mic bar and the Capture shortcut both land here). */
+async function openCapture() {
+  if (!$("capture").hidden) return; // already open, listening or typing: the shortcut keeps what is there
+  hideSettingsIfOpen();
+  $("capture").hidden = false;
+  $("cap-text").textContent = "";
+  $("cap-input").value = "";
+  const s = createSpeech();
+  if (!s.kind) {
+    // No recogniser: the web preview without one opens on the typed field; the APK says why.
+    typed(isNative() ? ERROR_LINES.unavailable : "");
+    return;
+  }
+  speech = s;
+  capMode("listening");
+  s.onPartial((text) => { if (speech === s) $("cap-text").textContent = text; });
+  s.onError((kind) => { if (speech === s) typed(ERROR_LINES[kind] ?? ERROR_LINES.failed); });
+  s.onFinal((text) => {
+    if (speech !== s) return;
+    endSpeech();
+    if (!text.trim()) return typed(ERROR_LINES.nothing);
+    closeCapture();
+    fileText(text);
+  });
+  // Safety stop: a forgotten sheet does not listen on; what was heard is filed.
+  safety = setTimeout(() => stopListening(), SAFETY_STOP_MS);
+  await s.start();
+}
+
+function stopListening() {
+  if (!speech) return;
+  clearTimeout(safety);
+  capMode("stopping");
+  speech.stop();
+}
+
+function closeCapture() {
+  endSpeech()?.cancel();
+  $("capture").hidden = true;
+  $("cap-input").value = "";
+  $("cap-text").textContent = "";
+}
+
+function parkTyped() {
+  const text = $("cap-input").value.trim();
+  if (!text) { $("cap-input").focus(); return; }
+  closeCapture();
+  fileText(text);
+}
+
+async function fileText(text) {
+  try {
+    await filer.capture(text);
+  } finally {
+    render();
+  }
+}
+
+function hideSettingsIfOpen() {
+  if (!$("settings").hidden) $("settings").hidden = true;
+}
+
+// ---- The Capture shortcut (8.1): read through @capacitor/app, cold and warm ----
+
+const isCaptureUrl = (url) => typeof url === "string" && /^com\.apcanario\.ram:\/\/capture\b/.test(url);
+
+async function shortcuts() {
+  const App = globalThis.Capacitor?.Plugins?.App;
+  if (!isNative() || !App) return;
+  App.addListener?.("appUrlOpen", (d) => { if (isCaptureUrl(d?.url)) openCapture(); });
+  App.addListener?.("appStateChange", (d) => { if (d?.isActive) filer.retry().then(render); });
+  try {
+    const r = await App.getLaunchUrl?.();
+    if (isCaptureUrl(r?.url)) openCapture();
+  } catch { /* no launch url */ }
 }
 
 // ---- Settings (section 10) ----
@@ -253,8 +523,20 @@ async function start() {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("settings").hidden) closeSettings(); });
   window.addEventListener("resize", () => fitAll());
   document.fonts?.ready.then(() => fitAll());
+
+  filer = makeFiler({ store, native: isNative, online: () => navigator.onLine !== false, toast: toastFromFiler });
+  $("micbar").addEventListener("click", openCapture);
+  $("cap-stop").addEventListener("click", stopListening);
+  $("cap-cancel").addEventListener("click", closeCapture);
+  $("cap-type").addEventListener("click", () => typed());
+  $("cap-park").addEventListener("click", parkTyped);
+  swipeable($("toast"));
+  window.addEventListener("online", () => filer.retry().then(render));
+
   showTab("today");
   document.body.dataset.ready = "1";
+  await shortcuts();
+  filer.retry().then(render); // 8.5: on app open
 }
 
 start().catch((err) => {

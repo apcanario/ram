@@ -1,23 +1,64 @@
 {
   "kind": "sitemap",
   "caption": "Every screen of ram as specified. One day on screen at a time; the week view was cut the same day it was drawn.",
-  "source": "docs/SPEC.md and docs/archive/2026-12-06-spec-page.html, 6 Dec 2026. Settings built in row S1, 6 Dec 2026.",
+  "source": "docs/SPEC.md and docs/archive/2026-12-06-spec-page.html, 6 Dec 2026. Settings built in row S1, Capture and Parked in row S2, 6 Dec 2026.",
   "root": {
     "label": "Today",
     "note": "baseline chips and up to four equal slot tiles",
     "state": "planned",
     "children": [
-      {"label": "Slot focus", "note": "one slot full screen, large tick boxes", "state": "planned"},
-      {"label": "Past day", "note": "read-only, one step back at a time with ‹", "state": "planned"},
-      {"label": "Capture", "note": "app-icon shortcut or mic bar; voice note parked under its slot", "state": "planned"},
-      {"label": "Plan", "note": "opens on tomorrow; › steps one day ahead", "state": "planned", "children": [
-        {"label": "Slot sheet", "note": "up to 3 items; parked only behind “Look in parked”", "state": "planned"},
-        {"label": "Slot picker", "note": "slot names only, no counts", "state": "planned"}
-      ]},
-      {"label": "Parked", "note": "grouped by slot, newest first, never deleted", "state": "planned"},
-      {"label": "Settings", "note": "API key, baseline list, baked-in lists, export and import", "state": "live"},
-      {"label": "Week strip", "note": "seven days with their slot colours; too overwhelming", "state": "cut"},
-      {"label": "Month view and stats", "note": "parked for v2, never on Today", "state": "planned"}
+      {
+        "label": "Slot focus",
+        "note": "one slot full screen, large tick boxes",
+        "state": "planned"
+      },
+      {
+        "label": "Past day",
+        "note": "read-only, one step back at a time with ‹",
+        "state": "planned"
+      },
+      {
+        "label": "Capture",
+        "note": "app-icon shortcut or mic bar; voice note parked under its slot",
+        "state": "live"
+      },
+      {
+        "label": "Plan",
+        "note": "opens on tomorrow; › steps one day ahead",
+        "state": "planned",
+        "children": [
+          {
+            "label": "Slot sheet",
+            "note": "up to 3 items; parked only behind “Look in parked”",
+            "state": "planned"
+          },
+          {
+            "label": "Slot picker",
+            "note": "slot names only, no counts",
+            "state": "planned"
+          }
+        ]
+      },
+      {
+        "label": "Parked",
+        "note": "grouped by slot, newest first, never deleted; an Unfiltered group last",
+        "state": "live"
+      },
+      {
+        "label": "Settings",
+        "note": "API key, baseline list, baked-in lists, export and import",
+        "state": "live"
+      },
+      {
+        "label": "Week strip",
+        "note": "seven days with their slot colours; too overwhelming",
+        "state": "cut"
+      },
+      {
+        "label": "Month view and stats",
+        "note": "parked for v2, never on Today",
+        "state": "planned"
+      }
     ]
   }
 }

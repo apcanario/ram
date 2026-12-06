@@ -23,11 +23,23 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- S2: the static "Capture" shortcut (long-press the icon), res/xml/shortcuts.xml. Its intent carries
+                 com.apcanario.ram://capture, which www/ reads through @capacitor/app (getLaunchUrl cold, appUrlOpen warm). -->
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+
         </activity>
 
     </application>
 
-    <!-- Permissions -->
+    <!-- Permissions: the network (the parse, speech) and the microphone (speech, docs/SPEC.md 8.2). Nothing else. -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Android 11+: the phone's speech service must be visible to the app to be used. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
 </manifest>

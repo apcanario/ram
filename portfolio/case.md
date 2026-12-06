@@ -37,6 +37,8 @@ The quickest capture would have been a chat. It was also the worst place: openin
 ![Plan](shots/m-plan.png "Plan | Mockup. Tomorrow only. Empty slots are optional.")
 ![Slot sheet](shots/m-slot.png "Slot sheet | Mockup. Three items. Parked tasks stay behind one closed row.")
 ![Slot picker](shots/m-picker.png "Slot picker | Mockup. Names only, no counts.")
+![Capture](shots/capture.png "Capture | The built app. Tap the mic, talk, tap Stop. Pauses keep it listening.")
+![Parked](shots/parked.png "Parked | The built app. Grouped by slot, newest first; a row opens with why, when and the words as said.")
 
 The look comes from another project of mine: the pseudo-Swiss poster mode I had designed for rstr that same morning. Flat colour tiles, one black ink, condensed capitals. Each slot owns a colour, so the day reads as a small poster.
 

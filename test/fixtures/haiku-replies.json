@@ -1,0 +1,339 @@
+{
+ "_about": "Replies of the Messages API in the shapes documented at platform.claude.com/docs on 6 Dec 2026 (API overview, Errors, Structured outputs). Written by hand for npm run check: no agent makes a live call (docs/PROCESS.md). Each entry is the HTTP status and the JSON body; 'network' and 'timeout' are a fetch that throws and one that never answers.",
+ "placed-coaching": {
+  "status": 200,
+  "body": {
+   "id": "msg_fixture_01",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"Send Tomás the Venice roster\", \"slot\": \"coaching\", \"who\": \"Tomás\", \"why\": \"for the federation\", \"due\": \"2026-12-10\"}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 1480,
+    "output_tokens": 52
+   }
+  }
+ },
+ "placed-upper-case-slot": {
+  "status": 200,
+  "body": {
+   "id": "msg_fixture_02",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"Order the new gi samples\", \"slot\": \"Shomen\", \"who\": \"Sofia\", \"why\": null, \"due\": null}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 1480,
+    "output_tokens": 52
+   }
+  }
+ },
+ "placed-bad-due": {
+  "status": 200,
+  "body": {
+   "id": "msg_fixture_03",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"Book the swim session\", \"slot\": \"sports\", \"who\": null, \"why\": null, \"due\": \"next Tuesday\"}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 1480,
+    "output_tokens": 52
+   }
+  }
+ },
+ "placed-long-title": {
+  "status": 200,
+  "body": {
+   "id": "msg_fixture_04",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"Reply to Marta about the budget line the budget line the budget line the budget line the budget line the budget line the budget line the budget line \", \"slot\": \"work\", \"who\": \"Marta\", \"why\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"due\": null}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 1480,
+    "output_tokens": 52
+   }
+  }
+ },
+ "unplaced-null-slot": {
+  "status": 200,
+  "body": {
+   "id": "msg_fixture_05",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"Look into the thing Leo said\", \"slot\": null, \"who\": \"Leo\", \"why\": null, \"due\": null}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 1480,
+    "output_tokens": 52
+   }
+  }
+ },
+ "unplaced-unknown-slot": {
+  "status": 200,
+  "body": {
+   "id": "msg_fixture_06",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"Water the garden\", \"slot\": \"garden\", \"who\": null, \"why\": null, \"due\": null}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 1480,
+    "output_tokens": 52
+   }
+  }
+ },
+ "unplaced-empty-title": {
+  "status": 200,
+  "body": {
+   "id": "msg_fixture_07",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"   \", \"slot\": \"work\", \"who\": null, \"why\": null, \"due\": null}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 1480,
+    "output_tokens": 52
+   }
+  }
+ },
+ "unplaced-not-json": {
+  "status": 200,
+  "body": {
+   "id": "msg_fixture_08",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "Sure! Here is the task: call Leo."
+    }
+   ],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 1480,
+    "output_tokens": 52
+   }
+  }
+ },
+ "unplaced-refusal": {
+  "status": 200,
+  "body": {
+   "id": "msg_fixture_09",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": ""
+    }
+   ],
+   "stop_reason": "refusal",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 1480,
+    "output_tokens": 52
+   }
+  }
+ },
+ "unplaced-max-tokens": {
+  "status": 200,
+  "body": {
+   "id": "msg_fixture_10",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"Send the roster to the fed"
+    }
+   ],
+   "stop_reason": "max_tokens",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 1480,
+    "output_tokens": 52
+   }
+  }
+ },
+ "unplaced-no-text-block": {
+  "status": 200,
+  "body": {
+   "id": "msg_fixture_11",
+   "type": "message",
+   "role": "assistant",
+   "model": "claude-haiku-5-5",
+   "content": [],
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "input_tokens": 1480,
+    "output_tokens": 52
+   }
+  }
+ },
+ "http-400": {
+  "status": 400,
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "invalid_request_error",
+    "message": "messages: text content blocks must be non-empty"
+   },
+   "request_id": "req_fixture"
+  }
+ },
+ "http-401": {
+  "status": 401,
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "authentication_error",
+    "message": "invalid x-api-key"
+   },
+   "request_id": "req_fixture"
+  }
+ },
+ "http-401-cors": {
+  "status": 401,
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "authentication_error",
+    "message": "CORS requests are not allowed for this Organization because of its configuration."
+   },
+   "request_id": "req_fixture"
+  }
+ },
+ "http-403": {
+  "status": 403,
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "permission_error",
+    "message": "Your API key does not have permission to use the specified resource."
+   },
+   "request_id": "req_fixture"
+  }
+ },
+ "http-404": {
+  "status": 404,
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "not_found_error",
+    "message": "model: claude-haiku-5-5"
+   },
+   "request_id": "req_fixture"
+  }
+ },
+ "http-413": {
+  "status": 413,
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "request_too_large",
+    "message": "Request exceeds the maximum allowed number of bytes."
+   },
+   "request_id": "req_fixture"
+  }
+ },
+ "http-429": {
+  "status": 429,
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "rate_limit_error",
+    "message": "Number of request tokens has exceeded your per-minute rate limit"
+   },
+   "request_id": "req_fixture"
+  }
+ },
+ "http-500": {
+  "status": 500,
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "api_error",
+    "message": "An unexpected error has occurred internal to Anthropic's systems."
+   },
+   "request_id": "req_fixture"
+  }
+ },
+ "http-529": {
+  "status": 529,
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "overloaded_error",
+    "message": "Overloaded"
+   },
+   "request_id": "req_fixture"
+  }
+ },
+ "http-502-not-json": {
+  "status": 502,
+  "body": null,
+  "text": "<html>Bad gateway</html>"
+ },
+ "network": {
+  "status": "network"
+ },
+ "timeout": {
+  "status": "timeout"
+ }
+}

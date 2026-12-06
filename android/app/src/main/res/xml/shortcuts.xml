@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S2: the static app shortcut "Capture" (docs/SPEC.md 8.1). It opens ram straight into the capture sheet,
+     listening: the web layer reads the intent's data URL through @capacitor/app. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="capture"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_capture"
+        android:shortcutShortLabel="@string/shortcut_capture"
+        android:shortcutLongLabel="@string/shortcut_capture">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="com.apcanario.ram://capture"
+            android:targetPackage="com.apcanario.ram"
+            android:targetClass="com.apcanario.ram.MainActivity" />
+    </shortcut>
+</shortcuts>
