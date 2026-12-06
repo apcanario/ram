@@ -9,45 +9,56 @@ Record everything: every session and every change to this repo gets a docs/CHANG
 - A chat that touches nothing in the repo still leaves its record: if Pedro brings its output here, the next chat archives it.
 - `docs/archive/` names: `YYYY-MM-DD-<what>.<ext>` (e.g. `2026-12-06-spec-page.html`). Superseded versions stay; nothing in the archive is edited or deleted.
 - The changelog entry is part of the commit it describes, never a later commit.
+- What a build session archives, written straight to the archive by the agent that made it (never pasted through the run chat): the builder's notes `YYYY-MM-DD-<row>-build.md`, the review `YYYY-MM-DD-<row>-review.md`, and the prompt that ran `YYYY-MM-DD-prompt-<row>.md` (a copy of `docs/NEXT.md` taken before it is replaced). A file that is rewritten in place (`docs/SPEC.md`, `docs/BACKLOG.md`) is copied to the archive first only when a session changes what it decides, not for a row moving to Done.
 
 ## Roles
 
 | Role | Model | Job |
 |---|---|---|
-| Pedro | | Writes the briefs, makes every call, tests on his phone. |
+| Pedro | | Writes the briefs, makes every call, tests on his phone. He vetoes; he is not asked to confirm. |
 | Design chat | Claude in claude.ai | Spec and mockups. Touches the repo only when Pedro says so. |
 | Plan review | Fable, alone | Reviews the plan before code (row R0) and again if the plan changes a lot. No agents, no code. |
-| Run chat | Sonnet 5.5 | Reads the row, launches agents, keeps the records. Thin. |
-| Builder | Opus 5.5, fresh agent | Builds the row. |
-| Reviewer | Opus 5.5, fresh agent | Checks the row's "Done when" and the spec without having seen the build. |
+| Run chat | Sonnet 5.5 | Reads the row, launches agents, commits, pushes, prints the next prompt. Thin. |
+| Builder | Opus 5.5, fresh agent | Builds the row, runs the checks, writes the records. |
+| Reviewer | Opus 5.5, fresh agent | Checks the row against its "Done when" and the spec without having seen the build. |
 
 ## A session
 
-1. Read `CLAUDE.md`, this file, `docs/SPEC.md`, `docs/BACKLOG.md` and `portfolio/notes.md`.
-2. Take the row named in the prompt. Nothing else.
-3. Builder builds; reviewer reviews; every finding is fixed and re-reviewed before the row closes.
-4. Records, all in the same commit as the work:
-   - `docs/CHANGELOG.md`: date, row, what was built, the reviewer's findings and what was done about each, the models that actually ran.
-   - `docs/BACKLOG.md`: the row moves to Done with the commit.
+1. The run chat reads `CLAUDE.md`, this file and the row in `docs/BACKLOG.md`. It does not read `docs/SPEC.md` in full, the source, a diff or an agent's working output: the agents do. It copies `docs/NEXT.md` to the archive (the prompt that ran).
+2. It takes the row named in the prompt, and first any `Notes:` line under it (Pedro's phone-check failures from the row before): those are fixed before new work.
+3. **Builder** (one fresh Opus 5.5 agent). Brief: the row's text, the paths of `docs/SPEC.md`, this file and `portfolio/notes.md`, and "build the row, run `npm run check` and `npm run smoke` until both pass, write your notes to the archive, then write the records of step 6". It returns at most ten lines: what was built, check and smoke results, anything it could not do.
+4. **Reviewer** (one fresh Opus 5.5 agent that has seen none of the above). Brief: the row's text, the spec sections it names, the commit range or working tree, and "run check and smoke first; then review against Done when, the spec and rules 1 to 7 of its section 1; write the review to the archive as findings marked error, should-fix or minor, each with file and line". It returns the counts and the verdict (pass or fix).
+5. **Fixes.** The builder agent is continued (not a new one) with the review file's path and applies every error and should-fix, and each minor unless it says why not in the review file. If the review had an error, the reviewer agent is continued once to confirm the fixes on the diff. No third round: what is still open goes to the next prompt's `Notes:` line and the changelog says so.
+6. **Records**, written by the builder, in the same commit as the work:
+   - `docs/CHANGELOG.md`: date, row, what was built, the review's counts and what was done about each error and should-fix, the models that actually ran.
+   - `docs/BACKLOG.md`: the row moves to Done with one line; "For Pedro" tasks still open stay listed.
    - `portfolio/`: run rule below.
-   - `docs/NEXT.md`: the next row's paste-ready prompt, also printed at the end of the reply. Every prompt written here carries the RULE line of the record rule right after its clone line, so the rule travels with every future session.
-5. Fetch and rebase before pushing. Never force.
+   - `docs/NEXT.md`: the next row's paste-ready prompt in the same format as this one, with the clone line, the RULE line of the record rule right after it, an empty `Notes:` line for Pedro, and any correction this session found that the next row must know.
+7. The run chat commits, fetches, rebases and pushes. Never force. If it can see the workflow runs, it waits for Pages and APK to finish and reports them; a red run is fixed in a follow-up commit with its own changelog line.
+8. Its one reply: what was built in three lines, the review counts, the phone check copied from the row, the "For Pedro" tasks still open, then the next prompt in a code block.
+
+## Checks and the phone
+
+- `npm run check` and `npm run smoke` (`docs/SPEC.md` section 12) are the gate the agents can prove. Rules that must hold everywhere (the 3-item cap, nothing about parked on any screen, no key in an export or the repo) are tested there, not left to a reviewer's eye. Each row adds cases; none is removed.
+- No agent has the API key or a phone. Anything that needs either (speech, the real Haiku call, the installed APK) is tested against fixtures by the agents and by Pedro in the row's **Phone check**.
+- A row closes when its **Done when** is met. Pedro runs the phone check when he can; what fails goes in the `Notes:` line of the next prompt, in his words, and is fixed first.
 
 ## Portfolio run rule
 
 A row that changes anything stated in portfolio/ updates it in the same commit; a decision worth telling goes into portfolio/notes.md.
 
-In practice, at the end of each row:
+In practice, at the end of each row (the builder does this; the run chat does not):
 
-- `portfolio/case.toml`: `updated`, `[role].state`, `status` (to `live` once the APK is installed and used for a day), `[links].live` once Pages serves the app, new `[[timeline]]` lines with real times from the commit log, `[outcome]` when something was learned from use.
-- `portfolio/diagrams/ia.json`: a screen moves from `planned` to `live` when it ships; a cut screen is marked `cut`, never deleted.
-- `portfolio/shots/`: once a screen is built, capture it at 720 px wide (phone) and replace the matching `m-*` mockup in `case.md`'s gallery; keep the mockup file.
+- `portfolio/case.toml`: `updated`, `[role].state`, `[role].stack` when the stack changes, `status` (to `live` once the APK is installed and used for a day, task H3), `[links].live` once Pages serves the app, new `[[timeline]]` lines with real times from the commit log (a shallow clone has no log: run `git fetch --depth=50` first), `[outcome]` when something was learned from use.
+- `portfolio/diagrams/ia.json`: a screen moves from `planned` to `live` when it ships; a cut screen is marked `cut`, never deleted. `task-states.json` follows `docs/SPEC.md` section 5 when a row builds a state.
+- `portfolio/shots/`: once a screen is built, the smoke run's 720 px screenshot of it is added and replaces the matching `m-*` mockup in `case.md`'s gallery; the mockup file stays.
 - `portfolio/notes.md`: one dated line for anything worth telling: a call Pedro made, something cut, something that went wrong and who caught it, a review finding that mattered. Quote Pedro's words where he gave them.
 - Do not rewrite `case.md`'s story or `why`. The design chat turns notes into the story; `why` comes only from `docs/NARRATIVE.md` in apcanario/portfolio, written by Pedro.
 - The contract is `docs/CONTRACT.md` in apcanario/portfolio. If that repo is cloned, run `python3 tools/check.py <path to this portfolio/>` there before pushing.
 
 ## Hard rules
 
-- Build only what `docs/SPEC.md` lists as In. Ideas go to BACKLOG "Ideas", one line, unbuilt.
-- No API key in the repo, a prompt or a chat.
+- Build only what `docs/SPEC.md` describes. Ideas go to BACKLOG "Ideas", one line, unbuilt.
+- No API key in the repo, a prompt, a chat, a test, a log or an export. No live call to the Anthropic API from an agent.
+- Invented names only in anything committed.
 - Mobile-first, 360 px and up. Light only.

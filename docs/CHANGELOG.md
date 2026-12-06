@@ -2,6 +2,51 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 6 Dec 2026 · R0 · Plan review
+
+One Fable chat, alone: no agents, no code, no builds. Verdict: go with changes. Findings, ranked, with sources: `docs/REVIEW-R0.md` (archive copy `docs/archive/2026-12-06-review-r0.md`).
+
+Checked against live documentation: Android WebView and Capacitor speech support, Trusted Web Activity requirements, on-device Web Speech on Android, Android static shortcuts, the Claude API's browser (CORS) rules, headers, structured outputs and the Haiku 5.5 id and price. Read `apcanario/groovebox` (de0c8d4) to see what "same wrap as grv" is: Capacitor 8.6.3.
+
+Changed, file by file:
+
+- **docs/SPEC.md**, rewritten in numbered sections (the design chat's version is `docs/archive/2026-12-06-spec-pre-r0.md`):
+  - [blocker B1] Platform: the wrapper is named, Capacitor as on grv; speech is Android's recogniser through a native plugin, not `webkitSpeechRecognition`, which the WebView does not have; the Capture shortcut is an Android static shortcut; no service worker. A Trusted Web Activity was considered and rejected (asset links at the origin root, second pipeline, storage and key in Chrome under an origin shared with the other Pages sites).
+  - [blocker B2] The backup never contains the API key; an import never overwrites it.
+  - [gap] Plan reaches today (was: never before tomorrow); Today's empty state with "Plan today".
+  - [gap] Saving: every change written at once; "Save day" stamps and goes to Today.
+  - [gap] Swap and remove: pulled tasks back to Parked, other items to a per-day stash. Default chips on a day with items.
+  - [gap] Task states: `pending` and `unplaced` added; `pulled` returns to `parked` when removed or when its day passes unticked.
+  - [gap] The date rollover; history steps to the nearest earlier day; per-day baseline snapshot.
+  - [gap] Capture: the capture sheet, the full Haiku system prompt, schema and validation (the model no longer returns the transcript), the error table, retries, the no-key case, persistence of "Couldn't place this".
+  - [gap, proposal for Pedro's veto] Toast "Parked in {slot} · Undo" (was "Parked · Undo"); a Parked row opens to show why, due, transcript and "Move to".
+  - [gap] Mic bar: tap, label "Park something" (the mockup said "Hold to park something").
+  - [gap] The web preview has no key field. Settings contents and where it opens from. Empty states. Text limits and shrink-to-fit floor. Fonts from `@fontsource` with Latin Extended.
+  - [gap] Data: `schemaVersion`, migration mechanism, UUIDs, `rules.js` as the one home of the cap.
+  - [contradiction] No `items` store; `inkInverted` removed; `slots[1..4]`; ticked text 50 %; disabled is 35 % ink, not grey; at 3 of 3 the parked row behaves as mockup 4; a chat's ideas go to BACKLOG Ideas.
+  - [new] Section 12, Checks: `npm run check` and `npm run smoke`, with the cap and the no-parked-anywhere rule tested by machine. Section 13 lists every difference from the approved mockups.
+- **docs/BACKLOG.md** (previous version `docs/archive/2026-12-06-backlog-pre-r0.md`):
+  - [blocker B3] Rows reordered so each can be tested when it closes: S1 also builds the APK shell; S2 is capture and the Parked tab; S3 is Plan; S4 is Today and history. Still four.
+  - Each row now has "Done when" (what agents prove) and "Phone check" (Pedro, 3 to 5 minutes, exact steps).
+  - New section "For Pedro": H1 Pages source, H2 the key, H3 one full day of use (was S4's done-when), H4 the case study's words.
+  - Two Ideas added (due-day surfacing; a 04:00 day start). R0 to Done.
+- **docs/PROCESS.md**:
+  - "A session" rewritten: the run chat reads only CLAUDE.md, PROCESS and the row; builder and reviewer briefs; agents write notes, review and records to files and return ten lines; one review, the builder continued for fixes, the reviewer continued once only after an error, no third round.
+  - New section "Checks and the phone": the scripted gate, no key or live API call for agents, the `Notes:` line.
+  - Record rule: unchanged; added what a build session archives and the file names.
+  - Portfolio run rule: the builder does it; `git fetch --depth=50` before reading commit times; `[role].stack` and `task-states.json` named; screenshots come from the smoke run.
+  - Hard rules: no key in tests, logs or exports; invented names in anything committed.
+- **docs/prompts/S1.md** and **docs/NEXT.md**: the S1 prompt rewritten for the new row (the design chat's version is `docs/archive/2026-12-06-prompt-s1-design.md`; the R0 prompt that ran is `docs/archive/2026-12-06-prompt-r0.md`): groovebox cloned read-only as the model for the wrap, full builder and reviewer briefs, the `Notes:` line, the reply format.
+- **portfolio/notes.md**: one line, the biggest finding.
+
+Not changed, and why: `portfolio/case.md`, `case.toml` and the archived spec page (by instruction; `case.toml`'s stack line and `ia.json`'s source line are corrected by S1 under the run rule); `CLAUDE.md` (still a true summary); nothing on the locked list.
+
+Decided: Capacitor over a Trusted Web Activity. Rejected: a fifth row for an APK-and-speech spike (the APK shell rides in S1 instead); a service worker; on-device speech (not on Android); stripping `due` because nothing acts on it (it is shown when he looks).
+
+Open for Pedro, five questions with recommended answers: `docs/REVIEW-R0.md`. He vetoes; the spec already carries the recommended answers.
+
+- Models: Claude Fable 5.2 (this chat). No agents.
+
 ## 6 Dec 2026 · S0 · Design, process
 
 - Added row R0, a plan review on Fable with no agents, before any code; its prompt is docs/NEXT.md. The S1 prompt moved to docs/prompts/S1.md; R0 revises it and copies the final version back to NEXT.md.
