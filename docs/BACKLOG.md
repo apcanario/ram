@@ -6,7 +6,17 @@ Each row has two tests. **Done when** is what the agents prove before the row cl
 
 ## Queue
 
-(S1 to S6 are built. Next is task H3, one full day of use, then a follow-up chat.)
+### F1 · Capture fails on the phone
+Pedro, 6 Dec 2026, first capture on the S6 APK with his key saved: "I said buying cat food and it saved unfiltered and didn't even correct to 'buy cat food'" · "No toast, just straight to list". SPEC 8.5's silent path: the API refused the request with a status other than 401, 403, 429 or 5xx. Prompt: `docs/prompts/F1.md`. Runs before H3's day of use.
+- The request checked against the current API docs and fixed; pinned by a fixture test, with recorded 200, 400 and 404 replies.
+- A note filed to Unfiltered by the silent path or after 3 tries keeps its status and error; Parked's opened row shows it (SPEC 5, 8.5, 9; Pedro's call, vetoable).
+- SPEC 8.3: personal adds pets, shopping and errands; titles in the imperative (Pedro's call, vetoable).
+- The store screenshots retaken with no Shōmen task and an invented baseline.
+
+**Done when:** check and smoke pass with the request, reply, error-line, prompt and fixture cases; the review's findings are applied.
+**Phone check (3 min):** say "buying cat food": toast "Parked in Personal · Undo" and the title "Buy cat food"; airplane mode, say anything: "Saved · files when online", and it files when the network is back; Parked, Unfiltered: an earlier failed note's row shows its "Not filed: …" line.
+
+(S1 to S6 are built. After F1: task H3, one full day of use, then a follow-up chat.)
 
 ## For Pedro
 

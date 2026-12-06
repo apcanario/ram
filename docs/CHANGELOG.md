@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 6 Dec 2026 · F1 queued · Capture fails on the phone
+
+After the S6 push, in the same chat: the debug APK (release `latest`, built from accb6a1), the 512 icon, the feature graphic and a contact sheet of the six store screenshots were sent to Pedro. He saved his key and captured "buying cat food": no toast, filed to Unfiltered as "Buying cat food". Read by the run chat, nothing changed in code: that is SPEC 8.5's silent path (a status other than 2xx, 401, 403, 429 or 5xx), so the request is refused before Haiku reads it. anthropic-version 2026-10-21 confirmed valid (platform.claude.com/docs/en/api/versioning, read 6 Dec 2026); unconfirmed suspects: the nullable slot enum in PARSE_SCHEMA, the Bearer header, the model id. Found while showing the kit, missed by the S6 review: the Parked screenshot shows a Shōmen task (a real brand) and the shots show the real default baseline; the shots are not to be uploaded until F1 retakes them. Decided with Pedro (vetoable): F1 runs before H3's day of use; it also keeps and shows the error of a silently unfiled note, and changes SPEC 8.3 (pets, shopping, errands under personal; imperative titles). Added: row F1 in the Queue, `docs/prompts/F1.md` (copied to `docs/archive/2026-12-06-prompt-F1-draft.md`). docs/NEXT.md still holds the H3 prompt. Run chat Opus 5.5; no agents.
+
 ## 6 Dec 2026 · S6 · App icon and Play Store kit
 
 Row added by Pedro: "build the full app icon and play store kit ... The icon should be the 4 squares, one of them empty and to be added." Run chat Opus 5.5 (not Sonnet 5.5 as the prompt says); builder a fresh Opus 5.5 agent; reviewer a fresh Opus 5.5 agent. Builder's notes: `docs/archive/2026-12-06-S6-build.md`; review, with the builder's Fixes appended: `docs/archive/2026-12-06-S6-review.md`; the prompt that ran: `docs/archive/2026-12-06-prompt-S6.md`; the spec before this row: `docs/archive/2026-12-06-spec-pre-S6.md`. The prompt's `Notes:` line was empty.
