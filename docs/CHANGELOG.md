@@ -270,3 +270,6 @@ One design chat in claude.ai (mobile), 13:31 to about 14:30, Claude Opus 5.5. No
 - Repo created by Pedro. This commit adds README, CLAUDE.md, PROCESS, SPEC, BACKLOG (S1 to S4), NEXT (S1 prompt), the archived spec page, and `portfolio/` to the portfolio contract.
 - Review: none. This row produced no code; the spec's first test is S1.
 - Models: Claude Opus 5.5 (design chat). The case study folder was written in the same chat, not by a separate Fable chat as the portfolio's case prompt asks.
+
+### 2026-12-06 · S4 follow-up
+Timeline time of the S4 line in portfolio/case.toml corrected from 16:58 to the real commit time 16:54 (9f4e6b0). Model: Sonnet 5.5.
