@@ -16,7 +16,17 @@ Pedro, 6 Dec 2026, first capture on the S6 APK with his key saved: "I said buyin
 **Done when:** check and smoke pass with the request, reply, error-line, prompt and fixture cases; the review's findings are applied.
 **Phone check (3 min):** say "buying cat food": toast "Parked in Personal · Undo" and the title "Buy cat food"; airplane mode, say anything: "Saved · files when online", and it files when the network is back; Parked, Unfiltered: an earlier failed note's row shows its "Not filed: …" line.
 
-(S1 to S6 are built. After F1: task H3, one full day of use, then a follow-up chat.)
+### S7 · Categories and editing
+Added by Pedro, 6 Dec 2026: "i want to be able to delete notes and add baked in options to genres other than personal. I need to create categories, fixed items in the categories, and be able to delete them, and delete or edit any item, parked or otherwise". Reverses SPEC 1 rule 5, SPEC 3's fixed seven types and SPEC 14's "new slot types". Prompt: `docs/prompts/S7.md`. Runs after F1, before H3.
+- Categories in Settings: add, rename, recolour, describe, reorder, delete (parked tasks to Unfiltered, past days keep their snapshot, at least one stays); Haiku's prompt and schema follow them.
+- Fixed items (baked-in chips) for every category.
+- Long-press Edit/Delete on any item: parked, unfiltered, on a day, in a sheet; Undo for 6 s on every delete.
+- schemaVersion 2 with a migration; backup, export, privacy policy and Data safety follow.
+
+**Done when:** check and smoke pass with the migration, category, fixed-item, edit and delete cases; the review's findings are applied.
+**Phone check (5 min):** Settings: add a category "Garden" with a description and two fixed items; plan tomorrow with it: its chips show; say "water the tomatoes": it parks in Garden; long-press a parked task, edit its text, then delete it and Undo; delete Garden: its task is in Unfiltered and yesterday's history still looks the same.
+
+(S1 to S6 are built. Next: F1, then S7, then task H3, one full day of use.)
 
 ## For Pedro
 
