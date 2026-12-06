@@ -5,9 +5,11 @@ import {
   SCHEMA_VERSION, seed, addItem as addItemRule, dayError, makeBackup, readBackup, cleanLabels, clampText, CHIP_TYPES,
   makePending, applyOutcome, moveTask, canUndo,
   plannedDay, addSlot, swapSlot, removeSlot, applyPreset, removeItem, setItemText, saveDay, releaseTask, CHIP_MAX, newId,
+  baselineSnapshot, previousDay, tickItem, tickBaseline, taskAfterTick, staleTasks, dropTaskItem, localDateKey,
 } from "./rules.js";
 
 const META = "meta";
+const SHOWN = "shown"; // a second row of the meta store: {date}, the latest date shown as today (7.4's snapshot; SPEC 5)
 const SETTINGS = "settings";
 const STORES = ["meta", "settings", "slotTypes", "days", "tasks"];
 
@@ -200,11 +202,12 @@ export class Store {
    * written at once (6.2), so later opens find it as it was left.
    */
   planDay(date) {
-    return this._write(["days"], async (tx) => {
+    return this._write(["days", SETTINGS], async (tx) => {
       const os = tx.objectStore("days");
       const have = await done(os.get(date));
       if (have) return have;
-      const day = plannedDay(date);
+      // 7.4: the baseline snapshot is taken when the day is created.
+      const day = plannedDay(date, (await this._settings(tx)).baseline);
       await done(os.put(day));
       return day;
     });
@@ -286,6 +289,102 @@ export class Store {
       if (fresh) tx.objectStore("slotTypes").put({ ...t, bakedIn: [...t.bakedIn, chip] });
       tx.objectStore("days").put(r.day);
       return { ok: true, item: r.item, chip };
+    });
+  }
+
+  // ---- Today and history (section 7) ----
+
+  /** Every stored day (history's "‹" looks for the nearest earlier planned one). */
+  days() {
+    return this._read(["days"], (tx) => done(tx.objectStore("days").getAll()));
+  }
+
+  /** 7.4: the nearest date before `date` with a planned day, or null. */
+  async previousDay(date) {
+    return previousDay(await this.days(), date);
+  }
+
+  /**
+   * 7.3: the date rollover. Every pulled task whose day has passed unticked goes back to parked (section 5), in one
+   * transaction. Run on app open, when the app comes to the foreground and at local midnight. Returns the ids sent back.
+   */
+  rollover(today = localDateKey()) {
+    return this._write(["days", "tasks"], (tx) => this._rollover(tx, today));
+  }
+
+  /** The rollover inside a transaction over days and tasks: each stale task to parked, its unticked item off its day. */
+  async _rollover(tx, today) {
+    const tasks = tx.objectStore("tasks");
+    const days = tx.objectStore("days");
+    const stale = staleTasks(await done(tasks.index("status").getAll("pulled")), today);
+    for (const t of stale) {
+      tasks.put(releaseTask(t, t.day));
+      const day = await done(days.get(t.day));
+      const next = dropTaskItem(day, t.id);
+      if (next !== day) days.put(next);
+    }
+    return stale.map((t) => t.id);
+  }
+
+  /**
+   * Today shows `today` (7.1, 7.3, 7.4), in one transaction: the rollover runs; a date with no day gets its default
+   * (as Plan would on first open) so its baseline chips can be ticked; and the first time a date is shown as today its
+   * baseline snapshot is taken again from Settings, then never rewritten. Returns the day.
+   */
+  showToday(today = localDateKey()) {
+    return this._write(["days", "tasks", SETTINGS, META], async (tx) => {
+      await this._rollover(tx, today);
+      const os = tx.objectStore("days");
+      const meta = tx.objectStore(META);
+      // First shown: later than any date shown before, so a clock moved backwards never retakes a snapshot (7.4).
+      const last = (await done(meta.get(SHOWN)))?.date;
+      const first = !last || today > last;
+      let day = await done(os.get(today));
+      if (!day) {
+        day = plannedDay(today, (await this._settings(tx)).baseline);
+        os.put(day);
+      } else if (first) {
+        day = { ...day, baseline: baselineSnapshot((await this._settings(tx)).baseline, day.baseline) };
+        os.put(day);
+      }
+      if (first) meta.put({ date: today }, SHOWN);
+      return day;
+    });
+  }
+
+  /**
+   * 7.2: an item is ticked or unticked, on today or a past day (7.4: ticks are the one change a past day takes). A task
+   * item moves its task in the same transaction (section 5: pulled ⇄ done). Returns {ok, item} or {ok: false, reason}.
+   */
+  tickItem(date, type, itemId, today = localDateKey()) {
+    return this._write(["days", "tasks"], async (tx) => {
+      const day = await done(tx.objectStore("days").get(date));
+      if (!day) return { ok: false, reason: "no-day" };
+      if (date > today) return { ok: false, reason: "future" };
+      const r = tickItem(day, type, itemId);
+      if (!r.ok) return r;
+      let next = r.day;
+      if (r.item.kind === "task") {
+        const task = taskAfterTick(await done(tx.objectStore("tasks").get(r.item.taskId)), date, r.item.done, today);
+        if (task) tx.objectStore("tasks").put(task);
+        // Unticked on a past day, the task goes back to parked and its item leaves the day (as at the rollover).
+        if (task?.status === "parked") next = dropTaskItem(next, r.item.taskId);
+      }
+      tx.objectStore("days").put(next);
+      return { ok: true, item: r.item, dropped: next !== r.day };
+    });
+  }
+
+  /** 7.2: a baseline chip of the day's snapshot is ticked or unticked (today or a past day). */
+  tickBaseline(date, chipId, today = localDateKey()) {
+    return this._write(["days"], async (tx) => {
+      const day = await done(tx.objectStore("days").get(date));
+      if (!day) return { ok: false, reason: "no-day" };
+      if (date > today) return { ok: false, reason: "future" };
+      const r = tickBaseline(day, chipId);
+      if (!r.ok) return r;
+      tx.objectStore("days").put(r.day);
+      return { ok: true, chip: r.chip };
     });
   }
 

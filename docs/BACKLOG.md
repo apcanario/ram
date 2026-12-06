@@ -6,16 +6,7 @@ Each row has two tests. **Done when** is what the agents prove before the row cl
 
 ## Queue
 
-### S4 · Today and history
-`docs/SPEC.md` section 7.
-- The Today board for 1 to 4 slots, the empty state with "Plan today", crossing out, baseline chips with the day's snapshot, the focus view.
-- The date rollover (foreground and midnight) and the return of unticked pulled tasks to Parked.
-- History: "‹" to the nearest earlier day, read-only but for ticks, "Today" back.
-- Portfolio: every screen's 720 px screenshot replaces its mockup in the gallery order; `ia.json` states brought up to date.
-- Check: rollover and history rules with a fake clock. Smoke: boards of 1, 2, 3 and 4 slots fill the screen with equal tiles; a tick survives a reload and shows in the focus view; with the clock moved a day, yesterday is one "‹" away and its pulled, unticked task is back in Parked.
-
-**Done when:** check and smoke pass; the APK run is green; the review's findings are applied.
-**Phone check (5 min):** plan today with 3 slots, tick two items and a baseline chip, open a slot's focus view and tick there: the board agrees; force-stop and reopen: all still ticked; "‹" shows nothing earlier on day one (or yesterday if it exists) and "Today" returns.
+(empty: S1 to S4 are built. Next is task H3, one full day of use, then a follow-up chat; Pedro adds any new row here.)
 
 ## For Pedro
 
@@ -23,7 +14,7 @@ Tasks no agent can do. Each stays listed in every delivery until Pedro says it i
 
 - **H1. Pages source.** Repo Settings → Pages → Source: GitHub Actions. Before S1.
 - **H2. The key.** ram sends each transcript to Claude Haiku through Anthropic's API, and the API only answers a request that carries an API key: a long password that says whose account pays. It is made in the Claude Console (the developer side, billed by use, separate from the Claude app subscription): one key used only by ram, with a low monthly spend limit, pasted once into the installed app's Settings and nowhere else. Before the S2 phone check.
-- **H3. One full day.** After S4: use ram from one evening to the next. What it was like goes into the `Notes:` line of a follow-up chat, which records it in `portfolio/notes.md` and sets `status` to `live`. This was S4's done-when in the design; R0 moved it here so a row never waits a day to close.
+- **H3. One full day.** Now (S4 is built): use ram from one evening to the next. What it was like goes into the `Notes:` line of a follow-up chat, which records it in `portfolio/notes.md` and sets `status` to `live`. This was S4's done-when in the design; R0 moved it here so a row never waits a day to close.
 - **H4. The case study's words.** `why` in `docs/NARRATIVE.md` of apcanario/portfolio, and the review of the final text and verdicts at the end of the build (portfolio/notes.md, 14:32).
 - **H5. Names in the archived S1 review.** `docs/archive/2026-12-06-S1-review.md` line 35 quotes four real first names (S3 review, minor 5). The archive is never edited, so only Pedro can decide whether to accept it or have a chat rewrite that file. The names are also in git history.
 
@@ -35,6 +26,10 @@ New ideas from build chats land here as one line each. They are not built in v1.
 - (R0) A day that starts at 04:00 instead of midnight, for planning after midnight.
 
 ## Done
+
+### S4 · Today and history · 6 Dec 2026
+The Today board with equal tiles for 1 to 4 slots and the empty state with "Plan today"; crossing out; baseline chips with the day's snapshot; the focus view; the date rollover on open, foreground and midnight, returning unticked pulled tasks to Parked; history one planned day back at a time, read-only but for ticks. Decided, for Pedro's veto: a default that Plan wrote and nobody touched is not a plan (SPEC 6.2). Check 92 and smoke pass. Review: 0 error, 2 should-fix, 4 minor; both should-fix and minors 1 and 2 applied, minors 3 and 4 recorded. Phone check and the APK run still to report. `docs/archive/2026-12-06-S4-build.md`.
+**Phone check (5 min):** plan today with 3 slots, tick two items and a baseline chip, open a slot's focus view and tick there: the board agrees; force-stop and reopen: all still ticked; "‹" shows nothing earlier on day one (or yesterday if it exists) and "Today" returns.
 
 ### S3 · Plan · 6 Dec 2026
 The Plan board with the date stepper (today onwards, one day at a time), the section 4 defaults and chips, the slot sheet in its three forms with "Look in parked", the slot picker with swap, stash and remove, and Save day. Check 77 and smoke pass. Review: 0 error, 2 should-fix, 3 minor. Both should-fix and minor 4 applied; minor 3 recorded as a reading; minor 5 (names in the archived S1 review) left for Pedro. Phone check still with Pedro. `docs/archive/2026-12-06-S3-build.md`.

@@ -2,6 +2,77 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 6 Dec 2026 · S4 · Today and history
+
+Run chat Sonnet 5.5; builder a fresh Opus 5.5 agent; reviewer a fresh Opus 5.5 agent. Builder's notes: `docs/archive/2026-12-06-S4-build.md`; review: `docs/archive/2026-12-06-S4-review.md`; the prompt that ran: `docs/archive/2026-12-06-prompt-S4.md`; the spec before this row: `docs/archive/2026-12-06-spec-pre-S4.md`. The prompt's `Notes:` line was empty.
+
+- **Rules (`www/js/rules.js`, pure).** Section 7:
+  - the baseline snapshot (`baselineSnapshot`; `plannedDay` now takes the Settings list);
+  - what counts as planned (`isUntouchedDefault`, `isPlanned`) and history's step (`previousDay`);
+  - the board grid (`boardGrid`) and `isPast`;
+  - ticks (`tickItem`, `tickBaseline`) and the task behind a task item (`taskAfterTick`: pulled ⇄ done);
+  - the rollover (`staleTasks`, `dropTaskItem`) and `msToMidnight`.
+- **Store (`www/js/store.js`).** Each move is one transaction:
+  - `rollover`: each pulled task whose day has passed goes back to parked through S3's `releaseTask`, and its unticked item leaves that day.
+  - `showToday`: the rollover; today's default when the date has none; the snapshot retaken the first time a date is shown as today. That first show is marked by the `meta` row `shown`, now in SPEC section 5.
+  - `tickItem` and `tickBaseline`; `days` and `previousDay`.
+
+  `planDay` takes the snapshot when it creates a day. Plan's S3 moves and `Store.addItem` are reused unchanged.
+- **Screens.**
+  - Today (7.1): the date in Anton, with "‹" (hidden when there is nothing earlier) and "Today" (on a past day only); the baseline chips; equal tiles that fill the board for 1 to 4 slots, each the name with " ›" and its items; the mic bar.
+  - Nothing planned: the cream board, "Nothing planned for today." and a black "Plan today", which opens Plan on today. S1's placeholder is gone.
+  - Ticks (7.2): changed in place, so the line draws in 250 ms (none with reduced motion) and the words go to 50 %. Chips fill black with cream text.
+  - The focus view: full screen in the slot's hue, the name at 76 px, large rows with square tick boxes, "‹ Today".
+  - The date (7.3): rechecked on open, on coming to the foreground, and by a timer at local midnight.
+  - History (7.4): one planned day back at a time, read-only but for ticks, with no mic bar.
+
+  Today's header, chip row and mic bar are 22 px tighter in all, so three slots of three items fit at 360×740 with 44 px rows.
+- **Checks.** `npm run check`: 92 pass. New `test/today.test.js` (15 cases): every rule of section 7, then the store, with a fake clock (node:test's mock timers):
+  - the rollover on the next day, with the ticked task kept done;
+  - the snapshot, taken on creation and on first show, never by a later Settings edit or a clock moved backwards;
+  - tick and untick of a task item;
+  - history over Plan's untouched defaults;
+  - midnight, also across the October DST change.
+
+  `npm run smoke`: all pass, three runs in a row. It adds, with Playwright's clock:
+  - the empty state and "Plan today";
+  - boards of 1, 2, 3 and 4 slots measured as equal tiles that fill the board, and a 3 × 3 board with every row whole;
+  - ticks with their line, 50 % and the black chip; a reload keeps them; the focus view shows and makes the same ticks;
+  - the next day, on coming to the foreground: the unticked pulled task is back in Parked, the ticked one stays done, and yesterday is one "‹" away, read-only but for ticks, with no mic bar;
+  - midnight with the app open, and with a slot sheet open;
+  - the rollover on app open;
+  - no counter and no parked title or count on Today, the focus view or a past day.
+
+  S1's "the static 2x2 placeholder" case now checks that there is no placeholder and that the empty state shows (the row removes the placeholder). No case was removed. Shots: `today.png` redone, `crossed.png` new.
+- **Decided: the open question (S3), Plan's untouched default days.** A day shows on Today and counts for history's "‹" only when it has a slot and is not an untouched default. An untouched default was never saved, holds no item and nothing stashed, and still has the preset and slot types section 4 gives its weekday.
+  - Why: Plan opens on tomorrow every time and writes the default at once. Read literally, 6.2 ("a day exists for Today as soon as it has one slot") would put empty Work and Personal tiles on almost every morning in place of the empty state, and would fill history with days nobody planned.
+  - Any change or Save day makes a day a plan. The stored default stays for Plan, and "Plan today" opens on it.
+  - Baseline ticks alone do not make a plan, so a date where only chips were ticked is not a stop for "‹" (review minor 3).
+  - SPEC 6.2, 7.1 and 7.4 now say all this, marked as S4's call for Pedro to veto.
+  - Rejected: the literal reading.
+- **Decided, also.**
+  - Today writes today's default when the date has none, so the baseline chips have a day to be ticked on. It is untouched, so the empty state still shows.
+  - The snapshot is frozen after a date's first show as today, today's included: a chip added in Settings appears from the next day.
+  - A pulled task that goes back to Parked at the rollover also leaves its past day. Otherwise history would show a parked title (rule 2). Typed items, chips and ticked task items stay as they ended.
+  - Unticking a done task on a past day sends it back to Parked, and its row leaves that day at once. Nothing is deleted, but a mistaken tap there is undone by pulling the task again from Parked (review minor 4).
+  - The Today tab returns from a past day, as "Today" does.
+- **Review:** 0 error, 2 should-fix, 4 minor; verdict fix. The builder (continued) applied both should-fix and minors 1 and 2, and recorded minors 3 and 4. No second review round (no error). Answers are appended to the review.
+  - should-fix 1: the portfolio records were not yet written. Now they are; see Portfolio below.
+  - should-fix 2: the open-question decision was not recorded. It is now in this entry and in SPEC 6.2, 7.1 and 7.4 (the spec before S4 is archived).
+  - minor 1: a slot sheet left open across midnight could still write to the day that had just passed. Now, at a date change, what was typed is written, the sheet and the picker close, and Plan moves to the new tomorrow (smoke case). A store-side past-date guard was rejected: it would read the real clock, and the store tests use fixed December dates.
+  - minor 2: a clock moved backwards retook a snapshot. "First shown" now means a date later than any shown before (unit test), and the `meta` row is in SPEC section 5.
+  - minor 3: recorded in SPEC 7.4 and above.
+  - minor 4: recorded above.
+- **Portfolio.**
+  - `case.md`'s gallery: `today.png` and `crossed.png` replace the Today and Crossed-out mockups, in gallery order. The mockup files stay. Every screen in the gallery is now a built one.
+  - `ia.json`: Today, Slot focus and Past day are live.
+  - `task-states.json`: done → pulled (untick), and the rollover named on pulled → parked.
+  - `case.toml`: new state, outcome evidence and next, and a timeline line. Its time (17:00) was written before the commit; the run chat corrects it if the commit time differs. S3's line (16:24) matches its commit.
+  - `notes.md`: one line.
+  - `tools/check.py` from the portfolio clone, on a copy named `ram`: one error, the same as before (ram is not a `[[source]]` in the portfolio's `sources.toml`, task H4).
+- **Phone check note:** the S4 check is unchanged. If a crossed-out pulled task on a past day is unticked, it goes back to Parked and leaves that day.
+- Models: Claude Sonnet 5.5 (run chat), Claude Opus 5.5 (builder), Claude Opus 5.5 (reviewer).
+
 ## 6 Dec 2026 · S3 · Plan
 
 Run chat Sonnet 5.5; builder a fresh Opus 5.5 agent; reviewer a fresh Opus 5.5 agent. Builder's notes: `docs/archive/2026-12-06-S3-build.md`; review: `docs/archive/2026-12-06-S3-review.md`; the prompt that ran: `docs/archive/2026-12-06-prompt-S3.md`. The prompt's `Notes:` line was empty.

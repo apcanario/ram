@@ -6,7 +6,7 @@ import { openStore, Store } from "./store.js";
 import {
   localDateKey, addDays, dayLabel, CHIP_MAX, newId, parkedGroups, ageLabel, SLOT_TYPES, SHOWN, UNDO_MS, SAFETY_STOP_MS,
   MAX_SLOTS, MAX_ITEMS, CHIP_TYPES, planFloor, stepPlan, canStepBack, planLabel, sheetHeader, isFull, fullLine, pickerTiles,
-  canRemoveSlot, parkedFor, canApplyPreset,
+  canRemoveSlot, parkedFor, canApplyPreset, isPlanned, boardGrid, isPast, msToMidnight,
 } from "./rules.js";
 import { makeFiler } from "./filing.js";
 import { createSpeech, ERROR_LINES } from "./speech.js";
@@ -38,6 +38,7 @@ let tab = "today";
 /** Plan opens on tomorrow from the tab bar (6.1); showTab("plan", {date}) opens it on a given date (S4's "Plan today"). */
 function showTab(name, { date = null } = {}) {
   if (name === "plan") plan.date = date ?? addDays(localDateKey(), 1);
+  if (name === "today") view.date = null; // the Today tab always opens on today (7.4: "Today" returns)
   tab = name;
   for (const b of document.querySelectorAll(".tabs [role=tab]")) {
     const on = b.dataset.tab === name;
@@ -61,19 +62,170 @@ async function busy(fn) {
 }
 
 const render = () => busy(draw);
+/** Resolves once no render is in flight. */
+const settledRender = () => new Promise((resolve) => { const t = () => (renders ? setTimeout(t, 10) : resolve()); t(); });
 
 async function draw() {
-  const today = localDateKey();
   if (tab === "today") {
-    $("today-date").textContent = dayLabel(today);
+    await renderToday();
   } else if (tab === "plan") {
     await renderPlan();
   } else if (tab === "parked") {
     await renderParked();
   }
+  if (!$("focus").hidden) await renderFocus();
   if (!$("slot").hidden) await renderSlot();
   if (!$("picker").hidden) await renderPicker();
   requestAnimationFrame(() => fitAll());
+}
+
+// ---- Today (section 7): the board, ticks, the focus view, history. Every move is store.js; every rule rules.js. ----
+
+const view = {
+  date: null, // the past day on screen (history, 7.4), or null for today
+  focus: null, // the slot type whose focus view is open
+  day: null, // the day last drawn (the focus view reads the same data)
+};
+
+/**
+ * 7.2: a tap ticks or unticks. The element changes in place, so the strikethrough draws (about 250 ms, none with
+ * reduced motion); the store writes it, and a refused write redraws from the store. No confirm, sound or counter.
+ */
+function ticker(btn, write) {
+  btn.addEventListener("click", () => busy(async () => {
+    const on = !btn.classList.contains("done");
+    btn.classList.toggle("done", on);
+    btn.setAttribute("aria-pressed", String(on));
+    const box = btn.querySelector(".box");
+    if (box) box.textContent = on ? "✓" : "";
+    const r = await write();
+    if (!r?.ok || r.dropped) await draw(); // refused, or a past day's task item left with its task (7.3)
+  }));
+  return btn;
+}
+
+function itemButton(date, type, item, cls) {
+  const b = el("button", { class: `${cls}${item.done ? " done" : ""}`, type: "button", "aria-pressed": String(item.done), "data-item": item.id },
+    ...(cls === "frow" ? [el("i", { class: "box", "aria-hidden": "true", text: item.done ? "✓" : "" })] : []),
+    el("span", { class: cls === "frow" ? "t" : "t fit", text: item.text }));
+  return ticker(b, () => store.tickItem(date, type, item.id));
+}
+
+function baselineRow(day) {
+  return (day?.baseline ?? []).map((c) => ticker(
+    el("button", { class: `chip base fit${c.done ? " done" : ""}`, type: "button", "aria-pressed": String(c.done), "data-chip": c.id, text: c.label }),
+    () => store.tickBaseline(day.date, c.id)));
+}
+
+async function renderToday() {
+  const today = localDateKey();
+  if (view.date && !isPast(view.date, today)) view.date = null;
+  let day = view.date ? await store.day(view.date) : await store.showToday(today);
+  if (view.date && !isPlanned(day)) {
+    view.date = null;
+    day = await store.showToday(today);
+  }
+  const date = view.date ?? today;
+  const past = !!view.date;
+  view.day = day;
+  $("view-today").dataset.past = past ? "1" : "";
+  $("today-date").textContent = dayLabel(date);
+  $("today-prev").hidden = !(await store.previousDay(date));
+  $("today-back").hidden = !past;
+  $("today-baseline").replaceChildren(...baselineRow(day));
+  const board = $("today-board");
+  if (isPlanned(day)) {
+    const g = boardGrid(day.slots.length);
+    board.className = "board day-board";
+    board.style.gridTemplateColumns = `repeat(${g.cols}, minmax(0, 1fr))`;
+    board.style.gridTemplateRows = `repeat(${g.rows}, minmax(0, 1fr))`;
+    board.dataset.slots = String(day.slots.length);
+    const types = await store.slotTypes();
+    board.replaceChildren(...day.slots.map((s) => {
+      const t = types.find((x) => x.id === s.type) ?? typeOf(s.type);
+      return el("div", { class: "tile day-tile", style: `--c: ${t.hue}`, "data-type": s.type },
+        el("button", { class: "tile-name fit", type: "button", text: `${t.name} ›`, onclick: () => openFocus(s.type) }),
+        el("div", { class: "day-items" }, ...s.items.map((i) => itemButton(date, s.type, i, "item"))));
+    }));
+  } else {
+    // 7.1: no day planned for today. (A past day on screen is always a planned one: history stops only on those.)
+    board.className = "board day-board empty";
+    board.style.gridTemplateColumns = "";
+    board.style.gridTemplateRows = "";
+    board.dataset.slots = "0";
+    board.replaceChildren(el("div", { class: "empty-in" },
+      el("p", { class: "empty-line", text: "Nothing planned for today." }),
+      el("button", { class: "btn primary wide fit", type: "button", id: "plan-today", text: "Plan today",
+        onclick: () => showTab("plan", { date: localDateKey() }) })));
+  }
+  $("micbar").hidden = past; // 7.4: no mic bar on a past day
+}
+
+/** 7.4: "‹" steps to the nearest earlier day that has a plan, one at a time. */
+async function stepBack() {
+  const prev = await store.previousDay(view.date ?? localDateKey());
+  if (!prev) return;
+  view.date = prev;
+  await render();
+}
+
+async function backToToday() {
+  view.date = null;
+  await render();
+}
+
+// ---- Focus view (7.2): one slot full screen in its hue; its ticks are the board's data ----
+
+async function openFocus(type) {
+  view.focus = type;
+  $("focus").hidden = false;
+  await render();
+  $("focus-back").focus();
+}
+
+async function closeFocus() {
+  view.focus = null;
+  $("focus").hidden = true;
+  await render();
+}
+
+async function renderFocus() {
+  const date = view.date ?? localDateKey();
+  const day = await store.day(date);
+  const slot = day?.slots.find((s) => s.type === view.focus);
+  if (!slot) { view.focus = null; $("focus").hidden = true; return; }
+  const t = (await store.slotTypes()).find((x) => x.id === slot.type) ?? typeOf(slot.type);
+  $("focus").style.setProperty("--c", t.hue);
+  $("focus").dataset.type = slot.type;
+  $("focus-name").textContent = t.name;
+  $("focus-items").replaceChildren(...slot.items.map((i) => itemButton(date, slot.type, i, "frow")));
+  requestAnimationFrame(() => fitAll($("focus")));
+}
+
+// ---- The date changes (7.3): on app open, on coming to the foreground, and at local midnight while open ----
+
+let shownDate = null;
+let midnight = null;
+
+async function dateCheck() {
+  const today = localDateKey();
+  if (shownDate && today !== shownDate) {
+    // Today shows the new date's day; Plan's "tomorrow" moves with it; yesterday becomes history. A slot sheet or the
+    // picker left open across midnight writes what was typed, then closes, so nothing more is written to a past day.
+    view.date = null;
+    if (!$("focus").hidden) { view.focus = null; $("focus").hidden = true; }
+    if (!$("slot").hidden) await flushFields();
+    plan.slot = null;
+    plan.picker = null;
+    $("slot").hidden = true;
+    $("picker").hidden = true;
+    plan.date = null;
+  }
+  shownDate = today;
+  await store.rollover(today);
+  clearTimeout(midnight);
+  midnight = setTimeout(dateCheck, msToMidnight(new Date()) + 50);
+  await render();
 }
 
 // ---- Plan (sections 4 and 6). Every change is written at once through store.js; the rules are rules.js. ----
@@ -618,7 +770,7 @@ async function shortcuts() {
   const App = globalThis.Capacitor?.Plugins?.App;
   if (!isNative() || !App) return;
   App.addListener?.("appUrlOpen", (d) => { if (isCaptureUrl(d?.url)) openCapture(); });
-  App.addListener?.("appStateChange", (d) => { if (d?.isActive) filer.retry().then(render); else flushFields(); });
+  App.addListener?.("appStateChange", (d) => { if (d?.isActive) { dateCheck(); filer.retry().then(render); } else flushFields(); });
   try {
     const r = await App.getLaunchUrl?.();
     if (isCaptureUrl(r?.url)) openCapture();
@@ -819,6 +971,9 @@ async function start() {
   $("plan-next").addEventListener("click", () => stepDay(1));
   for (const b of document.querySelectorAll("#plan-presets [data-preset]")) b.addEventListener("click", () => choosePreset(b.dataset.preset));
   $("save-day").addEventListener("click", saveTheDay);
+  $("today-prev").addEventListener("click", () => busy(stepBack));
+  $("today-back").addEventListener("click", () => busy(backToToday));
+  $("focus-back").addEventListener("click", closeFocus);
   $("slot-back").addEventListener("click", closeSlot);
   $("slot-done").addEventListener("click", closeSlot);
   $("close-settings").addEventListener("click", closeSettings);
@@ -828,12 +983,13 @@ async function start() {
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (!$("settings").hidden) closeSettings();
+    else if (!$("focus").hidden) closeFocus();
     else if (!$("picker").hidden) closePicker();
     else if (!$("slot").hidden) closeSlot();
   });
   window.addEventListener("resize", () => fitAll());
   // 6.2: words typed in a slot sheet are written when the app is put away, not only on Enter or blur.
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushFields(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushFields(); else dateCheck(); });
   window.addEventListener("pagehide", () => flushFields());
   document.fonts?.ready.then(() => fitAll());
 
@@ -846,7 +1002,10 @@ async function start() {
   swipeable($("toast"));
   window.addEventListener("online", () => filer.retry().then(render));
 
+  tab = "today";
+  await dateCheck(); // 7.3: the rollover on app open, then Today
   showTab("today");
+  await settledRender();
   document.body.dataset.ready = "1";
   await shortcuts();
   filer.retry().then(render); // 8.5: on app open

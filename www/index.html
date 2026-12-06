@@ -16,16 +16,15 @@
 <div id="app">
   <main id="views">
     <section id="view-today" class="view" role="tabpanel" aria-labelledby="tab-today">
-      <header class="head">
+      <!-- S4: Today (7.1): the date with "‹" (history) and "Today" (back from a past day), the baseline chips, and
+           equal tiles that fill the board for the day's slots, or the empty state with "Plan today". -->
+      <header class="head today-head">
         <h1 class="date fit" id="today-date"></h1>
+        <button class="btn sq step" type="button" id="today-prev" aria-label="Earlier day" hidden>‹</button>
+        <button class="btn fit" type="button" id="today-back" hidden>Today</button>
       </header>
-      <!-- S1: a static placeholder in four slot hues. The real board (1 to 4 equal slots, items, ticks) is S4. -->
-      <div class="board placeholder" aria-hidden="true">
-        <div class="tile" style="--c: var(--work)"></div>
-        <div class="tile" style="--c: var(--personal)"></div>
-        <div class="tile" style="--c: var(--family)"></div>
-        <div class="tile" style="--c: var(--sports)"></div>
-      </div>
+      <div class="baseline" id="today-baseline" role="group" aria-label="Baseline"></div>
+      <div class="board day-board" id="today-board"></div>
       <!-- S2: the mic bar (8.1). Tap opens the capture sheet, listening. -->
       <button class="micbar" type="button" id="micbar">
         <span class="fit">Park something</span>
@@ -82,6 +81,15 @@
     <button class="btn fit" type="button" id="slot-done">Done</button>
   </header>
   <div class="slot-body" id="slot-body"></div>
+</section>
+
+<!-- S4: the focus view (7.2): one slot full screen in its hue, the name huge, the items as large rows to tick. -->
+<section class="sheet focus" id="focus" role="dialog" aria-modal="true" aria-labelledby="focus-name" hidden>
+  <header class="focus-head">
+    <button class="btn fit" type="button" id="focus-back">‹ Today</button>
+  </header>
+  <h1 class="focus-name fit" id="focus-name"></h1>
+  <div class="frows" id="focus-items"></div>
 </section>
 
 <!-- S3: the slot picker (6.4): the seven hue tiles, names only. -->

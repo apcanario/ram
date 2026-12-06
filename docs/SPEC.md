@@ -2,7 +2,7 @@
 
 Tagline: Don't overfill your RAM slots.
 
-Revised by the R0 plan review, 6 Dec 2026 (`docs/REVIEW-R0.md`). The spec as the design chat left it is `docs/archive/2026-12-06-spec-pre-r0.md`; the approved mockups are `docs/archive/2026-12-06-spec-page.html`. Where a mockup and this file differ, this file wins and section 13 says why. Lines marked **(R0 proposal)** are the review's additions that Pedro may veto (`docs/REVIEW-R0.md`, Questions). Pedro answered two of them the same day (tap to start and stop; an Unfiltered group): sections 8.1, 8.4 and 9.
+Revised by the R0 plan review, 6 Dec 2026 (`docs/REVIEW-R0.md`), and by row S4 the same day (untouched defaults and the snapshot mark: sections 5, 6.2, 7.1 and 7.4; the spec before S4 is `docs/archive/2026-12-06-spec-pre-S4.md`). The spec as the design chat left it is `docs/archive/2026-12-06-spec-pre-r0.md`; the approved mockups are `docs/archive/2026-12-06-spec-page.html`. Where a mockup and this file differ, this file wins and section 13 says why. Lines marked **(R0 proposal)** are the review's additions that Pedro may veto (`docs/REVIEW-R0.md`, Questions). Pedro answered two of them the same day (tap to start and stop; an Unfiltered group): sections 8.1, 8.4 and 9.
 
 ## 1. Rules that override everything
 
@@ -60,7 +60,7 @@ The chips Weekday / Weekend / Trip show which default the day carries (`day.pres
 IndexedDB database `ram`, `schemaVersion` 1. One module (`www/js/store.js`) owns every read and write; one pure module (`www/js/rules.js`, no DOM, no IndexedDB) owns the rules of sections 1, 6 and 7 so they can be unit-tested.
 
 ```
-meta      {schemaVersion}
+meta      {schemaVersion}; and a second row "shown": {date}  // the latest date shown as today (7.4); not in a backup
 settings  {apiKey, baseline[{id, label}]}
 slotTypes {id, name, hue, bakedIn[{id, label}]}            // seven rows, seeded from section 3
 days      {date, preset: weekday|weekend|trip, savedAt|null,
@@ -101,7 +101,7 @@ spoken ─▶ pending ─▶ parked ⇄ pulled ─▶ done
 - "Save day" (black) at the bottom, enabled once 1 slot is set. No nagging about empty tiles.
 
 ### 6.2 Saving
-Every change is written at once: nothing is lost if the app is closed without saving. A day exists for Today as soon as it has one slot. "Save day" is the closing step: it stamps `savedAt` and switches to the Today tab. Editing a saved day needs no second save.
+Every change is written at once: nothing is lost if the app is closed without saving. A day exists for Today as soon as it has one slot and is not an untouched default **(S4, 6 Dec 2026, Pedro may veto)**: the default Plan writes when a date is first opened (section 4) is not a plan until something on it changes or it is saved, since Plan opens on tomorrow every time and would otherwise plan every day it is looked at. Any item, chip, swap, added or removed slot, other chip, or Save day makes it one; baseline ticks do not. "Save day" is the closing step: it stamps `savedAt` and switches to the Today tab. Editing a saved day needs no second save.
 
 ### 6.3 Slot sheet
 Full-screen. Header band in the slot hue: "‹ date" (back to the board) and "Done" (same). Section header: "Tomorrow · N of 3" (or "Today", or the date); for work "Big 3 · N of 3"; for chips "Baked in · N of 3".
@@ -124,7 +124,7 @@ Full-screen. Header band in the slot hue: "‹ date" (back to the board) and "Do
 ### 7.1 Board
 - Tab bar at the bottom: Today · Plan · Parked, active tab filled black.
 - Date in Anton with a small "‹" (history). Baseline chip row. Equal tiles that fill the board for the slots the day has: 1 = full board, 2 = two equal rows, 3 = three equal rows, 4 = 2×2. No empty placeholders. Mic bar above the tab bar (section 8.1).
-- **No day planned for today:** the board area is cream with "Nothing planned for today." and a black button "Plan today" (opens Plan on today). Baseline chips and the mic bar still work.
+- **No day planned for today:** the board area is cream with "Nothing planned for today." and a black button "Plan today" (opens Plan on today). Baseline chips and the mic bar still work. This is also what shows when today holds only the untouched default (6.2); "Plan today" opens on it.
 - Tile: slot name with " ›", then its items. A slot with no items shows only its name.
 
 ### 7.2 Interaction
@@ -136,9 +136,9 @@ Full-screen. Header band in the slot hue: "‹ date" (back to the board) and "Do
 The app recomputes "today" when it comes to the foreground and at local midnight if it is open. Today then shows the new date's day (or the empty state); Plan's "tomorrow" moves with it; yesterday becomes history. Pulled tasks left unticked on a past day go back to `parked` (section 5).
 
 ### 7.4 History
-- Today's "‹" steps to the nearest earlier date that has a day, one at a time; it is hidden when there is none. A "Today" button returns. No list of past days, no forward step.
+- Today's "‹" steps to the nearest earlier date that has a planned day (6.2: an untouched default is not one, even with baseline ticks, so such a date is not a stop, S4), one at a time; it is hidden when there is none. A "Today" button returns. No list of past days, no forward step.
 - A past day is read-only except ticks (items and baseline), so a forgotten tick can be fixed. No mic bar on a past day.
-- A day's baseline is a snapshot taken when the day is first created or first shown as today, so editing the baseline list in Settings never rewrites history.
+- A day's baseline is a snapshot taken when the day is first created or first shown as today, so editing the baseline list in Settings never rewrites history. "First shown" means a date later than any shown before (meta "shown"), so a clock moved backwards never retakes a snapshot; after its first show a day keeps its snapshot, today included (S4).
 
 ## 8. Capture
 

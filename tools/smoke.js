@@ -8,6 +8,10 @@
 // Unfiltered; the two toasts, Undo and the slot pick; the Parked tab's groups, "+N older", a row opening in place and
 // "Move to"; the Capture shortcut cold and warm; the web preview never calls the API; nothing parked on Today (title
 // or number), on the mic bar or in the capture sheet after captures.
+// S4 cases (with a fake clock): the empty state and "Plan today"; boards of 1 to 4 slots fill the board with equal tiles;
+// ticks on items and baseline chips, in place, surviving a reload and shared with the focus view; no counter and nothing
+// parked on Today, the focus view or a past day; the next day (foreground and midnight) sends an unticked pulled task
+// back to Parked and puts yesterday one "‹" away, read-only but for ticks and with no mic bar; the baseline snapshot.
 // S3 cases: Plan opens on tomorrow with its default, steps one day at a time and never before today, shows one day
 // and no list; the chips re-apply; the cap through typing, a chip and a pulled task; no parked title or count on the
 // board, the picker or a collapsed slot sheet; "Look in parked" lists only that slot type's parked tasks; a swap and
@@ -53,8 +57,9 @@ const server = await serve(0);
 const BASE = `http://127.0.0.1:${server.address().port}/`;
 const browser = await launch();
 
-async function newPage({ native = false, init = null, arg = null } = {}) {
+async function newPage({ native = false, init = null, arg = null, clockAt = null } = {}) {
   const context = await browser.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
+  if (clockAt) await context.clock.install({ time: clockAt }); // S4: a fake clock for the rollover and history
   await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE });
   if (native) await context.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true }; });
   if (init) await context.addInitScript(init, arg);
@@ -158,7 +163,10 @@ try {
 
   // Today
   await tab(page, "today");
-  ok(await page.locator("#view-today .board .tile").count() === 4, "today: the static 2x2 placeholder");
+  // S1's case was "the static 2x2 placeholder"; S4 replaced the placeholder (row S4: "S1's static placeholder goes"), so
+  // the case now checks what is there instead: with nothing planned, the empty state and no tile.
+  ok(await page.locator("#view-today .board .tile").count() === 0 && (await page.locator("#today-board").innerText()).includes("Nothing planned for today."),
+    "today: no placeholder tiles; with nothing planned, the empty state");
   await noOverflow(page, "today");
   await look(page, "today");
   await nothingParked(page, "#view-today", "today");
@@ -307,6 +315,9 @@ try {
 
   // ---------------- S3: Plan ----------------
   await s3();
+
+  // ---------------- S4: Today and history ----------------
+  await s4();
 } catch (err) {
   console.error(err);
   failures++;
@@ -1030,4 +1041,355 @@ async function s3() {
 async function page2Picker(page) {
   await page.waitForSelector("#picker:not([hidden])");
   await settled(page);
+}
+
+// ---- S4 helpers and cases ----
+
+/** Runs `fn(store, rules, arg)` in the page against its own store, and returns what it returns. */
+function inStore(page, fn, arg = null) {
+  return page.evaluate(async ([src, a]) => {
+    const { openStore } = await import("./js/store.js");
+    const rules = await import("./js/rules.js");
+    const s = await openStore();
+    try {
+      // eslint-disable-next-line no-new-func
+      return await new Function("s", "r", "a", `return (${src})(s, r, a);`)(s, rules, a);
+    } finally {
+      s.close();
+    }
+  }, [fn.toString(), arg]);
+}
+
+/** Writes a saved day for `date` with these slot types and items, as Plan would leave it. Items: text, or {chip}, or {task}. */
+function putPlannedDay(page, date, slots) {
+  return inStore(page, async (s, r, { date, slots }) => {
+    const types = await s.slotTypes();
+    const day = { ...r.makeDay(date, "weekday", slots.map((x) => x.type)), baseline: r.baselineSnapshot(await s.baseline()) };
+    const put = await s.putDay(day);
+    if (!put.ok) throw new Error(put.reason);
+    for (const { type, items = [] } of slots) {
+      for (const it of items) {
+        let item;
+        if (typeof it === "string") item = { kind: "text", text: it };
+        else if (it.chip) {
+          const c = types.find((t) => t.id === type).bakedIn.find((x) => x.label === it.chip);
+          item = { kind: "chip", chipId: c.id, text: c.label };
+        } else {
+          const t = (await s.tasks()).find((x) => x.title === it.task);
+          item = { kind: "task", taskId: t.id };
+        }
+        const a = await s.addItem(date, type, item);
+        if (!a.ok) throw new Error(`${type}: ${a.reason}`);
+      }
+    }
+    await s.saveDay(date);
+    return true;
+  }, { date, slots });
+}
+
+/** The board's tiles: their boxes, and the board's. */
+function tiles(page) {
+  return page.evaluate(() => {
+    const box = (e) => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
+    const board = document.getElementById("today-board");
+    return { board: box(board), tiles: [...board.querySelectorAll(".day-tile")].map(box), open: board.querySelectorAll(".tile.open").length,
+      micTop: document.getElementById("micbar").hidden ? null : document.getElementById("micbar").getBoundingClientRect().top };
+  });
+}
+
+/**
+ * Rule 4: no counter, streak or "N of 3"; rule 2: no title of a task now parked or unplaced (read from the store at the
+ * time of the check) and no number next to "parked". `titles`, when given, are also looked for.
+ */
+async function noCounter(page, selector, where, extra = []) {
+  const text = await page.locator(selector).innerText();
+  const titles = [...extra, ...(await readStore(page, "tasks")).filter((t) => t.status === "parked" || t.status === "unplaced").map((t) => t.title)];
+  ok(!/\d\s*(\/|of)\s*\d/i.test(text) && !/streak/i.test(text), `${where}: no counter, streak or "N of 3"`);
+  const shown = titles.filter((t) => text.includes(t));
+  ok(shown.length === 0, `${where}: no parked title${shown.length ? ` (${shown.join(", ")})` : ""}`);
+  ok(!/parked/i.test(text), `${where}: the word "parked" is not there, so no count of it`);
+}
+
+async function foreground(page) {
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+    delete document.visibilityState;
+  });
+  await page.waitForTimeout(50);
+  await settled(page);
+}
+
+function doneOf(page, sel) { return page.locator(sel).evaluateAll((els) => els.map((e) => e.classList.contains("done"))); }
+
+async function s4() {
+  // Monday 7 Dec 2026, 09:00 local: the fake clock (the real date is not used here).
+  const MON = new Date(2026, 11, 7, 9, 0, 0);
+  const { context, page: p } = await newPage({ clockAt: MON });
+  await loadSeed(p);
+  await settled(p);
+  const R = await inStore(p, (s, r) => {
+    const today = r.localDateKey();
+    return { today, tue: r.addDays(today, 1), wed: r.addDays(today, 2), labels: [0, 1, 2].map((n) => r.dayLabel(r.addDays(today, n))) };
+  });
+  ok(R.today === "2026-12-07", `S4: the fake clock reads Monday (${R.today})`);
+  const titles = (await readStore(p, "tasks")).map((t) => t.title);
+
+  // ---- 7.1 the empty state: no day planned for today ----
+  await tab(p, "today");
+  ok((await p.locator("#today-date").textContent()) === R.labels[0], "today: the date");
+  ok((await p.locator("#today-board").innerText()).includes("Nothing planned for today.") && await p.locator("#plan-today").isVisible(), "today, nothing planned: \"Nothing planned for today.\" and \"Plan today\"");
+  ok(await p.locator("#plan-today").evaluate((e) => getComputedStyle(e).backgroundColor) === "rgb(11, 11, 11)", "\"Plan today\" is black");
+  ok(await p.locator("#today-board").evaluate((e) => getComputedStyle(e).backgroundColor) === "rgb(241, 233, 218)", "the empty board is cream");
+  ok(await p.locator("#today-baseline .chip").count() === 4 && await p.locator("#micbar").isVisible(), "empty state: the baseline chips and the mic bar are there");
+  ok(await p.locator("#today-prev").isHidden(), "history: \"‹\" hidden with no earlier day");
+  await p.locator("#today-baseline .chip").nth(1).click();
+  await settled(p);
+  ok((await readStore(p, "day", R.today)).baseline[1].done === true, "empty state: a baseline chip still ticks");
+  await p.locator("#today-baseline .chip").nth(1).click();
+  await settled(p);
+  await noOverflow(p, "today (empty)");
+  await look(p, "today (empty)");
+  await noCounter(p, "#view-today", "today (empty)", titles); // nothing is planned yet: no task title at all
+
+  // "Plan today" opens Plan on today; the default it writes is not a plan, so Today stays empty (S4's decision).
+  await p.click("#plan-today");
+  await p.waitForSelector("#view-plan:not([hidden])");
+  await settled(p);
+  ok(await planSub(p) === "today" && (await p.locator("#plan-date").textContent()) === R.labels[0], "\"Plan today\" opens Plan on today");
+  await tab(p, "today");
+  ok(await p.locator("#plan-today").isVisible(), "an untouched default written by Plan does not show as planned");
+
+  // ---- 7.1 boards of 1, 2, 3 and 4 slots fill the board with equal tiles, no placeholders ----
+  const sets = [
+    [{ type: "personal", items: ["Groceries"] }],
+    [{ type: "work", items: ["Ship the roadmap"] }, { type: "personal", items: [] }],
+    [{ type: "work", items: ["Ship the roadmap"] }, { type: "personal" }, { type: "sports", items: ["Easy run"] }],
+    [{ type: "work", items: ["Ship the roadmap"] }, { type: "personal" }, { type: "sports" }, { type: "apps" }],
+  ];
+  for (const slots of sets) {
+    const n = slots.length;
+    await putPlannedDay(p, R.today, slots);
+    await tab(p, "today");
+    const t = await tiles(p);
+    const w = t.tiles.map((x) => x.w);
+    const h = t.tiles.map((x) => x.h);
+    const equal = Math.max(...w) - Math.min(...w) < 1.5 && Math.max(...h) - Math.min(...h) < 1.5;
+    const cols = n === 4 ? 2 : 1;
+    const rows = n === 4 ? 2 : n;
+    const fills = Math.abs(cols * w[0] + (cols - 1) * 2 - t.board.w) < 2 && Math.abs(rows * h[0] + (rows - 1) * 2 - t.board.h) < 3;
+    ok(t.tiles.length === n && t.open === 0, `today, ${n} slot${n > 1 ? "s" : ""}: ${n} tile${n > 1 ? "s" : ""}, no placeholder`);
+    ok(equal && fills, `today, ${n} slot${n > 1 ? "s" : ""}: equal tiles fill the board (${cols}×${rows}; ${w.map(Math.round).join("/")} × ${h.map(Math.round).join("/")})`);
+    ok(t.micTop !== null && Math.abs(t.board.y + t.board.h - t.micTop) < 3 && t.board.h > 300, `today, ${n} slot${n > 1 ? "s" : ""}: the board reaches the mic bar`);
+    await noOverflow(p, `today (${n} slots)`);
+  }
+  const names = await p.locator("#today-board .tile-name").allTextContents();
+  ok(JSON.stringify(names) === JSON.stringify(["Work ›", "Personal ›", "Sports ›", "Apps ›"]), "tile: the slot name with \" ›\"");
+  ok(await p.locator("#today-board [data-type=apps] .item").count() === 0 && (await p.locator("#today-board [data-type=apps]").textContent()).trim() === "Apps ›",
+    "a slot with no items shows only its name");
+
+  // The fullest board that has three rows: three slots of three items each; every row is whole, no tile scrolls.
+  await putPlannedDay(p, R.today, ["work", "sports", "apps"].map((type) => ({ type, items: ["First thing to do", "Second thing to do", "Third thing to do"] })));
+  await tab(p, "today");
+  const whole = await p.evaluate(() => [...document.querySelectorAll("#today-board .day-tile")].map((t) => {
+    const tb = t.getBoundingClientRect();
+    const rows = [...t.querySelectorAll(".item")].every((i) => { const b = i.getBoundingClientRect(); return b.top >= tb.top - 0.5 && b.bottom <= tb.bottom + 0.5 && b.height >= 43.5; });
+    return t.scrollHeight <= t.clientHeight && rows;
+  }));
+  ok(whole.length === 3 && whole.every(Boolean), "today, 3 slots of 3 items at 360×740: every item row whole (44 px), no tile scrolls");
+
+  // ---- The day of the phone check: three slots with items, a pulled task and a chip ----
+  await putPlannedDay(p, R.today, [
+    { type: "work", items: ["Ship the roadmap", "Hiring panel notes", "Review Marta's deck"] },
+    { type: "personal", items: [{ chip: "partner" }, { task: "Fix the leaking kitchen tap" }] },
+    { type: "sports", items: ["Easy run", "Stretch"] },
+  ]);
+  await tab(p, "today");
+  ok((await readStore(p, "tasks")).find((t) => t.title === "Fix the leaking kitchen tap").status === "pulled", "the kitchen tap task is pulled into today");
+  await noOverflow(p, "today (3 slots)");
+  await look(p, "today (3 slots)");
+  await noCounter(p, "#view-today", "today (planned)");
+  await shot(p, "today");
+
+  // ---- 7.2 ticks: two items and a baseline chip ----
+  await p.click("#today-board [data-type=work] .item >> nth=0");
+  await p.click("#today-board [data-type=personal] .item:has-text('Fix the leaking kitchen tap')");
+  await p.click("#today-baseline .chip:text-is('meds')");
+  await settled(p);
+  const ticked = p.locator("#today-board .item.done");
+  ok(await ticked.count() === 2, "tick: two items crossed out");
+  const style = await ticked.first().evaluate((e) => {
+    const t = e.querySelector(".t");
+    const after = getComputedStyle(t, "::after");
+    return { opacity: getComputedStyle(t).opacity, line: after.transform, height: after.height, color: after.backgroundColor };
+  });
+  ok(style.opacity === "0.5" && (style.line === "none" || style.line === "matrix(1, 0, 0, 1, 0, 0)") && style.height === "2px" && style.color === "rgb(11, 11, 11)",
+    `tick: a strikethrough line and the text at 50 % (${JSON.stringify(style)})`);
+  const chip = p.locator("#today-baseline .chip:text-is('meds')");
+  ok(await chip.evaluate((e) => getComputedStyle(e).backgroundColor) === "rgb(11, 11, 11)" && await chip.evaluate((e) => getComputedStyle(e).color) === "rgb(241, 233, 218)",
+    "baseline chip ticked: black fill, cream text");
+  ok((await readStore(p, "tasks")).find((t) => t.title === "Fix the leaking kitchen tap").status === "done", "ticking a pulled task item: pulled → done");
+  ok(p.lastDialog == null || p.lastDialog === undefined, "tick: no confirm");
+  await noCounter(p, "#view-today", "today (crossed out)");
+  await look(p, "today (crossed out)");
+  await shot(p, "crossed");
+  // Without reduced motion the line draws in about 250 ms.
+  const motion = await p.evaluate(() => getComputedStyle(document.querySelector("#today-board .item .t"), "::after").transitionDuration);
+  ok(motion === "0s", `reduced motion: no draw (${motion})`);
+  const css = readFileSync(`${ROOT}www/css/app.css`, "utf8");
+  ok(/\.item \.t::after \{[^}]*transition: transform \.25s/.test(css), "the strikethrough draws in 250 ms when motion is allowed");
+
+  // A tick survives a reload and shows in the focus view.
+  await p.reload();
+  await p.waitForSelector("body[data-ready='1']");
+  await settled(p);
+  ok(JSON.stringify(await doneOf(p, "#today-board [data-type=work] .item")) === "[true,false,false]" && await p.locator("#today-board .item.done").count() === 2
+    && await p.locator("#today-baseline .chip[aria-pressed=true]").count() === 1, "a reload: the ticks are all still there");
+  await p.click("#today-board [data-type=work] .tile-name");
+  await p.waitForSelector("#focus:not([hidden])");
+  await settled(p);
+  ok(JSON.stringify(await doneOf(p, "#focus-items .frow")) === "[true,false,false]", "focus view: the tick from the board is there");
+  const focus = await p.evaluate(() => {
+    const f = document.getElementById("focus");
+    const box = f.querySelector(".frow .box").getBoundingClientRect();
+    return { bg: getComputedStyle(f).backgroundColor, name: document.getElementById("focus-name").textContent, size: parseFloat(getComputedStyle(document.getElementById("focus-name")).fontSize),
+      back: document.getElementById("focus-back").textContent, square: Math.abs(box.width - box.height) < 0.5, full: f.getBoundingClientRect().height >= 739,
+      tick: f.querySelector(".frow.done .box").textContent, boxFill: getComputedStyle(f.querySelector(".frow.done .box")).backgroundColor };
+  });
+  ok(focus.bg === "rgb(182, 219, 63)" && focus.full && focus.name === "Work" && focus.size >= 60 && focus.back === "‹ Today", `focus view: full screen in the hue, the name huge, "‹ Today" (${focus.size}px)`);
+  ok(focus.square && focus.tick === "✓" && focus.boxFill === "rgb(11, 11, 11)", "focus view: a square tick box, black with ✓ when done");
+  await noOverflow(p, "focus view");
+  await look(p, "focus view");
+  await noCounter(p, "#focus", "focus view");
+  await p.click("#focus-items .frow >> nth=2");
+  await settled(p);
+  await p.click("#focus-back");
+  await p.waitForSelector("#focus", { state: "hidden" });
+  await settled(p);
+  ok(JSON.stringify(await doneOf(p, "#today-board [data-type=work] .item")) === "[true,false,true]", "a tick in the focus view: the board agrees (the same data)");
+  // Untick the task: done → pulled; then leave it unticked for the next day.
+  await p.click("#today-board [data-type=personal] .item:has-text('Fix the leaking kitchen tap')");
+  await settled(p);
+  ok((await readStore(p, "tasks")).find((t) => t.title === "Fix the leaking kitchen tap").status === "pulled", "unticking a task item: done → pulled");
+  // A second pulled task, ticked: it stays done across the rollover.
+  await inStore(p, async (s, r, date) => {
+    const t = (await s.tasks()).find((x) => x.title === "Book a swim session for Tuesday");
+    await s.addItem(date, "sports", { kind: "task", taskId: t.id });
+  }, R.today);
+  await tab(p, "today");
+  await p.click("#today-board [data-type=sports] .item:has-text('Book a swim session for Tuesday')");
+  await settled(p);
+
+  // ---- 7.4 the snapshot: a Settings edit does not rewrite the day already shown ----
+  await tab(p, "parked");
+  await p.click("#open-settings");
+  await settled(p);
+  const meds = p.locator("#baseline-list input").nth(1);
+  await meds.fill("pills");
+  await meds.press("Enter");
+  await p.waitForFunction(() => document.querySelectorAll("#baseline-list input")[1]?.value === "pills");
+  await p.click("#close-settings");
+  await tab(p, "today");
+  ok(JSON.stringify(await p.locator("#today-baseline .chip").allTextContents()) === JSON.stringify(["no takeout", "meds", "ataraxia", "water"]),
+    "a baseline edit in Settings does not rewrite today's snapshot");
+
+  // ---- 7.3 the date changes: Tuesday, on coming to the foreground ----
+  await p.clock.setSystemTime(new Date(2026, 11, 8, 8, 0, 0));
+  await foreground(p);
+  ok((await p.locator("#today-date").textContent()) === R.labels[1], `foreground on the next day: Today shows ${R.labels[1]}`);
+  ok(await p.locator("#plan-today").isVisible(), "the new day has no plan: the empty state");
+  ok(JSON.stringify(await p.locator("#today-baseline .chip").allTextContents()) === JSON.stringify(["no takeout", "pills", "ataraxia", "water"]),
+    "the new day's snapshot is taken from Settings when it is first shown as today");
+  const after = await readStore(p, "tasks");
+  ok(after.find((t) => t.title === "Fix the leaking kitchen tap").status === "parked", "the rollover: yesterday's unticked pulled task is back to parked");
+  ok(after.find((t) => t.title === "Book a swim session for Tuesday").status === "done", "the rollover: a ticked one stays done");
+  ok(await parkedHas(p, "Fix the leaking kitchen tap"), "with the clock moved a day: the unticked task is back in Parked");
+  ok(!(await parkedHas(p, "Book a swim session for Tuesday")), "the ticked task is not in Parked");
+
+  // ---- 7.4 history: yesterday is one "‹" away; read-only but for ticks; no mic bar; "Today" returns ----
+  await tab(p, "today");
+  ok(await p.locator("#today-prev").isVisible(), "history: \"‹\" shows when an earlier day exists");
+  await p.click("#today-prev");
+  await settled(p);
+  ok((await p.locator("#today-date").textContent()) === R.labels[0], "history: one \"‹\" and yesterday is on screen");
+  ok(await p.locator("#micbar").isHidden() && await p.locator("#plan-today").count() === 0, "past day: no mic bar, no \"Plan today\"");
+  ok(await p.locator("#today-back").isVisible() && await p.locator("#today-prev").isHidden(), "past day: a \"Today\" button; no earlier day, so no \"‹\"");
+  ok(await p.locator("#today-board .item.done").count() === 3, "past day: as it ended");
+  ok(await p.locator("#view-today input, #view-today textarea, #view-today .tag, #view-today .tile.open").count() === 0, "past day: nothing to edit, only ticks");
+  ok(JSON.stringify(await p.locator("#today-baseline .chip").allTextContents()) === JSON.stringify(["no takeout", "meds", "ataraxia", "water"]),
+    "past day: its own baseline snapshot, not the Settings list");
+  const forward = await p.evaluate(() => [...document.querySelectorAll("#view-today button")].filter((b) => !b.hidden && /›$/.test(b.textContent) && !b.classList.contains("tile-name")).length);
+  ok(forward === 0, "history: no forward step");
+  await noCounter(p, "#view-today", "past day", ["Fix the leaking kitchen tap"]);
+  await noOverflow(p, "past day");
+  await look(p, "past day");
+  // A forgotten tick, fixed: an item and a baseline chip.
+  await p.click("#today-board [data-type=sports] .item >> nth=1");
+  await p.click("#today-baseline .chip:text-is('water')");
+  await settled(p);
+  const mon = await readStore(p, "day", R.today);
+  ok(mon.slots.find((x) => x.type === "sports").items[1].done === true && mon.baseline.find((c) => c.label === "water").done, "past day: ticks are taken (items and baseline)");
+  await p.click("#today-board [data-type=work] .tile-name");
+  await p.waitForSelector("#focus:not([hidden])");
+  await settled(p);
+  await noCounter(p, "#focus", "focus view (past day)", ["Fix the leaking kitchen tap"]);
+  await p.click("#focus-back");
+  await p.waitForSelector("#focus", { state: "hidden" });
+  await settled(p);
+  ok((await p.locator("#today-date").textContent()) === R.labels[0], "focus view closes back to the past day");
+  await p.click("#today-back");
+  await settled(p);
+  ok((await p.locator("#today-date").textContent()) === R.labels[1] && await p.locator("#micbar").isVisible() && await p.locator("#today-back").isHidden(), "\"Today\" returns to today, with the mic bar");
+  // The Today tab also returns from a past day.
+  await p.click("#today-prev");
+  await settled(p);
+  await tab(p, "today");
+  ok((await p.locator("#today-date").textContent()) === R.labels[1], "the Today tab returns from a past day");
+
+  // ---- 7.3 at local midnight while open ----
+  await p.clock.setSystemTime(new Date(2026, 11, 8, 23, 59, 30));
+  await foreground(p); // re-arms the midnight timer for the new time
+  ok((await p.locator("#today-date").textContent()) === R.labels[1], "23:59:30: still Tuesday");
+  await p.clock.runFor(31000);
+  await p.waitForFunction((l) => document.getElementById("today-date").textContent === l, R.labels[2], { timeout: 5000 }).then(() => true, () => false)
+    .then((r) => ok(r, `at midnight with the app open: Today shows ${R.labels[2]}`));
+  await settled(p);
+  ok(await p.locator("#today-prev").isVisible(), "after midnight: \"‹\" leads back");
+  await p.click("#today-prev");
+  await settled(p);
+  ok((await p.locator("#today-date").textContent()) === R.labels[0], "Tuesday was never planned, so \"‹\" goes straight to Monday");
+
+  // Review minor 1: a slot sheet left open across midnight writes what was typed and closes; Plan moves to the new
+  // tomorrow, so nothing more is written to the day that just passed.
+  await p.clock.setSystemTime(new Date(2026, 11, 9, 23, 59, 30));
+  await foreground(p);
+  await tab(p, "plan");
+  await openSheet(p, "personal");
+  await p.click("#slot-body .textbtn.add");
+  await p.locator("#slot-body input[data-new]").fill("Typed before midnight");
+  await p.clock.runFor(31000);
+  await p.waitForSelector("#slot", { state: "hidden", timeout: 5000 }).then(() => true, () => false)
+    .then((r) => ok(r, "midnight with a slot sheet open: the sheet closes"));
+  await settled(p);
+  ok((await readStore(p, "day", "2026-12-10")).slots.find((x) => x.type === "personal").items.some((i) => i.text === "Typed before midnight"),
+    "midnight with a slot sheet open: what was typed is written first");
+  ok(await planSub(p) === "tomorrow" && (await p.locator("#plan-date").textContent()) === await p.evaluate(async () => (await import("./js/rules.js")).dayLabel("2026-12-11")),
+    "midnight on Plan: \"tomorrow\" moves with the date");
+  await tab(p, "today");
+
+  ok(p.outside.length === 0, `today: no request leaves www/${p.outside.length ? ` (${p.outside.join(", ")})` : ""}`);
+  ok(p.errors.length === 0, `today: no page errors${p.errors.length ? ` (${p.errors.join(" | ")})` : ""}`);
+  await context.close();
+
+  // ---- On app open: a reload on the next day runs the rollover before Today is drawn ----
+  const { context: c2, page: q } = await newPage({ clockAt: MON });
+  await loadSeed(q);
+  await putPlannedDay(q, R.today, [{ type: "personal", items: [{ task: "Fix the leaking kitchen tap" }] }]);
+  await q.clock.setSystemTime(new Date(2026, 11, 8, 7, 0, 0));
+  await q.reload();
+  await q.waitForSelector("body[data-ready='1']");
+  await settled(q);
+  ok((await readStore(q, "tasks")).find((t) => t.title === "Fix the leaking kitchen tap").status === "parked", "on app open the next day: the unticked pulled task is back to parked");
+  ok(await q.locator("#today-prev").isVisible(), "on app open the next day: yesterday is one \"‹\" away");
+  await c2.close();
 }

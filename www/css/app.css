@@ -121,7 +121,6 @@ h1, h2, h3, p { margin: 0; }
 }
 .tile.open b { font: 400 24px/1 var(--head); text-transform: uppercase; }
 .tile.open span { font-size: 15px; margin-top: 4px; }
-.placeholder { border-bottom: 0; }
 
 .foot { padding: 12px; }
 .parked-body { flex: 1; padding: 4px 12px 12px; border-top: var(--rule); }
@@ -453,3 +452,109 @@ button.tile.open { border: 0; border-radius: 0; color: var(--ink); text-align: l
 .picker-foot .row { margin-bottom: 0; }
 .picker-foot .row .btn.grow { max-width: none; }
 .pick-fill { background: var(--cream); }
+
+/* ---- Today (7.1, 7.2): the date with ‹ and Today, the baseline chips, equal tiles that fill the board ---- */
+/* Today gives the board every pixel it can spare, so three full slots fit at 360×740 with 44 px rows. */
+.today-head { display: flex; align-items: flex-start; gap: 6px; padding: 6px 12px 2px; }
+.today-head .date { flex: 1 1 auto; }
+.today-head #today-back { flex: 0 1 auto; max-width: 40%; }
+.baseline { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 4px; }
+.baseline:empty { display: none; }
+.baseline .chip { flex: 1 1 auto; font-size: 15px; padding: 0 8px; max-width: 100%; }
+.day-board { border-bottom: 0; }
+.day-tile { display: flex; flex-direction: column; padding: 0; overflow: hidden auto; }
+.tile-name {
+  flex: none;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px 2px;
+  font: 400 28px/1 var(--head);
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+.day-items { display: flex; flex-direction: column; padding: 0 12px; min-height: 0; }
+.item {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  font: 400 19px/1.2 var(--body);
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+/* The strikethrough draws across the words (about 250 ms; none with reduced motion), and the words go to 50 %. */
+.item .t { position: relative; display: inline-block; max-width: 100%; vertical-align: middle; }
+.item .t::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52%;
+  height: 2px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .25s ease-out;
+}
+.item.done .t { opacity: .5; }
+.item.done .t::after { transform: scaleX(1); }
+.day-board.empty { display: flex; background: var(--cream); }
+.empty-in { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 24px 12px; }
+.empty-line { font: 400 22px/1.3 var(--body); }
+
+/* ---- Focus view (7.2): the slot in its hue, the name huge, large rows with a square tick box ---- */
+.sheet.focus { background: var(--c, var(--cream)); display: flex; flex-direction: column; }
+.sheet.focus[hidden] { display: none !important; }
+.focus-head { padding: 12px; }
+.focus-head .btn { max-width: 60%; }
+.focus-name { font: 400 76px/.95 var(--head); text-transform: uppercase; padding: 4px 12px 14px; border-bottom: var(--rule); }
+.frows { display: flex; flex-direction: column; }
+.frow {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  min-height: 72px;
+  padding: 16px 12px;
+  font: 400 24px/1.25 var(--body);
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-bottom: var(--rule);
+  border-radius: 0;
+  cursor: pointer;
+}
+.frow .box {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: var(--rule);
+  font: 400 24px/1 var(--head);
+  font-style: normal;
+}
+.frow.done .box { background: var(--ink); color: var(--cream); }
+/* The focus view shows an item in full and may wrap it (section 11), so its line is the text's own strikethrough. */
+.frow .t {
+  flex: 1 1 auto;
+  padding-top: 3px;
+  overflow-wrap: anywhere;
+  text-decoration: line-through 2px;
+  text-decoration-color: transparent;
+  transition: text-decoration-color .25s ease-out;
+}
+.frow.done .t { opacity: .5; text-decoration-color: var(--ink); }
+#view-today .micbar { min-height: 52px; padding: 4px 4px 4px 12px; }
+#view-today .micbar i { width: 44px; height: 44px; }

@@ -500,10 +500,13 @@ export function defaultTypes(preset) {
   return [...PRESET_TYPES[preset]];
 }
 
-/** A date opened in Plan for the first time: section 4's default for its weekday, slots empty. */
-export function plannedDay(date) {
+/**
+ * A date opened in Plan (or shown on Today) for the first time: section 4's default for its weekday, slots empty, and
+ * the baseline snapshot of 7.4 taken from the Settings list `baseline`.
+ */
+export function plannedDay(date, baseline = []) {
   const preset = presetFor(date);
-  return makeDay(date, preset, defaultTypes(preset));
+  return { ...makeDay(date, preset, defaultTypes(preset)), baseline: baselineSnapshot(baseline) };
 }
 
 /** 6.1: Plan never goes before today. A date before `today` is brought up to today. */
@@ -691,4 +694,107 @@ export function saveDay(day, now = new Date()) {
 export function releaseTask(task, date) {
   if (!task || task.status !== "pulled" || task.day !== date) return null;
   return { ...task, status: "parked", day: null };
+}
+
+// ---- Today and history (section 7): what Today shows, ticks, the date rollover, the baseline snapshot, history ----
+
+/**
+ * 7.4: a day's baseline is a snapshot of the Settings list. Taken when the day is created and again the first time it
+ * is shown as today, then never rewritten. A chip already in the snapshot keeps its tick (matched by id).
+ */
+export function baselineSnapshot(list, prior = []) {
+  const was = new Map((prior ?? []).map((c) => [c.id, c.done]));
+  return (list ?? []).map(({ id, label }) => ({ id, label, done: was.get(id) === true }));
+}
+
+/**
+ * Whether a stored day is the default Plan wrote on opening the date and nobody changed since: not saved, no item, an
+ * empty stash, the preset and slot types of section 4 for its weekday. Baseline ticks do not count: they are not a plan.
+ */
+export function isUntouchedDefault(day) {
+  if (!day || day.savedAt) return false;
+  if (day.slots.some((s) => s.items.length) || Object.keys(day.stash ?? {}).length) return false;
+  const preset = presetFor(day.date);
+  return day.preset === preset && day.slots.map((s) => s.type).join() === defaultTypes(preset).join();
+}
+
+/**
+ * 6.2 and 7.1: a day is planned (Today shows its board; history's "‹" stops on it) when it has at least one slot and
+ * is not an untouched default. Opening a date in Plan writes its default at once (section 4, 6.2), so stepping "›"
+ * leaves such defaults behind; they are not plans until Pedro changes or saves them (S4's decision: docs/SPEC.md 6.2, docs/CHANGELOG.md).
+ */
+export function isPlanned(day) {
+  return !!day && Array.isArray(day.slots) && day.slots.length > 0 && !isUntouchedDefault(day);
+}
+
+/** 7.4: the nearest date before `date` that has a planned day, or null ("‹" is hidden). One step, never a list. */
+export function previousDay(days, date) {
+  let best = null;
+  for (const d of days ?? []) if (d.date < date && isPlanned(d) && (best === null || d.date > best)) best = d.date;
+  return best;
+}
+
+/** 7.1: equal tiles that fill the board: 1 = full board, 2 = two rows, 3 = three rows, 4 = 2x2. No placeholders. */
+export function boardGrid(n) {
+  if (!Number.isInteger(n) || n < 1 || n > MAX_SLOTS) return null;
+  return n === 4 ? { cols: 2, rows: 2 } : { cols: 1, rows: n };
+}
+
+/** 7.4: a date before today is a past day: read-only except ticks, no mic bar. */
+export const isPast = (date, today) => date < today;
+
+/** 7.2: an item is ticked or unticked. Returns {ok, day, item} with the item as it now is. */
+export function tickItem(day, type, itemId) {
+  const slot = day?.slots?.find((s) => s.type === type);
+  const item = slot?.items.find((i) => i.id === itemId);
+  if (!item) return { ok: false, reason: "no-item" };
+  const next = structuredClone(day);
+  const it = next.slots.find((s) => s.type === type).items.find((i) => i.id === itemId);
+  it.done = !it.done;
+  return { ok: true, day: next, item: it };
+}
+
+/** 7.2: a baseline chip of the day's snapshot is ticked or unticked. */
+export function tickBaseline(day, chipId) {
+  if (!day?.baseline?.some((c) => c.id === chipId)) return { ok: false, reason: "no-chip" };
+  const next = structuredClone(day);
+  const c = next.baseline.find((x) => x.id === chipId);
+  c.done = !c.done;
+  return { ok: true, day: next, chip: c };
+}
+
+/**
+ * Section 5: the task behind a task item that was ticked (`done` true) or unticked on `date`. Returns the next task, or
+ * null when it does not move. Pulled on that date → done when ticked. Done on that date → pulled when unticked; on a
+ * past day → parked instead, the same move as the rollover (7.3: a pulled task left unticked on a past day goes back),
+ * and the item leaves that day with it (dropTaskItem).
+ */
+export function taskAfterTick(task, date, done, today) {
+  if (!task) return null;
+  if (done) return task.status === "pulled" && task.day === date ? { ...task, status: "done" } : null;
+  if (task.status !== "done" || task.day !== date) return null;
+  return isPast(date, today) ? { ...task, status: "parked", day: null } : { ...task, status: "pulled" };
+}
+
+/**
+ * 7.3 and section 5: a pulled task that goes back to parked when its day has passed leaves that day too. Typed items
+ * and chips stay in history as they ended; an unticked task item does not, so a past day never shows the title of a
+ * parked task (rule 2). Returns a new day, or the same day when it holds no such item.
+ */
+export function dropTaskItem(day, taskId) {
+  if (!day?.slots?.some((s) => s.items.some((i) => i.kind === "task" && i.taskId === taskId && !i.done))) return day;
+  const next = structuredClone(day);
+  for (const s of next.slots) s.items = s.items.filter((i) => !(i.kind === "task" && i.taskId === taskId && !i.done));
+  return next;
+}
+
+/** 7.3: the pulled tasks whose day has passed unticked; each goes back to parked with releaseTask. */
+export function staleTasks(tasks, today) {
+  return (tasks ?? []).filter((t) => t.status === "pulled" && isDateKey(t.day) && isPast(t.day, today));
+}
+
+/** 7.3: milliseconds from `now` to the next local midnight (by calendar day, so a DST change is no trouble). */
+export function msToMidnight(now = new Date()) {
+  const next = dateFromKey(addDays(localDateKey(now), 1));
+  return Math.max(0, next - now);
 }
