@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 6 Dec 2026 · S1 fix · APK run red
+
+- The first APK run failed at `npx cap sync android`: Capacitor needs TypeScript installed to read `capacitor.config.ts`. Added `typescript` as a dev dependency (package.json, package-lock.json). Pages run was green.
+- Model: Sonnet 5.5 (run chat), no agents.
+
 ## 6 Dec 2026 · S1 · Shell, data, look, APK shell
 
 Run chat Sonnet 5.5; builder a fresh Opus 5.5 agent; reviewer a fresh Opus 5.5 agent. Builder's notes: `docs/archive/2026-12-06-S1-build.md`; the prompt that ran: `docs/archive/2026-12-06-prompt-S1.md`.
