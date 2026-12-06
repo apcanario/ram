@@ -6,7 +6,15 @@ Each row has two tests. **Done when** is what the agents prove before the row cl
 
 ## Queue
 
-(empty: S1 to S4 are built. Next is task H3, one full day of use, then a follow-up chat; Pedro adds any new row here.)
+### S5 · Full export
+`docs/SPEC.md` sections 5 and 10 (Settings). Added by Pedro, 6 Dec 2026: "I want to be able to export all the data from ram. All done and not done tasks per day, all the backlog, parked items, etc."
+- Settings, "Copy export": a readable text export on the clipboard (same clipboard fallback box as "Copy backup"), **without `apiKey`**. Days newest first; per day: date, slots and their items with done or not done, baseline chips with ticked or not, the stash. Then the parked list (each task with its state and dates), unplaced captures, the baseline list. Format: Markdown, one block per day, plus a CSV of every item (date, slot, text, kind, done) below it.
+- "Copy backup" and "Paste backup" stay as they are (the whole database as JSON, for restoring). The export is for reading and keeping; it cannot be pasted back.
+- The export is a read of the store: no state move, nothing on Today, Plan or Parked changes (rules 2 and 4 hold: it lives only in Settings).
+- Check: the export of a fixture database lists every day, item, chip, parked task and capture, holds no `apiKey`, and a day with nothing planned still appears only if it is a plan (rules.isPlanned). Smoke: Settings shows "Copy export"; with a fixture, the text on the clipboard (or the fallback box) has the done and not-done marks.
+
+**Done when:** check and smoke pass; the APK run is green; the review's findings are applied.
+**Phone check (3 min):** Settings, "Copy export", paste into a private note: every day you used shows its items with done or not done, parked tasks are listed, and no API key appears.
 
 ## For Pedro
 

@@ -276,3 +276,6 @@ Timeline time of the S4 line in portfolio/case.toml corrected from 16:58 to the 
 
 ### 2026-12-06 · H1 closed
 Pedro: "H1 is done." H1 (Pages source: GitHub Actions) marked done in docs/BACKLOG.md. Model: Sonnet 5.5.
+
+### 2026-12-06 · S5 added (Pedro)
+Pedro, after H1: "I want to be able to export all the data from ram. All done and not done tasks per day, all the backlog, parked items, etc." Added as row S5 (Full export) to the Queue of docs/BACKLOG.md. "Copy backup" already exports the whole database as JSON without the key (SPEC 5); S5 adds the readable version. Not built in this chat: the row runs as a normal session. The H3 follow-up prompt is kept as docs/archive/2026-12-06-prompt-H3-draft.md and is run after S5 or in parallel with the day of use. Model: Sonnet 5.5.
