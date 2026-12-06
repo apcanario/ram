@@ -5,13 +5,15 @@ Paste the block below into a new Claude Code chat on **Fable**. No build agents.
 ```
 Clone apcanario/ram (shallow, push access).
 
+RULE: Record everything: every session and every change to this repo gets a docs/CHANGELOG.md entry (what was done, decided, rejected and why, models that ran), and every artifact a chat produces (spec pages, mockups, plans, reviews, prompts) is saved dated under docs/archive/. Nothing lives only in a chat. Follow the record rule in docs/PROCESS.md; this session's changelog entry and archive files go in the same commit as its work.
+
 Row R0 of docs/BACKLOG.md: plan review before any code. You are on Fable, alone: no agents, no code, no builds.
 You are the fresh eye on a plan written in one design chat (Claude Opus 5.5, 6 Dec 2026). Pedro approved its product
 decisions; your job is to make sure four build sessions (thin Sonnet 5.5 main chat, fresh Opus 5.5 builder, fresh
 Opus 5.5 reviewer) can execute it without guessing, at the lowest agent cost that keeps quality.
 
 Read, in full: CLAUDE.md, docs/PROCESS.md, docs/SPEC.md, docs/BACKLOG.md, docs/prompts/S1.md,
-docs/archive/spec-v1.html (the approved spec page with mockups), docs/CHANGELOG.md, portfolio/notes.md.
+docs/archive/2026-12-06-spec-page.html (the approved spec page with mockups), docs/CHANGELOG.md, portfolio/notes.md.
 
 Locked (Pedro's calls; flag a problem with one, never change it): up to 4 slots a day, 1 allowed; max 3 items per slot;
 health baseline; equal tiles; one day on screen only, no week/calendar/counts; parked tasks never deleted and never

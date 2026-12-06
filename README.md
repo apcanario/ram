@@ -8,7 +8,7 @@ A personal Android app for one day at a time. Each evening I pick up to four foc
 - Process: [docs/PROCESS.md](docs/PROCESS.md)
 - Backlog and next prompt: [docs/BACKLOG.md](docs/BACKLOG.md), [docs/NEXT.md](docs/NEXT.md)
 - Changelog: [docs/CHANGELOG.md](docs/CHANGELOG.md)
-- The design chat's spec page, as approved: [docs/archive/spec-v1.html](docs/archive/spec-v1.html)
+- The design chat's spec page, as approved: [docs/archive/2026-12-06-spec-page.html](docs/archive/2026-12-06-spec-page.html)
 - Case study for the portfolio: [portfolio/](portfolio/)
 
 Static web app on GitHub Pages, data stored on the phone (IndexedDB), wrapped as a sideloaded APK. Status: specified, build not started.

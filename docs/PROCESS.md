@@ -2,6 +2,14 @@
 
 How ram is built, so every session runs the same way and the development record can be read later for the portfolio.
 
+## The record rule
+
+Record everything: every session and every change to this repo gets a docs/CHANGELOG.md entry (what was done, decided, rejected and why, models that ran), and every artifact a chat produces (spec pages, mockups, plans, reviews, prompts) is saved dated under docs/archive/. Nothing lives only in a chat.
+
+- A chat that touches nothing in the repo still leaves its record: if Pedro brings its output here, the next chat archives it.
+- `docs/archive/` names: `YYYY-MM-DD-<what>.<ext>` (e.g. `2026-12-06-spec-page.html`). Superseded versions stay; nothing in the archive is edited or deleted.
+- The changelog entry is part of the commit it describes, never a later commit.
+
 ## Roles
 
 | Role | Model | Job |
