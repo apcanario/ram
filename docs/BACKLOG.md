@@ -7,7 +7,7 @@ Each row has two tests. **Done when** is what the agents prove before the row cl
 ## Queue
 
 ### S6 · App icon and Play Store kit
-`docs/SPEC.md` section 11 (the look). Added by Pedro, 6 Dec 2026: "build the full app icon and play store kit ... The icon should be the 4 squares, one of them empty and to be added." Prompt: `docs/prompts/S6.md` (copy `docs/archive/2026-12-06-prompt-S6-draft.md`). Queued behind H3's day of use; run when Pedro says so.
+`docs/SPEC.md` section 11 (the look). Added by Pedro, 6 Dec 2026: "build the full app icon and play store kit ... The icon should be the 4 squares, one of them empty and to be added." Prompt: `docs/prompts/S6.md` (the draft copy in `docs/archive/` is superseded). Queued behind H3's day of use; run when Pedro says so.
 - Icon: the 2x2 grid with the bottom-right tile empty (cream, same rules), adaptive, monochrome and legacy, every density; the rejected variants archived.
 - `kit/play/`: 512 icon, feature graphic 1024x500, phone screenshots from smoke fixtures, listing, release notes, privacy policy (also on Pages), Data safety and content-rating answers derived from the code, a Play Console checklist with cited rules, and a signed-AAB workflow that skips without secrets.
 

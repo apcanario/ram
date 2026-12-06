@@ -4,7 +4,7 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 ## 6 Dec 2026 · S6 queued · Icon and Play Store kit
 
-Pedro asked for the full app icon and the Play Store kit, the icon being four squares with one empty "to be added". Run chat Sonnet 5.5 wrote the prompt and the BACKLOG row S6; nothing built, no agents. Decided: the empty tile is the bottom-right one, plain cream with the same rules; a plus or a dashed outline is rejected for the builder to archive (a plus reads as a button, a dash breaks the rule of SPEC 11). The coaching tile is the one removed. Signing stays with Pedro: agents never create or hold a keystore, so the AAB job runs only when he adds the secrets (H6 to H9). Files: `docs/prompts/S6.md`, `docs/archive/2026-12-06-prompt-S6-draft.md`.
+Pedro asked for the full app icon and the Play Store kit, the icon being four squares with one empty "to be added". Run chat Sonnet 5.5 wrote the prompt and the BACKLOG row S6; nothing built, no agents. Decided: the empty tile is the bottom-right one, plain cream with the same rules; a plus or a dashed outline is rejected for the builder to archive (a plus reads as a button, a dash breaks the rule of SPEC 11). The coaching tile is the one removed. Signing stays with Pedro: agents never create or hold a keystore, so the AAB job runs only when he adds the secrets (H6 to H9). Files: `docs/prompts/S6.md` (current), `docs/archive/2026-12-06-prompt-S6-draft.md` (first draft, left as written). Correction 18:15: the draft told the run chat to archive docs/NEXT.md, which holds the H3 prompt; the current file says docs/prompts/S6.md.
 
 ## 6 Dec 2026 · S5 follow-up · timeline time
 
