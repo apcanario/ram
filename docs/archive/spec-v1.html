@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ram · v1 build spec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a tight build brief, direct
+   IDEA: rstr's pseudo-Swiss bento poster: flat hue tiles, one black ink, cream ground
+   PICTURE: the Today screen as a 4-tile bento poster
+   COLOUR/TYPE: rstr palette (yellow, pink, blue, orange, green, violet, cream, black); Anton heads, Newsreader body
+   LAYOUT: one column, phone-first; sections are tiles on cream */
+:root{color-scheme:light;--bg:#F1E9DA;--ink:#0b0b0b;--fam:#A98BF0;--pers:#FF8F80;--work:#B6DB3F;--shom:#F2503F;--sport:#5AA7F2;--coach:#FFC233;--apps:#3FD0AC;--cream:#F1E9DA}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Newsreader,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(22px,4vw,52px) max(5vw,16px);max-width:880px;margin:0 auto}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:-.005em;margin:0}
+h1{font-size:clamp(40px,9vw,64px);line-height:.92;margin-bottom:14px;text-wrap:balance}
+h2{font-size:clamp(30px,6vw,40px);line-height:.95;margin-bottom:14px}
+h3{font-size:20px;line-height:1;margin-bottom:6px}
+p{margin:0 0 12px;max-width:64ch}
+.t{background:var(--c,var(--cream));color:var(--ink);padding:16px;border:2px solid var(--ink)}
+.t.inv{color:var(--cream)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{display:grid;gap:28px;grid-template-columns:minmax(0,1fr) minmax(0,330px);align-items:start}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}}
+.tag{font-family:Anton,sans-serif;text-transform:uppercase;font-size:20px;background:var(--ink);color:var(--cream);display:inline-block;padding:4px 10px;margin-bottom:14px}
+.lede{font-size:19px}
+.phone{background:var(--ink);border-radius:30px;padding:14px 10px 16px}
+.scr{background:var(--cream);border-radius:20px;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:end;padding:12px 12px 8px}
+.top b{font-family:Anton,sans-serif;font-weight:400;font-size:30px;line-height:.9;text-transform:uppercase}
+.top span{font-size:13px}
+.base{display:flex;gap:5px;flex-wrap:wrap;padding:0 12px 10px}
+.chip{font-size:12px;padding:3px 8px;border:1.5px solid var(--ink);white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--cream)}
+.bento{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;border-top:2px solid var(--ink)}
+.tile{background:var(--c);padding:10px;color:var(--ink);min-height:118px;position:relative}
+.tile+.tile{border-left:0}
+.tile.inv{color:var(--cream)}
+.tile h4{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:24px;line-height:.9;margin:0 0 6px}
+.tile ul{margin:0;padding:0}.tile li{list-style:none;font-size:13px;line-height:1.3;padding:1px 0}
+.tile li.d{text-decoration:line-through;opacity:.55}
+.tile .n{position:absolute;right:10px;top:8px;font-size:28px;line-height:1}
+.ot{margin-top:6px;font-size:12px;font-weight:600}
+.w1{grid-column:1;grid-row:1}.w2{grid-column:2;grid-row:1}.w3{grid-column:1;grid-row:2}.w4{grid-column:2;grid-row:2}
+.mic{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-top:2px solid var(--ink)}
+.mic span{font-size:13px}
+.mb{width:50px;height:50px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+.mb svg{width:22px;height:22px}
+.note{font-size:13px;margin-top:8px;text-align:center;color:var(--cream)}
+.scr{position:relative}
+#today .tile li,#today .chip,#today .tile h4,.fv li{cursor:pointer}
+.tile li span,.fv li span{background:linear-gradient(currentColor,currentColor) no-repeat 0 55%/0% 2px;transition:background-size .25s ease,opacity .25s}
+.tile li.d,.fv li.d{text-decoration:none;opacity:1}
+.tile li.d span,.fv li.d span{background-size:100% 2px;opacity:.5}
+.tile h4::after{content:" ›";font-size:16px;vertical-align:3px}
+.fv{position:absolute;inset:0;background:var(--c);display:none;flex-direction:column;z-index:2}
+.fv.open{display:flex}
+.fv .x{display:flex;justify-content:space-between;padding:12px;font-size:14px;cursor:pointer}
+.fv b{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:56px;line-height:.9;padding:0 12px 12px;border-bottom:2px solid var(--ink)}
+.fv ul{margin:0;padding:0}
+.fv li{list-style:none;font-size:22px;line-height:1.2;padding:18px 12px;border-bottom:2px solid var(--ink);display:flex;gap:12px;align-items:center}
+.fv li i{flex:none;width:26px;height:26px;border:2px solid var(--ink);display:grid;place-items:center;font-style:normal;font-size:16px}
+.fv li.d i{background:var(--ink);color:var(--c)}
+.fv .sp{flex:1}
+.fv .hint{padding:12px;font-size:13px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--ink)}
+.tabs span{font-family:Anton,sans-serif;text-transform:uppercase;font-size:15px;text-align:center;padding:9px 0}
+.tabs span+span{border-left:2px solid var(--ink)}
+.tabs .on{background:var(--ink);color:var(--cream)}
+.wkst{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:0 12px 10px}
+.dy{border:1.5px solid var(--ink);padding:3px 2px 4px;text-align:center;font-size:11px;line-height:1.1}
+.dy.now{background:var(--ink);color:var(--cream)}
+.dy i{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:3px auto 0;width:16px}
+.dy i b{height:7px;display:block;background:var(--c)}
+.dy.empty i b{background:transparent;outline:1px dashed var(--ink);outline-offset:-1px}
+</style>
+<section class="band hero">
+  <div>
+    <div class="tag">Don't overfill your RAM slots</div>
+    <h1>ram v1: four slots a day, a voice dump for everything else</h1>
+    <p class="lede">A self-contained Android app, outside Claude. Every night you pick tomorrow's 4 slots. During the day, anything that doesn't fit gets spoken into the mic, parsed by Haiku and parked under its slot. The look is rstr's pseudo-Swiss bento: each day is a poster of four flat tiles.</p>
+  </div>
+  <div class="phone" aria-label="Interactive mock-up of the Today screen">
+    <div class="scr" id="today">
+      <div class="top"><b><span style="font-size:20px;vertical-align:4px;margin-right:6px">‹</span>Mon 7</b><span>today</span></div>
+      <div class="base"><span class="chip on">no takeout</span><span class="chip on">meds</span><span class="chip">ataraxia</span><span class="chip on">water</span></div>
+      <div class="bento">
+        <div class="tile w1" style="--c:var(--work)"><h4>Work</h4><ul><li class="d"><span>TMS flows review</span></li><li><span>Hiring feedback</span></li><li><span>Q1 roadmap draft</span></li></ul></div>
+        <div class="tile w2" style="--c:var(--pers);border-left:2px solid var(--ink)"><h4>Personal</h4><ul><li class="d"><span>Inbox answered</span></li><li><span>Dinner, Teresa</span></li></ul></div>
+        <div class="tile w3" style="--c:var(--sport);border-top:2px solid var(--ink)"><h4>Sports</h4><ul><li><span>Karate, 19:00</span></li></ul></div>
+        <div class="tile w4" style="--c:var(--shom);border-top:2px solid var(--ink);border-left:2px solid var(--ink)"><h4>Shōmen</h4><ul><li><span>Sponsor re: gi sizes</span></li></ul></div>
+      </div>
+      <div class="mic"><span>Hold to park something</span><div class="mb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#F1E9DA"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12Z"/></svg></div></div>
+      <div class="tabs"><span class="on">Today</span><span>Plan</span><span>Parked</span></div>
+      <div class="fv" id="fv"><div class="x" id="fvx"><span>‹ Today</span><span>Mon 7</span></div><b id="fvt"></b><ul id="fvl"></ul><div class="sp"></div><div class="hint">Tap an item to cross it out. Tap again to undo.</div></div>
+    </div>
+    <div class="note">Try it: tap an item, a chip, or a slot name</div>
+  </div>
+</section>
+
+
+<style>
+.scrl{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.scrl>figure{flex:0 0 300px;scroll-snap-align:start;margin:0}
+figcaption{margin-top:10px;font-size:15px}
+figcaption b{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:20px;display:block}
+.nav{display:flex;gap:8px;margin:0 0 12px}
+.nav button{font:400 16px Anton,sans-serif;text-transform:uppercase;background:var(--cream);border:2px solid var(--ink);min-height:44px;padding:0 16px;cursor:pointer}
+.ph2 .scr{min-height:560px;display:flex;flex-direction:column}
+.grow{flex:1}
+.mode{display:flex;gap:5px;padding:0 12px 10px}
+.mode .chip{font-size:12px}
+.tile.empty{background:var(--cream);border:2px dashed var(--ink)}
+.tile .sw2{position:absolute;right:8px;bottom:8px;font-size:11px;border:1.5px solid currentColor;padding:1px 5px}
+.fill{font-size:12px;font-weight:600;margin-top:4px}
+.go{margin:10px 12px;background:var(--ink);color:var(--cream);font-family:Anton,sans-serif;text-transform:uppercase;text-align:center;padding:12px 0;font-size:18px}
+.go.off{background:transparent;color:var(--ink);border:2px dashed var(--ink)}
+.sh{background:var(--c);padding:12px;border-bottom:2px solid var(--ink)}
+.sh.inv{color:var(--cream)}
+.sh .x{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.sh b{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:40px;line-height:.9}
+.sec{padding:10px 12px;border-bottom:2px solid var(--ink)}
+.sec h5{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:15px;margin:0 0 6px}
+.fld{border:2px solid var(--ink);padding:7px 8px;font-size:14px;margin-bottom:5px;display:flex;gap:8px}
+.fld i{font-style:normal;font-family:Anton,sans-serif}
+.fld.ph{color:#0b0b0b;opacity:.45;border-style:dashed}
+.pk{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--ink)}
+.pk:last-child{border:0}
+.pk small{display:block;font-size:11px;opacity:.7}
+.pk em{font-style:normal;font-family:Anton,sans-serif;border:2px solid var(--ink);padding:2px 7px;font-size:13px;white-space:nowrap}
+.more{font-size:12px;margin-top:6px;font-weight:600}
+.pick{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink)}
+.pick div{background:var(--c);padding:12px 10px;min-height:76px;font-family:Anton,sans-serif;text-transform:uppercase;font-size:20px;line-height:.95;border-bottom:2px solid var(--ink)}
+.pick div:nth-child(odd){border-right:2px solid var(--ink)}
+.pick .inv{color:var(--cream)}
+.pick .used{background:repeating-linear-gradient(45deg,var(--cream) 0 6px,transparent 6px 9px),var(--c);text-decoration:line-through}
+.pick small{display:block;font-family:Newsreader,serif;text-transform:none;font-size:12px;margin-top:4px}
+.dim{background:rgba(11,11,11,.55);padding:56px 0 0}
+</style>
+<section class="band">
+  <h2>The other screens</h2>
+  <p>Plan is the middle tab. It shows tomorrow as the same 4-tile bento poster, and you fill it one tile at a time. Tap a tile to open its slot sheet; tap "swap" to change which slot it is.</p>
+  <div class="nav"><button id="pv" aria-label="Previous screen">‹ Prev</button><button id="nx" aria-label="Next screen">Next ›</button></div>
+  <div class="scrl" id="scrl">
+
+    <figure><div class="phone ph2"><div class="scr">
+      <div class="top"><b>Tue 8<span style="font-size:20px;vertical-align:4px;margin-left:8px">›</span></b><span>tomorrow</span></div>
+      <div class="mode"><span class="chip on">Weekday</span><span class="chip">Weekend</span><span class="chip">Trip</span></div>
+      <div class="bento">
+        <div class="tile w1" style="--c:var(--work)"><h4>Work</h4><div class="fill">1 of 3</div><span class="sw2">swap</span></div>
+        <div class="tile w2" style="--c:var(--pers);border-left:2px solid var(--ink)"><h4>Personal</h4><div class="fill">3 of 3</div><span class="sw2">swap</span></div>
+        <div class="tile w3" style="--c:var(--shom);border-top:2px solid var(--ink)"><h4>Shōmen</h4><div class="fill">2 of 3</div><span class="sw2">swap</span></div>
+        <div class="tile empty w4" style="border-top:0;border-left:0"><h4>+ Slot</h4><div class="fill">optional</div></div>
+      </div>
+      <div class="grow"></div>
+      <div class="go">Save day</div>
+      <div class="tabs"><span>Today</span><span class="on">Plan</span><span>Parked</span></div>
+    </div></div><figcaption><b>1 · Plan</b>Opens on tomorrow. The default fills work and personal; open tiles are dashed and optional. "Save day" works with anything from 1 to 4 slots. "›" steps to the day after.</figcaption></figure>
+
+    <figure><div class="phone ph2"><div class="scr">
+      <div class="sh" style="--c:var(--shom)"><div class="x"><span>‹ Tue 8</span><span>Done</span></div><b>Shōmen</b></div>
+      <div class="sec"><h5>Tomorrow · 2 of 3</h5>
+        <div class="fld">Reply to sponsor re: gi sizes</div>
+        <div class="fld">Approve kumite tee proofs</div>
+        <div class="fld ph">+ add item</div></div>
+      <div class="sec grow"><div class="fld ph" style="justify-content:space-between">Look in parked <span>›</span></div></div>
+      <div class="tabs"><span>Today</span><span class="on">Plan</span><span>Parked</span></div>
+    </div></div><figcaption><b>2 · Slot sheet, free text</b>A full screen in the slot's colour. Items go at the top. Parked tasks stay hidden behind a plain "Look in parked ›" row with no count. A third item hides "+ add item". Sports, Shōmen, coaching and apps work like this.</figcaption></figure>
+
+    <figure><div class="phone ph2"><div class="scr">
+      <div class="sh" style="--c:var(--work)"><div class="x"><span>‹ Tue 8</span><span>Done</span></div><b>Work</b></div>
+      <div class="sec"><h5>Big 3 · 1 of 3</h5>
+        <div class="fld"><i>1</i>Q1 roadmap draft to Eugene</div>
+        <div class="fld ph"><i>2</i>second task</div>
+        <div class="fld ph"><i>3</i>third task</div></div>
+      <div class="sec grow"><h5>Parked · opened</h5>
+        <div class="pk"><span>Review Jen's TMS deck<small>yesterday · Jen</small></span><em>+ add</em></div>
+        <div class="pk"><span>Design ops budget line<small>4 days ago</small></span><em>+ add</em></div>
+        <div class="more">+7 older</div></div>
+      <div class="tabs"><span>Today</span><span class="on">Plan</span><span>Parked</span></div>
+    </div></div><figcaption><b>3 · Slot sheet, parked opened</b>Only after you tap "Look in parked" do this slot's parked tasks appear, newest first, each with "+ add". Here it's work, whose 3 slots show as numbered fields.</figcaption></figure>
+
+    <figure><div class="phone ph2"><div class="scr">
+      <div class="sh" style="--c:var(--pers)"><div class="x"><span>‹ Tue 8</span><span>Done</span></div><b>Personal</b></div>
+      <div class="sec"><h5>Baked in · 3 of 3</h5>
+        <div class="base" style="padding:0"><span class="chip on">Teresa</span><span class="chip on">meals</span><span class="chip on">inbox</span><span class="chip" style="opacity:.4">house</span><span class="chip" style="opacity:.4">chores</span></div></div>
+      <div class="sec"><h5>Also</h5><div class="fld ph" style="opacity:.3">Slot full: untick a chip to add</div></div>
+      <div class="sec grow"><div class="fld ph" style="justify-content:space-between;opacity:.3">Look in parked <span>›</span></div></div>
+      <div class="tabs"><span>Today</span><span class="on">Plan</span><span>Parked</span></div>
+    </div></div><figcaption><b>4 · Slot sheet, baked in</b>Personal and family start with their fixed chips; tap to include or skip for this day. Chips count toward the 3, so with three on, everything else greys out, including the way into parked. Family adds named people the same way, and anyone you add once becomes a chip.</figcaption></figure>
+
+    <figure><div class="phone ph2"><div class="scr" style="background:var(--cream)">
+      <div class="dim"><div style="background:var(--cream)">
+        <div class="top"><b>Pick a slot</b><span>Cancel</span></div>
+        <div class="pick">
+          <div class="used" style="--c:var(--work)">Work<small>on the board</small></div>
+          <div class="used" style="--c:var(--pers)">Personal<small>on the board</small></div>
+          <div style="--c:var(--fam)">Family</div>
+          <div style="--c:var(--sport)">Sports</div>
+          <div class="used" style="--c:var(--shom)">Shōmen<small>on the board</small></div>
+          <div style="--c:var(--coach)">Coaching</div>
+          <div style="--c:var(--apps)">Apps</div>
+          <div style="--c:var(--cream)"></div>
+        </div></div></div>
+    </div></div><figcaption><b>5 · Slot picker</b>Opened from "+ Slot" or "swap". Slots already on the board are struck through. Nothing about parked tasks shows here: no counts, no titles.</figcaption></figure>
+
+  </div>
+  <p style="font-size:14px">Sample content. Every mock-up is a 360px phone.</p>
+</section>
+
+<style>
+.sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid var(--ink)}
+@media(max-width:560px){.sw{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sw div{background:var(--c);padding:12px 10px;min-height:88px;display:flex;flex-direction:column;justify-content:space-between;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.sw b{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:22px;line-height:.9}
+.sw small{font-size:13px}
+.sw .inv{color:var(--cream)}
+</style>
+<section class="band">
+  <h2>Style baseline: rstr pseudo-Swiss</h2>
+  <p>Same rules as the Shuffle poster mode, applied to an app:</p>
+  <ul style="margin:0 0 16px;padding-left:20px">
+    <li><b>Ground:</b> cream #F1E9DA. <b>Ink:</b> black #0b0b0b only, on every colour. The palette is Wes Anderson bright: saturated and punchy, never neon, every hue light enough for black text.</li>
+    <li><b>Each slot type owns one flat hue.</b> No tints, no gradients, no shadows, no rounded tiles. Tiles are separated by 2px black rules.</li>
+    <li><b>Type:</b> Anton uppercase for slot names, dates and buttons; Newsreader for items and body text.</li>
+    <li><b>The Today board is equal tiles:</b> every slot has the same weight. Four make a 2×2, fewer fill the board as equal rows, and a one-slot day is one full tile. Since each slot type has its own hue, touching tiles can never clash.</li>
+    <li><b>Hard cap: 3 items per slot, 12 a day.</b> Nothing in the app lets a fourth in.</li>
+    <li><b>Baseline chips:</b> black outline on cream, filled black when ticked.</li>
+  </ul>
+  <div class="sw">
+    <div style="--c:var(--work)"><b>Work</b><small>#B6DB3F</small></div>
+    <div style="--c:var(--pers)"><b>Personal</b><small>#FF8F80</small></div>
+    <div style="--c:var(--fam)"><b>Family</b><small>#A98BF0</small></div>
+    <div style="--c:var(--sport)"><b>Sports</b><small>#5AA7F2</small></div>
+    <div style="--c:var(--shom)"><b>Shōmen</b><small>#F2503F</small></div>
+    <div style="--c:var(--coach)"><b>Coaching</b><small>#FFC233</small></div>
+    <div style="--c:var(--apps)"><b>Apps</b><small>#3FD0AC</small></div>
+    <div style="--c:var(--cream)"><b>Baseline</b><small>#F1E9DA</small></div>
+  </div>
+</section>
+
+<style>
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--ink)}
+@media(max-width:720px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.grid3>div{background:var(--c);padding:16px;border-right:2px solid var(--ink)}
+@media(max-width:720px){.grid3>div{border-right:0;border-bottom:2px solid var(--ink)}}
+.grid3 .k{font-size:14px;margin-bottom:6px}
+.grid3 b{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;font-size:24px;line-height:.95;display:block}
+</style>
+<section class="band">
+  <h2>What we're achieving</h2>
+  <div class="grid3">
+    <div style="--c:var(--fam)"><div class="k">Morning</div><b>You know the only 4 things today is for.</b></div>
+    <div style="--c:var(--pers)"><div class="k">During the day</div><b>A no takes 5 seconds and leaves a record.</b></div>
+    <div style="--c:var(--sport)"><div class="k">Over time</div><b>The pile of parked tasks proves which yeses were never needed.</b></div>
+  </div>
+</section>
+
+<style>
+.flow{border:2px solid var(--ink)}
+.step{display:grid;grid-template-columns:96px minmax(0,1fr);border-bottom:2px solid var(--ink)}
+.step:last-child{border-bottom:0}
+.step .tm{background:var(--c);padding:14px 10px;font-family:Anton,sans-serif;text-transform:uppercase;font-size:18px;line-height:1}
+.step .tm.inv{color:var(--cream)}
+.step .tx{padding:14px}
+.step .tx p{margin:0}
+</style>
+<section class="band">
+  <h2>How you'll use it daily</h2>
+  <div class="flow">
+    <div class="step"><div class="tm" style="--c:var(--work)">Evening ~5 min</div><div class="tx"><h3>Prepare tomorrow</h3><p>Open the Plan tab: it lands on tomorrow, and only tomorrow, with the right default loaded (weekday, weekend or trip). If you deliberately want to plan further ahead, step forward one day at a time. Swap slots if needed, then fill each one: Big 3 for work, tap people chips for family, free text for sports and Shōmen. If you choose to, open a slot's parked tasks and pull something in; otherwise they stay out of sight. Done.</p></div></div>
+    <div class="step"><div class="tm" style="--c:var(--fam)">Morning 10 sec</div><div class="tx"><h3>Read the board</h3><p>Today shows the baseline row and the 4-tile bento. Nothing else in the app competes for attention.</p></div></div>
+    <div class="step"><div class="tm" style="--c:var(--pers)">Any time 5 sec</div><div class="tx"><h3>Say no, out loud</h3><p>Long-press the app icon, tap <b>Capture</b> and talk: <i>"Rui needs the Venice roster by Thursday for the federation."</i> Close it. Haiku files it under coaching with who, why and due date. A toast with Undo is the only confirmation.</p></div></div>
+    <div class="step"><div class="tm" style="--c:var(--sport)">Through the day</div><div class="tx"><h3>Tick things off</h3><p>Tap tile items and baseline chips as they get done. No scores, no streaks.</p></div></div>
+  </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:2px solid var(--ink)}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}}
+.two>div{background:var(--c);padding:16px}
+.two>div:first-child{border-right:2px solid var(--ink)}
+@media(max-width:720px){.two>div:first-child{border-right:0;border-bottom:2px solid var(--ink)}}
+ul.l{margin:0;padding-left:18px}ul.l li{margin:5px 0}
+</style>
+<section class="band">
+  <h2>Scope: v1 has this and nothing else</h2>
+  <div class="two">
+    <div style="--c:var(--sport)"><h3>In</h3><ul class="l">
+      <li><b>Baseline:</b> 4 daily checks (no takeout, meds, ataraxia, water), editable list.</li>
+      <li><b>Slot types:</b> work, personal, family, sports, Shōmen, coaching, apps, each with its own hue and baked-in items.</li>
+      <li><b>Defaults:</b> weekday (work + personal + 2 open), weekend (personal + 3 open), trip (all 4 open).</li>
+      <li><b>One day on screen, always.</b> No week view, no calendar grid, no count of days planned ahead.</li>
+      <li><b>Plan:</b> opens on tomorrow. A "next day ›" step lets you plan further ahead one day at a time. Pick 1 to 4 slots, fill items. Parked tasks only appear if you tap into them.</li>
+      <li><b>History:</b> a "‹" on Today's date steps back one day at a time to boards as they ended. Read-only, except fixing a tick.</li>
+      <li><b>Cap:</b> at most 3 items per slot (baked-in chips included), so 12 a day at most.</li>
+      <li><b>Today:</b> baseline row, 4-tile bento, tick items.</li>
+      <li><b>Capture:</b> app shortcut + in-app mic, speech to text, Haiku parse, auto-file, Undo toast, typed fallback.</li>
+      <li><b>Overtime:</b> per slot, newest 5 shown, the rest collapsed under a count, never deleted.</li>
+      <li><b>Offline:</b> captures queue as raw text and are parsed when the network is back.</li>
+      <li><b>Backup:</b> one-tap JSON export (copy) and import.</li>
+    </ul></div>
+    <div style="--c:var(--shom)"><h3>Out (parked for v2)</h3><ul class="l">
+      <li>Any week or month view, calendar or starvation stats. If they ever come back, they live behind a deliberate door, never on Today.</li>
+      <li>"Deferred and never missed" stats.</li>
+      <li>Notifications. Use a recurring calendar event for the evening prep.</li>
+      <li>Home-screen widget (the app shortcut is the v1 version).</li>
+      <li>AIssistant/Telegram capture.</li>
+      <li>Sync, accounts, server, Play Store.</li>
+      <li>Dark theme, Shuffle-style random layouts, settings beyond the API key and baked-in lists.</li>
+    </ul></div>
+  </div>
+  <p style="margin-top:14px">Rule for the build: an idea that's not on the In list is spoken into ram's own Capture under <b>apps</b> and isn't built.</p>
+</section>
+
+<style>
+.sess{border:2px solid var(--ink)}
+.s{display:grid;grid-template-columns:64px minmax(0,1fr);border-bottom:2px solid var(--ink)}
+.s:last-child{border-bottom:0}
+.s .n{background:var(--c);font-family:Anton,sans-serif;font-size:30px;padding:12px 8px;line-height:1}
+.s .n.inv{color:var(--cream)}
+.s .b{padding:14px}.s .b p{margin:0}
+.s .dn{margin-top:8px;font-weight:600}
+.wk{font-family:Anton,sans-serif;text-transform:uppercase;font-size:18px;margin:16px 0 6px}
+</style>
+<section class="band">
+  <h2>Build: 4 sessions, 2 weekends</h2>
+  <p>Same pipeline as grv and rlx: a static web app on GitHub Pages, wrapped as a sideloaded APK. Run in Sonnet chats that open Opus agents. Each session ends by writing the next session's prompt into the repo.</p>
+  <div class="wk">Weekend 1</div>
+  <div class="sess">
+    <div class="s"><div class="n" style="--c:var(--work)">S1</div><div class="b"><h3>Shell, data, style</h3><p>Repo <b>apcanario/ram</b>, spec committed, the pseudo-Swiss tokens and type, IndexedDB store (days, slots, items, tasks, settings), tab shell (Today, Plan, Parked), seed slot types and baked-ins, JSON export/import, GitHub Pages live.</p><div class="dn">Done when: the app opens on the phone in the new look, data survives a reload, and export → import round-trips.</div></div></div>
+    <div class="s"><div class="n" style="--c:var(--pers)">S2</div><div class="b"><h3>Capture</h3><p>Mic → Web Speech API transcript → Claude Haiku 5.5 with the slot list, baked-in people and today's date → JSON {title, slot, who, why, due, transcript} → filed under that slot. Undo toast, typed fallback, offline queue, API key entered once in settings. A manifest shortcut, "Capture", opens straight into listening.</p><div class="dn">Done when: 10 test dictations file to the right slot with no taps after speaking, and the offline queue parses once you're back online.</div></div></div>
+  </div>
+  <div class="wk">Weekend 2</div>
+  <div class="sess">
+    <div class="s"><div class="n" style="--c:var(--coach)">S3</div><div class="b"><h3>Plan, one day at a time</h3><p>Plan opens on tomorrow, with a "next day ›" step for planning further ahead and defaults chosen by that day's weekday plus a trip toggle. Pick 4 from the slot types, fill each one (Big 3 fields, people chips, free text), a collapsed "Look in parked" row per slot that only opens on tap, with "+ add" into this day. No parked counts anywhere. Today's "‹" steps back through past boards, read-only.</p><div class="dn">Done when: preparing a full weekday takes under 3 minutes, next Wednesday can be planned from tonight without seeing the days in between laid out, and last Friday opens as it ended.</div></div></div>
+    <div class="s"><div class="n" style="--c:var(--sport)">S4</div><div class="b"><h3>Today, Parked, APK</h3><p>The Today bento as in the mock-up, ticking items and baseline chips, the Parked tab grouped by slot (newest 5, collapsed count), then the APK wrap and an install on the phone.</p><div class="dn">Done when: ram is installed from the APK and you've used it for one full day, evening to evening.</div></div></div>
+  </div>
+</section>
+
+<style>
+.cost{border:2px solid var(--ink);background:var(--fam)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:2px solid var(--ink)}
+.row:last-child{border:0}.row span:last-child{font-family:Anton,sans-serif;font-size:20px;white-space:nowrap}
+</style>
+<section class="band">
+  <h2>What it costs to run</h2>
+  <div class="cost">
+    <div class="row"><span>Speech to text (Android's built-in recogniser via Chrome)</span><span>€0</span></div>
+    <div class="row"><span>Haiku 5.5 parse, ~1.5k in / 150 out tokens per capture</span><span>~$0.0002</span></div>
+    <div class="row"><span>20 captures a day for a month</span><span>~$0.14</span></div>
+    <div class="row"><span>Hosting (GitHub Pages), storage (on the phone)</span><span>€0</span></div>
+  </div>
+  <p style="margin-top:12px;font-size:15px">The API key lives on the phone only, so set a small monthly spend limit on it in the Anthropic console.</p>
+</section>
+
+<style>
+.pr pre{background:var(--ink);color:var(--cream);padding:16px;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:420px;overflow:auto;margin:0}
+button.cp{font:400 18px Anton,sans-serif;text-transform:uppercase;background:var(--pers);color:var(--ink);border:2px solid var(--ink);padding:0 18px;min-height:44px;cursor:pointer;margin-bottom:10px}
+button.cp:focus-visible{outline:3px solid var(--work);outline-offset:2px}
+</style>
+<section class="band">
+  <h2>Start S1</h2>
+  <p>Create the empty repo <b>apcanario/ram</b> first, then paste this into a Sonnet chat. The full spec, look included, is inside the prompt, so the build chat needs nothing else.</p>
+  <div class="pr"><button class="cp" id="cp">Copy S1 prompt</button><pre id="pr"></pre></div>
+</section>
+
+<section class="band" style="padding-top:0;font-size:14px">ram · v1 spec · 6 Dec 2026 · style from rstr Shuffle (pseudo-Swiss)</section>
+
+<script>
+{
+const td=document.getElementById('today'),fv=document.getElementById('fv'),fvl=document.getElementById('fvl');let cur=null;
+const paint=()=>{if(!cur)return;fv.style.setProperty('--c',cur.style.getPropertyValue('--c'));document.getElementById('fvt').textContent=cur.querySelector('h4').textContent;
+fvl.innerHTML='';cur.querySelectorAll('li').forEach(li=>{const n=document.createElement('li');n.className=li.className;n.innerHTML='<i>'+(li.classList.contains('d')?'✓':'')+'</i>';const sp=document.createElement('span');sp.textContent=li.textContent;n.appendChild(sp);n.addEventListener('click',()=>{li.classList.toggle('d');paint()});fvl.appendChild(n)})};
+td.addEventListener('click',e=>{const li=e.target.closest('.tile li');if(li){li.classList.toggle('d');return}
+const h=e.target.closest('.tile h4');if(h){cur=h.closest('.tile');paint();fv.classList.add('open');return}
+const c=e.target.closest('.base .chip');if(c)c.classList.toggle('on')});
+document.getElementById('fvx').addEventListener('click',()=>{fv.classList.remove('open');cur=null});
+const sc=document.getElementById('scrl');const step=d=>{const f=sc.querySelector('figure');sc.scrollBy({left:d*(f.offsetWidth+16),behavior:'smooth'})};
+document.getElementById('pv').addEventListener('click',()=>step(-1));document.getElementById('nx').addEventListener('click',()=>step(1));
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+const p=`Build session S1 of "ram" — repo apcanario/ram (empty, already created).
+Run this chat on Sonnet; open fresh Opus agents for the build and for a review pass; fix every review finding before closing.
+
+FIRST: commit the spec below verbatim as docs/SPEC.md, plus docs/BACKLOG.md with rows S1–S4 and docs/CHANGELOG.md.
+
+THIS SESSION (S1 — shell, data, style):
+- Static web app, no framework unless it earns its place; deploy to GitHub Pages.
+- Implement the Look section exactly (tokens, fonts, tile rules); mobile-first, 360px+.
+- IndexedDB store: settings, slotTypes, days, items, tasks. Seed slot types, hues and baked-ins from the spec.
+- Tab shell: Today · Plan · Parked (empty states only), Today showing a static 4-tile bento placeholder in the right hues.
+- Days keyed by local date (YYYY-MM-DD, never toISOString) so any past or future date can be stored.
+- Settings sheet: API key field, edit baseline list, edit baked-in lists.
+- JSON export (copy to clipboard) and import (paste).
+DONE WHEN: opens on the phone via Pages in the new look, data survives reload, export → import round-trips.
+END: update BACKLOG/CHANGELOG, write the S2 prompt into docs/NEXT.md and print it.
+
+===== SPEC.md =====
+# ram v1
+Tagline: Don't overfill your RAM slots.
+Hard cap: max 3 items per slot per day (baked-in chips count), max 12 a day. Enforced everywhere: typing, chips, pulling parked tasks, capture never adds to a day.
+Out of sight, out of mind: parked tasks are never surfaced unasked. No counts, badges, previews or "+N parked" on Today, Plan tiles, the picker or anywhere else. They appear only in the Parked tab or after tapping "Look in parked" in a slot sheet. Capture's Undo toast ("Parked · Undo") is the only moment one is mentioned.
+Purpose: each evening pick tomorrow's focus slots (up to 4); anything outside them gets voice-captured and parked under its slot, never deleted.
+
+## Layers
+1. Baseline (health, daily, outside slots): no takeout · meds · ataraxia · water. Editable list, tick chips.
+2. Slots: 1 to 4 per day (4 is the ceiling, not a target). A day can be saved with a single slot. Types, hue, baked-in items:
+   - work #B6DB3F (pistachio) — 3 fields: Big 3 (weekdays only by default)
+   - personal #FF8F80 (salmon) — baked in: Teresa · house · meals · chores · inbox (respond to all)
+   - family #A98BF0 (violet) — baked in chips: parents · best friends; plus named people
+   - sports #5AA7F2 (soft sky blue) — free text (karate, run, gym, swim, bike)
+   - shomen #F2503F (coral red) — free text items
+   - coaching #FFC233 (mustard) — free text items
+   - apps #3FD0AC (mint) — free text items
+3. Parked: tasks parked per slot type, out of sight.
+
+## Defaults (Plan loads them by the selected day's weekday)
+- weekday: work + personal + 2 open
+- weekend: personal + 3 open
+- trip (toggle): 4 open
+Slots are defaults, not locks: any can be swapped.
+
+## Screens (tabs: Today · Plan · Parked)
+- Principle: one day on screen at a time. No week strip, calendar grid, upcoming list or count of planned days anywhere. The future is prepared, then kept out of sight.
+- Today interaction: tap an item on a tile → strikethrough line draws across it (~250ms) and the text fades to ~50%; tap again to undo; no confirm, no celebration, no sound. Tap a baseline chip → fills black. Tap a slot name (with " ›") → focus view: that slot full-screen in its hue, name huge, items as large rows with a square tick box (filled black with ✓ when done), "‹ Today" back. Ticks sync both ways.
+- Today: no counters or progress numbers anywhere (no "2/3", no "4/4 slots"); strikethrough on ticked items is the only progress signal. Tab bar at the bottom (Today · Plan · Parked, active tab filled black); date (Anton) with a small "‹" to step back into history, baseline chip row, equal tiles that fill the board for however many slots the day has: 1 = full board, 2 = two equal rows, 3 = three equal rows, 4 = 2x2 (every slot same weight; no empty placeholders on Today), items tickable, mic bar at the bottom.
+- Plan: header date + "›" (and "‹" back, never before tomorrow); default chips Weekday/Weekend/Trip; the same 4-tile bento as Today showing each slot's fill state ("1 of 3", "2 of 3"), never anything about parked tasks; open tiles are dashed cream "+ Slot · optional"; each filled tile has a small "swap" tag; bottom button "Save day" (black), enabled as soon as 1 slot is set; no nagging about empty tiles. Default applied on first open of an unplanned date.
+- Slot sheet (tap a Plan tile): full-screen, header band in the slot hue with "‹ date" and "Done"; section "Tomorrow" (or the date) with item fields + "+ add item"; a plain row "Look in parked ›" with no count or preview; only when tapped does it expand to that slot's parked tasks, newest 5 (title, age, who) each with "+ add" that moves it into the day, "+N older" expands. Collapsed again every time the sheet opens. Section header shows "N of 3". At 3 items: "+ add item" hidden, every parked "+ add" shows "full" (disabled), unselected chips greyed and untappable. Variants: work = 3 numbered fields (Big 3); personal/family = "Baked in" chip row (tap to include/skip; chips count toward the 3) above "Also" items; family adds named people, who then persist as chips.
+- Slot picker (from "+ Slot" or "swap"): sheet with a 2-column grid of hue tiles; slots already on that day are struck through and disabled; tiles show the slot name only: no parked counts or titles.
+- History: from Today, "‹" steps back one day at a time to read-only past boards (ticks fixable); "Today" button returns. No list of past days.
+- Parked: grouped by slot (each group headed by its hue tile); newest 5 visible, rest collapsed under "+N older"; newest first; never auto-deleted.
+
+## Capture (S2)
+- Entry: manifest shortcut "Capture" (long-press icon) → opens listening; in-app mic on Today.
+- Web Speech API (webkitSpeechRecognition), en-GB default, pt-PT selectable.
+- POST to Anthropic Messages API, model claude-haiku-5-5, header anthropic-dangerous-direct-browser-access: true, key from settings.
+- System prompt includes slot types + baked-in names + today's date; returns JSON {title, slot, who, why, due (ISO or null), transcript}.
+- Auto-file, no confirmation; toast with Undo (6 s). Unknown slot → "personal".
+- Offline or API error: store raw transcript as pending, retry on next app open/online.
+- Typed fallback field.
+
+## Data
+settings{apiKey, lang, baseline[]}
+slotTypes{id, name, hue, inkInverted, bakedIn[]}
+days{date, slots[4]{type, items[]{text, done}}, baseline{item: bool}}
+tasks{id, slot, title, who, why, due, transcript, createdAt, status: parked|pulled|done}
+
+## Look — rstr pseudo-Swiss (from rstr's Shuffle poster mode)
+- Ground cream #F1E9DA; ink black #0b0b0b only, on every hue (no inverted text). Palette: Wes Anderson bright, saturated and punchy but not neon; every hue keeps black text at WCAG AA (≥4.5:1).
+- Each slot type owns one flat hue (list above). No tints, gradients, shadows, rounded tiles or grey.
+- Tiles separated by 2px black rules; outlined elements use 1.5–2px black.
+- Type: Anton uppercase (Google Fonts) for slot names, dates, tab labels, buttons; Newsreader for items and body. Bundle both fonts for offline.
+- Baseline chips: black outline on cream; ticked = filled black, cream text.
+- Ticked items: strikethrough at ~55% opacity.
+- Light only. 44px targets; text never wraps or overflows on chips, tiles or buttons (shrink to fit).
+
+## Out of v1
+week/month views, calendar, starvation stats, notifications, widget, Telegram/AIssistant, sync, server, Play Store, dark theme, random Shuffle layouts.
+Any new idea during the build is captured in ram under "apps", not built.
+
+## Sessions
+S1 shell+data+style · S2 capture · S3 Plan (day stepper) + history · S4 Today + Parked + APK (same wrap as grv).
+Each session ends by writing the next prompt to docs/NEXT.md.`;
+const pre=document.getElementById('pr');pre.textContent=p;
+const b=document.getElementById('cp');
+b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(p);b.textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected, copy manually'}setTimeout(()=>b.textContent='Copy S1 prompt',2000)});
+}
+</script>
+</body>
+</html>
