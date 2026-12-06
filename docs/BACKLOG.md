@@ -24,15 +24,15 @@ Each row has two tests. **Done when** is what the agents prove before the row cl
 `docs/SPEC.md` sections 8 and 9, and the task states of section 5.
 - `speech.js` with both back ends; the native plugin, `RECORD_AUDIO` and the `<queries>` entry in the APK.
 - The "Capture" app shortcut opening the capture sheet, cold and warm.
-- Capture sheet, mic bar on Today, "Type instead".
+- Capture sheet (tap to start, tap to stop, 60 s safety stop), mic bar on Today, "Type instead".
 - The Haiku call exactly as section 8.3 (prompt, schema, validation), with the request shape checked against the live docs that day.
 - Filing, the two toasts, Undo, pending and its retries, the error table of 8.5, the web preview rule of 8.6.
-- Parked tab: groups, newest 5, "+N older", row opening with "Move to", Settings link.
+- Parked tab: groups, the "Unfiltered" group for tasks with no slot, newest 5, "+N older", row opening with "Move to", Settings link.
 - `docs/CAPTURE-TESTS.md`: 10 sentences with invented names and the slot each should land in, 1 that fits no slot, 1 to say in airplane mode.
 - Check: fixtures for the parse and every error row; smoke: capture by the typed field with a mocked response lands under the right group; nothing parked shows on Today.
 
 **Done when:** check and smoke pass; the APK run is green; the review's findings are applied.
-**Phone check (5 min):** paste the key in Settings; read the 10 sentences of `docs/CAPTURE-TESTS.md` from the Capture shortcut, no taps after speaking: at least 9 are under the right slot in Parked; the eleventh asks for its slot; the twelfth, in airplane mode, says "Saved · files when online" and is filed after the network is back and the app reopened; Undo within 6 s removes one; nothing was added to Today.
+**Phone check (5 min):** paste the key in Settings; read the 10 sentences of `docs/CAPTURE-TESTS.md` from the Capture shortcut, one tap on Stop after each: at least 9 are under the right slot in Parked; pause mid-sentence once: it keeps listening; the eleventh says "Couldn't place this": ignore it, find it under Unfiltered in Parked and move it to a slot; the twelfth, in airplane mode, says "Saved · files when online" and is filed after the network is back and the app reopened; Undo within 6 s removes one; nothing was added to Today.
 
 ### S3 · Plan
 `docs/SPEC.md` sections 4 and 6.
@@ -61,7 +61,7 @@ Each row has two tests. **Done when** is what the agents prove before the row cl
 Tasks no agent can do. Each stays listed in every delivery until Pedro says it is done.
 
 - **H1. Pages source.** Repo Settings → Pages → Source: GitHub Actions. Before S1.
-- **H2. The key.** In the Claude Console, a key used only by ram with a low monthly spend limit; typed into the installed app's Settings, nowhere else. Before the S2 phone check.
+- **H2. The key.** ram sends each transcript to Claude Haiku through Anthropic's API, and the API only answers a request that carries an API key: a long password that says whose account pays. It is made in the Claude Console (the developer side, billed by use, separate from the Claude app subscription): one key used only by ram, with a low monthly spend limit, pasted once into the installed app's Settings and nowhere else. Before the S2 phone check.
 - **H3. One full day.** After S4: use ram from one evening to the next. What it was like goes into the `Notes:` line of a follow-up chat, which records it in `portfolio/notes.md` and sets `status` to `live`. This was S4's done-when in the design; R0 moved it here so a row never waits a day to close.
 - **H4. The case study's words.** `why` in `docs/NARRATIVE.md` of apcanario/portfolio, and the review of the final text and verdicts at the end of the build (portfolio/notes.md, 14:32).
 

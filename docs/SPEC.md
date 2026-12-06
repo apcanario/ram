@@ -2,7 +2,7 @@
 
 Tagline: Don't overfill your RAM slots.
 
-Revised by the R0 plan review, 6 Dec 2026 (`docs/REVIEW-R0.md`). The spec as the design chat left it is `docs/archive/2026-12-06-spec-pre-r0.md`; the approved mockups are `docs/archive/2026-12-06-spec-page.html`. Where a mockup and this file differ, this file wins and section 13 says why. Lines marked **(R0 proposal)** are the review's additions that Pedro may veto (`docs/REVIEW-R0.md`, Questions).
+Revised by the R0 plan review, 6 Dec 2026 (`docs/REVIEW-R0.md`). The spec as the design chat left it is `docs/archive/2026-12-06-spec-pre-r0.md`; the approved mockups are `docs/archive/2026-12-06-spec-page.html`. Where a mockup and this file differ, this file wins and section 13 says why. Lines marked **(R0 proposal)** are the review's additions that Pedro may veto (`docs/REVIEW-R0.md`, Questions). Pedro answered two of them the same day (tap to start and stop; an Unfiltered group): sections 8.1, 8.4 and 9.
 
 ## 1. Rules that override everything
 
@@ -84,7 +84,7 @@ spoken ─▶ pending ─▶ parked ⇄ pulled ─▶ done
               └────▶ unplaced ─▶ parked
 ```
 
-- `pending`: transcript saved, not parsed yet (section 8.5). `unplaced`: waiting for a manual slot pick (section 8.4). Neither is shown in the Parked tab.
+- `pending`: transcript saved, not parsed yet (section 8.5); shown nowhere. `unplaced`: no slot; it sits in the "Unfiltered" group of the Parked tab until Pedro moves it (sections 8.4, 9).
 - `parked → pulled`: "+ add" in a slot sheet. The task becomes an item (`kind: task`, `taskId`), `task.day` is that date.
 - `pulled → done`: the item is ticked. Unticking returns it to `pulled`.
 - `pulled → parked`: the item is removed from the day, its slot is swapped away, or its day has passed with the item unticked (checked on app open and at the date rollover). `createdAt` is kept, so it sinks back to its place by age.
@@ -144,13 +144,14 @@ The app recomputes "today" when it comes to the foreground and at local midnight
 
 ### 8.1 Entry
 - **App shortcut "Capture"** (long-press the app icon): opens the app straight into the capture sheet, listening. In the APK this is an Android static shortcut (`res/xml/shortcuts.xml`, an intent the web layer reads through `@capacitor/app`, on cold start and when the app is already open).
-- **Mic bar on Today**, labelled "Park something": tap opens the capture sheet, listening. (The mockup says "Hold to park something". Hold cannot work from the shortcut, so both entries behave the same: tap, speak, it stops on silence. Question 2 in `docs/REVIEW-R0.md`.)
-- **Capture sheet:** cream, full-screen. "Listening…" in Anton, the transcript as it arrives in Newsreader, "Stop" (ends listening and files what was heard), "Cancel" (discards), and "Type instead" (a text field and "Park", for when speech is unavailable). It closes itself when recognition ends.
+- **Mic bar on Today**, labelled "Park something": tap opens the capture sheet, listening. **Tap to start, tap to stop** (Pedro, 6 Dec 2026, answering Question 2; the mockup said "Hold to park something", which cannot work from the shortcut). From the shortcut the app is already listening, so there it is one tap, to stop.
+- **Capture sheet:** cream, full-screen. "Listening…" in Anton, the transcript as it arrives in Newsreader, a large black "Stop" (ends listening and files what was heard), "Cancel" (discards), and "Type instead" (a text field and "Park", for when speech is unavailable). A pause does not end it: it listens until Stop is tapped. Safety stop: after 60 s it stops and files what it has, so a forgotten sheet does not listen on.
 
 ### 8.2 Speech
 - English, `en-GB`, only. One module (`www/js/speech.js`) with one interface (`start`, `stop`, `onPartial`, `onFinal`, `onError`) and two back ends:
   - **APK:** Android's `SpeechRecognizer` through the Capacitor plugin `@capacitor-community/speech-recognition` (pin the version that matches the Capacitor major in use; if none does, a small own plugin as grv did for Take). The manifest gets `RECORD_AUDIO` and a `<queries>` entry for `android.speech.RecognitionService`. Reached at run time through `window.Capacitor.Plugins`, so `www/` imports nothing.
   - **Web preview:** `webkitSpeechRecognition` where the browser has it (Chrome on Android does); otherwise the sheet opens on "Type instead".
+- Android's recogniser ends by itself after a silence. The module starts it again and joins the pieces, so from outside there is one session from `start` to `stop`.
 - The first use asks for the microphone once. Denied, no recogniser on the phone, no speech heard, or recognition fails: the sheet shows one line saying which, and the typed field.
 - Recognition normally needs the network (Android sends audio to the phone's speech service). Offline, the sheet opens on the typed field.
 
@@ -183,18 +184,18 @@ Fields:
 
 ### 8.4 Filing
 - **Placed:** the task is saved as `parked` under its slot, no confirmation. Toast "Parked in {slot name} · Undo" for 6 s **(R0 proposal: the design's toast was "Parked · Undo"; naming the slot is the only chance to see a misfile)**. Undo removes the task.
-- **Could not place** (slot null or invalid, or no API key set): saved as `unplaced`. Toast "Couldn't place this" with the title and a dropdown of the seven slot names; it stays until one is picked, then the task is `parked` there and the toast becomes "Parked in {slot} · Undo" for 6 s. If the app is closed first, the toast returns on the next open. Several unplaced tasks are asked one at a time, oldest first.
+- **Could not place** (slot null or invalid, or no API key set): saved at once as `unplaced`, which puts it in the "Unfiltered" group of the Parked tab (Pedro, 6 Dec 2026: "Tasks that don't get a section go to a 'un filtered parked tasks' section"). Toast "Couldn't place this" with the title and a dropdown of the seven slot names, as a shortcut: pick one and the task is `parked` there, the toast becoming "Parked in {slot} · Undo" for 6 s. The toast stays until a slot is picked, it is swiped away, another toast replaces it or the app closes. It never comes back: an unpicked task simply waits in Unfiltered.
 - One toast at a time, above the tab bar; a new one replaces a timed one.
 
 ### 8.5 Offline and errors
 - Network error, timeout, HTTP 429 or 5xx: the transcript is saved as `pending`. Toast "Saved · files when online" for 6 s with Undo.
-- Retry: on app open and on the `online` event, each pending task once per trigger, oldest first. Success files it silently (no toast: nothing is surfaced unasked), unless it cannot be placed (8.4).
+- Retry: on app open and on the `online` event, each pending task once per trigger, oldest first. Success files it silently (no toast: nothing is surfaced unasked); one that cannot be placed goes to Unfiltered, also silently.
 - HTTP 401 or 403: toast "API key rejected · check Settings"; the task stays `pending`.
-- Any other 4xx, or 3 failed attempts: the task becomes `unplaced` (8.4), so nothing waits forever unseen.
+- Any other 4xx, or 3 failed attempts: the task becomes `unplaced` with the transcript's first 80 characters as title and goes to Unfiltered, silently, so nothing waits forever unseen.
 - No request is ever logged with its headers.
 
 ### 8.6 Web preview
-On Pages the Settings sheet has no API key field and a line "Capture files in the installed app." A capture there is saved as `unplaced` and asks for its slot, so the flow can be seen without a key. Reason: every apcanario.github.io site shares one browser origin, so a key stored there is readable by any script on any of them.
+On Pages the Settings sheet has no API key field and a line "Capture files in the installed app." A capture there is saved as `unplaced` (toast and Unfiltered, as 8.4), so the flow can be seen without a key. Reason: every apcanario.github.io site shares one browser origin, so a key stored there is readable by any script on any of them.
 
 ### 8.7 Cost and the key
 - About 1.5k tokens in and 150 out per capture. At the 6 Dec 2026 list price for Haiku 5.5 (from $0.10 in, $0.50 out per million) that is about $0.0002 a capture, $0.14 a month at 20 a day.
@@ -204,7 +205,8 @@ On Pages the Settings sheet has no API key field and a line "Capture files in th
 ## 9. Parked tab
 
 - Grouped by slot type in the order of section 3; each group headed by its hue tile; groups with nothing parked are not shown. Empty: "Nothing parked."
-- In a group: `parked` tasks, newest first, 5 shown, the rest under "+N older".
+- After the slot groups, a last group **"Unfiltered"**: the `unplaced` tasks, headed by a cream tile with a black outline (no hue: it belongs to no slot). Not shown when empty. Its rows open like any other; "Move to" gives the task its slot. Unfiltered tasks appear nowhere else: not in any slot sheet's "Look in parked", and with no count or badge outside this tab (rule 2).
+- In a group: its tasks, newest first, 5 shown, the rest under "+N older".
 - Row: title, age ("today", "yesterday", "N days ago"), who. **(R0 proposal)** Tap a row to open it in place: why, due, the transcript, and a "Move to" dropdown of slot names (the same control as 8.4). This is the only place `why`, `due` and `transcript` are shown, and the only way to fix a misfile after the 6 s.
 - No delete, no tick, no "pull" here: a parked task reaches a day only through that slot's sheet. A task whose slot type is not on any board simply waits.
 - `due` is shown, never acted on: no sorting by it, no reminder, no badge (rule 2). See Question 1 in `docs/REVIEW-R0.md`.
@@ -237,7 +239,8 @@ Run by the builder before handing over and by the reviewer before anything else.
 
 | Mockup | Here | Why |
 |---|---|---|
-| Mic bar "Hold to park something" | "Park something", tap | the shortcut cannot be held; one behaviour for both entries (Question 2) |
+| Mic bar "Hold to park something" | "Park something", tap to start, tap to stop | the shortcut cannot be held; Pedro, 6 Dec 2026 |
+| "Couldn't place this" toast waits for a pick | the task goes to an "Unfiltered" group in Parked; the toast is only a shortcut | Pedro, 6 Dec 2026 |
 | Toast "Parked · Undo" | "Parked in {slot} · Undo" | a misfile is otherwise invisible (Question 4) |
 | Plan never before tomorrow | never before today | today could not be planned or edited (Question 3) |
 | "sideloaded APK" over Web Speech API | Capacitor with native speech | the WebView has no Web Speech API |

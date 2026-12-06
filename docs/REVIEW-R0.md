@@ -109,3 +109,10 @@ He vetoes; the recommended answer is what the spec now says and what gets built 
 - Browser calls to the Claude API, the header, the ZDR and CMEK block: platform.claude.com/docs/en/manage-claude/authentication; SDK browser note: platform.claude.com/docs/en/cli-sdks-libraries/sdks/typescript.
 - Headers and version: platform.claude.com/docs/en/api/overview. Structured outputs: platform.claude.com/docs/en/build-with-claude/structured-outputs. Model id and price: platform.claude.com/docs/en/about-claude/models/overview.
 - grv's wrap: `apcanario/groovebox` at de0c8d4 (`capacitor.config.ts`, `.github/workflows/apk.yml`, `docs/INSTALL.md`, `docs/G6-notes.md`).
+
+## Pedro's answers (6 Dec 2026, 14:53, same chat)
+
+- **Question 2:** "Yes, mic button tap to start and tap to stop." Built as: tap to start, tap to stop; a pause does not end it; a 60 s safety stop (the review's addition). SPEC 8.1, 8.2.
+- **On unplaced tasks** (not one of the five; it replaces part of the locked "Couldn't place this" behaviour, by his call): "Tasks that don't get a section go to a 'un filtered parked tasks' section." Built as: an "Unfiltered" group at the end of the Parked tab; the toast with the dropdown stays as a shortcut and no longer waits or returns. SPEC 8.4, 8.5, 9. The review's reading, open to his veto: the toast is kept.
+- **Question 5:** he asked "what key?". Answered in the chat and written into task H2: the Anthropic API key that lets the app call Haiku.
+- Questions 1, 3 and 4: no veto; the recommended answers stand.

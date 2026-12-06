@@ -2,6 +2,19 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 6 Dec 2026 · R0 · Pedro's answers
+
+Same Fable chat, after the review was delivered. No agents, no code.
+
+- Pedro on the mic (Question 2): "Yes, mic button tap to start and tap to stop." SPEC 8.1 and 8.2: tap to start, tap to stop; a pause does not end listening (the module restarts Android's recogniser and joins the pieces); a 60 s safety stop, added by the review so a forgotten sheet does not listen on. This replaces the review's "stops on silence".
+- Pedro on tasks with no slot: "Tasks that don't get a section go to a 'un filtered parked tasks' section." SPEC 8.4, 8.5, 9 and the task states: an `unplaced` task is saved at once into an "Unfiltered" group at the end of the Parked tab and is moved from there with "Move to". The "Couldn't place this" toast with its dropdown is kept as a shortcut; it no longer waits for a pick and no longer returns on the next open. Retries that fail go to Unfiltered silently. Decided by the review, open to veto: keeping the toast at all.
+- Pedro on Question 5: "what key?". Task H2 in BACKLOG now says what the key is and where it comes from.
+- BACKLOG S2: bullets and phone check follow the two changes.
+- docs/REVIEW-R0.md: a closing section with his answers (the archive copy of the review as delivered is untouched). SPEC before these answers: `docs/archive/2026-12-06-spec-r0.md`.
+- portfolio/notes.md: one line. docs/NEXT.md: unchanged, S1 builds neither capture nor Parked's content.
+- What went wrong: commit 104cd25 carries this entry's title but only the archive copy of the spec. The script that made the edits stopped on a quoting error and the commit ran anyway; caught on reading the output, and the edits landed in the next commit. Nothing was forced.
+- Models: Claude Fable 5.2 (this chat). No agents.
+
 ## 6 Dec 2026 · R0 · Plan review
 
 One Fable chat, alone: no agents, no code, no builds. Verdict: go with changes. Findings, ranked, with sources: `docs/REVIEW-R0.md` (archive copy `docs/archive/2026-12-06-review-r0.md`).
