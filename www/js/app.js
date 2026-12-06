@@ -4,9 +4,10 @@
 
 import { openStore, Store } from "./store.js";
 import {
-  localDateKey, addDays, dayLabel, CHIP_MAX, newId, parkedGroups, ageLabel, SLOT_TYPES, SHOWN, UNDO_MS, SAFETY_STOP_MS,
-  MAX_SLOTS, MAX_ITEMS, CHIP_TYPES, planFloor, stepPlan, canStepBack, planLabel, sheetHeader, isFull, fullLine, pickerTiles,
+  localDateKey, addDays, dayLabel, CHIP_MAX, DESC_MAX, TEXT_MAX, newId, parkedGroups, ageLabel, SLOT_TYPES, SHOWN, UNDO_MS, SAFETY_STOP_MS,
+  MAX_SLOTS, MAX_ITEMS, planFloor, stepPlan, canStepBack, planLabel, sheetHeader, isFull, fullLine, pickerTiles,
   canRemoveSlot, parkedFor, canApplyPreset, isPlanned, boardGrid, isPast, msToMidnight,
+  liveCategories, liveIds, categoryOf, hasChips, slotLook, errorLine, canDeleteCategory, HUES, HUE_NAMES, LONG_PRESS_MS,
 } from "./rules.js";
 import { makeFiler } from "./filing.js";
 import { createSpeech, ERROR_LINES } from "./speech.js";
@@ -32,6 +33,12 @@ export const isNative = () => !!globalThis.Capacitor?.isNativePlatform?.();
 
 let store;
 let tab = "today";
+let cats = SLOT_TYPES; // S7: every category row (deleted ones too), read again at each draw
+
+async function loadCats() {
+  cats = await store.slotTypes();
+  return cats;
+}
 
 // ---- Tabs ----
 
@@ -66,6 +73,7 @@ const render = () => busy(draw);
 const settledRender = () => new Promise((resolve) => { const t = () => (renders ? setTimeout(t, 10) : resolve()); t(); });
 
 async function draw() {
+  await loadCats();
   if (tab === "today") {
     await renderToday();
   } else if (tab === "plan") {
@@ -77,6 +85,91 @@ async function draw() {
   if (!$("slot").hidden) await renderSlot();
   if (!$("picker").hidden) await renderPicker();
   requestAnimationFrame(() => fitAll());
+}
+
+// ---- Long-press (S7, B3): 500 ms on any item opens Edit and Delete (6.3, 7.2, 9) ----
+
+/**
+ * Calls `open` after a press of LONG_PRESS_MS that does not move; the click that ends it then does nothing (no tick, no
+ * toggle). The WebView's own long-press menu is turned off on these elements.
+ */
+function longPress(node, open) {
+  let timer = null;
+  let x0 = 0;
+  let y0 = 0;
+  let fired = false;
+  const clear = () => { clearTimeout(timer); timer = null; };
+  node.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    fired = false;
+    x0 = e.clientX;
+    y0 = e.clientY;
+    clear();
+    timer = setTimeout(() => {
+      timer = null;
+      fired = true;
+      if (document.activeElement === node) node.blur();
+      open();
+    }, LONG_PRESS_MS);
+  });
+  node.addEventListener("pointermove", (e) => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) clear(); });
+  for (const ev of ["pointerup", "pointercancel", "pointerleave"]) node.addEventListener(ev, clear);
+  node.addEventListener("click", (e) => {
+    if (!fired) return;
+    fired = false;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+  node.addEventListener("contextmenu", (e) => e.preventDefault());
+  node.dataset.longpress = "1";
+  return node;
+}
+
+/** The Edit/Delete sheet: what it acts on ({kind: "item", date, type, itemId, text} or {kind: "task", id, text}). */
+let acting = null;
+
+function openAct(target, { edit = false } = {}) {
+  acting = target;
+  $("act-text").textContent = target.text;
+  $("act-input").value = target.text;
+  $("act-edit").hidden = !edit;
+  $("act-buttons").hidden = edit;
+  $("act").hidden = false;
+  requestAnimationFrame(() => fitAll($("act")));
+  if (edit) $("act-input").focus();
+  else $("act-edit-btn").focus();
+}
+
+function closeAct() {
+  acting = null;
+  $("act").hidden = true;
+  $("act-input").value = "";
+}
+
+/** Edit: the words change in place (80 characters; a task's title). Empty words change nothing. */
+async function saveAct() {
+  const a = acting;
+  if (!a) return;
+  const text = $("act-input").value;
+  const r = a.kind === "task" ? await store.editTask(a.id, text) : await store.editItem(a.date, a.type, a.itemId, text);
+  if (!r?.ok) { $("act-input").focus(); return; }
+  closeAct();
+  await render();
+}
+
+/** Delete: no confirm; the toast "Deleted · Undo" stays 6 s (rule 5). It names nothing, so no parked title shows. */
+async function deleteAct() {
+  const a = acting;
+  if (!a) return;
+  closeAct();
+  const r = a.kind === "task" ? await store.deleteTask(a.id) : await store.deleteItem(a.date, a.type, a.itemId);
+  if (r?.ok) undoToast("Deleted · Undo", r.undo, render);
+  await render();
+}
+
+/** A timed toast whose Undo puts back what a delete removed (store.undo), then redraws with `after`. */
+function undoToast(text, token, after) {
+  showToast({ kind: "deleted", text, undo: async (shownAt) => { await store.undo(token, shownAt); await after?.(); } });
 }
 
 // ---- Today (section 7): the board, ticks, the focus view, history. Every move is store.js; every rule rules.js. ----
@@ -108,6 +201,8 @@ function itemButton(date, type, item, cls) {
   const b = el("button", { class: `${cls}${item.done ? " done" : ""}`, type: "button", "aria-pressed": String(item.done), "data-item": item.id },
     ...(cls === "frow" ? [el("i", { class: "box", "aria-hidden": "true", text: item.done ? "✓" : "" })] : []),
     el("span", { class: cls === "frow" ? "t" : "t fit", text: item.text }));
+  // S7: a long-press opens Edit and Delete (today, the focus view and past days alike).
+  longPress(b, () => openAct({ kind: "item", date, type, itemId: item.id, text: item.text }));
   return ticker(b, () => store.tickItem(date, type, item.id));
 }
 
@@ -121,7 +216,8 @@ async function renderToday() {
   const today = localDateKey();
   if (view.date && !isPast(view.date, today)) view.date = null;
   let day = view.date ? await store.day(view.date) : await store.showToday(today);
-  if (view.date && !isPlanned(day)) {
+  const live = liveIds(cats);
+  if (view.date && !isPlanned(day, live)) {
     view.date = null;
     day = await store.showToday(today);
   }
@@ -134,15 +230,14 @@ async function renderToday() {
   $("today-back").hidden = !past;
   $("today-baseline").replaceChildren(...baselineRow(day));
   const board = $("today-board");
-  if (isPlanned(day)) {
+  if (isPlanned(day, live)) {
     const g = boardGrid(day.slots.length);
     board.className = "board day-board";
     board.style.gridTemplateColumns = `repeat(${g.cols}, minmax(0, 1fr))`;
     board.style.gridTemplateRows = `repeat(${g.rows}, minmax(0, 1fr))`;
     board.dataset.slots = String(day.slots.length);
-    const types = await store.slotTypes();
     board.replaceChildren(...day.slots.map((s) => {
-      const t = types.find((x) => x.id === s.type) ?? typeOf(s.type);
+      const t = slotLook(s, cats); // S7: a deleted category's past slot keeps its snapshot name and hue
       return el("div", { class: "tile day-tile", style: `--c: ${t.hue}`, "data-type": s.type },
         el("button", { class: "tile-name fit", type: "button", text: `${t.name} ›`, onclick: () => openFocus(s.type) }),
         el("div", { class: "day-items" }, ...s.items.map((i) => itemButton(date, s.type, i, "item"))));
@@ -194,7 +289,7 @@ async function renderFocus() {
   const day = await store.day(date);
   const slot = day?.slots.find((s) => s.type === view.focus);
   if (!slot) { view.focus = null; $("focus").hidden = true; return; }
-  const t = (await store.slotTypes()).find((x) => x.id === slot.type) ?? typeOf(slot.type);
+  const t = slotLook(slot, cats);
   $("focus").style.setProperty("--c", t.hue);
   $("focus").dataset.type = slot.type;
   $("focus-name").textContent = t.name;
@@ -240,7 +335,7 @@ const plan = {
   picker: null, // {from: type} opened by swap, {from: null} opened by + Slot
 };
 
-const typeOf = (id) => SLOT_TYPES.find((t) => t.id === id);
+const typeOf = (id) => categoryOf(cats, id);
 
 async function planDay() {
   const today = localDateKey();
@@ -256,10 +351,10 @@ async function renderPlan() {
   for (const b of document.querySelectorAll("#plan-presets [data-preset]")) {
     b.setAttribute("aria-pressed", String(b.dataset.preset === day.preset));
     // A saved day keeps a slot (6.4): Trip, which would leave none, is dimmed on it.
-    b.disabled = b.dataset.preset !== day.preset && !canApplyPreset(day, b.dataset.preset);
+    b.disabled = b.dataset.preset !== day.preset && !canApplyPreset(day, b.dataset.preset, liveIds(cats));
   }
   const tiles = day.slots.map((s) => {
-    const t = typeOf(s.type);
+    const t = slotLook(s, cats);
     return el("div", { class: "tile set", style: `--c: ${t.hue}`, "data-type": s.type },
       el("button", { class: "tile-main", type: "button", "aria-label": `${t.name}, ${s.items.length} of ${MAX_ITEMS}`, onclick: () => openSlot(s.type) },
         el("b", { class: "fit", text: t.name }), el("span", { class: "fit", text: `${s.items.length} of ${MAX_ITEMS}` })),
@@ -281,7 +376,7 @@ async function stepDay(n) {
 /** Section 4: tapping another chip re-applies its default; the chip the day carries does nothing. */
 async function choosePreset(preset) {
   const { day } = await planDay();
-  if (!canApplyPreset(day, preset)) return;
+  if (!canApplyPreset(day, preset, liveIds(cats))) return;
   await store.setPreset(plan.date, preset);
   await render();
 }
@@ -349,6 +444,8 @@ function textField(item, label) {
   });
   f.addEventListener("change", () => act(write(f.value)));
   f.addEventListener("keydown", (e) => { if (e.key === "Enter") f.blur(); });
+  // S7: a long-press opens Edit and Delete; what was typed is written first.
+  longPress(f, async () => { await write(f.value); openAct({ kind: "item", date: plan.date, type: plan.slot, itemId: item.id, text: f.value.trim() || item.text }); });
   return committing(f, () => write(f.value));
 }
 
@@ -370,10 +467,11 @@ function newField(label, { focus = false } = {}) {
 
 /** A pulled task in the day: its title and a way back to parked. */
 function taskRow(item) {
-  return el("div", { class: "task-item", "data-item": item.id },
+  return longPress(el("div", { class: "task-item", "data-item": item.id },
     el("span", { class: "fit", text: item.text }),
     el("button", { class: "btn sq", type: "button", "aria-label": `Back to parked: ${item.text}`, text: "×",
-      onclick: () => act(store.removeItem(plan.date, plan.slot, item.id)) }));
+      onclick: () => act(store.removeItem(plan.date, plan.slot, item.id)) })),
+  () => openAct({ kind: "item", date: plan.date, type: plan.slot, itemId: item.id, text: item.text }));
 }
 
 function itemRow(item, label) {
@@ -405,8 +503,11 @@ function chipRow(type, slot, bakedIn, full) {
   const row = el("div", { class: "chips" }, ...chips.map((c) => {
     const item = included.get(c.id);
     const off = !item && full;
-    return el("button", { class: "chip fit", type: "button", "aria-pressed": String(!!item), disabled: off, "data-chip": c.id, text: c.label,
+    // S7: an included chip shows the item's own words (Edit may have changed them) and takes a long-press.
+    const b = el("button", { class: "chip fit", type: "button", "aria-pressed": String(!!item), disabled: off, "data-chip": c.id, text: item ? item.text : c.label,
       onclick: () => act(item ? store.removeItem(plan.date, type, item.id) : store.addItem(plan.date, type, { kind: "chip", chipId: c.id, text: c.label })) });
+    if (item) longPress(b, () => openAct({ kind: "item", date: plan.date, type, itemId: item.id, text: item.text }));
+    return b;
   }));
   if (type === "family") {
     if (plan.person && !full) {
@@ -460,20 +561,21 @@ async function renderSlot() {
   const slot = day?.slots.find((s) => s.type === plan.slot);
   if (!slot) { plan.slot = null; $("slot").hidden = true; return; }
   const type = plan.slot;
-  const t = (await store.slotTypes()).find((x) => x.id === type);
+  const t = typeOf(type) ?? slotLook(slot, cats);
   const full = isFull(slot);
   $("slot-band").style.setProperty("--c", t.hue);
   $("slot-back").textContent = `‹ ${dayLabel(plan.date)}`;
   $("slot-name").textContent = t.name;
-  const kids = [el("h2", { class: "sec-head fit", id: "slot-head", text: sheetHeader(type, plan.date, today, slot.items.length) })];
-  if (CHIP_TYPES.includes(type)) {
-    kids.push(chipRow(type, slot, t.bakedIn, full));
+  const kids = [el("h2", { class: "sec-head fit", id: "slot-head", text: sheetHeader(type, plan.date, today, slot.items.length, t) })];
+  if (hasChips(t)) {
+    // S7: any category with fixed items (and family, for "+ person") has the chip row.
+    kids.push(chipRow(type, slot, t.bakedIn ?? [], full));
     kids.push(el("h3", { class: "also fit", text: "Also" }));
     kids.push(freeItems(slot.items.filter((i) => i.kind !== "chip"), full));
   } else {
     kids.push(freeItems(slot.items, full, { numbered: type === "work" }));
   }
-  if (full) kids.push(el("p", { class: "full-line", id: "slot-full", text: fullLine(type) }));
+  if (full) kids.push(el("p", { class: "full-line", id: "slot-full", text: fullLine(type, t) }));
   kids.push(await lookInParked(type, full, today));
   $("slot-body").replaceChildren(...kids);
   requestAnimationFrame(() => fitAll($("slot")));
@@ -496,7 +598,7 @@ async function closePicker() {
 async function renderPicker() {
   const day = await store.day(plan.date);
   const { from } = plan.picker ?? {};
-  const tiles = pickerTiles(day, await store.slotTypes());
+  const tiles = pickerTiles(day, cats);
   $("picker-grid").replaceChildren(...tiles.map((t) => el("button", {
     class: `pick fit${t.taken ? " taken" : ""}`, type: "button", style: `--c: ${t.hue}`, "data-type": t.id, disabled: t.taken, text: t.name,
     onclick: () => pick(t.id),
@@ -528,7 +630,7 @@ const showAll = new Set(); // groups whose "+N older" was tapped
 function slotSelect(current, label, onPick) {
   const sel = el("select", { class: "field select", "aria-label": label });
   sel.append(el("option", { value: "", text: label, disabled: true, selected: !current }));
-  for (const t of SLOT_TYPES) sel.append(el("option", { value: t.id, text: t.name, selected: t.id === current }));
+  for (const t of liveCategories(cats)) sel.append(el("option", { value: t.id, text: t.name, selected: t.id === current }));
   sel.addEventListener("change", () => { if (sel.value) onPick(sel.value); });
   return el("div", { class: "selectwrap" }, sel, el("i", { "aria-hidden": "true", text: "▾" }));
 }
@@ -540,6 +642,7 @@ function parkedRow(task, today) {
   const head = el("button", { class: "prow-head", type: "button", "aria-expanded": String(open),
     onclick: () => { openRow = open ? null : task.id; render(); } },
   el("span", { class: "prow-title fit", text: task.title }), el("span", { class: "prow-meta fit", text: meta }));
+  longPress(head, () => openAct({ kind: "task", id: task.id, text: task.title })); // S7
   row.append(head);
   if (open) {
     const dl = el("dl", { class: "prow-more" });
@@ -547,10 +650,20 @@ function parkedRow(task, today) {
     add("Why", task.why);
     add("Due", task.due ? dayLabel(task.due) : null);
     add("Said", task.transcript);
-    row.append(dl, slotSelect(task.status === "parked" ? task.slot : null, "Move to", async (slot) => {
+    // S7, 8.5: why a note was not filed, in one small line under the words; shown here and nowhere else.
+    const err = task.error ? el("p", { class: "prow-error", text: errorLine(task.error) }) : null;
+    row.append(dl, ...(err ? [err] : []), slotSelect(task.status === "parked" ? task.slot : null, "Move to", async (slot) => {
       await store.moveTo(task.id, slot);
       await render();
-    }));
+    }), el("div", { class: "prow-acts" },
+      el("button", { class: "textbtn fit", type: "button", text: "Edit", "data-act": "edit",
+        onclick: () => openAct({ kind: "task", id: task.id, text: task.title }, { edit: true }) }),
+      el("button", { class: "textbtn fit", type: "button", text: "Delete", "data-act": "delete",
+        onclick: () => busy(async () => {
+          const r = await store.deleteTask(task.id);
+          if (r?.ok) { openRow = null; undoToast("Deleted · Undo", r.undo, render); }
+          await render();
+        }) })));
   }
   return row;
 }
@@ -569,7 +682,7 @@ function parkedGroup(key, name, hue, tasks, today) {
 
 async function renderParked() {
   const today = localDateKey();
-  const { groups, unfiltered } = parkedGroups(await store.tasks(), await store.slotTypes());
+  const { groups, unfiltered } = parkedGroups(await store.tasks(), cats);
   const body = $("parked-body");
   if (!groups.length && !unfiltered.length) {
     body.replaceChildren(el("p", { class: "empty", text: "Nothing parked." }));
@@ -610,11 +723,11 @@ function showToast(t) {
   const line = el("div", { class: "toast-line" }, el("span", { class: "toast-text fit", text: t.text.replace(/ · Undo$/, "") }));
   const kids = [line];
   if (t.undo) {
-    line.append(el("button", { class: "btn toast-undo fit", type: "button", text: "Undo", onclick: async () => {
+    line.append(el("button", { class: "btn toast-undo fit", type: "button", text: "Undo", onclick: () => busy(async () => {
       hideToast();
       await t.undo(shownAt);
-      render();
-    } }));
+      await render();
+    }) }));
   }
   if (t.kind === "couldnt") {
     kids.push(el("p", { class: "toast-title fit", text: t.task.title }));
@@ -635,7 +748,7 @@ function showToast(t) {
 
 /** After a pick in the "Couldn't place this" toast: 6 s, and Undo puts it back in Unfiltered (rule 5: no deletion now). */
 function pickedToast(task) {
-  const name = SLOT_TYPES.find((x) => x.id === task.slot)?.name;
+  const name = categoryOf(cats, task.slot)?.name;
   return { kind: "picked", text: `Parked in ${name} · Undo`, undo: () => store.moveTo(task.id, null) };
 }
 
@@ -800,7 +913,8 @@ function renderSettings() {
 }
 
 async function drawSettings() {
-  await Promise.all([renderKey(), renderBaseline(), renderChips()]);
+  await loadCats();
+  await Promise.all([renderKey(), renderBaseline(), renderCategories()]);
   $("version").textContent = `ram ${VERSION} · ${isNative() ? `build ${BUILD}` : "web preview"}`;
   requestAnimationFrame(() => fitAll($("settings")));
 }
@@ -845,12 +959,19 @@ async function renderKey() {
  * A list of labels: rename in place, remove, optionally reorder, and an add row. `save` writes the whole list and
  * returns what was stored.
  */
-function labelList(container, list, save, { reorder = false, name }) {
-  const write = async (next) => {
+function labelList(container, list, save, { reorder = false, name, undo = null }) {
+  const write = (next) => busy(async () => {
     const stored = await save(next);
-    labelList(container, stored, save, { reorder, name });
+    labelList(container, stored, save, { reorder, name, undo });
     requestAnimationFrame(() => fitAll(container));
-  };
+    // Rule 5 (S7, review should-fix 1): a label removed (×, or a field emptied) has Undo for 6 s.
+    if (undo && stored.length < list.length) {
+      showToast({ kind: "deleted", text: "Deleted · Undo", undo: async (shownAt) => {
+        await store.undoLabels({ ...undo, before: list, after: stored }, shownAt);
+        if (!$("settings").hidden) await renderSettings();
+      } });
+    }
+  });
   const rows = list.map((item, i) => {
     const input = el("input", { class: "field", type: "text", maxlength: String(CHIP_MAX), "aria-label": `${name} ${i + 1}` });
     input.value = item.label;
@@ -883,18 +1004,89 @@ function labelList(container, list, save, { reorder = false, name }) {
 }
 
 async function renderBaseline() {
-  labelList($("baseline-list"), await store.baseline(), (l) => store.setBaseline(l), { reorder: true, name: "Baseline" });
+  labelList($("baseline-list"), await store.baseline(), (l) => store.setBaseline(l), { reorder: true, name: "Baseline", undo: { kind: "baseline" } });
 }
 
-async function renderChips() {
-  const types = await store.slotTypes();
-  for (const id of ["personal", "family"]) {
-    const t = types.find((x) => x.id === id);
-    const box = $(`chips-${id}`);
-    const list = el("div");
-    box.replaceChildren(el("h3", { class: "band fit", style: `--c: ${t.hue}`, text: t.name }), list);
-    labelList(list, t.bakedIn, (l) => store.setBakedIn(id, l), { name: `${t.name} chips` });
-  }
+// ---- Categories (S7, B1 and B2; SPEC 10): add, rename, recolour, describe, reorder, delete; fixed items for each ----
+
+/** The seven hues as swatches (repeats allowed); `pick` gets the hue tapped. */
+function hueSwatches(current, name, pick) {
+  return el("div", { class: "hues", role: "group", "aria-label": `${name} colour` }, ...HUES.map((hue, i) => el("button", {
+    class: "hue", type: "button", style: `--c: ${hue}`, "aria-pressed": String(hue === current), "aria-label": `${name}: ${HUE_NAMES[i]}`,
+    "data-hue": hue, onclick: () => pick(hue),
+  })));
+}
+
+/** A one-line field that writes on change (Enter or blur). */
+function lineField(value, { max, label, placeholder = "", cls = "" }, write) {
+  const f = el("input", { class: `field ${cls}`.trim(), type: "text", maxlength: String(max), "aria-label": label, placeholder });
+  f.value = value ?? "";
+  f.addEventListener("change", () => write(f.value));
+  f.addEventListener("keydown", (e) => { if (e.key === "Enter") f.blur(); });
+  return f;
+}
+
+let newCat = { name: "", hue: HUES[0], description: "" }; // the "New category" block, kept across redraws
+
+async function renderCategories() {
+  const box = $("cat-list");
+  const live = liveCategories(cats);
+  const redraw = async () => { await loadCats(); await renderCategories(); requestAnimationFrame(() => fitAll($("settings"))); };
+  const busyly = (fn) => (...args) => busy(() => fn(...args)); // the smoke run waits on body[data-busy]
+  const blocks = live.map((t, i) => {
+    const name = lineField(t.name, { max: CHIP_MAX, label: `${t.name}: name`, cls: "cat-name" }, busyly(async (v) => { await store.editCategory(t.id, { name: v }); await redraw(); }));
+    const desc = lineField(t.description, { max: DESC_MAX, label: `${t.name}: description`, placeholder: "What goes here (for capture)", cls: "cat-desc" },
+      busyly(async (v) => { await store.editCategory(t.id, { description: v }); await redraw(); }));
+    const fixed = el("div", { id: `chips-${t.id}`, class: "cat-fixed" });
+    labelList(fixed, t.bakedIn ?? [], (l) => store.setFixedItems(t.id, l), { reorder: true, name: `${t.name} fixed items`, undo: { kind: "fixed", id: t.id } });
+    return el("div", { class: "cat", style: `--c: ${t.hue}`, "data-cat": t.id },
+      el("div", { class: "row cat-head" }, name,
+        el("button", { class: "btn sq", type: "button", "aria-label": `Move ${t.name} up`, disabled: i === 0, text: "↑",
+          onclick: busyly(async () => { await store.moveCategory(t.id, -1); await redraw(); }) }),
+        el("button", { class: "btn sq", type: "button", "aria-label": `Move ${t.name} down`, disabled: i === live.length - 1, text: "↓",
+          onclick: busyly(async () => { await store.moveCategory(t.id, 1); await redraw(); }) }),
+        el("button", { class: "btn sq", type: "button", "aria-label": `Delete ${t.name}`, "data-delete": t.id, text: "×",
+          disabled: !canDeleteCategory(cats, t.id), onclick: () => confirmDelete(t) })),
+      hueSwatches(t.hue, t.name, busyly(async (hue) => { await store.editCategory(t.id, { hue }); await redraw(); })),
+      desc,
+      el("h3", { class: "cat-sub fit", text: "Fixed items" }),
+      fixed);
+  });
+  // The "New category" block: a name is needed; a description may stay empty (S7 default).
+  const nName = lineField(newCat.name, { max: CHIP_MAX, label: "New category: name", placeholder: "Name", cls: "cat-name" }, (v) => { newCat.name = v; });
+  const nDesc = lineField(newCat.description, { max: DESC_MAX, label: "New category: description", placeholder: "What goes here (for capture)", cls: "cat-desc" }, (v) => { newCat.description = v; });
+  nName.addEventListener("input", () => { newCat.name = nName.value; });
+  nDesc.addEventListener("input", () => { newCat.description = nDesc.value; });
+  const status = el("p", { class: "status", id: "cat-status", role: "status" });
+  const add = el("button", { class: "btn grow fit", type: "button", id: "cat-add", text: "Add category", onclick: busyly(async () => {
+    const r = await store.addCategory({ name: nName.value, hue: newCat.hue, description: nDesc.value });
+    if (!r.ok) { status.textContent = r.reason === "name" ? "A category needs a name." : `Not added (${r.reason}).`; nName.focus(); return; }
+    newCat = { name: "", hue: HUES[0], description: "" };
+    await redraw();
+  }) });
+  const fresh = el("div", { class: "cat cat-new", style: `--c: ${newCat.hue}`, id: "cat-new" },
+    el("h3", { class: "cat-sub fit", text: "New category" }),
+    nName,
+    hueSwatches(newCat.hue, "New category", busyly(async (hue) => { newCat = { name: nName.value, hue, description: nDesc.value }; await renderCategories(); })),
+    nDesc,
+    el("div", { class: "row" }, add),
+    status);
+  box.replaceChildren(...blocks, fresh);
+}
+
+/** Delete: a confirm sheet says what happens; then the toast "Deleted {name} · Undo" for 6 s (SPEC 10). */
+function confirmDelete(cat) {
+  $("confirm-text").textContent = `Delete ${cat.name}? Its parked tasks go to Unfiltered. Past days keep it.`;
+  $("confirm-yes").onclick = () => busy(async () => {
+    $("confirm").hidden = true;
+    const r = await store.deleteCategory(cat.id, localDateKey());
+    if (r.ok) undoToast(`Deleted ${cat.name} · Undo`, r.undo, async () => { if (!$("settings").hidden) await renderSettings(); await render(); });
+    await renderSettings();
+    await render();
+  });
+  $("confirm").hidden = false;
+  requestAnimationFrame(() => fitAll($("confirm")));
+  $("confirm-no").focus();
 }
 
 // ---- Backup (section 5): copy without the key; paste validates, asks once, replaces all but the key ----
@@ -999,9 +1191,17 @@ async function start() {
   $("paste-backup").addEventListener("click", pasteBackup);
   $("copy-export").addEventListener("click", copyExport);
   $("paste-restore").addEventListener("click", () => restore($("paste-area").value));
+  $("act-edit-btn").addEventListener("click", () => openAct(acting, { edit: true }));
+  $("act-delete").addEventListener("click", () => busy(deleteAct));
+  $("act-save").addEventListener("click", () => busy(saveAct));
+  $("act-input").addEventListener("keydown", (e) => { if (e.key === "Enter") busy(saveAct); });
+  $("act-cancel").addEventListener("click", closeAct);
+  $("confirm-no").addEventListener("click", () => { $("confirm").hidden = true; });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    if (!$("settings").hidden) closeSettings();
+    if (!$("confirm").hidden) $("confirm").hidden = true;
+    else if (!$("act").hidden) closeAct();
+    else if (!$("settings").hidden) closeSettings();
     else if (!$("focus").hidden) closeFocus();
     else if (!$("picker").hidden) closePicker();
     else if (!$("slot").hidden) closeSlot();

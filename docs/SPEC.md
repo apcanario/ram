@@ -2,15 +2,15 @@
 
 Tagline: Don't overfill your RAM slots.
 
-Revised by the R0 plan review, 6 Dec 2026 (`docs/REVIEW-R0.md`), and by row S4 the same day (untouched defaults and the snapshot mark: sections 5, 6.2, 7.1 and 7.4; the spec before S4 is `docs/archive/2026-12-06-spec-pre-S4.md`), and by row S5 (Copy export, section 10; the spec before S5 is `docs/archive/2026-12-06-spec-pre-S5.md`), and by row S6 (the icon's empty tile, section 11; the Play Store kit, sections 14 and 15; the spec before S6 is `docs/archive/2026-12-06-spec-pre-S6.md`). The spec as the design chat left it is `docs/archive/2026-12-06-spec-pre-r0.md`; the approved mockups are `docs/archive/2026-12-06-spec-page.html`. Where a mockup and this file differ, this file wins and section 13 says why. Lines marked **(R0 proposal)** are the review's additions that Pedro may veto (`docs/REVIEW-R0.md`, Questions). Pedro answered two of them the same day (tap to start and stop; an Unfiltered group): sections 8.1, 8.4 and 9.
+Revised by the R0 plan review, 6 Dec 2026 (`docs/REVIEW-R0.md`), and by row S4 the same day (untouched defaults and the snapshot mark: sections 5, 6.2, 7.1 and 7.4; the spec before S4 is `docs/archive/2026-12-06-spec-pre-S4.md`), and by row S5 (Copy export, section 10; the spec before S5 is `docs/archive/2026-12-06-spec-pre-S5.md`), and by row S6 (the icon's empty tile, section 11; the Play Store kit, sections 14 and 15; the spec before S6 is `docs/archive/2026-12-06-spec-pre-S6.md`), and by row S7 (the capture request fixed and its errors kept, categories, fixed items, edit and delete: sections 1, 3 to 11 and 14; the spec before S7 is `docs/archive/2026-12-06-spec-pre-S7.md`). Lines marked **(S7, Pedro, 6 Dec 2026)** carry Pedro's words of that day; lines marked **(S7 default, Pedro may veto)** are the builder's plainest choice where the row left something open (`docs/archive/2026-12-06-S7-build.md` lists them). The spec as the design chat left it is `docs/archive/2026-12-06-spec-pre-r0.md`; the approved mockups are `docs/archive/2026-12-06-spec-page.html`. Where a mockup and this file differ, this file wins and section 13 says why. Lines marked **(R0 proposal)** are the review's additions that Pedro may veto (`docs/REVIEW-R0.md`, Questions). Pedro answered two of them the same day (tap to start and stop; an Unfiltered group): sections 8.1, 8.4 and 9.
 
 ## 1. Rules that override everything
 
-1. **Hard cap.** Max 3 items per slot per day (baked-in chips count), so max 12 a day. Enforced in one place, the data layer (`addItem` refuses a fourth), and every entry point goes through it: typing, chips, pulling a parked task. Capture never adds to a day.
+1. **Hard cap.** Max 3 items per slot per day (fixed items, the chips, count **(S7, Pedro, 6 Dec 2026)**), so max 12 a day. Enforced in one place, the data layer (`addItem` refuses a fourth), and every entry point goes through it: typing, chips, pulling a parked task. Capture never adds to a day.
 2. **Out of sight, out of mind.** Parked tasks are never surfaced unasked. No counts, badges, previews or "+N parked" on Today, Plan tiles, the picker or anywhere else. They appear only in the Parked tab, or after tapping "Look in parked" in a slot sheet. The only moments one is mentioned: the capture toast, and the "Couldn't place this" toast.
 3. **One day on screen.** No week strip, calendar grid, upcoming list or count of planned days anywhere.
 4. **No counters on Today.** No "2/3", no "4/4 slots", no streaks. Strikethrough is the only progress signal. (Plan and the slot sheet do show "N of 3": that is the cap, not progress.)
-5. **Never deleted.** A parked task is never deleted by the app. The one exception is Undo within 6 s of its capture.
+5. **Nothing is deleted without Pedro's action; every delete has Undo for 6 s.** **(S7, Pedro, 6 Dec 2026)** (Pedro: "i want to be able to delete notes ... and delete or edit any item, parked or otherwise"; the rule was "Never deleted".) The app itself deletes nothing: a delete is a long-press Edit/Delete on an item or task (sections 6.3, 7.2, 9), a category deleted in Settings (section 10), or Undo within 6 s of a capture.
 6. **The API key** is typed into Settings in the installed app only. It is never in the repo, a prompt, a chat, a test, a log, or an export.
 7. **Names.** The repo is public: mockups, seeds, tests and screenshots use invented names ("partner", Sofia, Marta, Leo, Tomás). Real names are typed into the installed app only. An export contains them: it is private and never committed or pasted into a chat.
 
@@ -29,19 +29,21 @@ Purpose: each evening pick tomorrow's focus slots (up to 4); anything outside th
 ## 3. Layers
 
 1. **Baseline** (health, daily, outside slots): no takeout · meds · ataraxia · water. Editable list in Settings, tick chips on Today.
-2. **Slots:** 1 to 4 per day (4 is the ceiling, not a target). The seven slot types are fixed in v1 (no adding, renaming or recolouring a type). Id, display name, hue, how its items are entered:
+2. **Slots:** 1 to 4 per day (4 is the ceiling, not a target). A slot's type is a **category** **(S7, Pedro, 6 Dec 2026)**: Settings adds, renames, recolours, describes, reorders and deletes them (section 10); at least one always remains. Pedro: "I need to create categories, fixed items in the categories, and be able to delete them". (In v1 until S7 the seven types were fixed.) A category is: a stable id (the seven seeded ones keep theirs; a new one gets a generated id that is never reused), a name (up to 24 characters), a hue from the seven below (repeats allowed), a one-line description (up to 80 characters) that goes into Haiku's prompt (8.3), its fixed items (the chips, formerly "baked in"), and its place in the order. The seven seeded rows below are ordinary categories: each can be renamed, recoloured or deleted like a new one. How a category's items are entered: a category with fixed items shows them as a chip row, then "Also" free text; `work` without fixed items keeps its 3 numbered fields (Big 3); any other category is free text **(S7 default, Pedro may veto)**.
 
-| id | name | hue | items |
-|---|---|---|---|
-| work | Work | #B6DB3F pistachio | 3 numbered fields (Big 3) |
-| personal | Personal | #FF8F80 salmon | baked-in chips: partner · house · meals · chores · inbox; plus "Also" free text |
-| family | Family | #A98BF0 violet | baked-in chips: parents · best friends; named people become chips; plus "Also" free text |
-| sports | Sports | #5AA7F2 soft sky blue | free text |
-| shomen | Shōmen | #F2503F coral red | free text |
-| coaching | Coaching | #FFC233 mustard | free text |
-| apps | Apps | #3FD0AC mint | free text |
+| id | name | hue | description (seeded) | fixed items (seeded) |
+|---|---|---|---|---|
+| work | Work | #B6DB3F pistachio | the job, colleagues, meetings, hiring, roadmaps | none: 3 numbered fields (Big 3) |
+| personal | Personal | #FF8F80 salmon | partner, home, pets, shopping, errands, meals, chores, admin, inbox | partner · house · meals · chores · inbox; plus "Also" free text |
+| family | Family | #A98BF0 violet | parents, relatives, friends | parents · best friends; named people become fixed items ("+ person"); plus "Also" free text |
+| sports | Sports | #5AA7F2 soft sky blue | own training: karate, running, gym, swimming, cycling | none: free text |
+| shomen | Shōmen | #F2503F coral red | the Shōmen apparel brand: products, sponsors, orders, suppliers | none: free text |
+| coaching | Coaching | #FFC233 mustard | coaching athletes and the karate team: rosters, federation, trips | none: free text |
+| apps | Apps | #3FD0AC mint | building apps and side projects with AI | none: free text |
 
-3. **Parked:** tasks parked per slot type, out of sight.
+A deleted category is kept in the store, marked deleted, so its id is never reused and past days can still name it; it is shown nowhere but in Copy export (as deleted) and on the past days that held it (section 7.4).
+
+3. **Parked:** tasks parked per category **(S7, Pedro, 6 Dec 2026)**, out of sight.
 
 ## 4. Defaults
 
@@ -51,31 +53,36 @@ Applied by Plan the first time an unplanned date is opened, by that date's weekd
 - weekend: personal, 3 open
 - trip: 4 open
 
+A deleted category is skipped: the default opens with the live ones only (a weekday with Personal deleted opens with Work alone) **(S7, Pedro, 6 Dec 2026)**.
+
 Slots are defaults, not locks: any can be swapped or removed, and work can be added on a weekend.
 
 The chips Weekday / Weekend / Trip show which default the day carries (`day.preset`). Tapping another chip re-applies that default: slot types in both sets keep their items; a slot that leaves is handled as a swap (section 6.4).
 
 ## 5. Data
 
-IndexedDB database `ram`, `schemaVersion` 1. One module (`www/js/store.js`) owns every read and write; one pure module (`www/js/rules.js`, no DOM, no IndexedDB) owns the rules of sections 1, 6 and 7 so they can be unit-tested.
+IndexedDB database `ram`, `schemaVersion` 2 (S7; 1 until S6). One module (`www/js/store.js`) owns every read and write; one pure module (`www/js/rules.js`, no DOM, no IndexedDB) owns the rules of sections 1, 6 and 7 so they can be unit-tested.
 
 ```
 meta      {schemaVersion}; and a second row "shown": {date}  // the latest date shown as today (7.4); not in a backup
 settings  {apiKey, baseline[{id, label}]}
-slotTypes {id, name, hue, bakedIn[{id, label}]}            // seven rows, seeded from section 3
+slotTypes {id, name, hue, bakedIn[{id, label}],             // the categories (section 3); seven rows seeded
+           description, order, deleted}                     // S7: bakedIn is the fixed items
 days      {date, preset: weekday|weekend|trip, savedAt|null,
-           slots[1..4]{type, items[0..3]{id, text, done, kind: text|chip|task, chipId?, taskId?}},
+           slots[1..4]{type, name?, hue?,                   // name and hue: the snapshot of a deleted category (S7)
+                       items[0..3]{id, text, done, kind: text|chip|task, chipId?, taskId?}},
            stash{type: items[]},                            // section 6.4
            baseline[{id, label, done}]}                     // snapshot, section 7.4
 tasks     {id, slot|null, title, who|null, why|null, due|null, transcript, createdAt,
-           status: pending|unplaced|parked|pulled|done, day|null, attempts}
+           status: pending|unplaced|parked|pulled|done, day|null, attempts,
+           error|null}                                      // S7: why a note was not filed (8.5)
 ```
 
 - `date` and `due` are local dates `YYYY-MM-DD`, built from local year, month and day. Never `toISOString()`.
 - Ids are `crypto.randomUUID()`.
-- Text limits: an item or title is at most 80 characters; a chip label 24.
-- **Migrations:** `onupgradeneeded` runs one function per version step; an export carries `schemaVersion` and an import of an older version runs the same steps. v1 has no steps; the mechanism and its test exist from S1.
-- **Export** (Settings, "Copy backup"): the whole database as JSON on the clipboard, **without `apiKey`**. **Import** (Settings, "Paste backup"): validates shape and version, then asks once "Replace everything on this phone?" and replaces everything except `apiKey`. This is the only confirm dialog in the app. The readable "Copy export" (S5) is a different thing, for reading only: section 10.
+- Text limits: an item or title is at most 80 characters; a chip label or a category name 24; a category description 80 **(S7, Pedro, 6 Dec 2026)**.
+- **Migrations:** `onupgradeneeded` runs one function per version step; an export carries `schemaVersion` and an import of an older version runs the same steps. v1 has no steps; the mechanism and its test exist from S1. **v1 → v2** **(S7, Pedro, 6 Dec 2026)**: each slot type gains `description` (section 3's seeded text, A3's for personal), `order` (section 3's order) and `deleted: false`, keeping its name, hue and fixed items; each task gains `error: null`. Nothing else changes, so every v1 database and every v1 backup opens with nothing lost. A v1 backup must still hold the seven types; a v2 backup holds at least one live category, every hue one of section 3's seven, and days whose slots name a category in it or carry a snapshot.
+- **Export** (Settings, "Copy backup"): the whole database as JSON on the clipboard, **without `apiKey`**. **Import** (Settings, "Paste backup"): validates shape and version, then asks once "Replace everything on this phone?" and replaces everything except `apiKey`. This and deleting a category (section 10) are the only confirm dialogs in the app **(S7, Pedro, 6 Dec 2026)**: an item or a task is deleted with no confirm, and with Undo. The readable "Copy export" (S5) is a different thing, for reading only: section 10.
 
 ### Task states
 
@@ -89,6 +96,8 @@ spoken ─▶ pending ─▶ parked ⇄ pulled ─▶ done
 - `pulled → done`: the item is ticked. Unticking returns it to `pulled`.
 - `pulled → parked`: the item is removed from the day, its slot is swapped away, or its day has passed with the item unticked (checked on app open and at the date rollover). `createdAt` is kept, so it sinks back to its place by age.
 - `done` tasks leave the Parked tab and stay in the store.
+- **Deleted** **(S7, Pedro, 6 Dec 2026)**: any task (parked, unplaced, pulled or done) can be deleted by Pedro (long-press, sections 6.3, 7.2, 9); a pulled or done one leaves its day too. Undo for 6 s puts back exactly what the delete removed. A task's title can be edited the same way (80 characters); a pulled or done task's item on its day takes the same words.
+- **A category is deleted** **(S7, Pedro, 6 Dec 2026)**: its `parked` tasks become `unplaced` (Unfiltered); its pulled tasks on today and later days go back to parked as at a swap (6.4), and so to Unfiltered; `done` tasks keep their slot, as history.
 - Typed items and chips left unticked are not carried to the next day. They stay in history as they ended.
 
 ## 6. Plan
@@ -104,17 +113,18 @@ spoken ─▶ pending ─▶ parked ⇄ pulled ─▶ done
 Every change is written at once: nothing is lost if the app is closed without saving. A day exists for Today as soon as it has one slot and is not an untouched default **(S4, 6 Dec 2026, Pedro may veto)**: the default Plan writes when a date is first opened (section 4) is not a plan until something on it changes or it is saved, since Plan opens on tomorrow every time and would otherwise plan every day it is looked at. Any item, chip, swap, added or removed slot, other chip, or Save day makes it one; baseline ticks do not. "Save day" is the closing step: it stamps `savedAt` and switches to the Today tab. Editing a saved day needs no second save.
 
 ### 6.3 Slot sheet
-Full-screen. Header band in the slot hue: "‹ date" (back to the board) and "Done" (same). Section header: "Tomorrow · N of 3" (or "Today", or the date); for work "Big 3 · N of 3"; for chips "Baked in · N of 3".
+Full-screen. Header band in the slot hue: "‹ date" (back to the board) and "Done" (same). Section header: "Tomorrow · N of 3" (or "Today", or the date); for work "Big 3 · N of 3"; for a category with fixed items "Fixed items · N of 3" (S7; it read "Baked in").
 
 - Free-text types: item fields, "+ add item" (hidden at 3). An emptied field removes the item.
 - Work: three numbered fields. A pulled task fills the first empty one.
-- Personal and family: a "Baked in" chip row (tap to include or skip; an included chip is an item, `kind: chip`), then "Also" free-text items. Family: "+ person" adds a name, which becomes an included chip now and a baked-in chip from then on (removable in Settings).
+- Any category with fixed items **(S7, Pedro, 6 Dec 2026)** (Pedro: "add baked in options to genres other than personal"): a chip row of its fixed items (tap to include or skip; an included chip is an item, `kind: chip`, shown with the item's own words), then "Also" free-text items. Family keeps "+ person": a name becomes an included chip now and a fixed item from then on (removable in Settings), and family shows its chip row even with no fixed items.
 - **At 3 of 3:** "+ add item" is hidden; chips not included are dimmed and do not respond; a line reads "Slot full: untick a chip to add" (chip types) or "Slot full" (others); the "Look in parked ›" row is dimmed and does not open. If the parked list is already open when the third item goes in, each "+ add" reads "full" and does not respond.
 - **"Look in parked ›":** a plain row, no count, no preview. Collapsed every time the sheet opens. Tapped, it lists this slot type's `parked` tasks, newest first, 5 shown (title, age, who), each with "+ add"; "+N older" shows the rest. Empty: "Nothing parked here."
 - Removing a `kind: task` item returns the task to `parked`.
+- **Long-press** (500 ms) on an item (a field, a task row or an included chip) **(S7, Pedro, 6 Dec 2026)** opens a small sheet: "Edit" (the words in place, 80 characters; a pulled task's title too; a chip item's words on that day only, not the fixed item in Settings **(S7 default, Pedro may veto)**) and "Delete" (the item leaves the day; a pulled task is deleted, from its day and from Parked), with Undo for 6 s. No confirm. The same sheet serves Today, the focus view, past days and Parked (7.2, 9).
 
 ### 6.4 Slot picker and swap
-- A sheet with a 2-column grid of the seven hue tiles, names only. Types already on that day are struck through and do not respond. "Cancel".
+- A sheet with a 2-column grid of the live categories' hue tiles in their order, names only, as many rows as they need **(S7, Pedro, 6 Dec 2026)**. Types already on that day are struck through and do not respond. "Cancel".
 - Opened from "+ Slot": the picked type takes that position, empty.
 - Opened from "swap": the picked type replaces the tile's type. The outgoing slot's pulled tasks go back to `parked`; its other items go to `day.stash[type]`. If a stashed type is put back on the same day, its items return. The picker also offers "Remove slot" when opened from "swap" (same handling; not offered when it is the day's only slot and the day is saved).
 - No confirm on swap or remove: nothing is lost.
@@ -130,6 +140,7 @@ Full-screen. Header band in the slot hue: "‹ date" (back to the board) and "Do
 ### 7.2 Interaction
 - Tap an item → a strikethrough line draws across it (about 250 ms) and the text goes to 50 % opacity. Tap again to undo. No confirm, no celebration, no sound.
 - Tap a baseline chip → fills black, cream text. Tap again to undo.
+- **Long-press** (500 ms) an item on the board, in the focus view or on a past day → the Edit/Delete sheet of 6.3 **(S7, Pedro, 6 Dec 2026)**. Edit changes the words in place; Delete removes it with Undo for 6 s. Baseline chips are edited in Settings only. Nothing is counted and no parked title appears: the toast says "Deleted · Undo".
 - Tap a slot name → focus view: that slot full-screen in its hue, name huge, items as large rows with a square tick box (filled black with ✓ when done), "‹ Today" back. Ticks are the same data as the board.
 
 ### 7.3 The date changes
@@ -137,7 +148,8 @@ The app recomputes "today" when it comes to the foreground and at local midnight
 
 ### 7.4 History
 - Today's "‹" steps to the nearest earlier date that has a planned day (6.2: an untouched default is not one, even with baseline ticks, so such a date is not a stop, S4), one at a time; it is hidden when there is none. A "Today" button returns. No list of past days, no forward step.
-- A past day is read-only except ticks (items and baseline), so a forgotten tick can be fixed. No mic bar on a past day.
+- A past day is read-only except ticks (items and baseline) and Pedro's long-press Edit/Delete of an item **(S7, Pedro, 6 Dec 2026)**, so a forgotten tick can be fixed. No mic bar on a past day.
+- A past day that held a category since deleted keeps that slot as it was, with the category's name and hue snapshotted on the day at the delete, so it still renders in its hue **(S7, Pedro, 6 Dec 2026)**.
 - A day's baseline is a snapshot taken when the day is first created or first shown as today, so editing the baseline list in Settings never rewrites history. "First shown" means a date later than any shown before (meta "shown"), so a clock moved backwards never retakes a snapshot; after its first show a day keeps its snapshot, today included (S4).
 
 ## 8. Capture
@@ -156,35 +168,36 @@ The app recomputes "today" when it comes to the foreground and at local midnight
 - Recognition normally needs the network (Android sends audio to the phone's speech service). Offline, the sheet opens on the typed field.
 
 ### 8.3 Parse
-- `POST https://api.anthropic.com/v1/messages`, model `claude-haiku-5-5`, `max_tokens` 300, 15 s timeout, the key from Settings, the header `anthropic-dangerous-direct-browser-access: true` (the WebView sends an `Origin`, so this is a CORS request). The builder takes the current auth header, `anthropic-version` and structured-output request shape from the live docs on the day (platform.claude.com/docs: API overview, Authentication, Structured outputs) and records them in the changelog; on 6 Dec 2026 they were `Authorization: Bearer <key>` (with `x-api-key` as the older form), `anthropic-version: 2026-10-21`, and `output_config.format` of type `json_schema`.
-- **System prompt** (the app fills the braces):
+- `POST https://api.anthropic.com/v1/messages`, model `claude-haiku-5-5`, `max_tokens` 300, `thinking: {type: "disabled"}`, 15 s timeout, the key from Settings, the header `anthropic-dangerous-direct-browser-access: true` (the WebView sends an `Origin`, so this is a CORS request). Headers: `content-type: application/json`, `Authorization: Bearer <key>`, `anthropic-version: 2026-10-21`, and that CORS header; nothing else. Checked against the live docs on 6 Dec 2026 by S7 **(S7, Pedro, 6 Dec 2026)** (`docs/archive/2026-12-06-S7-build.md` has each page and what it says): the endpoint, the Bearer header (x-api-key is the legacy form; send one), the version, the CORS header, the model id and `output_config.format` of type `json_schema` matched. Two changes: Haiku 5.5 thinks by default and thinking counts toward `max_tokens`, so a 300-token reply could stop on `max_tokens`: thinking is turned off, which Haiku 5.5 accepts at its default effort **(S7 default, Pedro may veto)**; and the slot field is now a plain `enum` holding the ids and `null` (the docs list `enum` with nulls as supported; they say nothing of a type array combined with an enum, which is what it was). A key scoped to the whole organisation needs an `anthropic-workspace-id` header or the API answers 400 `invalid_request_error`: ram sends none, so its key must be scoped to one workspace (8.7).
+- **System prompt**, built from the live categories (id, name, description) in their order **(S7, Pedro, 6 Dec 2026)**. The line format, the "Slots (id, name: what goes there):" header and sending every category's fixed items as " Fixed items: …" (in place of family's and personal's "People:") are the builder's **(S7 default, Pedro may veto)**: one line each, "- {id}, {name}: {description}.", or "- {id}, {name}." with no description, then " Fixed items: {labels}" when it has any. With the seeded categories it reads (the app fills the braces):
 
 ```
 You file one spoken note into a personal task list. Reply with JSON only.
 Today is {weekday}, {YYYY-MM-DD}.
-Slots:
-- work: the job, colleagues, meetings, hiring, roadmaps.
-- personal: partner, home, meals, chores, admin, inbox. People: {personal chip labels}
-- family: parents, relatives, friends. People: {family chip labels}
-- sports: own training: karate, running, gym, swimming, cycling.
-- shomen: the Shōmen apparel brand: products, sponsors, orders, suppliers.
-- coaching: coaching athletes and the karate team: rosters, federation, trips.
-- apps: building apps and side projects with AI.
+Slots (id, name: what goes there):
+- work, Work: the job, colleagues, meetings, hiring, roadmaps.
+- personal, Personal: partner, home, pets, shopping, errands, meals, chores, admin, inbox. Fixed items: {personal fixed items}
+- family, Family: parents, relatives, friends. Fixed items: {family fixed items}
+- sports, Sports: own training: karate, running, gym, swimming, cycling.
+- shomen, Shōmen: the Shōmen apparel brand: products, sponsors, orders, suppliers.
+- coaching, Coaching: coaching athletes and the karate team: rosters, federation, trips.
+- apps, Apps: building apps and side projects with AI.
 Fields:
-- title: the task in at most 60 characters, starting with a verb, in the speaker's words.
+- title: the task in at most 60 characters as an instruction starting with a verb in the imperative (Buy, Call, Book), otherwise in the speaker's words.
 - slot: one slot id, or null if the note fits none or fits two equally. Do not guess.
 - who: the person who asked or is concerned, as spoken, or null.
 - why: the reason given, in at most 80 characters, or null.
 - due: a date as YYYY-MM-DD if one was said ("Thursday" is the next Thursday after today; "tomorrow" is today plus one), or null.
 ```
 
-- **Schema:** `{title: string, slot: "work"|"personal"|"family"|"sports"|"shomen"|"coaching"|"apps"|null, who: string|null, why: string|null, due: string|null}`, all required, no other properties. The user message is the transcript and nothing else. The model does not return the transcript: the app keeps its own copy.
-- **Validation in the app:** JSON parses; `slot` lower-cased is one of the seven ids or null; `title` non-empty, cut to 80; `due` matches `YYYY-MM-DD` or becomes null. Anything else, a refusal or a `max_tokens` stop counts as "could not place" (8.4) with the transcript's first 80 characters as title.
+  The personal description and the title rule are S7's **(S7, Pedro, 6 Dec 2026)**: Pedro, "I said buying cat food and it saved unfiltered and didn't even correct to 'buy cat food'". Until S7 personal read "partner, home, meals, chores, admin, inbox" and the title "starting with a verb, in the speaker's words"; family's chips were "People:" (now " Fixed items:", **(S7 default, Pedro may veto)**).
+- **Schema:** `{"type": "object", "properties": {"title": {"type": "string"}, "slot": {"enum": [...live ids, null]}, "who": {"type": ["string", "null"]}, "why": {"type": ["string", "null"]}, "due": {"type": ["string", "null"]}}, "required": [all five], "additionalProperties": false}`. The user message is the transcript and nothing else. The model does not return the transcript: the app keeps its own copy.
+- **Validation in the app:** JSON parses; `slot` lower-cased is the id of a live category or null (a deleted category's id is refused) **(S7, Pedro, 6 Dec 2026)**; `title` non-empty, cut to 80; `due` matches `YYYY-MM-DD` or becomes null. Anything else, a refusal or a `max_tokens` stop counts as "could not place" (8.4) with the transcript's first 80 characters as title.
 - The typed field goes through the same parse.
 
 ### 8.4 Filing
 - **Placed:** the task is saved as `parked` under its slot, no confirmation. Toast "Parked in {slot name} · Undo" for 6 s **(R0 proposal: the design's toast was "Parked · Undo"; naming the slot is the only chance to see a misfile)**. Undo removes the task.
-- **Could not place** (slot null or invalid, or no API key set): saved at once as `unplaced`, which puts it in the "Unfiltered" group of the Parked tab (Pedro, 6 Dec 2026: "Tasks that don't get a section go to a 'un filtered parked tasks' section"). Toast "Couldn't place this" with the title and a dropdown of the seven slot names, as a shortcut: pick one and the task is `parked` there, the toast becoming "Parked in {slot} · Undo" for 6 s. The toast stays until a slot is picked, it is swiped away, another toast replaces it or the app closes. It never comes back: an unpicked task simply waits in Unfiltered.
+- **Could not place** (slot null or invalid, or no API key set): saved at once as `unplaced`, which puts it in the "Unfiltered" group of the Parked tab (Pedro, 6 Dec 2026: "Tasks that don't get a section go to a 'un filtered parked tasks' section"). Toast "Couldn't place this" with the title and a dropdown of the live category names (S7: they were the seven slot names), as a shortcut: pick one and the task is `parked` there, the toast becoming "Parked in {slot} · Undo" for 6 s. The toast stays until a slot is picked, it is swiped away, another toast replaces it or the app closes. It never comes back: an unpicked task simply waits in Unfiltered.
 - One toast at a time, above the tab bar; a new one replaces a timed one.
 
 ### 8.5 Offline and errors
@@ -192,6 +205,7 @@ Fields:
 - Retry: on app open and on the `online` event, each pending task once per trigger, oldest first. Success files it silently (no toast: nothing is surfaced unasked); one that cannot be placed goes to Unfiltered, also silently.
 - HTTP 401 or 403: toast "API key rejected · check Settings"; the task stays `pending`.
 - Any other 4xx, or 3 failed attempts: the task becomes `unplaced` with the transcript's first 80 characters as title and goes to Unfiltered, silently, so nothing waits forever unseen.
+- **Nothing fails unseen** **(S7, Pedro, 6 Dec 2026)**: a note sent to Unfiltered by that silent path keeps why on the task as `error`: `{kind: "http", status, type, message}` (the HTTP status, and the API's `error.type` and `error.message` when the reply has them, the message cut to 200 characters), or `{kind: "tries"}` after 3 failed attempts. Never a header, never the key: a key-shaped string in a message is cut out. Still no toast. Parked's opened row shows it in one small line under the transcript, "Not filed: 400 · invalid_request_error" followed by the message, or "Not filed: 3 tries, no reply" (section 9); Copy backup and Copy export carry it; nothing else shows it. A note filed later (moved to a category) keeps its line until it is deleted **(S7 default, Pedro may veto)**.
 - No request is ever logged with its headers.
 
 ### 8.6 Web preview
@@ -200,36 +214,44 @@ On Pages the Settings sheet has no API key field and a line "Capture files in th
 ### 8.7 Cost and the key
 - About 1.5k tokens in and 150 out per capture. At the 6 Dec 2026 list price for Haiku 5.5 (from $0.10 in, $0.50 out per million) that is about $0.0002 a capture, $0.14 a month at 20 a day.
 - For Pedro, once, in the Claude Console: a key used only by ram, with a low monthly spend limit. Browser requests are refused for an organisation with zero data retention or a customer-managed encryption key on the workspace (401 "CORS requests are not allowed for this Organization"); if that appears, the fix is in the Console, not the app.
-- What leaves the phone: audio to the phone's speech service; the transcript, the slot descriptions and the chip labels (real names) to the Anthropic API.
+- The key must be scoped to one workspace: a key scoped to the organisation makes every request fail with 400 `invalid_request_error` ("must include the anthropic-workspace-id header", platform.claude.com/docs/en/manage-claude/api-keys, read 6 Dec 2026) **(S7, Pedro, 6 Dec 2026)**. The error line of 8.5 shows it if it happens.
+- What leaves the phone: audio to the phone's speech service; the transcript, the live categories' ids, names and descriptions and every live category's fixed items (which can be real names) to the Anthropic API **(S7, Pedro, 6 Dec 2026)**.
 
 ## 9. Parked tab
 
-- Grouped by slot type in the order of section 3; each group headed by its hue tile; groups with nothing parked are not shown. Empty: "Nothing parked."
+- Grouped by live category in the order set in Settings **(S7, Pedro, 6 Dec 2026)**; each group headed by its hue tile; groups with nothing parked are not shown. Empty: "Nothing parked."
 - After the slot groups, a last group **"Unfiltered"**: the `unplaced` tasks, headed by a cream tile with a black outline (no hue: it belongs to no slot). Not shown when empty. Its rows open like any other; "Move to" gives the task its slot. Unfiltered tasks appear nowhere else: not in any slot sheet's "Look in parked", and with no count or badge outside this tab (rule 2).
 - In a group: its tasks, newest first, 5 shown, the rest under "+N older".
-- Row: title, age ("today", "yesterday", "N days ago"), who. **(R0 proposal)** Tap a row to open it in place: why, due, the transcript, and a "Move to" dropdown of slot names (the same control as 8.4). This is the only place `why`, `due` and `transcript` are shown, and the only way to fix a misfile after the 6 s.
-- No delete, no tick, no "pull" here: a parked task reaches a day only through that slot's sheet. A task whose slot type is not on any board simply waits.
+- Row: title, age ("today", "yesterday", "N days ago"), who. **(R0 proposal)** Tap a row to open it in place: why, due, the transcript, the error line of 8.5 when the task has one **(S7, Pedro, 6 Dec 2026)**, a "Move to" dropdown of the live category names (the same control as 8.4), and two text buttons "Edit" and "Delete" **(S7, Pedro, 6 Dec 2026)**. Long-press (500 ms) on a row opens the same Edit/Delete sheet as 6.3. Edit changes the title (80 characters); Delete removes the task with Undo for 6 s, no confirm. This is the only place `why`, `due` and `transcript` are shown, and the only way to fix a misfile after the 6 s.
+- No tick and no "pull" here (S7: delete is now here, see above): a parked task reaches a day only through that slot's sheet. A task whose slot type is not on any board simply waits.
 - `due` is shown, never acted on: no sorting by it, no reminder, no badge (rule 2). See Question 1 in `docs/REVIEW-R0.md`.
 - "Settings" is a text button at the foot of this tab.
 
 ## 10. Settings
 
-A sheet: API key (APK only; a password field, shown as dots, "Paste" and "Clear"), baseline list (add, rename, remove, reorder), baked-in chips for personal and family (add, rename, remove), "Copy backup", "Copy export", "Paste backup", the app version (the APK's build number).
+A sheet: API key (APK only; a password field, shown as dots, "Paste" and "Clear"), baseline list (add, rename, remove, reorder), **Categories** **(S7, Pedro, 6 Dec 2026)**, "Copy backup", "Copy export", "Paste backup", the app version (the APK's build number).
+
+**Categories** **(S7, Pedro, 6 Dec 2026)** (Pedro: "I need to create categories, fixed items in the categories, and be able to delete them"; it replaces S1's "Baked in" chips for personal and family):
+- One block per live category, in order: its name (a field, up to 24 characters) on a band in its hue; the seven hues as swatches to recolour it (repeats allowed); its description (a field, up to 80 characters, one line; it goes into Haiku's prompt, 8.3); "↑" and "↓" to reorder; "Delete"; then its fixed items (add, rename, remove, reorder), for every category, not only personal and family.
+- A last block "New category": name, hue (the first of the seven until one is picked) **(S7 default, Pedro may veto)**, description, "Add". A name is needed; a description may be empty **(S7 default, Pedro may veto)**.
+- Delete opens a confirm sheet: "Delete {name}? Its parked tasks go to Unfiltered. Past days keep it." with "Delete" and "Cancel". Then: its parked tasks become unplaced (Unfiltered); today and later days drop its slot by 6.4's swap rules (pulled tasks back, other items to the stash), even a saved day's only slot, which leaves that day with nothing planned **(S7 default, Pedro may veto)**; past days keep the slot as it was, its name and hue snapshotted on the day; the toast "Deleted {name} · Undo" stays 6 s, and Undo puts back every record the delete changed, unless it has been changed since **(S7 default, Pedro may veto)**. Delete is dimmed on the last live category: at least one always remains.
+- A baseline label or a fixed item removed (× or an emptied field) has the toast "Deleted · Undo" for 6 s too (rule 5) **(S7, Pedro, 6 Dec 2026)**; Undo puts the list back unless it has changed since.
 
 **Copy export** (row S5, added by Pedro, 6 Dec 2026): everything in ram as readable text on the clipboard, for reading and keeping. It is not a backup and cannot be pasted back; "Copy backup" and "Paste backup" (section 5) stay as they are.
-- Built by one pure function, `rules.exportText`, from the store's baseline list, slot types, days and tasks, read in one read-only transaction (`store.exportText`). It is never handed the settings row, so **no `apiKey`** can reach it. No state moves: nothing on Today, Plan, Parked, the focus view or a past day changes, and the export appears nowhere but Settings (rules 2 and 4).
+- Built by one pure function, `rules.exportText`, from the store's baseline list, categories, days and tasks, read in one read-only transaction (`store.exportText`). It is never handed the settings row, so **no `apiKey`** can reach it. No state moves: nothing on Today, Plan, Parked, the focus view or a past day changes, and the export appears nowhere but Settings (rules 2 and 4).
 - Markdown. A heading and one line saying when it was made, that `[x]` is done and `[ ]` not done, and that it holds names and is private (rule 7). Then:
   - **Days**, newest first, only planned days (`rules.isPlanned`, 6.2: an untouched default is left out, even with baseline ticks). One block per day: the date, its preset and whether it was saved; each slot by name with its items marked `[x]` or `[ ]` (a chip or pulled task says so; a slot with no items says "nothing"); the baseline snapshot, each chip ticked or not; the stash, if any, by slot.
-  - **Parked**: every task that has a slot, parked, pulled or done, grouped by slot type in the order of section 3, newest first, with its state, created date, the day it was pulled onto, due, who, why and the words as said.
+  - **Parked**: every task that has a slot, parked, pulled or done, grouped by category in the Settings order (deleted ones after, marked) **(S7, Pedro, 6 Dec 2026)**, newest first, with its state, created date, the day it was pulled onto, due, who, why and the words as said.
   - **Unplaced captures**: the `unplaced` tasks and the `pending` ones (not filed yet), the same way.
   - **Baseline list**: the Settings list.
+  - **Categories** **(S7, Pedro, 6 Dec 2026)**: each live category in order with its description and fixed items, then the deleted ones marked "deleted". A task's line also says "not filed: …" when it has an error (8.5).
   - **Every item (CSV)**: a fenced CSV of every item of the listed days, stash included (its slot reads "Name (stash)"): `date,slot,text,kind,done`, `done` as yes or no, fields quoted as RFC 4180 asks.
 - The same clipboard fallback as "Copy backup"; if the clipboard cannot be reached at all, the text is shown in a read-only box under the buttons to copy by hand.
 
 ## 11. Look: rstr pseudo-Swiss (from rstr's Shuffle poster mode)
 
 - Ground cream #F1E9DA; ink black #0b0b0b only, on every hue (no inverted text, except black-filled controls, which carry cream text). Palette: Wes Anderson bright, saturated and punchy but not neon; every hue keeps black text at WCAG AA (≥ 4.5:1; lowest is shomen at 5.6:1).
-- Each slot type owns one flat hue. No tints, gradients, shadows, rounded tiles or grey. A disabled control is the same ink at 35 % opacity, never a grey fill.
+- Each category has one flat hue, picked from the seven of section 3 (repeats allowed, so two categories may share one) **(S7, Pedro, 6 Dec 2026)**. No tints, gradients, shadows, rounded tiles or grey. A disabled control is the same ink at 35 % opacity, never a grey fill.
 - Tiles separated by 2 px black rules; outlined elements use 1.5 to 2 px black.
 - Type: Anton uppercase for slot names, dates, tab labels, buttons; Newsreader for items and body. Both bundled as woff2 in `www/fonts/` with their OFL licence text (take them from the `@fontsource` npm packages; no request to Google at run time). The bundled subsets include Latin Extended: "SHŌMEN" and "Tomás" must render in the bundled face, not a fallback.
 - Baseline chips: black outline on cream; ticked = filled black, cream text.
@@ -244,6 +266,7 @@ Run by the builder before handing over and by the reviewer before anything else.
 
 - `npm run check`: unit tests (`node --test`) of `rules.js` and of the store with a fake IndexedDB: the cap (a fourth item is refused from each entry point), task state moves, date keys, swap and stash, backup and the readable export (S5) without the key, import round trip, migration; from S2 the parse validation and the error table of 8.5 against recorded fixture responses (never a live call, never a key). Plus a scan that fails on anything shaped like an Anthropic key (`sk-ant-`) or a keystore other than the debug one.
 - `npm run smoke`: Playwright against `www/` at 360×740 with a demo seed (`tools/seed-demo.json`, invented names, including parked tasks in every slot type): no horizontal overflow on any screen; every screen built so far opens; **no parked title and no number next to the word "parked" on Today, the Plan board, the picker or a collapsed slot sheet**; the cap cannot be passed through the UI; the bundled fonts are the ones rendered. It also writes the 720 px screenshots the portfolio needs.
+- S7 adds: the request pinned to the documented shape, the recorded replies' outcomes, the error kept and shown, the seeded prompt, the v1 → v2 migration, categories, fixed items, edit and delete with Undo, and the play-shots fixture's content.
 - Each row adds its own cases; none is removed.
 
 ## 13. Where this differs from the approved mockups
@@ -259,12 +282,14 @@ Run by the builder before handing over and by the reviewer before anything else.
 
 ## 14. Out of v1
 
-Week or month views, calendar, starvation stats, notifications, widget, Telegram/AIssistant, sync, server, dark theme, random Shuffle layouts, new slot types, on-device speech, a service worker, iOS.
+Week or month views, calendar, starvation stats, notifications, widget, Telegram/AIssistant, sync, server, dark theme, random Shuffle layouts, on-device speech, a service worker, iOS.
 
 The Play Store was on this list until row S6, added by Pedro on 6 Dec 2026, which builds the store kit (`kit/play/`), the privacy policy page and a signed-AAB workflow that runs only when Pedro adds the signing secrets. Publishing itself is Pedro's (tasks H6 to H9 in `docs/BACKLOG.md`); the app's behaviour is unchanged by it.
+
+New slot types were on this list until row S7 **(S7, Pedro, 6 Dec 2026)**: they are categories now (section 3).
 
 A new idea during a build is not built. Pedro's go into ram under "apps"; a chat's go to "Ideas" in `docs/BACKLOG.md`, one line.
 
 ## 15. Rows
 
-S1 shell, data, look, APK shell · S2 capture and Parked · S3 Plan · S4 Today and history · S5 full export (added by Pedro) · S6 app icon and Play Store kit (added by Pedro). `docs/BACKLOG.md` has each row; each session ends by writing the next prompt to `docs/NEXT.md`.
+S1 shell, data, look, APK shell · S2 capture and Parked · S3 Plan · S4 Today and history · S5 full export (added by Pedro) · S6 app icon and Play Store kit (added by Pedro) · S7 capture fix, categories and editing (added by Pedro, F1 merged in). `docs/BACKLOG.md` has each row; each session ends by writing the next prompt to `docs/NEXT.md`.

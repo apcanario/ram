@@ -42,19 +42,19 @@ function fakeFetch(name, seen = []) {
 
 // ---- 8.3: the request ----
 
-test("8.3 system prompt: word for word as SPEC.md, the braces filled", () => {
+test("8.3 system prompt: word for word as SPEC.md for the seeded categories, the braces filled (S7)", () => {
   const block = SPEC.match(/\*\*System prompt\*\*[^`]*```\n([\s\S]*?)\n```/)[1];
   const people = (id) => types.find((t) => t.id === id).bakedIn.map((c) => c.label).join(", ");
   const expected = block
     .replace("{weekday}", "Sunday")
     .replace("{YYYY-MM-DD}", TODAY)
-    .replace("{personal chip labels}", people("personal"))
-    .replace("{family chip labels}", people("family"));
+    .replace("{personal fixed items}", people("personal"))
+    .replace("{family fixed items}", people("family"));
   assert.equal(systemPrompt(TODAY, types), expected);
   assert.match(systemPrompt(TODAY, types), /^Today is Sunday, 2026-12-06\.$/m);
   assert.match(systemPrompt("2026-12-10", types), /^Today is Thursday, 2026-12-10\.$/m);
-  assert.match(systemPrompt(TODAY, types), /People: partner, house, meals, chores, inbox$/m);
-  assert.match(systemPrompt(TODAY, types), /People: parents, best friends$/m);
+  assert.match(systemPrompt(TODAY, types), /Fixed items: partner, house, meals, chores, inbox$/m);
+  assert.match(systemPrompt(TODAY, types), /Fixed items: parents, best friends$/m);
 });
 
 test("8.3 request: model, max_tokens, the transcript alone as the user message, the schema, the headers", () => {
@@ -67,7 +67,8 @@ test("8.3 request: model, max_tokens, the transcript alone as the user message, 
   assert.equal(TIMEOUT_MS, 15000);
   assert.deepEqual(r.messages, [{ role: "user", content: SAID }]);
   assert.equal(r.system, systemPrompt(TODAY, types));
-  assert.deepEqual(Object.keys(r).sort(), ["max_tokens", "messages", "model", "output_config", "system"]);
+  assert.deepEqual(Object.keys(r).sort(), ["max_tokens", "messages", "model", "output_config", "system", "thinking"]);
+  assert.deepEqual(r.thinking, { type: "disabled" }, "S7: thinking off, so it cannot eat the 300 tokens");
   assert.equal(r.output_config.format.type, "json_schema");
   const s = r.output_config.format.schema;
   assert.equal(s.type, "object");
@@ -75,7 +76,8 @@ test("8.3 request: model, max_tokens, the transcript alone as the user message, 
   assert.deepEqual(s.required, ["title", "slot", "who", "why", "due"]);
   assert.equal(s.additionalProperties, false);
   assert.deepEqual(s.properties.title, { type: "string" });
-  assert.deepEqual(s.properties.slot, { type: ["string", "null"], enum: ["work", "personal", "family", "sports", "shomen", "coaching", "apps", null] });
+  // S7: a plain enum holding the ids and null (the structured-outputs page lists enum with nulls; no type array with it).
+  assert.deepEqual(s.properties.slot, { enum: ["work", "personal", "family", "sports", "shomen", "coaching", "apps", null] });
   for (const f of ["who", "why", "due"]) assert.deepEqual(s.properties[f], { type: ["string", "null"] });
   assert.equal(JSON.stringify(s).includes("transcript"), false, "the model does not return the transcript");
   assert.deepEqual(parseHeaders(KEY), {
@@ -165,7 +167,7 @@ test("8.5 the error table: every recorded reply gives its outcome, through readO
 test("section 5: pending → parked, unplaced, or pending with one attempt spent; the third goes to Unfiltered", () => {
   const p = makePending(SAID, new Date("2026-12-06T10:00:00Z"), () => "t1");
   assert.deepEqual(p, { id: "t1", slot: null, title: SAID, who: null, why: null, due: null, transcript: SAID,
-    createdAt: "2026-12-06T10:00:00.000Z", status: "pending", day: null, attempts: 0 });
+    createdAt: "2026-12-06T10:00:00.000Z", status: "pending", day: null, attempts: 0, error: null });
   const placed = applyOutcome(p, readOutcome(200, FIX["placed-coaching"].body, SAID));
   assert.equal(placed.status, "parked");
   assert.equal(placed.slot, "coaching");

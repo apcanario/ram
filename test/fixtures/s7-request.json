@@ -1,0 +1,76 @@
+{
+ "_about": "S7: the request ram sends, pinned to the shape documented on platform.claude.com on 6 Dec 2026 (api/overview, manage-claude/api-keys, manage-claude/authentication, build-with-claude/structured-outputs, build-with-claude/thinking, models/overview). Transcript \"buying cat food\", today 2026-12-06, the seeded categories. KEY stands for the key, which is never in a file.",
+ "url": "https://api.anthropic.com/v1/messages",
+ "method": "POST",
+ "headers": {
+  "content-type": "application/json",
+  "authorization": "Bearer KEY",
+  "anthropic-version": "2026-10-21",
+  "anthropic-dangerous-direct-browser-access": "true"
+ },
+ "body": {
+  "model": "claude-haiku-5-5",
+  "max_tokens": 300,
+  "thinking": {
+   "type": "disabled"
+  },
+  "system": "You file one spoken note into a personal task list. Reply with JSON only.\nToday is Sunday, 2026-12-06.\nSlots (id, name: what goes there):\n- work, Work: the job, colleagues, meetings, hiring, roadmaps.\n- personal, Personal: partner, home, pets, shopping, errands, meals, chores, admin, inbox. Fixed items: partner, house, meals, chores, inbox\n- family, Family: parents, relatives, friends. Fixed items: parents, best friends\n- sports, Sports: own training: karate, running, gym, swimming, cycling.\n- shomen, Shōmen: the Shōmen apparel brand: products, sponsors, orders, suppliers.\n- coaching, Coaching: coaching athletes and the karate team: rosters, federation, trips.\n- apps, Apps: building apps and side projects with AI.\nFields:\n- title: the task in at most 60 characters as an instruction starting with a verb in the imperative (Buy, Call, Book), otherwise in the speaker's words.\n- slot: one slot id, or null if the note fits none or fits two equally. Do not guess.\n- who: the person who asked or is concerned, as spoken, or null.\n- why: the reason given, in at most 80 characters, or null.\n- due: a date as YYYY-MM-DD if one was said (\"Thursday\" is the next Thursday after today; \"tomorrow\" is today plus one), or null.",
+  "messages": [
+   {
+    "role": "user",
+    "content": "buying cat food"
+   }
+  ],
+  "output_config": {
+   "format": {
+    "type": "json_schema",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "title": {
+       "type": "string"
+      },
+      "slot": {
+       "enum": [
+        "work",
+        "personal",
+        "family",
+        "sports",
+        "shomen",
+        "coaching",
+        "apps",
+        null
+       ]
+      },
+      "who": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "why": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "due": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "title",
+      "slot",
+      "who",
+      "why",
+      "due"
+     ],
+     "additionalProperties": false
+    }
+   }
+  }
+ }
+}

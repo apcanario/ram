@@ -1,45 +1,136 @@
 // ram rules: pure functions, no DOM, no IndexedDB (docs/SPEC.md section 5).
 // The one home of the cap (section 1, rule 1): addItem below. store.js calls it for every way an item gets into a day.
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2; // S7: categories (description, order, deleted) and a task's error (SPEC 5)
 export const MAX_SLOTS = 4;
 export const MAX_ITEMS = 3;
 export const TEXT_MAX = 80; // an item or a task title
-export const CHIP_MAX = 24; // a chip or baseline label
+export const CHIP_MAX = 24; // a chip or baseline label, a category name
+export const DESC_MAX = 80; // a category description (S7, SPEC 3)
 
 export const PRESETS = ["weekday", "weekend", "trip"];
 export const ITEM_KINDS = ["text", "chip", "task"];
 export const TASK_STATUSES = ["pending", "unplaced", "parked", "pulled", "done"];
 
-// Section 3. The seven slot types are fixed in v1; order is the order of the Parked tab and the picker.
+// Section 3. The seven seeded categories (S7: until then the seven fixed slot types). Their ids stay; the order is the
+// seeded order of the Parked tab and the picker; the descriptions go into Haiku's prompt (8.3; personal's is A3's).
 export const SLOT_TYPES = [
-  { id: "work", name: "Work", hue: "#B6DB3F", bakedIn: [] },
-  { id: "personal", name: "Personal", hue: "#FF8F80", bakedIn: ["partner", "house", "meals", "chores", "inbox"] },
-  { id: "family", name: "Family", hue: "#A98BF0", bakedIn: ["parents", "best friends"] },
-  { id: "sports", name: "Sports", hue: "#5AA7F2", bakedIn: [] },
-  { id: "shomen", name: "Shōmen", hue: "#F2503F", bakedIn: [] },
-  { id: "coaching", name: "Coaching", hue: "#FFC233", bakedIn: [] },
-  { id: "apps", name: "Apps", hue: "#3FD0AC", bakedIn: [] },
+  { id: "work", name: "Work", hue: "#B6DB3F", bakedIn: [], description: "the job, colleagues, meetings, hiring, roadmaps" },
+  { id: "personal", name: "Personal", hue: "#FF8F80", bakedIn: ["partner", "house", "meals", "chores", "inbox"], description: "partner, home, pets, shopping, errands, meals, chores, admin, inbox" },
+  { id: "family", name: "Family", hue: "#A98BF0", bakedIn: ["parents", "best friends"], description: "parents, relatives, friends" },
+  { id: "sports", name: "Sports", hue: "#5AA7F2", bakedIn: [], description: "own training: karate, running, gym, swimming, cycling" },
+  { id: "shomen", name: "Shōmen", hue: "#F2503F", bakedIn: [], description: "the Shōmen apparel brand: products, sponsors, orders, suppliers" },
+  { id: "coaching", name: "Coaching", hue: "#FFC233", bakedIn: [], description: "coaching athletes and the karate team: rosters, federation, trips" },
+  { id: "apps", name: "Apps", hue: "#3FD0AC", bakedIn: [], description: "building apps and side projects with AI" },
 ];
-export const SLOT_IDS = SLOT_TYPES.map((t) => t.id);
-export const CHIP_TYPES = ["personal", "family"]; // the types whose sheet has a baked-in chip row
+export const SLOT_IDS = SLOT_TYPES.map((t) => t.id); // the seeded ids
+/** S7: the seven hues a category can take (SPEC 11), repeats allowed. */
+export const HUES = SLOT_TYPES.map((t) => t.hue);
+export const HUE_NAMES = ["pistachio", "salmon", "violet", "sky blue", "coral red", "mustard", "mint"];
+// Until S7 only personal and family had a chip row; now any category with fixed items has one, and family keeps its
+// row (for "+ person") even when it has none. Kept for the v1 data step and the tests that name it.
+export const CHIP_TYPES = ["personal", "family"];
 
 export const BASELINE = ["no takeout", "meds", "ataraxia", "water"];
 
 export const newId = () => crypto.randomUUID();
 
-/** The seed rows of section 3, with fresh ids: settings and the seven slot types. */
+/** The seed rows of section 3, with fresh ids: settings and the seven seeded categories (schema 2). */
 export function seed(makeId = newId) {
   return {
     settings: { apiKey: null, baseline: BASELINE.map((label) => ({ id: makeId(), label })) },
-    slotTypes: SLOT_TYPES.map((t) => ({
+    slotTypes: SLOT_TYPES.map((t, order) => ({
       id: t.id,
       name: t.name,
       hue: t.hue,
       bakedIn: t.bakedIn.map((label) => ({ id: makeId(), label })),
+      description: t.description,
+      order,
+      deleted: false,
     })),
   };
 }
+
+// ---- Categories (S7, SPEC 3 and 10): the slot types as rows Pedro can add, rename, recolour, describe, reorder, delete ----
+
+const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0);
+
+/** The live categories (not deleted), in their order. A row without `order` or `deleted` (schema 1) counts as live. */
+export function liveCategories(types = SLOT_TYPES) {
+  return (types ?? []).filter((t) => !t.deleted).slice().sort(byOrder);
+}
+
+/** The ids of the live categories, in order. */
+export const liveIds = (types) => liveCategories(types).map((t) => t.id);
+
+/** A list of ids given as an argument: an array or a Set, else null (so `days.filter(isPlanned)` passes no index as ids). */
+const asIds = (ids) => (Array.isArray(ids) ? ids : ids instanceof Set ? [...ids] : null);
+
+/** Every category, deleted ones included, by id (history and the export name deleted ones). */
+export const categoryOf = (types, id) => (types ?? []).find((t) => t.id === id) ?? SLOT_TYPES.find((t) => t.id === id) ?? null;
+
+/**
+ * 6.3: whether a category's sheet has a chip row: any category with fixed items, and family (for "+ person") even with
+ * none. Until S7 this was personal and family only.
+ */
+export const hasChips = (cat) => !!cat && (cat.id === "family" || (cat.bakedIn ?? []).length > 0);
+
+/** How a slot of a day looks: its category's name and hue, or the snapshot a deleted category left on the day (7.4). */
+export function slotLook(slot, types) {
+  if (slot?.name && slot?.hue) return { name: slot.name, hue: slot.hue };
+  const t = categoryOf(types, slot?.type);
+  return { name: t?.name ?? String(slot?.type ?? ""), hue: t?.hue ?? HUES[0] };
+}
+
+/** Why a category's fields are not acceptable, or null: a name of 1 to 24 characters, one of the seven hues, a description of at most 80. */
+export function categoryError({ name, hue, description }) {
+  if (!clampText(name, CHIP_MAX)) return "name";
+  if (String(name).replace(/\s+/g, " ").trim().length > CHIP_MAX) return "name over 24";
+  if (!HUES.includes(hue)) return "hue";
+  if (String(description ?? "").replace(/\s+/g, " ").trim().length > DESC_MAX) return "description over 80";
+  return null;
+}
+
+/** A new category (B1): a generated id, never reused (deleted rows stay in the store), after the last one in order. */
+export function makeCategory({ name, hue, description = "" }, types = [], makeId = newId) {
+  const err = categoryError({ name, hue, description });
+  if (err) return { ok: false, reason: err };
+  const used = new Set((types ?? []).map((t) => t.id));
+  let id = makeId();
+  for (let i = 0; used.has(id) && i < 8; i++) id = makeId();
+  while (used.has(id)) id = newId(); // a given id maker that keeps repeating a used id falls back to a fresh UUID
+  const order = Math.max(-1, ...(types ?? []).map((t) => t.order ?? 0)) + 1;
+  return { ok: true, category: { id, name: clampText(name, CHIP_MAX), hue, bakedIn: [], description: clampText(description, DESC_MAX), order, deleted: false } };
+}
+
+/** Rename, recolour or describe a live category. Only the fields given change. */
+export function editCategory(cat, changes) {
+  if (!cat || cat.deleted) return { ok: false, reason: "no-category" };
+  const next = { ...cat };
+  if ("name" in changes) next.name = changes.name;
+  if ("hue" in changes) next.hue = changes.hue;
+  if ("description" in changes) next.description = changes.description ?? "";
+  const err = categoryError(next);
+  if (err) return { ok: false, reason: err };
+  next.name = clampText(next.name, CHIP_MAX);
+  next.description = clampText(next.description, DESC_MAX);
+  return { ok: true, category: next };
+}
+
+/** Reorder: a live category moves one place up (-1) or down (+1) among the live ones. Returns the rows whose order changed. */
+export function moveCategory(types, id, dir) {
+  const live = liveCategories(types);
+  const at = live.findIndex((t) => t.id === id);
+  const to = at + dir;
+  if (at < 0 || to < 0 || to >= live.length) return { ok: false, reason: "edge" };
+  const a = { ...live[at], order: live[to].order };
+  const b = { ...live[to], order: live[at].order };
+  if (a.order === b.order) { a.order = to; b.order = at; } // equal orders (an old backup): spread them apart
+  return { ok: true, changed: [a, b] };
+}
+
+/** 10: at least one category always remains. */
+export const canDeleteCategory = (types, id) => liveCategories(types).length > 1 && liveCategories(types).some((t) => t.id === id);
 
 // ---- Dates: local calendar days, YYYY-MM-DD, built from local year, month and day. Never toISOString(). ----
 
@@ -122,7 +213,7 @@ export function addItem(day, type, item, makeId = newId) {
   if (!text) return { ok: false, reason: "empty" };
   const made = { id: makeId(), text, done: false, kind: item.kind };
   if (item.kind === "chip") {
-    if (!CHIP_TYPES.includes(type)) return { ok: false, reason: "no-chips" }; // 6.3: personal and family only
+    // S7: any category may have fixed items; store.addItem checks the chip is one of that category's (6.3).
     if (!item.chipId) return { ok: false, reason: "bad-item" };
     if (slot.items.some((i) => i.kind === "chip" && i.chipId === item.chipId)) return { ok: false, reason: "duplicate" };
     made.chipId = item.chipId;
@@ -140,21 +231,27 @@ export function addItem(day, type, item, makeId = newId) {
 /**
  * Why a whole day breaks section 5 and the cap, or null: at most 4 slots, no type twice, at most 3 items a slot.
  * store.putDay refuses a day this rejects, so no write of a whole day can pass the cap (section 1, rule 1).
+ * `ids` (S7): the ids of every category in the store, deleted ones included; a slot names one of them or carries the
+ * snapshot {name, hue} a deleted category left on a past day. Without `ids`, the seeded seven.
  */
-export function dayError(d) {
+export function dayError(d, ids = SLOT_IDS) {
+  const known = ids instanceof Set ? ids : new Set(ids);
   if (!isObj(d) || !isDateKey(d.date) || !PRESETS.includes(d.preset)) return "day";
   if (!(d.savedAt === null || isStr(d.savedAt))) return `day ${d.date} savedAt`;
   if (!Array.isArray(d.slots) || d.slots.length > MAX_SLOTS) return `day ${d.date} slots`;
   const types = new Set();
   for (const s of d.slots) {
-    if (!isObj(s) || !SLOT_IDS.includes(s.type) || types.has(s.type)) return `day ${d.date} slot`;
+    if (!isObj(s) || !isStr(s.type) || types.has(s.type)) return `day ${d.date} slot`;
+    const snap = isStr(s.name) && isStr(s.hue);
+    if (!known.has(s.type) && !snap) return `day ${d.date} slot`;
+    if (("name" in s || "hue" in s) && !snap) return `day ${d.date} slot snapshot`;
     types.add(s.type);
     if (!Array.isArray(s.items) || s.items.length > MAX_ITEMS) return `day ${d.date} ${s.type} over the cap`;
     if (s.items.some(itemErr)) return `day ${d.date} item`;
   }
   if (!isObj(d.stash)) return `day ${d.date} stash`;
   for (const [type, items] of Object.entries(d.stash)) {
-    if (!SLOT_IDS.includes(type) || !Array.isArray(items) || items.some(itemErr)) return `day ${d.date} stash`;
+    if (!Array.isArray(items) || items.some(itemErr)) return `day ${d.date} stash`;
   }
   if (!Array.isArray(d.baseline) || !d.baseline.every((c) => isObj(c) && isStr(c.id) && isStr(c.label) && c.label.length <= CHIP_MAX && typeof c.done === "boolean")) return `day ${d.date} baseline`;
   return null;
@@ -163,10 +260,33 @@ export function dayError(d) {
 // ---- Backup: export, validation, migration (section 5) ----
 
 /**
- * Data migration steps for a backup, one per version: DATA_STEPS[v] turns a version v-1 backup into version v.
- * v1 has no steps; the mechanism runs from S1 so a v2 only adds an entry here (and one in store.js UPGRADE_STEPS).
+ * Data migration steps for a backup, one per version: DATA_STEPS[v] turns a version v-1 backup into version v. The same
+ * step runs on the database in store.js UPGRADE_STEPS[v], through upgradeSlotType and upgradeTask below.
  */
-export const DATA_STEPS = {};
+export const DATA_STEPS = {
+  // S7, v1 → v2: the seven fixed slot types become categories (description, order, deleted); a task gains `error`.
+  // v1 fixed name and hue (S1's readBackup always took them from section 3), so they come from SLOT_TYPES here too.
+  2(b) {
+    if (!Array.isArray(b.slotTypes) || b.slotTypes.length !== SLOT_IDS.length) throw new Error("slot types");
+    const slotTypes = SLOT_IDS.map((id) => {
+      const t = b.slotTypes.find((x) => isObj(x) && x.id === id);
+      if (!t || !isLabelList(t.bakedIn, CHIP_MAX)) throw new Error(`slot type ${id}`);
+      return upgradeSlotType(t);
+    });
+    return { ...b, slotTypes, tasks: Array.isArray(b.tasks) ? b.tasks.map(upgradeTask) : b.tasks };
+  },
+};
+
+/** v1 → v2 for one slot type row: section 3's name, hue, description and order; its own fixed items; live. */
+export function upgradeSlotType(t) {
+  const order = SLOT_IDS.indexOf(t.id);
+  const base = SLOT_TYPES[order];
+  if (!base) return { ...t, description: t.description ?? "", order: t.order ?? 0, deleted: !!t.deleted };
+  return { id: t.id, name: base.name, hue: base.hue, bakedIn: (t.bakedIn ?? []).map(({ id, label }) => ({ id, label })), description: base.description, order, deleted: false };
+}
+
+/** v1 → v2 for one task: `error: null`, everything else as it was. */
+export const upgradeTask = (t) => (isObj(t) ? { ...t, error: t.error ?? null } : t);
 
 export function migrateBackup(data, steps = DATA_STEPS, target = SCHEMA_VERSION) {
   let out = structuredClone(data);
@@ -204,33 +324,70 @@ function itemErr(i) {
   return null;
 }
 
-/** Checks a parsed backup's shape and version. Returns null when it is good, or a short reason. */
+/** S7 (8.5): a task's `error`: null, {kind: "http", status, type, message} or {kind: "tries"}. */
+function taskErrorErr(e) {
+  if (e === null) return null;
+  if (!isObj(e)) return "task error";
+  if (e.kind === "tries") return null;
+  if (e.kind !== "http") return "task error";
+  if (!(e.status === null || Number.isInteger(e.status))) return "task error status";
+  for (const f of ["type", "message"]) if (!(e[f] === null || isStr(e[f]))) return `task error ${f}`;
+  return null;
+}
+
+/** The v2 categories of a backup: at least one live, every hue one of the seven, names and descriptions in limits. */
+function categoriesError(list) {
+  if (!Array.isArray(list) || !list.length) return "slot types";
+  const ids = new Set();
+  for (const t of list) {
+    if (!isObj(t) || !isStr(t.id) || !t.id || ids.has(t.id)) return "slot type";
+    ids.add(t.id);
+    if (!isStr(t.name) || !t.name.trim() || t.name.length > CHIP_MAX) return `slot type ${t.id} name`;
+    if (!HUES.includes(t.hue)) return `slot type ${t.id} hue`;
+    if (!isLabelList(t.bakedIn, CHIP_MAX)) return `slot type ${t.id} fixed items`;
+    if (!isStr(t.description) || t.description.length > DESC_MAX) return `slot type ${t.id} description`;
+    if (!Number.isInteger(t.order) || typeof t.deleted !== "boolean") return `slot type ${t.id} order`;
+  }
+  if (!list.some((t) => !t.deleted)) return "no live category";
+  return null;
+}
+
+/**
+ * Checks a parsed backup's shape and version. Returns null when it is good, or a short reason. An older backup is first
+ * taken through DATA_STEPS (a v1 backup must hold the seven slot types), then checked as the current version.
+ */
 export function backupError(b) {
   if (!isObj(b) || b.app !== "ram") return "not a ram backup";
   if (!Number.isInteger(b.schemaVersion) || b.schemaVersion < 1) return "no schema version";
   if (b.schemaVersion > SCHEMA_VERSION) return "made by a newer version of ram";
   if (!isObj(b.settings) || !isLabelList(b.settings.baseline, CHIP_MAX)) return "settings";
-  if (!Array.isArray(b.slotTypes) || b.slotTypes.length !== SLOT_IDS.length) return "slot types";
-  for (const id of SLOT_IDS) {
-    const t = b.slotTypes.find((x) => isObj(x) && x.id === id);
-    if (!t || !isStr(t.name) || !isStr(t.hue) || !isLabelList(t.bakedIn, CHIP_MAX)) return `slot type ${id}`;
+  let m;
+  try {
+    m = migrateBackup(b);
+  } catch (e) {
+    return String(e?.message ?? e);
   }
-  if (!Array.isArray(b.days) || !Array.isArray(b.tasks)) return "days or tasks";
-  for (const d of b.days) {
-    const e = dayError(d);
+  const ce = categoriesError(m.slotTypes);
+  if (ce) return ce;
+  const ids = new Set(m.slotTypes.map((t) => t.id));
+  if (!Array.isArray(m.days) || !Array.isArray(m.tasks)) return "days or tasks";
+  for (const d of m.days) {
+    const e = dayError(d, ids);
     if (e) return e;
   }
-  if (new Set(b.days.map((d) => d.date)).size !== b.days.length) return "a date twice";
-  for (const t of b.tasks) {
+  if (new Set(m.days.map((d) => d.date)).size !== m.days.length) return "a date twice";
+  for (const t of m.tasks) {
     if (!isObj(t) || !isStr(t.id) || !isStr(t.title) || !isStr(t.transcript) || !isStr(t.createdAt)) return "task";
     if (t.title.length > TEXT_MAX) return "task title over 80";
     if (Number.isNaN(Date.parse(t.createdAt))) return "task createdAt";
-    if (!(t.slot === null || SLOT_IDS.includes(t.slot))) return "task slot";
+    if (!(t.slot === null || ids.has(t.slot))) return "task slot";
     if (!TASK_STATUSES.includes(t.status)) return "task status";
     for (const f of ["who", "why"]) if (!(t[f] === null || isStr(t[f]))) return `task ${f}`;
     if (!(t.due === null || isDateKey(t.due))) return "task due";
     if (!(t.day === null || isDateKey(t.day))) return "task day";
     if (!Number.isInteger(t.attempts) || t.attempts < 0) return "task attempts";
+    const ee = taskErrorErr(t.error ?? null);
+    if (ee) return ee;
   }
   return null;
 }
@@ -247,12 +404,12 @@ export function readBackup(b) {
     ok: true,
     data: {
       baseline: m.settings.baseline.map(({ id, label }) => ({ id, label })),
-      // Section 3 fixes the seven types: name and hue always come from SLOT_TYPES, only the chips from the backup.
-      slotTypes: SLOT_TYPES.map(({ id, name, hue }) => ({
-        id, name, hue, bakedIn: m.slotTypes.find((t) => t.id === id).bakedIn.map(({ id: cid, label }) => ({ id: cid, label })),
+      slotTypes: m.slotTypes.map(({ id, name, hue, bakedIn, description, order, deleted }) => ({
+        id, name, hue, bakedIn: bakedIn.map(({ id: cid, label }) => ({ id: cid, label })), description, order, deleted,
       })),
       days: m.days.map(pickDay),
-      tasks: m.tasks.map(pickTask),
+      // A parked task under a deleted category is pasted as unplaced (review should-fix 3).
+      tasks: m.tasks.map(pickTask).map((t) => orphanToUnfiltered(t, liveIds(m.slotTypes))),
     },
   };
 }
@@ -269,16 +426,22 @@ function pickDay(d) {
     date: d.date,
     preset: d.preset,
     savedAt: d.savedAt,
-    slots: d.slots.map((s) => ({ type: s.type, items: s.items.map(pickItem) })),
+    slots: d.slots.map((s) => ({ type: s.type, ...(isStr(s.name) && isStr(s.hue) ? { name: s.name, hue: s.hue } : {}), items: s.items.map(pickItem) })),
     stash: Object.fromEntries(Object.entries(d.stash).map(([t, items]) => [t, items.map(pickItem)])),
     baseline: d.baseline.map(({ id, label, done }) => ({ id, label, done })),
   };
 }
 
-export const TASK_FIELDS = ["id", "slot", "title", "who", "why", "due", "transcript", "createdAt", "status", "day", "attempts"];
+export const TASK_FIELDS = ["id", "slot", "title", "who", "why", "due", "transcript", "createdAt", "status", "day", "attempts", "error"];
 
 function pickTask(t) {
-  return Object.fromEntries(TASK_FIELDS.map((f) => [f, t[f]]));
+  const out = Object.fromEntries(TASK_FIELDS.map((f) => [f, t[f]]));
+  out.error = t.error ? pickError(t.error) : null;
+  return out;
+}
+
+function pickError(e) {
+  return e.kind === "tries" ? { kind: "tries" } : { kind: "http", status: e.status ?? null, type: e.type ?? null, message: e.message ?? null };
 }
 
 /** A label list after an edit: trimmed, cut to the chip limit, empties dropped. */
@@ -294,32 +457,38 @@ export const API_URL = "https://api.anthropic.com/v1/messages";
 export const MODEL = "claude-haiku-5-5";
 export const MAX_TOKENS = 300;
 export const TIMEOUT_MS = 15000;
-// Read from platform.claude.com/docs on 6 Dec 2026 (API overview, Developer API keys, Structured outputs):
-// `Authorization: Bearer <key>` (x-api-key is the legacy form; send one of the two), `anthropic-version: 2026-10-21`,
-// structured output as `output_config.format` of type `json_schema`. Recorded in docs/CHANGELOG.md.
+// Read from platform.claude.com/docs on 6 Dec 2026 by S7 (docs/archive/2026-12-06-S7-build.md has each page):
+// `Authorization: Bearer <key>` (api/overview, manage-claude/api-keys: x-api-key is the legacy form; send one),
+// `anthropic-version: 2026-10-21` (api/overview), the CORS header (manage-claude/authentication, "Requests sent from a
+// browser"), model `claude-haiku-5-5` (models/overview), structured output as `output_config.format` of type
+// `json_schema` (build-with-claude/structured-outputs). Haiku 5.5 thinks by default and thinking counts toward max_tokens
+// (build-with-claude/thinking), so thinking is off: Haiku 5.5 accepts {type: "disabled"} at its default effort.
 export const API_VERSION = "2026-10-21";
-export const UNDO_MS = 6000; // the timed toasts and their Undo (8.4, 8.5)
+export const THINKING = { type: "disabled" };
+export const UNDO_MS = 6000; // the timed toasts and their Undo (8.4, 8.5, and every delete: rule 5)
 export const MAX_ATTEMPTS = 3; // 8.5: three failed attempts and a pending task goes to Unfiltered
 export const SAFETY_STOP_MS = 60000; // 8.1
+export const LONG_PRESS_MS = 500; // S7: a long-press opens Edit and Delete (6.3, 7.2, 9)
+export const ERROR_MESSAGE_MAX = 200; // 8.5: the API's error message, kept on the task, cut to this
 
 const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-/** Section 8.3's system prompt, word for word, with the braces filled from the date and the chips. */
-export function systemPrompt(today, slotTypes) {
-  const people = (id) => (slotTypes.find((t) => t.id === id)?.bakedIn ?? []).map((c) => c.label).join(", ");
+/** 8.3: one line of the prompt per live category: "- id, Name: description." and its fixed items when it has any. */
+export function categoryLine(t) {
+  const desc = clampText(t.description ?? "", DESC_MAX).replace(/\.$/, "");
+  const fixed = (t.bakedIn ?? []).map((c) => c.label).filter(Boolean);
+  return `- ${t.id}, ${t.name}${desc ? `: ${desc}.` : "."}${fixed.length ? ` Fixed items: ${fixed.join(", ")}` : ""}`;
+}
+
+/** Section 8.3's system prompt, built from the live categories in their order (S7), the date filled in. */
+export function systemPrompt(today, slotTypes = SLOT_TYPES) {
   return [
     "You file one spoken note into a personal task list. Reply with JSON only.",
     `Today is ${WEEKDAY_NAMES[dateFromKey(today).getDay()]}, ${today}.`,
-    "Slots:",
-    "- work: the job, colleagues, meetings, hiring, roadmaps.",
-    `- personal: partner, home, meals, chores, admin, inbox. People: ${people("personal")}`,
-    `- family: parents, relatives, friends. People: ${people("family")}`,
-    "- sports: own training: karate, running, gym, swimming, cycling.",
-    "- shomen: the Shōmen apparel brand: products, sponsors, orders, suppliers.",
-    "- coaching: coaching athletes and the karate team: rosters, federation, trips.",
-    "- apps: building apps and side projects with AI.",
+    "Slots (id, name: what goes there):",
+    ...liveCategories(slotTypes).map(categoryLine),
     "Fields:",
-    "- title: the task in at most 60 characters, starting with a verb, in the speaker's words.",
+    "- title: the task in at most 60 characters as an instruction starting with a verb in the imperative (Buy, Call, Book), otherwise in the speaker's words.",
     "- slot: one slot id, or null if the note fits none or fits two equally. Do not guess.",
     "- who: the person who asked or is concerned, as spoken, or null.",
     "- why: the reason given, in at most 80 characters, or null.",
@@ -327,28 +496,37 @@ export function systemPrompt(today, slotTypes) {
   ].join("\n");
 }
 
-/** Section 8.3's schema: five fields, all required, no other properties. */
-export const PARSE_SCHEMA = {
-  type: "object",
-  properties: {
-    title: { type: "string" },
-    slot: { type: ["string", "null"], enum: [...SLOT_IDS, null] },
-    who: { type: ["string", "null"] },
-    why: { type: ["string", "null"] },
-    due: { type: ["string", "null"] },
-  },
-  required: ["title", "slot", "who", "why", "due"],
-  additionalProperties: false,
-};
+/**
+ * Section 8.3's schema: five fields, all required, no other properties. The slot is a plain enum of the live category
+ * ids and null (S7: the structured-outputs page lists `enum` with nulls as supported; it was a type array plus an enum).
+ */
+export function parseSchema(slotTypes = SLOT_TYPES) {
+  return {
+    type: "object",
+    properties: {
+      title: { type: "string" },
+      slot: { enum: [...liveIds(slotTypes), null] },
+      who: { type: ["string", "null"] },
+      why: { type: ["string", "null"] },
+      due: { type: ["string", "null"] },
+    },
+    required: ["title", "slot", "who", "why", "due"],
+    additionalProperties: false,
+  };
+}
+
+/** The schema with the seeded categories (S2's name, kept). */
+export const PARSE_SCHEMA = parseSchema(SLOT_TYPES);
 
 /** The request body: the transcript is the user message and nothing else. */
-export function parseRequest(transcript, today, slotTypes) {
+export function parseRequest(transcript, today, slotTypes = SLOT_TYPES) {
   return {
     model: MODEL,
     max_tokens: MAX_TOKENS,
+    thinking: { ...THINKING },
     system: systemPrompt(today, slotTypes),
     messages: [{ role: "user", content: transcript }],
-    output_config: { format: { type: "json_schema", schema: PARSE_SCHEMA } },
+    output_config: { format: { type: "json_schema", schema: parseSchema(slotTypes) } },
   };
 }
 
@@ -360,6 +538,31 @@ export function parseHeaders(key) {
     "anthropic-version": API_VERSION,
     "anthropic-dangerous-direct-browser-access": "true",
   };
+}
+
+/** 8.5: a key-shaped string, cut out of anything kept (the key never reaches a task, a backup or an export). */
+const KEYISH = new RegExp(["sk", "ant", "[A-Za-z0-9_-]*"].join("-"), "g"); // built from parts: the repo scan finds no key shape here
+
+/**
+ * 8.5, S7: why a reply was not filed, kept on the task: the HTTP status and the API's error type and message (an error
+ * body is {type: "error", error: {type, message}}). Never a header; a key-shaped string, or `key` itself, is cut out.
+ */
+export function replyError(status, body, key = null) {
+  const e = isObj(body) && isObj(body.error) ? body.error : null;
+  let message = isStr(e?.message) ? e.message : null;
+  if (message !== null) {
+    if (key) message = message.split(key).join("[key]");
+    message = message.replace(KEYISH, "[key]").replace(/\s+/g, " ").trim().slice(0, ERROR_MESSAGE_MAX) || null;
+  }
+  return { kind: "http", status: Number.isInteger(status) ? status : null, type: isStr(e?.type) ? e.type.slice(0, 80) : null, message };
+}
+
+/** 8.5, S7: the one small line Parked's opened row shows for a task's error. */
+export function errorLine(error) {
+  if (!error) return "";
+  if (error.kind === "tries") return "Not filed: 3 tries, no reply";
+  const head = ["Not filed:", [error.status ?? "no status", error.type].filter((x) => x !== null && x !== undefined).join(" · ")].join(" ");
+  return error.message ? `${head} · ${error.message}` : head;
 }
 
 /** The title a note gets when it cannot be placed: the transcript's first 80 characters. */
@@ -375,7 +578,7 @@ const strOrNull = (v, max = TEXT_MAX) => (typeof v === "string" && clampText(v, 
  * 8.4, but valid); anything else (a slot that is not one of the seven, an empty title, unparseable JSON), a refusal or
  * a max_tokens stop is "could not place" with the transcript's first 80 characters as the title and nothing else.
  */
-export function readParse(body, transcript) {
+export function readParse(body, transcript, ids = SLOT_IDS) {
   const bare = { placed: false, fields: { title: fallbackTitle(transcript), slot: null, who: null, why: null, due: null } };
   if (!isObj(body) || body.stop_reason === "refusal" || body.stop_reason === "max_tokens") return bare;
   const text = Array.isArray(body.content) ? body.content.find((b) => isObj(b) && b.type === "text")?.text : null;
@@ -389,9 +592,11 @@ export function readParse(body, transcript) {
   if (!isObj(j)) return bare;
   const title = strOrNull(j.title);
   if (!title) return bare;
-  // 8.3: the slot lower-cased is one of the seven ids or null; anything else fails validation as a whole.
+  // 8.3: the slot lower-cased is the id of a live category or null (S7: a deleted one is refused); anything else fails
+  // validation as a whole.
   const lower = typeof j.slot === "string" ? j.slot.trim().toLowerCase() : j.slot;
-  if (!(lower === null || SLOT_IDS.includes(lower))) return bare;
+  const live = (asIds(ids) ?? SLOT_IDS).map((x) => String(x).toLowerCase());
+  if (!(lower === null || live.includes(lower))) return bare;
   const slot = lower;
   const due = typeof j.due === "string" && isDateKey(j.due.trim()) ? j.due.trim() : null;
   return { placed: slot !== null, fields: { title, slot, who: strOrNull(j.who), why: strOrNull(j.why), due } };
@@ -401,24 +606,25 @@ export function readParse(body, transcript) {
  * What a reply means (8.3, 8.5). `status` is the HTTP status, or "network" or "timeout" when no reply came.
  * placed: parked under fields.slot · unplaced: to Unfiltered · retry: stays pending, one attempt spent ·
  * rejected: 401 or 403, stays pending, no attempt spent (the key is wrong, not the note).
+ * `ids`: the live category ids (S7). `key`: cut out of a kept error message, should one ever hold it.
  */
-export function readOutcome(status, body, transcript) {
+export function readOutcome(status, body, transcript, ids = SLOT_IDS, key = null) {
   if (status === "network" || status === "timeout" || status === 429 || (Number.isInteger(status) && status >= 500)) return { outcome: "retry" };
   if (status === 401 || status === 403) return { outcome: "rejected" };
   if (Number.isInteger(status) && status >= 200 && status < 300) {
-    const r = readParse(body, transcript);
+    const r = readParse(body, transcript, ids);
     return { outcome: r.placed ? "placed" : "unplaced", fields: r.fields };
   }
   // Any other 4xx (and anything stranger): the note itself will not go through, so it waits in Unfiltered, silently
-  // (8.5): `silent` tells filing.js to show no toast.
-  return { outcome: "unplaced", silent: true, fields: readParse(null, transcript).fields };
+  // (8.5): `silent` tells filing.js to show no toast. S7: why is kept on the task, so nothing fails unseen.
+  return { outcome: "unplaced", silent: true, fields: readParse(null, transcript).fields, error: replyError(status, body, key) };
 }
 
 /** A new task, as spoken: pending, shown nowhere (section 5). */
 export function makePending(transcript, now = new Date(), makeId = newId) {
   return {
     id: makeId(), slot: null, title: fallbackTitle(transcript), who: null, why: null, due: null,
-    transcript: String(transcript ?? "").trim(), createdAt: now.toISOString(), status: "pending", day: null, attempts: 0,
+    transcript: String(transcript ?? "").trim(), createdAt: now.toISOString(), status: "pending", day: null, attempts: 0, error: null,
   };
 }
 
@@ -430,22 +636,41 @@ export function applyOutcome(task, result) {
   if (task.status !== "pending") throw new Error(`only a pending task is filed (this one is ${task.status})`);
   const { outcome, fields } = result;
   if (outcome === "placed") return { ...task, ...fields, status: "parked" };
-  if (outcome === "unplaced") return { ...task, ...fields, slot: null, status: "unplaced" };
+  if (outcome === "unplaced") return { ...task, ...fields, slot: null, status: "unplaced", error: result.error ?? null };
   if (outcome === "rejected") return { ...task };
   if (outcome === "retry") {
     const attempts = task.attempts + 1;
-    if (attempts >= MAX_ATTEMPTS) return { ...task, attempts, slot: null, title: fallbackTitle(task.transcript), status: "unplaced" };
+    if (attempts >= MAX_ATTEMPTS) return { ...task, attempts, slot: null, title: fallbackTitle(task.transcript), status: "unplaced", error: { kind: "tries" } };
     return { ...task, attempts };
   }
   throw new Error(`unknown outcome ${outcome}`);
 }
 
-/** "Move to" (8.4, 9): an unplaced or parked task goes under a slot; `null` sends it back to Unfiltered. */
-export function moveTask(task, slot) {
+/** "Move to" (8.4, 9): an unplaced or parked task goes under a live category; `null` sends it back to Unfiltered. */
+export function moveTask(task, slot, ids = SLOT_IDS) {
   if (task.status !== "parked" && task.status !== "unplaced") throw new Error(`a ${task.status} task cannot be moved`);
   if (slot === null) return { ...task, slot: null, status: "unplaced" };
-  if (!SLOT_IDS.includes(slot)) throw new Error(`not a slot: ${slot}`);
+  if (!(asIds(ids) ?? SLOT_IDS).includes(slot)) throw new Error(`not a slot: ${slot}`);
   return { ...task, slot, status: "parked" };
+}
+
+/**
+ * S7, rule 5: Edit (6.3, 7.2, 9). A task's title takes new words (80 characters); empty words are refused.
+ */
+export function retitle(task, text) {
+  const t = clampText(text);
+  if (!task) return { ok: false, reason: "no-task" };
+  if (!t) return { ok: false, reason: "empty" };
+  return { ok: true, task: { ...task, title: t } };
+}
+
+/** S7, rule 5: every delete has Undo for 6 s: the toast that offered it opened at `shownAt`. */
+export const inUndoWindow = (shownAt, now) => now - shownAt >= 0 && now - shownAt <= UNDO_MS + 500;
+
+/** A stable text of a record, for "has it changed since?" (Undo puts a record back only if nothing changed it since). */
+export function sameRecord(a, b) {
+  const norm = (v) => (Array.isArray(v) ? v.map(norm) : isObj(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, norm(v[k])])) : v);
+  return JSON.stringify(norm(a ?? null)) === JSON.stringify(norm(b ?? null));
 }
 
 /**
@@ -463,15 +688,16 @@ export const SHOWN = 5; // newest 5 per group, the rest under "+N older"
 const newestFirst = (a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0);
 
 /**
- * The groups of the Parked tab: the slot types in section 3's order with their `parked` tasks, newest first, empty
+ * The groups of the Parked tab: the live categories in their order (S7) with their `parked` tasks, newest first, empty
  * groups left out; then `unplaced`, the Unfiltered group. Pending, pulled and done tasks are in neither.
  */
 export function parkedGroups(tasks, slotTypes = SLOT_TYPES) {
-  const groups = SLOT_IDS.map((id) => {
-    const t = slotTypes.find((x) => x.id === id) ?? SLOT_TYPES.find((x) => x.id === id);
-    return { type: id, name: t.name, hue: t.hue, tasks: tasks.filter((k) => k.status === "parked" && k.slot === id).sort(newestFirst) };
-  }).filter((g) => g.tasks.length > 0);
-  const unfiltered = tasks.filter((k) => k.status === "unplaced").sort(newestFirst);
+  const live = liveIds(slotTypes);
+  const groups = liveCategories(slotTypes).map((t) => ({
+    type: t.id, name: t.name, hue: t.hue, tasks: tasks.filter((k) => k.status === "parked" && k.slot === t.id).sort(newestFirst),
+  })).filter((g) => g.tasks.length > 0);
+  // A parked task whose category is not live is shown under Unfiltered too, as a last guard (review should-fix 3).
+  const unfiltered = tasks.filter((k) => k.status === "unplaced" || (k.status === "parked" && !live.includes(k.slot))).sort(newestFirst);
   return { groups, unfiltered };
 }
 
@@ -484,8 +710,8 @@ export function ageLabel(createdAt, today) {
   return `${days} days ago`;
 }
 
-/** The slot's display name, for the toasts and "Move to". */
-export const slotName = (id) => SLOT_TYPES.find((t) => t.id === id)?.name ?? id;
+/** The category's display name, for the toasts and "Move to". */
+export const slotName = (id, types = SLOT_TYPES) => categoryOf(types, id)?.name ?? id;
 
 // ---- Plan (sections 4 and 6): defaults, the date floor, slots, swap and stash, items, the sheet's words ----
 // Every function below is pure and returns a new day; the ones that can send a pulled task back to parked return
@@ -495,18 +721,21 @@ export const slotName = (id) => SLOT_TYPES.find((t) => t.id === id)?.name ?? id;
 /** Section 4: the slot types each default opens with (weekday work + personal, weekend personal, trip 4 open). */
 export const PRESET_TYPES = { weekday: ["work", "personal"], weekend: ["personal"], trip: [] };
 
-export function defaultTypes(preset) {
+/** Section 4's default for a preset. `live` (S7): the live category ids; a deleted category is skipped. */
+export function defaultTypes(preset, live = null) {
   if (!PRESETS.includes(preset)) throw new Error(`not a preset: ${preset}`);
-  return [...PRESET_TYPES[preset]];
+  const want = [...PRESET_TYPES[preset]];
+  const l = asIds(live);
+  return l ? want.filter((t) => l.includes(t)) : want;
 }
 
 /**
  * A date opened in Plan (or shown on Today) for the first time: section 4's default for its weekday, slots empty, and
  * the baseline snapshot of 7.4 taken from the Settings list `baseline`.
  */
-export function plannedDay(date, baseline = []) {
+export function plannedDay(date, baseline = [], live = null) {
   const preset = presetFor(date);
-  return { ...makeDay(date, preset, defaultTypes(preset)), baseline: baselineSnapshot(baseline) };
+  return { ...makeDay(date, preset, defaultTypes(preset, live)), baseline: baselineSnapshot(baseline) };
 }
 
 /** 6.1: Plan never goes before today. A date before `today` is brought up to today. */
@@ -529,11 +758,14 @@ export function planLabel(date, today) {
   return "";
 }
 
-/** 6.3: the sheet's section header. "Tomorrow · N of 3" (or "Today", or the date); "Big 3" for work; "Baked in" for chips. */
-export function sheetHeader(type, date, today, n) {
+/**
+ * 6.3: the sheet's section header. "Tomorrow · N of 3" (or "Today", or the date); "Fixed items" for a category with a
+ * chip row (S7; it read "Baked in"); "Big 3" for work without fixed items. `cat`: the category (default: the seeded one).
+ */
+export function sheetHeader(type, date, today, n, cat = categoryOf(SLOT_TYPES, type)) {
   const count = `${n} of ${MAX_ITEMS}`;
+  if (hasChips(cat ?? { id: type })) return `Fixed items · ${count}`;
   if (type === "work") return `Big 3 · ${count}`;
-  if (CHIP_TYPES.includes(type)) return `Baked in · ${count}`;
   const when = date === today ? "Today" : date === addDays(today, 1) ? "Tomorrow" : dayLabel(date);
   return `${when} · ${count}`;
 }
@@ -542,15 +774,12 @@ export function sheetHeader(type, date, today, n) {
 export const isFull = (slot) => !!slot && slot.items.length >= MAX_ITEMS;
 
 /** 6.3: the line at 3 of 3. */
-export const fullLine = (type) => (CHIP_TYPES.includes(type) ? "Slot full: untick a chip to add" : "Slot full");
+export const fullLine = (type, cat = categoryOf(SLOT_TYPES, type)) => (hasChips(cat ?? { id: type }) ? "Slot full: untick a chip to add" : "Slot full");
 
-/** 6.4: the picker's seven tiles in section 3's order; a type already on the day is taken (struck through). */
+/** 6.4: the picker's tiles: the live categories in their order (S7); a type already on the day is taken (struck through). */
 export function pickerTiles(day, slotTypes = SLOT_TYPES) {
   const on = new Set((day?.slots ?? []).map((s) => s.type));
-  return SLOT_IDS.map((id) => {
-    const t = slotTypes.find((x) => x.id === id) ?? SLOT_TYPES.find((x) => x.id === id);
-    return { id, name: t.name, hue: t.hue, taken: on.has(id) };
-  });
+  return liveCategories(slotTypes).map((t) => ({ id: t.id, name: t.name, hue: t.hue, taken: on.has(t.id) }));
 }
 
 /** 6.4: "Remove slot" is offered from swap, except on the day's only slot of a saved day. */
@@ -587,9 +816,9 @@ function stashOut(next, type, stashed) {
   else delete next.stash[type];
 }
 
-/** 6.4 "+ Slot": the picked type takes an open position. */
-export function addSlot(day, type) {
-  if (!SLOT_IDS.includes(type)) return { ok: false, reason: "bad-type" };
+/** 6.4 "+ Slot": the picked type takes an open position. `ids`: the live category ids (S7). */
+export function addSlot(day, type, ids = SLOT_IDS) {
+  if (!(asIds(ids) ?? SLOT_IDS).includes(type)) return { ok: false, reason: "bad-type" };
   if (day.slots.length >= MAX_SLOTS) return { ok: false, reason: "four-slots" };
   if (day.slots.some((s) => s.type === type)) return { ok: false, reason: "taken" };
   const next = structuredClone(day);
@@ -598,10 +827,10 @@ export function addSlot(day, type) {
 }
 
 /** 6.4 "swap": `to` replaces `from` in its position. */
-export function swapSlot(day, from, to) {
+export function swapSlot(day, from, to, ids = SLOT_IDS) {
   const at = day.slots.findIndex((s) => s.type === from);
   if (at < 0) return { ok: false, reason: "no-slot" };
-  if (!SLOT_IDS.includes(to)) return { ok: false, reason: "bad-type" };
+  if (!(asIds(ids) ?? SLOT_IDS).includes(to)) return { ok: false, reason: "bad-type" };
   if (day.slots.some((s) => s.type === to)) return { ok: false, reason: "taken" };
   const next = structuredClone(day);
   const { stashed, release } = leave(next.slots[at]);
@@ -627,20 +856,20 @@ export function removeSlot(day, type) {
  * chip"), and a saved day keeps a slot (6.4: the only slot of a saved day is not removed), so Trip, which leaves
  * none, is refused on a saved day.
  */
-export function canApplyPreset(day, preset) {
+export function canApplyPreset(day, preset, live = null) {
   if (!day || !PRESETS.includes(preset) || preset === day.preset) return false;
-  return !(day.savedAt && defaultTypes(preset).length === 0);
+  return !(day.savedAt && defaultTypes(preset, live).length === 0);
 }
 
 /**
  * Section 4: a chip re-applies its default. Types in both sets keep their items and their place; a slot that leaves is
  * handled as a swap (6.4); a type that comes in gets its stashed items back.
  */
-export function applyPreset(day, preset) {
+export function applyPreset(day, preset, live = null) {
   if (!PRESETS.includes(preset)) return { ok: false, reason: "bad-preset" };
   if (preset === day.preset) return { ok: false, reason: "same-preset" };
-  if (!canApplyPreset(day, preset)) return { ok: false, reason: "only-slot" };
-  const want = defaultTypes(preset);
+  if (!canApplyPreset(day, preset, live)) return { ok: false, reason: "only-slot" };
+  const want = defaultTypes(preset, live);
   const next = structuredClone(day);
   const release = [];
   const kept = [];
@@ -684,6 +913,64 @@ export function setItemText(day, type, itemId, text) {
   return { ok: true, day: next, release: [] };
 }
 
+/**
+ * S7, B3 (6.3, 7.2): Edit. Any item's words change in place (80 characters; empty is refused, unlike the sheet's typed
+ * field). A chip item keeps its chip; a task item's task takes the same words (store.editItem writes both).
+ */
+export function editItem(day, type, itemId, text) {
+  const slot = day?.slots?.find((s) => s.type === type);
+  const item = slot?.items.find((i) => i.id === itemId);
+  if (!item) return { ok: false, reason: "no-item" };
+  const t = clampText(text);
+  if (!t) return { ok: false, reason: "empty" };
+  const next = structuredClone(day);
+  const it = next.slots.find((x) => x.type === type).items.find((i) => i.id === itemId);
+  it.text = t;
+  return { ok: true, day: next, item: it };
+}
+
+/**
+ * S7, B3 (rule 5): Delete. The item leaves its day, whatever its kind and wherever the day is (today, ahead, past). A
+ * task item's task is deleted too (store.deleteItem), so it is gone from the day and from Parked. Undo puts both back.
+ */
+export function deleteItem(day, type, itemId) {
+  const slot = day?.slots?.find((s) => s.type === type);
+  const item = slot?.items.find((i) => i.id === itemId);
+  if (!item) return { ok: false, reason: "no-item" };
+  const next = structuredClone(day);
+  const s = next.slots.find((x) => x.type === type);
+  s.items = s.items.filter((i) => i.id !== itemId);
+  return { ok: true, day: next, item, taskId: item.kind === "task" ? item.taskId : null };
+}
+
+/** A task's item on its day (pulled or done), or null: {type, item}. */
+export function taskItemOn(day, taskId) {
+  for (const s of day?.slots ?? []) {
+    const item = s.items.find((i) => i.kind === "task" && i.taskId === taskId);
+    if (item) return { type: s.type, item };
+  }
+  return null;
+}
+
+/**
+ * S7, B1: a category is deleted. On today and later days its slot leaves by 6.4's swap rules (pulled tasks in
+ * `release`, other items to the stash), even a saved day's only slot; on a past day the slot stays as it was, with the
+ * category's name and hue snapshotted on it. Returns {day, release} (the same day object when nothing changes).
+ */
+export function dropCategory(day, cat, today) {
+  const at = (day?.slots ?? []).findIndex((s) => s.type === cat.id);
+  if (at < 0) return { day, release: [] };
+  const next = structuredClone(day);
+  if (day.date < today) {
+    next.slots[at] = { ...next.slots[at], name: cat.name, hue: cat.hue };
+    return { day: next, release: [] };
+  }
+  const { stashed, release } = leave(next.slots[at]);
+  stashOut(next, cat.id, stashed);
+  next.slots.splice(at, 1);
+  return { day: next, release };
+}
+
 /** 6.2 "Save day": stamps savedAt; a day needs one slot to be saved. */
 export function saveDay(day, now = new Date()) {
   if (!day.slots.length) return { ok: false, reason: "no-slot" };
@@ -691,9 +978,19 @@ export function saveDay(day, now = new Date()) {
 }
 
 /** Section 5 pulled → parked: the task keeps createdAt, so it sinks back to its place by age. */
-export function releaseTask(task, date) {
+export function releaseTask(task, date, live = null) {
   if (!task || task.status !== "pulled" || task.day !== date) return null;
-  return { ...task, status: "parked", day: null };
+  return orphanToUnfiltered({ ...task, status: "parked", day: null }, live);
+}
+
+/**
+ * S7 (review should-fix 3): a task parked under a category that is not live (deleted) goes to Unfiltered, so it never
+ * hides in a group the Parked tab does not show. `live`: the live category ids; without them nothing changes.
+ */
+export function orphanToUnfiltered(task, live = null) {
+  const l = asIds(live);
+  if (!task || !l || task.status !== "parked" || l.includes(task.slot)) return task;
+  return { ...task, slot: null, status: "unplaced" };
 }
 
 // ---- Today and history (section 7): what Today shows, ticks, the date rollover, the baseline snapshot, history ----
@@ -711,11 +1008,15 @@ export function baselineSnapshot(list, prior = []) {
  * Whether a stored day is the default Plan wrote on opening the date and nobody changed since: not saved, no item, an
  * empty stash, the preset and slot types of section 4 for its weekday. Baseline ticks do not count: they are not a plan.
  */
-export function isUntouchedDefault(day) {
+export function isUntouchedDefault(day, live = null) {
   if (!day || day.savedAt) return false;
   if (day.slots.some((s) => s.items.length) || Object.keys(day.stash ?? {}).length) return false;
   const preset = presetFor(day.date);
-  return day.preset === preset && day.slots.map((s) => s.type).join() === defaultTypes(preset).join();
+  // S7: a deleted category is not expected in a default, unless the day still holds it (a past day keeps its slot).
+  const on = day.slots.map((s) => s.type);
+  const l = asIds(live);
+  const want = PRESET_TYPES[preset].filter((t) => !l || l.includes(t) || on.includes(t));
+  return day.preset === preset && on.join() === want.join();
 }
 
 /**
@@ -723,14 +1024,14 @@ export function isUntouchedDefault(day) {
  * is not an untouched default. Opening a date in Plan writes its default at once (section 4, 6.2), so stepping "›"
  * leaves such defaults behind; they are not plans until Pedro changes or saves them (S4's decision: docs/SPEC.md 6.2, docs/CHANGELOG.md).
  */
-export function isPlanned(day) {
-  return !!day && Array.isArray(day.slots) && day.slots.length > 0 && !isUntouchedDefault(day);
+export function isPlanned(day, live = null) {
+  return !!day && Array.isArray(day.slots) && day.slots.length > 0 && !isUntouchedDefault(day, live);
 }
 
 /** 7.4: the nearest date before `date` that has a planned day, or null ("‹" is hidden). One step, never a list. */
-export function previousDay(days, date) {
+export function previousDay(days, date, live = null) {
   let best = null;
-  for (const d of days ?? []) if (d.date < date && isPlanned(d) && (best === null || d.date > best)) best = d.date;
+  for (const d of days ?? []) if (d.date < date && isPlanned(d, live) && (best === null || d.date > best)) best = d.date;
   return best;
 }
 
@@ -824,8 +1125,9 @@ const kindNote = (i) => (i.kind === "chip" ? " · chip" : i.kind === "task" ? " 
  * the baseline list, and a CSV of every item: date, slot, text, kind, done. It cannot be pasted back (that is the backup).
  */
 export function exportText({ baseline = [], slotTypes = SLOT_TYPES, days = [], tasks = [] } = {}, now = new Date()) {
-  const name = (id) => slotTypes.find((t) => t.id === id)?.name ?? slotName(id);
-  const planned = days.filter(isPlanned).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  const name = (id) => categoryOf(slotTypes, id)?.name ?? slotName(id);
+  const live = liveIds(slotTypes);
+  const planned = days.filter((d) => isPlanned(d, live)).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   const out = [
     "# ram export",
     "",
@@ -841,11 +1143,12 @@ export function exportText({ baseline = [], slotTypes = SLOT_TYPES, days = [], t
     out.push(`### ${dayLabel(d.date)} ${d.date.slice(0, 4)} · ${d.date}`, "");
     out.push(`${d.preset[0].toUpperCase()}${d.preset.slice(1)} · ${d.savedAt ? `saved ${localStamp(d.savedAt)}` : "not saved"}`, "");
     for (const s of d.slots) {
-      out.push(`**${name(s.type)}**`);
+      const sn = slotLook(s, slotTypes).name;
+      out.push(`**${sn}**`);
       if (!s.items.length) out.push("- nothing");
       for (const i of s.items) {
         out.push(`- ${mark(i.done)} ${i.text}${kindNote(i)}`);
-        csv.push([d.date, name(s.type), i.text, i.kind, i.done ? "yes" : "no"]);
+        csv.push([d.date, sn, i.text, i.kind, i.done ? "yes" : "no"]);
       }
       out.push("");
     }
@@ -869,6 +1172,7 @@ export function exportText({ baseline = [], slotTypes = SLOT_TYPES, days = [], t
     if (t.due) parts.push(`due ${t.due}`);
     if (t.who) parts.push(`who: ${t.who}`);
     if (t.why) parts.push(`why: ${t.why}`);
+    if (t.error) parts.push(errorLine(t.error).replace(/^Not filed/, "not filed")); // S7, 8.5
     // A typed capture may hold line breaks; in the export the words stay on the entry's one line (review minor 1).
     return [`- ${mark(t.status === "done")} ${t.title} (${parts.join(" · ")})`, `  said: "${String(t.transcript ?? "").replace(/\s+/g, " ").trim()}"`];
   };
@@ -877,10 +1181,13 @@ export function exportText({ baseline = [], slotTypes = SLOT_TYPES, days = [], t
   out.push("## Parked", "", "Every task with a slot, newest first: parked, pulled onto a day, or done.", "");
   const slotted = tasks.filter((t) => t.slot && ["parked", "pulled", "done"].includes(t.status));
   if (!slotted.length) out.push("Nothing parked.", "");
-  for (const id of SLOT_IDS) {
+  // S7: the live categories in their order, then deleted ones (their done tasks stay as history), marked.
+  const order = [...live, ...slotTypes.filter((t) => t.deleted).sort(byOrder).map((t) => t.id)];
+  for (const t of slotted) if (!order.includes(t.slot)) order.push(t.slot);
+  for (const id of order) {
     const group = slotted.filter((t) => t.slot === id).sort(byAge);
     if (!group.length) continue;
-    out.push(`**${name(id)}**`, ...group.flatMap(taskLine), "");
+    out.push(`**${name(id)}${live.includes(id) ? "" : " (deleted)"}**`, ...group.flatMap(taskLine), "");
   }
 
   out.push("## Unplaced captures", "", "Unfiltered (no slot yet), and notes not filed yet (pending).", "");
@@ -891,6 +1198,13 @@ export function exportText({ baseline = [], slotTypes = SLOT_TYPES, days = [], t
   out.push("## Baseline list", "");
   if (!baseline.length) out.push("Empty.");
   for (const c of baseline) out.push(`- ${c.label}`);
+  // S7 (B4): the categories with their descriptions and fixed items, then the deleted ones as deleted.
+  out.push("", "## Categories", "");
+  for (const t of liveCategories(slotTypes)) {
+    out.push(`- **${t.name}**: ${t.description || "no description"}`);
+    out.push(`  fixed items: ${(t.bakedIn ?? []).length ? t.bakedIn.map((c) => c.label).join(", ") : "none"}`);
+  }
+  for (const t of slotTypes.filter((x) => x.deleted).sort(byOrder)) out.push(`- ${t.name} (deleted)`);
   // The fence is one backtick longer than any run of backticks in the CSV, so an item cannot close it (review minor 2).
   const body = csv.map((r) => r.map(csvField).join(","));
   const run = Math.max(0, ...body.map((l) => Math.max(0, ...(l.match(/`+/g) ?? []).map((m) => m.length))));

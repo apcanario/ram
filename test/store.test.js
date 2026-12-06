@@ -10,15 +10,20 @@ const fresh = () => openStore({ idb: new IDBFactory() });
 const KEY = "test-key-not-real"; // never key-shaped: test/repo.test.js scans for that
 const task = (over = {}) => ({
   id: crypto.randomUUID(), slot: "work", title: "Send the draft", who: null, why: null, due: null,
-  transcript: "send the draft", createdAt: "2026-12-06T10:00:00.000Z", status: "parked", day: null, attempts: 0, ...over,
+  transcript: "send the draft", createdAt: "2026-12-06T10:00:00.000Z", status: "parked", day: null, attempts: 0, error: null, ...over,
 });
 
-test("a new database has the five stores of section 5, seeded, at schemaVersion 1", async () => {
+test("a new database has the five stores of section 5, seeded, at schemaVersion 2 (S7; 1 until S6)", async () => {
   const s = await fresh();
   assert.deepEqual([...s.db.objectStoreNames].sort(), ["days", "meta", "settings", "slotTypes", "tasks"]);
-  assert.deepEqual(await s.meta(), { schemaVersion: 1 });
-  assert.equal(SCHEMA_VERSION, 1);
+  assert.deepEqual(await s.meta(), { schemaVersion: 2 });
+  assert.equal(SCHEMA_VERSION, 2);
   assert.equal((await s.slotTypes()).length, 7);
+  for (const [i, t] of (await s.categories()).entries()) {
+    assert.deepEqual(Object.keys(t).sort(), ["bakedIn", "deleted", "description", "hue", "id", "name", "order"]);
+    assert.equal(t.order, i);
+    assert.equal(t.deleted, false);
+  }
   assert.deepEqual((await s.baseline()).map((b) => b.label), ["no takeout", "meds", "ataraxia", "water"]);
   assert.equal(await s.apiKey(), null);
   const settings = await s._read(["settings"], (tx) => new Promise((r) => { tx.objectStore("settings").get("settings").onsuccess = (e) => r(e.target.result); }));
@@ -135,17 +140,22 @@ test("import round trip: everything replaced, the key kept", async () => {
   await b.importBackup(withKey);
   assert.equal(await b.apiKey(), KEY);
 
-  // Renamed or recoloured slot types do not survive a paste (section 3 fixes them).
+  // S7: categories can be renamed and recoloured, so a v2 paste keeps a new name and one of the seven hues; a hue that
+  // is not one of the seven is refused (until S7 section 3 fixed both, and a paste took them from section 3).
   const recoloured = JSON.parse(backup);
-  recoloured.slotTypes[0].name = "Job";
-  recoloured.slotTypes[0].hue = "#888888";
+  const w = recoloured.slotTypes.find((t) => t.id === "work");
+  w.name = "Job";
+  w.hue = "#888888";
+  assert.equal((await b.importBackup(recoloured)).ok, false, "a hue outside the seven");
+  w.hue = "#3FD0AC";
   await b.importBackup(recoloured);
   const work = (await b.slotTypes()).find((t) => t.id === "work");
-  assert.deepEqual([work.name, work.hue], ["Work", "#B6DB3F"]);
+  assert.deepEqual([work.name, work.hue], ["Job", "#3FD0AC"]);
+  await b.importBackup(backup);
 
   // A bad paste changes nothing.
   assert.equal((await b.importBackup("not json")).ok, false);
-  assert.equal((await b.importBackup({ ...JSON.parse(backup), schemaVersion: 2 })).ok, false);
+  assert.equal((await b.importBackup({ ...JSON.parse(backup), schemaVersion: 3 })).ok, false);
   assert.equal(await b.exportJSON(new Date("2026-12-06T12:00:00Z")), backup);
   a.close(); b.close();
 });
@@ -161,7 +171,7 @@ test("the demo seed is a valid backup with invented names and parked tasks in ev
 
 test("migration mechanism: onupgradeneeded runs one step per version and keeps the data", async () => {
   const idb = new IDBFactory();
-  const v1 = await openStore({ idb, name: "m" });
+  const v1 = await openStore({ idb, name: "m", version: 1 });
   await v1.setBaseline([{ id: "b1", label: "meds" }]);
   v1.close();
   const ran = [];
@@ -178,10 +188,11 @@ test("migration mechanism: onupgradeneeded runs one step per version and keeps t
   await assert.rejects(openStore({ idb, name: "m", version: 4, steps }));
 });
 
-test("baseline and baked-in chips: limits, only personal and family", async () => {
+test("baseline and fixed items: limits; fixed items for any live category (S7: until then personal and family only)", async () => {
   const s = await fresh();
   const stored = await s.setBaseline([{ id: "a", label: "x".repeat(40) }, { id: "b", label: "   " }]);
   assert.deepEqual(stored, [{ id: "a", label: "x".repeat(24) }]);
-  await assert.rejects(s.setBakedIn("work", []));
+  assert.deepEqual(await s.setBakedIn("work", [{ id: "w1", label: "standup" }]), [{ id: "w1", label: "standup" }]);
+  await assert.rejects(s.setBakedIn("garden", []), "not a category");
   s.close();
 });

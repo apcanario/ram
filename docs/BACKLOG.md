@@ -6,16 +6,7 @@ Each row has two tests. **Done when** is what the agents prove before the row cl
 
 ## Queue
 
-### S7 · Capture fix, categories and editing
-F1 merged in by Pedro, 6 Dec 2026: "I want f1 and s7 running together in one session. Combine them". Prompt: `docs/prompts/S7.md` (the F1 and S7 drafts in `docs/archive/` are superseded). Runs before H3.
-- **Capture (was F1).** Pedro, first capture on the S6 APK with his key saved: "I said buying cat food and it saved unfiltered and didn't even correct to 'buy cat food'" · "No toast, just straight to list" (SPEC 8.5's silent path). The request checked against the current API docs and fixed, pinned by a fixture test with recorded 200, 400 and 404 replies; a note filed to Unfiltered silently or after 3 tries keeps and shows its error; SPEC 8.3: pets, shopping and errands under personal, imperative titles.
-- **Categories and editing.** Pedro: "i want to be able to delete notes and add baked in options to genres other than personal. I need to create categories, fixed items in the categories, and be able to delete them, and delete or edit any item, parked or otherwise". Reverses SPEC 1 rule 5, SPEC 3's fixed seven types and SPEC 14's "new slot types". Categories in Settings (add, rename, recolour, describe, reorder, delete: parked tasks to Unfiltered, past days keep their snapshot, at least one stays), Haiku's prompt and schema from them; fixed items for every category; long-press Edit/Delete on any item with a 6 s Undo; schemaVersion 2 with a migration.
-- **Kit.** Privacy policy and Data safety follow the code; store screenshots retaken with no Shōmen task and an invented baseline.
-
-**Done when:** check and smoke pass with the request, reply, error-line, prompt, migration, category, fixed-item, edit, delete and fixture cases; the review's findings are applied.
-**Phone check (6 min):** say "buying cat food": toast "Parked in Personal · Undo", title "Buy cat food"; airplane mode, say anything: "Saved · files when online", and it files when the network is back; Parked, Unfiltered: the earlier cat-food note shows its "Not filed: …" line. Settings: add a category "Garden" with a description and two fixed items; plan tomorrow with it: its chips show; say "water the tomatoes": it parks in Garden; long-press a parked task, edit it, delete it, Undo; delete Garden: its task is in Unfiltered and yesterday's history looks the same.
-
-(S1 to S6 are built. Next: S7, then task H3, one full day of use.)
+(S1 to S7 are built. Next: task H3, one full day of use.)
 
 ## For Pedro
 
@@ -37,9 +28,14 @@ New ideas from build chats land here as one line each. They are not built in v1.
 
 - (R0) Surface a parked task on the day it is due. Conflicts with "never surfaced unasked"; Pedro's call after a week of use (`docs/REVIEW-R0.md`, Question 1).
 - (R0) A day that starts at 04:00 instead of midnight, for planning after midnight.
+- (S7) An optional "Workspace ID" field in Settings, sent as `anthropic-workspace-id`, for a key scoped to the whole organisation (until then: a key scoped to one workspace; SPEC 8.7).
 - (S6 review) A "Privacy policy" link in Settings to https://apcanario.github.io/ram/privacy.html, which Play asks for inside the app; Pedro's call with H8.
 
 ## Done
+
+### S7 · Capture fix, categories and editing · 6 Dec 2026
+Added by Pedro, F1 merged in ("I want f1 and s7 running together in one session. Combine them"). The capture request checked against the current docs (thinking turned off, the slot a plain enum with null; the likeliest cause of the failure is a key scoped to the organisation, which needs a workspace header ram does not send), pinned by a fixture test with recorded 200, 400 and 404 replies; a note filed to Unfiltered silently or after 3 tries keeps its error and Parked's opened row shows it; personal gains pets, shopping and errands and titles are imperative. Categories in Settings (add, rename, recolour, describe, reorder, delete with a confirm and Undo; at least one stays), fixed items for every category, long-press Edit/Delete with Undo on any item, schemaVersion 2 with a migration; privacy policy and Data safety follow; Play shots retaken from an invented fixture. Check 134 and smoke pass. Review: 0 error, 3 should-fix, 5 minor; all applied (Undo for a removed label, the brand out of the shots' fixture, a task under a deleted category to Unfiltered). `docs/archive/2026-12-06-S7-build.md`.
+**Phone check (6 min):** say "buying cat food": toast "Parked in Personal · Undo", title "Buy cat food"; airplane mode, say anything: "Saved · files when online", and it files when the network is back; Parked, Unfiltered: the earlier cat-food note shows its "Not filed: …" line. Settings: add a category "Garden" with a description and two fixed items; plan tomorrow with it: its chips show; say "water the tomatoes": it parks in Garden; long-press a parked task, edit it, delete it, Undo; delete Garden: its task is in Unfiltered and yesterday's history looks the same.
 
 ### S6 · App icon and Play Store kit · 6 Dec 2026
 Added by Pedro. The icon is the 2x2 grid with the bottom-right tile empty (cream, same rules), in the adaptive, monochrome and legacy forms at every density, the plus and dashed variants archived; `kit/play/` holds the 512 icon and 1024 masters, the feature graphic, six phone screenshots from `npm run play-shots`, the listing, release notes, privacy policy (also at `www/privacy.html` on Pages), Data safety and content-rating answers from the code, and a Play Console checklist with cited rules; `.github/workflows/aab.yml` builds a signed AAB as a workflow artifact and skips without the secrets. Check 116 and smoke pass. Review: 0 error, 2 should-fix, 7 minor; both should-fix and minors 3, 4, 6 and 8 applied, 7 to Ideas and H8, 5 and 9 left for Pedro's veto. The APK and AAB runs are reported by the run chat after the push. `docs/archive/2026-12-06-S6-build.md`.

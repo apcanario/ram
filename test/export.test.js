@@ -13,7 +13,7 @@ const KEY = "test-key-not-real"; // never key-shaped: test/repo.test.js scans fo
 const NOW = new Date(2026, 11, 8, 21, 5);
 const task = (over = {}) => ({
   id: crypto.randomUUID(), slot: "work", title: "Send the draft", who: null, why: null, due: null,
-  transcript: "send the draft", createdAt: "2026-12-06T10:00:00.000Z", status: "parked", day: null, attempts: 0, ...over,
+  transcript: "send the draft", createdAt: "2026-12-06T10:00:00.000Z", status: "parked", day: null, attempts: 0, error: null, ...over,
 });
 const item = (text, done = false, over = {}) => ({ id: crypto.randomUUID(), text, done, kind: "text", ...over });
 const BASE = [{ id: "b1", label: "meds" }, { id: "b2", label: "water" }];
@@ -65,7 +65,7 @@ test("S5 export: every task with its state and dates, the unplaced and pending c
   const out = exportText(f, NOW);
   const parked = out.slice(out.indexOf("## Parked"), out.indexOf("## Unplaced captures"));
   const loose = out.slice(out.indexOf("## Unplaced captures"), out.indexOf("## Baseline list"));
-  const base = out.slice(out.indexOf("## Baseline list"), out.indexOf("## Every item (CSV)"));
+  const base = out.slice(out.indexOf("## Baseline list"), out.indexOf("## Categories")); // S7: categories follow the list
   assert.match(parked, /- \[ \] Fix the tap \(pulled · created 2026-12-05 \d\d:\d\d · on 2026-12-08\)/);
   assert.match(parked, /- \[x\] Book the room \(done · created 2026-12-04 \d\d:\d\d · on 2026-12-07 · who: Marta\)/);
   assert.match(parked, /- \[ \] Call Leo, about "dinner" \(parked · created 2026-12-06 \d\d:\d\d · due 2026-12-12 · who: Leo · why: his birthday\)/);

@@ -1,7 +1,7 @@
 {
   "kind": "sitemap",
   "caption": "Every screen of ram as specified. One day on screen at a time; the week view was cut the same day it was drawn.",
-  "source": "docs/SPEC.md and docs/archive/2026-12-06-spec-page.html, 6 Dec 2026. Settings built in row S1, Capture and Parked in row S2, Plan, the slot sheet and the slot picker in row S3; Today, the slot focus view and the past day in row S4, 6 Dec 2026.",
+  "source": "docs/SPEC.md and docs/archive/2026-12-06-spec-page.html, 6 Dec 2026. Settings built in row S1, Capture and Parked in row S2, Plan, the slot sheet and the slot picker in row S3; Today, the slot focus view and the past day in row S4, 6 Dec 2026; categories, fixed items, long-press Edit and Delete and the error line in row S7, 6 Dec 2026.",
   "root": {
     "label": "Today",
     "note": "baseline chips and up to four equal slot tiles",
@@ -34,19 +34,24 @@
           },
           {
             "label": "Slot picker",
-            "note": "slot names only, no counts",
+            "note": "category names only, no counts",
             "state": "live"
           }
         ]
       },
       {
         "label": "Parked",
-        "note": "grouped by slot, newest first, never deleted; an Unfiltered group last",
+        "note": "grouped by category, newest first; an Unfiltered group last; an opened note says why it was not filed; long-press to edit or delete",
         "state": "live"
       },
       {
         "label": "Settings",
-        "note": "API key, baseline list, baked-in lists, export and import",
+        "note": "API key, baseline list, categories with their colours, descriptions and fixed items, export and import",
+        "state": "live"
+      },
+      {
+        "label": "Edit or delete",
+        "note": "long-press any item or note; Undo for 6 seconds",
         "state": "live"
       },
       {

@@ -21,6 +21,11 @@
 // board, the picker or a collapsed slot sheet; "Look in parked" lists only that slot type's parked tasks; a swap and
 // swap-back restores the items; a pulled task leaves the Parked tab and comes back when removed; remove slot; + person;
 // every change survives a reload; Save day stamps savedAt and goes to Today.
+// S7 cases: Parked's opened Unfiltered row shows the error line ("Not filed: 400 · ...") at 360 px with no overflow;
+// Settings' Categories at 360 px with no overflow and in the look; a long-press opens Edit/Delete on Today, the focus
+// view, the slot sheet and Parked, and a delete there has Undo; a category added in Settings with fixed items appears in
+// the picker and its sheet (chips); a deleted category's past day still renders in its hue; rules 2 and 4 on every
+// screen S7 touches. The retaken Play shots pass S6's cases (S6 runs them from tools/play-fixture.json).
 // S6 cases: tools/play-shots.js takes the six Play screenshots (Today, the focus view, Plan, a slot sheet, Parked,
 // Settings without a key) from the fixture; each file is 1080x1920; no request leaves the page; no key is set or shown;
 // rule 2 and rule 4 hold on the screens they cover; only invented names appear. The privacy page (www/privacy.html)
@@ -279,6 +284,12 @@ try {
   await first.press("Enter");
   await first.blur();
   await page.waitForFunction(() => document.querySelector("#baseline-list input").value === "renamed item");
+  // S7: wait for the write itself, not only the field, before the reload (a race seen once while building S7).
+  await page.waitForFunction(async () => {
+    const { openStore } = await import("./js/store.js");
+    const s = await openStore();
+    try { return (await s.baseline()).some((b) => b.label === "renamed item"); } finally { s.close(); }
+  });
   await page.reload();
   await page.waitForSelector("body[data-ready='1']");
   await page.click("#tab-parked");
@@ -333,6 +344,9 @@ try {
 
   // ---------------- S6: the Play screenshots and the privacy page ----------------
   await s6();
+
+  // ---------------- S7: the error line, categories, fixed items, edit and delete ----------------
+  await s7();
 } catch (err) {
   console.error(err);
   failures++;
@@ -689,7 +703,7 @@ function boardTypes(page) { return page.evaluate(() => [...document.querySelecto
 function planSub(page) { return page.evaluate(() => document.getElementById("plan-sub").textContent); }
 
 async function openSheet(page, type) {
-  await page.click(`#plan-board .tile.set[data-type=${type}] .tile-main`);
+  await page.click(`#plan-board .tile.set[data-type="${type}"] .tile-main`);
   await page.waitForSelector("#slot:not([hidden])");
   await settled(page);
 }
@@ -826,7 +840,7 @@ async function s3() {
 
   // ---- The cap through a chip (personal), the collapsed sheet, then "Look in parked" ----
   await openSheet(p, "personal");
-  ok(await headText(p) === "Baked in · 0 of 3", "personal sheet: \"Baked in · 0 of 3\"");
+  ok(await headText(p) === "Fixed items · 0 of 3", "personal sheet: \"Fixed items · 0 of 3\" (S7: it read \"Baked in\")");
   ok(await p.locator(".look-row").getAttribute("aria-expanded") === "false", "Look in parked: collapsed on open");
   ok((await p.locator(".look-row").textContent()) === "Look in parked ›", "Look in parked: a plain row, no count");
   await noParked("#slot", "personal sheet (collapsed)");
@@ -840,7 +854,7 @@ async function s3() {
   ok(await offChips.count() === 2 && await offChips.evaluateAll((els) => els.every((e) => e.disabled)), "cap (chip): the chips not included are dimmed and do not respond");
   await forceClick(offChips.first());
   await settled(p);
-  ok(await headText(p) === "Baked in · 3 of 3" && (await readStore(p, "day", rules.tomorrow)).slots.find((x) => x.type === "personal").items.length === 3, "cap (chip): a fourth chip is refused");
+  ok(await headText(p) === "Fixed items · 3 of 3" && (await readStore(p, "day", rules.tomorrow)).slots.find((x) => x.type === "personal").items.length === 3, "cap (chip): a fourth chip is refused");
   ok((await p.locator("#slot-full").textContent()) === "Slot full: untick a chip to add" && await p.locator("#slot-body .textbtn.add").count() === 0, "cap (chip): \"Slot full: untick a chip to add\", no \"+ add item\"");
   await p.click("#slot-body .chips .chip:text-is(\"meals\")");
   await waitHead(p, 2);
@@ -1538,6 +1552,231 @@ async function s5() {
   await look(q, "S5 settings (fallback box)");
   ok(q.errors.length === 0, `S5 fallback: no page errors${q.errors.length ? ` (${q.errors.join(" | ")})` : ""}`);
   await c2.close();
+}
+
+// ---- S7 ----
+
+/** A long-press: the pointer held down on the element's centre for more than 500 ms, then let go. */
+async function longPressOn(page, loc) {
+  await loc.scrollIntoViewIfNeeded();
+  const b = await loc.boundingBox();
+  await page.mouse.move(b.x + b.width / 2, b.y + Math.min(b.height / 2, 20));
+  await page.mouse.down();
+  await page.waitForTimeout(650);
+  await page.mouse.up();
+  await page.waitForSelector("#act:not([hidden])");
+  await settled(page);
+}
+
+async function actButtons(page) {
+  return page.evaluate(() => [...document.querySelectorAll("#act-buttons button")].filter((b) => b.offsetParent).map((b) => b.textContent));
+}
+
+async function s7() {
+  const MON = new Date(2026, 11, 7, 9, 0, 0);
+  const { context, page: p } = await newPage({ native: true, clockAt: MON });
+  await loadSeed(p);
+  await settled(p);
+  // A note the silent path sent to Unfiltered, as the S6 APK did on Pedro's phone, with the error S7 keeps.
+  await inStore(p, async (s, r) => {
+    const t = r.makePending("buying cat food", new Date(2026, 11, 6, 20));
+    await s.putTask({ ...t, status: "unplaced", error: r.replyError(400, { type: "error", error: { type: "invalid_request_error",
+      message: "This API key is not scoped to a workspace, so this request must include the anthropic-workspace-id header with the ID of the workspace to use." } }) });
+    return true;
+  });
+
+  // ---- Parked: the opened Unfiltered row shows the error line, under the words; nothing else shows it ----
+  await tab(p, "parked");
+  const row = p.locator('.pgroup[data-group=unfiltered] .prow:has-text("buying cat food")');
+  ok(!(await p.locator("#view-parked").innerText()).includes("Not filed"), "S7 Parked: the error line is not on a closed row");
+  await row.locator(".prow-head").click();
+  await settled(p);
+  const line = await row.locator(".prow-error").innerText();
+  ok(line.startsWith("Not filed: 400 · invalid_request_error"), `S7 Parked: the opened row shows "Not filed: 400 · invalid_request_error" (${line.slice(0, 60)})`);
+  const order = await row.evaluate((r) => { const dd = [...r.querySelectorAll("dd")].pop(); const e = r.querySelector(".prow-error"); return !!(dd.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING); });
+  ok(order, "S7 Parked: the line sits under the transcript");
+  ok(await row.locator(".prow-acts [data-act=edit]").isVisible() && await row.locator(".prow-acts [data-act=delete]").isVisible(), "S7 Parked: the opened row has Edit and Delete");
+  await noOverflow(p, "S7 parked (error line)");
+  await look(p, "S7 parked (error line)");
+  await row.locator(".prow-error").scrollIntoViewIfNeeded();
+  await p.screenshot({ path: `${SHOTS}parked-error.png` });
+  for (const t of ["today", "plan"]) {
+    await tab(p, t);
+    ok(!(await p.locator(`#view-${t}`).innerText()).includes("Not filed"), `S7 ${t}: no error line`);
+  }
+
+  // ---- Parked: a long-press on a row opens Edit/Delete; Delete, Undo; Edit renames ----
+  await tab(p, "parked");
+  const tap = p.locator('.prow-head:has-text("Fix the leaking kitchen tap")');
+  await longPressOn(p, tap);
+  ok(JSON.stringify(await actButtons(p)) === JSON.stringify(["Edit", "Delete"]), "S7 Parked: long-press opens Edit and Delete");
+  ok(await p.locator(".prow.open").count() === 1 && await p.locator('.prow.open:has-text("buying cat food")').count() === 1, "S7 Parked: the long-press did not open or close a row");
+  await p.click("#act-delete");
+  await settled(p);
+  ok(await p.locator('.prow-head:has-text("Fix the leaking kitchen tap")').count() === 0, "S7 Parked: Delete removes the task, no confirm");
+  ok((await p.locator("#toast").innerText()).toUpperCase().includes("DELETED"), "S7 Parked: toast \"Deleted · Undo\"");
+  await p.click("#toast .toast-undo");
+  await settled(p);
+  await p.waitForSelector('.prow-head:has-text("Fix the leaking kitchen tap")');
+  ok(true, "S7 Parked: Undo puts it back");
+  await longPressOn(p, p.locator('.prow-head:has-text("Fix the leaking kitchen tap")'));
+  await p.click("#act-edit-btn");
+  await p.fill("#act-input", "Fix the kitchen tap");
+  await p.click("#act-save");
+  await settled(p);
+  ok(await p.locator('.prow-head:has-text("Fix the kitchen tap")').count() === 1, "S7 Parked: Edit renames the task in place");
+  await noOverflow(p, "S7 parked (after edit)");
+
+  // ---- Settings: Categories at 360 px; add Garden with two fixed items ----
+  await p.click("#open-settings");
+  await p.waitForSelector("#settings:not([hidden])");
+  await settled(p);
+  ok(await p.locator("#cat-list .cat[data-cat]").count() === 7, "S7 Settings: the seven seeded categories are rows");
+  await noOverflow(p, "S7 settings (categories)");
+  await look(p, "S7 settings (categories)");
+  await p.locator("#cat-new").scrollIntoViewIfNeeded();
+  await p.fill('#cat-new input[aria-label="New category: name"]', "Garden");
+  await p.fill('#cat-new input[aria-label="New category: description"]', "the garden: plants, watering, the tomatoes");
+  await p.click('#cat-new .hue[data-hue="#3FD0AC"]');
+  await settled(p);
+  await p.fill('#cat-new input[aria-label="New category: name"]', "Garden");
+  await p.fill('#cat-new input[aria-label="New category: description"]', "the garden: plants, watering, the tomatoes");
+  await p.click("#cat-add");
+  await p.waitForFunction(() => [...document.querySelectorAll("#cat-list .cat[data-cat] .cat-name")].some((e) => e.value === "Garden"));
+  await settled(p);
+  const garden = (await readStore(p, "types")).find((t) => t.name === "Garden");
+  ok(!!garden && garden.hue === "#3FD0AC" && garden.description.startsWith("the garden"), "S7 Settings: a new category with its hue and description");
+  for (const label of ["water", "weed"]) {
+    await settled(p);
+    const add = p.locator(`#chips-${garden.id} input[placeholder=Add]`);
+    await add.fill(label);
+    await add.press("Enter");
+    await p.waitForFunction(([id, l]) => [...document.querySelectorAll(`#chips-${id} input`)].some((e) => e.value === l), [garden.id, label], { timeout: 5000 })
+      .catch(async () => { console.log("S7 debug:", label, await p.evaluate((id) => document.getElementById(`chips-${id}`)?.outerHTML.slice(0, 600), garden.id), JSON.stringify((await readStore(p, "types")).find((t) => t.id === garden.id))); throw new Error("fixed item not shown"); });
+  }
+  await settled(p);
+  ok((await readStore(p, "types")).find((t) => t.id === garden.id).bakedIn.map((c) => c.label).join() === "water,weed", "S7 Settings: its two fixed items");
+  // Review should-fix 1: removing a fixed item has Undo for 6 s.
+  await p.click(`#chips-${garden.id} button[aria-label="Remove weed"]`);
+  await settled(p);
+  ok((await readStore(p, "types")).find((t) => t.id === garden.id).bakedIn.map((c) => c.label).join() === "water"
+    && (await p.locator("#toast").innerText()).toUpperCase().includes("DELETED"), "S7 Settings: × removes a fixed item, toast \"Deleted · Undo\"");
+  await p.click("#toast .toast-undo");
+  await settled(p);
+  await p.waitForFunction((id) => [...document.querySelectorAll(`#chips-${id} input`)].some((e) => e.value === "weed"), garden.id);
+  ok((await readStore(p, "types")).find((t) => t.id === garden.id).bakedIn.map((c) => c.label).join() === "water,weed", "S7 Settings: Undo puts the fixed item back");
+  await noOverflow(p, "S7 settings (a new category)");
+  await look(p, "S7 settings (a new category)");
+  await p.screenshot({ path: `${SHOTS}settings-categories.png` });
+  await p.click("#close-settings");
+  await settled(p);
+
+  // ---- Plan: Garden in the picker and its sheet, with its fixed items as chips; rules 2 and 4 ----
+  await tab(p, "plan");
+  await p.click("#plan-presets [data-preset=trip]");
+  await settled(p);
+  await p.click("#plan-board .tile.open >> nth=0");
+  await p.waitForSelector("#picker:not([hidden])");
+  await settled(p);
+  ok(await p.locator(`#picker-grid [data-type="${garden.id}"]`).innerText() === "GARDEN" || (await p.locator(`#picker-grid [data-type="${garden.id}"]`).innerText()).toUpperCase() === "GARDEN", "S7 picker: Garden is there");
+  await noOverflow(p, "S7 picker (eight categories)");
+  await nothingParked(p, "#picker", "S7 picker");
+  await p.click(`#picker-grid [data-type="${garden.id}"]`);
+  await p.waitForSelector("#picker", { state: "hidden" });
+  await settled(p);
+  await openSheet(p, garden.id);
+  const chipsText = await p.locator("#slot-body .chips").innerText();
+  ok(/water/i.test(chipsText) && /weed/i.test(chipsText) && (await headText(p)).startsWith("Fixed items"), "S7 sheet: Garden's fixed items as chips");
+  await nothingParked(p, "#slot", "S7 Garden sheet (collapsed)");
+  await p.click('#slot-body .chips .chip:text-is("water")');
+  await waitHead(p, 1);
+  await typeItem(p, "Water the tomatoes", 2);
+  // Long-press in the sheet: on a typed field, Edit/Delete; Delete with Undo.
+  await longPressOn(p, p.locator("#slot-body input.item-field:not([data-new])").first());
+  ok(JSON.stringify(await actButtons(p)) === JSON.stringify(["Edit", "Delete"]), "S7 sheet: long-press on an item opens Edit and Delete");
+  await p.click("#act-delete");
+  await waitHead(p, 1);
+  ok(true, "S7 sheet: Delete takes the item off the day");
+  await p.click("#toast .toast-undo");
+  await waitHead(p, 2);
+  ok(true, "S7 sheet: Undo brings it back");
+  await closeSheet(p);
+  await nothingParked(p, "#view-plan", "S7 plan board");
+
+  // ---- Today and the focus view: long-press on an item; rules 2 and 4 ----
+  await putPlannedDay(p, "2026-12-07", [{ type: "work", items: ["Draft the brief"] }, { type: "personal", items: ["Buy cat food"] }]);
+  await tab(p, "today");
+  await settled(p);
+  await longPressOn(p, p.locator('#today-board .item:has-text("Draft the brief")'));
+  ok(JSON.stringify(await actButtons(p)) === JSON.stringify(["Edit", "Delete"]), "S7 Today: long-press on an item opens Edit and Delete");
+  ok(!(await p.locator('#today-board .item:has-text("Draft the brief")').evaluate((e) => e.classList.contains("done"))), "S7 Today: the long-press did not tick it");
+  await noCounter(p, "#view-today", "S7 Today with the Edit/Delete sheet");
+  await noCounter(p, "#act", "S7 the Edit/Delete sheet on Today");
+  await p.click("#act-edit-btn");
+  await p.fill("#act-input", "Draft the quarterly brief");
+  await p.click("#act-save");
+  await settled(p);
+  ok(await p.locator('#today-board .item:has-text("Draft the quarterly brief")').count() === 1, "S7 Today: Edit changes the words in place");
+  await p.click("#today-board [data-type=personal] .tile-name");
+  await p.waitForSelector("#focus:not([hidden])");
+  await settled(p);
+  await longPressOn(p, p.locator('#focus-items .frow:has-text("Buy cat food")'));
+  ok(JSON.stringify(await actButtons(p)) === JSON.stringify(["Edit", "Delete"]), "S7 focus view: long-press opens Edit and Delete");
+  await p.click("#act-delete");
+  await settled(p);
+  ok(await p.locator('#focus-items .frow:has-text("Buy cat food")').count() === 0, "S7 focus view: Delete removes the item");
+  await noCounter(p, "#focus", "S7 focus view (after a delete)");
+  await p.click("#toast .toast-undo");
+  await settled(p);
+  await p.waitForSelector('#focus-items .frow:has-text("Buy cat food")');
+  ok(true, "S7 focus view: Undo brings it back");
+  await p.click("#focus-back");
+  await settled(p);
+  await noCounter(p, "#view-today", "S7 Today");
+  await noOverflow(p, "S7 today");
+
+  // ---- A deleted category's past day still renders in its hue ----
+  await putPlannedDay(p, "2026-12-04", [{ type: "sports", items: ["Swim 2 km"] }, { type: "work", items: ["Ship"] }]);
+  await p.click("#tab-parked");
+  await p.click("#open-settings");
+  await settled(p);
+  await p.click('#cat-list .cat[data-cat=sports] [data-delete=sports]');
+  await p.waitForSelector("#confirm:not([hidden])");
+  ok((await p.locator("#confirm-text").innerText()) === "Delete Sports? Its parked tasks go to Unfiltered. Past days keep it.", "S7 Settings: the confirm sheet says what happens");
+  await p.click("#confirm-yes");
+  await settled(p);
+  ok(await p.locator("#cat-list .cat[data-cat=sports]").count() === 0, "S7 Settings: Sports is gone from the list");
+  ok((await p.locator("#toast").innerText()).toUpperCase().includes("DELETED SPORTS"), "S7 Settings: toast \"Deleted Sports · Undo\"");
+  const sportsTasks = (await readStore(p, "tasks")).filter((t) => t.transcript && t.slot === "sports" && t.status === "parked");
+  ok(sportsTasks.length === 0, "S7: Sports' parked tasks are no longer parked under it");
+  await p.click("#close-settings");
+  await settled(p);
+  await tab(p, "parked");
+  ok((await p.locator(".pgroup[data-group=unfiltered]").innerText()).length > 0 && await p.locator(".pgroup[data-group=sports]").count() === 0, "S7 Parked: no Sports group; its tasks under Unfiltered");
+  await tab(p, "today");
+  await p.click("#today-prev");
+  await settled(p);
+  ok(await p.locator("#today-date").innerText() !== "", "S7 history: one step back");
+  await p.waitForSelector("#today-board [data-type=sports]");
+  const hue = await p.locator("#today-board [data-type=sports]").evaluate((e) => getComputedStyle(e).backgroundColor);
+  const name = await p.locator("#today-board [data-type=sports] .tile-name").innerText();
+  ok(hue === "rgb(90, 167, 242)" && /SPORTS/i.test(name), `S7 history: the deleted category's past day renders in its hue (${hue}, ${name})`);
+  await noCounter(p, "#view-today", "S7 past day");
+  await look(p, "S7 past day (deleted category)");
+  // Review minor 6: a long-press on a past day's item opens Edit/Delete; Delete, then Undo.
+  await longPressOn(p, p.locator('#today-board .item:has-text("Ship")'));
+  ok(JSON.stringify(await actButtons(p)) === JSON.stringify(["Edit", "Delete"]), "S7 past day: long-press on an item opens Edit and Delete");
+  await p.click("#act-delete");
+  await settled(p);
+  ok(await p.locator('#today-board .item:has-text("Ship")').count() === 0, "S7 past day: Delete removes the item");
+  await p.click("#toast .toast-undo");
+  await settled(p);
+  await p.waitForSelector('#today-board .item:has-text("Ship")');
+  ok(true, "S7 past day: Undo brings it back");
+
+  ok(p.outside.length === 0, `S7: no request leaves www/${p.outside.length ? ` (${p.outside.join(", ")})` : ""}`);
+  ok(p.errors.length === 0, `S7: no page errors${p.errors.length ? ` (${p.errors.join(" | ")})` : ""}`);
+  await context.close();
 }
 
 // ---- S6 ----

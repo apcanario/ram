@@ -13,7 +13,7 @@ import {
 const fresh = () => openStore({ idb: new IDBFactory() });
 const task = (over = {}) => ({
   id: crypto.randomUUID(), slot: "work", title: "Send the draft", who: null, why: null, due: null,
-  transcript: "send the draft", createdAt: "2026-12-06T10:00:00.000Z", status: "parked", day: null, attempts: 0, ...over,
+  transcript: "send the draft", createdAt: "2026-12-06T10:00:00.000Z", status: "parked", day: null, attempts: 0, error: null, ...over,
 });
 const text = (s) => ({ kind: "text", text: s });
 const types = (d) => d.slots.map((s) => s.type);
@@ -102,8 +102,8 @@ test("6.3 the sheet's words: section header with N of 3, the full line, full at 
   assert.equal(sheetHeader("apps", today, today, 0), "Today · 0 of 3");
   assert.equal(sheetHeader("shomen", "2026-12-09", today, 1), "Wed 9 Dec · 1 of 3");
   assert.equal(sheetHeader("work", "2026-12-07", today, 3), "Big 3 · 3 of 3");
-  assert.equal(sheetHeader("personal", "2026-12-07", today, 1), "Baked in · 1 of 3");
-  assert.equal(sheetHeader("family", "2026-12-07", today, 0), "Baked in · 0 of 3");
+  assert.equal(sheetHeader("personal", "2026-12-07", today, 1), "Fixed items · 1 of 3"); // S7: it read "Baked in"
+  assert.equal(sheetHeader("family", "2026-12-07", today, 0), "Fixed items · 0 of 3");
   assert.equal(fullLine("personal"), "Slot full: untick a chip to add");
   assert.equal(fullLine("family"), "Slot full: untick a chip to add");
   assert.equal(fullLine("coaching"), "Slot full");

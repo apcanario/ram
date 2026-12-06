@@ -13,7 +13,7 @@ import {
 const fresh = () => openStore({ idb: new IDBFactory() });
 const task = (over = {}) => ({
   id: crypto.randomUUID(), slot: "work", title: "Send the draft", who: null, why: null, due: null,
-  transcript: "send the draft", createdAt: "2026-12-06T10:00:00.000Z", status: "parked", day: null, attempts: 0, ...over,
+  transcript: "send the draft", createdAt: "2026-12-06T10:00:00.000Z", status: "parked", day: null, attempts: 0, error: null, ...over,
 });
 const text = (s) => ({ kind: "text", text: s });
 const BASE = [{ id: "b1", label: "meds" }, { id: "b2", label: "water" }];

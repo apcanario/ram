@@ -36,7 +36,10 @@ test("addItem: pure, shaped as section 5, and refuses what is not a slot of the 
   assert.equal(addItem(d, "sports", { kind: "text", text: "x" }).reason, "no-slot");
   assert.equal(addItem(d, "work", { kind: "text", text: "   " }).reason, "empty");
   assert.equal(addItem(d, "work", { kind: "text", text: "x".repeat(200) }).item.text.length, 80);
-  assert.equal(addItem(d, "work", { kind: "chip", chipId: "p", text: "partner" }).reason, "no-chips");
+  // S7: any category may have fixed items, so the pure rule takes a chip in any slot; store.addItem refuses a chip that
+  // is not one of that category's fixed items ("no-chips" for work with none: test/store.test.js).
+  assert.equal(addItem(d, "work", { kind: "chip", chipId: "p", text: "partner" }).ok, true);
+  assert.equal(addItem(d, "work", { kind: "chip", text: "partner" }).reason, "bad-item", "a chip needs its id");
   const c = addItem(d, "personal", { kind: "chip", chipId: "p", text: "partner" });
   assert.equal(addItem(c.day, "personal", { kind: "chip", chipId: "p", text: "partner" }).reason, "duplicate");
 });
@@ -107,7 +110,9 @@ test("backup: never the key, validated, migrated", () => {
   assert.equal(backupError(b), null);
   assert.equal(backupError({ ...b, app: "other" }), "not a ram backup");
   assert.equal(backupError({ ...b, schemaVersion: SCHEMA_VERSION + 1 }), "made by a newer version of ram");
-  assert.equal(backupError({ ...b, slotTypes: b.slotTypes.slice(1) }), "slot types");
+  assert.equal(backupError({ ...b, slotTypes: [] }), "slot types");
+  // S7: a v2 backup may hold any categories (at least one live); a v1 backup still holds the seven slot types.
+  assert.equal(backupError({ ...b, schemaVersion: 1, slotTypes: b.slotTypes.slice(1) }), "slot types");
   // An apiKey smuggled into a backup is dropped on read.
   const smuggled = structuredClone(b);
   smuggled.settings.apiKey = "test-key-smuggled";
@@ -156,6 +161,7 @@ test("migration mechanism: steps run in order from the backup's version to the t
   const out = migrateBackup({ schemaVersion: 1, x: 1 }, steps, 3);
   assert.deepEqual(ran, [2, 3]);
   assert.deepEqual(out, { schemaVersion: 3, x: 1, two: true, three: true });
-  assert.deepEqual(migrateBackup({ schemaVersion: 1 }), { schemaVersion: 1 }, "v1 has no steps");
+  assert.deepEqual(migrateBackup({ schemaVersion: 1 }, {}, 1), { schemaVersion: 1 }, "v1 has no steps");
+  assert.deepEqual(migrateBackup({ schemaVersion: 2, x: 1 }), { schemaVersion: 2, x: 1 }, "a backup at the current version is not touched");
   assert.throws(() => migrateBackup({ schemaVersion: 1 }, {}, 2), /no migration step to version 2/);
 });

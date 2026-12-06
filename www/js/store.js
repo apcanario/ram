@@ -2,10 +2,12 @@
 // Database `ram`, stores meta, settings, slotTypes, days, tasks. The rules live in rules.js; the cap is rules.addItem.
 
 import {
-  SCHEMA_VERSION, seed, addItem as addItemRule, dayError, makeBackup, readBackup, exportText, cleanLabels, clampText, CHIP_TYPES,
+  SCHEMA_VERSION, seed, addItem as addItemRule, dayError, makeBackup, readBackup, exportText, cleanLabels, clampText,
   makePending, applyOutcome, moveTask, canUndo,
   plannedDay, addSlot, swapSlot, removeSlot, applyPreset, removeItem, setItemText, saveDay, releaseTask, CHIP_MAX, newId,
   baselineSnapshot, previousDay, tickItem, tickBaseline, taskAfterTick, staleTasks, dropTaskItem, localDateKey,
+  upgradeSlotType, upgradeTask, liveIds, liveCategories, hasChips, makeCategory, editCategory, moveCategory, canDeleteCategory,
+  dropCategory, editItem, deleteItem, taskItemOn, retitle, inUndoWindow, sameRecord, orphanToUnfiltered,
 } from "./rules.js";
 
 const META = "meta";
@@ -13,10 +15,22 @@ const SHOWN = "shown"; // a second row of the meta store: {date}, the latest dat
 const SETTINGS = "settings";
 const STORES = ["meta", "settings", "slotTypes", "days", "tasks"];
 
+/** Walks every row of an object store inside the upgrade transaction, writing back what `fn` returns. */
+function rewriteAll(tx, name, fn) {
+  const req = tx.objectStore(name).openCursor();
+  req.onsuccess = () => {
+    const c = req.result;
+    if (!c) return;
+    c.update(fn(c.value));
+    c.continue();
+  };
+}
+
 /**
  * One step per schema version: UPGRADE_STEPS[v](db, tx) takes a database at v-1 to v, inside onupgradeneeded.
- * Version 1 creates the five stores and seeds them from section 3. A v2 adds UPGRADE_STEPS[2] (and
- * rules.DATA_STEPS[2] for backups); nothing else changes.
+ * Version 1 creates the five stores and seeds them from section 3. Version 2 (S7) makes the slot types categories
+ * (description, order, deleted) and gives each task an `error`, with rules.DATA_STEPS[2] doing the same to a backup.
+ * A new database runs both: step 1 seeds schema-1 rows, step 2 upgrades them, as on a phone that had v1.
  */
 export const UPGRADE_STEPS = {
   1(db, tx) {
@@ -28,7 +42,11 @@ export const UPGRADE_STEPS = {
     tasks.createIndex("status", "status");
     const s = seed();
     tx.objectStore("settings").put(s.settings, SETTINGS);
-    for (const t of s.slotTypes) tx.objectStore("slotTypes").put(t);
+    for (const { id, name, hue, bakedIn } of s.slotTypes) tx.objectStore("slotTypes").put({ id, name, hue, bakedIn }); // v1 rows
+  },
+  2(db, tx) {
+    rewriteAll(tx, "slotTypes", upgradeSlotType);
+    rewriteAll(tx, "tasks", upgradeTask);
   },
 };
 
@@ -101,6 +119,61 @@ export class Store {
     return this._read([META], (tx) => done(tx.objectStore(META).get(META)));
   }
 
+  /** Inside a transaction: every category row (deleted ones too), the set of their ids, and the live ids in order. */
+  async _cats(tx) {
+    const all = await done(tx.objectStore("slotTypes").getAll());
+    return { all, ids: new Set(all.map((t) => t.id)), live: liveIds(all) };
+  }
+
+  /**
+   * S7, rule 5: a write that can be undone. `fn(tx, w)` writes through w.put(store, value) and w.del(store, key), which
+   * keep each record's before and after; the token returned with the result lets Undo put back what this write changed.
+   */
+  async _undoable(names, fn) {
+    return this._write(names, async (tx) => {
+      const changes = [];
+      const keyOf = { slotTypes: "id", days: "date", tasks: "id" };
+      const w = {
+        put: async (name, value) => {
+          const key = value[keyOf[name]];
+          const before = (await done(tx.objectStore(name).get(key))) ?? null;
+          changes.push({ store: name, key, before, after: structuredClone(value) });
+          tx.objectStore(name).put(value);
+        },
+        del: async (name, key) => {
+          const before = (await done(tx.objectStore(name).get(key))) ?? null;
+          if (before === null) return;
+          changes.push({ store: name, key, before, after: null });
+          tx.objectStore(name).delete(key);
+        },
+      };
+      const out = await fn(tx, w);
+      if (out?.ok) out.undo = { changes };
+      return out;
+    });
+  }
+
+  /**
+   * S7, rule 5: Undo within 6 s of the toast that offered it (opened at `shownAt`). Each record the delete changed goes
+   * back to what it was, unless something has changed it since (then it is left as it is). {ok, restored} or {ok: false}.
+   */
+  undo(token, shownAt, now = Date.now()) {
+    if (!token?.changes || !inUndoWindow(shownAt, now)) return Promise.resolve({ ok: false, reason: "late" });
+    const names = [...new Set(token.changes.map((c) => c.store))];
+    return this._write(names, async (tx) => {
+      let restored = 0;
+      for (const c of [...token.changes].reverse()) {
+        const os = tx.objectStore(c.store);
+        const cur = (await done(os.get(c.key))) ?? null;
+        if (!sameRecord(cur, c.after)) continue;
+        if (c.before === null) os.delete(c.key);
+        else os.put(c.before);
+        restored++;
+      }
+      return { ok: true, restored };
+    });
+  }
+
   // ---- Settings ----
 
   async _settings(tx) {
@@ -134,20 +207,110 @@ export class Store {
     });
   }
 
-  // ---- Slot types ----
+  // ---- Categories (S7, SPEC 3 and 10): the slot types ----
 
+  /** Every category row, deleted ones included (rules.liveCategories gives the live ones in order). */
   slotTypes() {
     return this._read(["slotTypes"], (tx) => done(tx.objectStore("slotTypes").getAll()));
   }
 
-  /** Baked-in chips of personal or family (section 10: add, rename, remove). */
-  setBakedIn(typeId, list) {
-    if (!CHIP_TYPES.includes(typeId)) return Promise.reject(new Error(`${typeId} has no baked-in chips`));
+  /** The live categories, in order. */
+  async categories() {
+    return liveCategories(await this.slotTypes());
+  }
+
+  /** The fixed items (formerly baked-in chips) of any live category (section 10: add, rename, remove, reorder). */
+  setFixedItems(typeId, list) {
     return this._write(["slotTypes"], async (tx) => {
       const t = await done(tx.objectStore("slotTypes").get(typeId));
+      if (!t || t.deleted) throw new Error(`${typeId} is not a category`);
       t.bakedIn = cleanLabels(list);
       tx.objectStore("slotTypes").put(t);
       return t.bakedIn;
+    });
+  }
+
+  /**
+   * S7, rule 5 (review should-fix 1): Undo for a label removed in Settings, from the baseline list or a category's fixed
+   * items. `token`: {kind: "baseline" | "fixed", id, before, after}, the lists around the removal. Within 6 s, and only if
+   * the list is still as the removal left it, the list goes back to `before`. {ok} or {ok: false, reason}.
+   */
+  undoLabels(token, shownAt, now = Date.now()) {
+    if (!token || !inUndoWindow(shownAt, now)) return Promise.resolve({ ok: false, reason: "late" });
+    if (token.kind === "baseline") {
+      return this._write([SETTINGS], async (tx) => {
+        const s = await this._settings(tx);
+        if (!sameRecord(s.baseline, token.after)) return { ok: false, reason: "changed" };
+        tx.objectStore(SETTINGS).put({ ...s, baseline: cleanLabels(token.before) }, SETTINGS);
+        return { ok: true };
+      });
+    }
+    return this._write(["slotTypes"], async (tx) => {
+      const t = await done(tx.objectStore("slotTypes").get(token.id));
+      if (!t || t.deleted || !sameRecord(t.bakedIn, token.after)) return { ok: false, reason: "changed" };
+      tx.objectStore("slotTypes").put({ ...t, bakedIn: cleanLabels(token.before) });
+      return { ok: true };
+    });
+  }
+
+  /** S1's name for setFixedItems (until S7 only personal and family had them). */
+  setBakedIn(typeId, list) {
+    return this.setFixedItems(typeId, list);
+  }
+
+  /** B1: a new category, after the last one; a generated id, never reused. {ok, category} or {ok: false, reason}. */
+  addCategory(fields, makeId = newId) {
+    return this._write(["slotTypes"], async (tx) => {
+      const r = makeCategory(fields, await done(tx.objectStore("slotTypes").getAll()), makeId);
+      if (!r.ok) return r;
+      tx.objectStore("slotTypes").put(r.category);
+      return r;
+    });
+  }
+
+  /** B1: rename, recolour or describe a live category. {ok, category} or {ok: false, reason}. */
+  editCategory(id, changes) {
+    return this._write(["slotTypes"], async (tx) => {
+      const r = editCategory(await done(tx.objectStore("slotTypes").get(id)), changes);
+      if (r.ok) tx.objectStore("slotTypes").put(r.category);
+      return r;
+    });
+  }
+
+  /** B1: reorder, one place up (-1) or down (+1) among the live categories. */
+  moveCategory(id, dir) {
+    return this._write(["slotTypes"], async (tx) => {
+      const r = moveCategory(await done(tx.objectStore("slotTypes").getAll()), id, dir);
+      if (r.ok) for (const t of r.changed) tx.objectStore("slotTypes").put(t);
+      return { ok: r.ok, reason: r.reason };
+    });
+  }
+
+  /**
+   * B1: a category is deleted, in one transaction, refused for the last live one. It is kept, marked deleted, so its id
+   * is never reused. Its parked tasks go to Unfiltered; today and later days drop its slot by 6.4's swap rules (pulled
+   * tasks back, then to Unfiltered with the rest); past days keep the slot with its name and hue snapshotted. Returns
+   * {ok, undo} (the token for store.undo) or {ok: false, reason}.
+   */
+  deleteCategory(id, today = localDateKey()) {
+    return this._undoable(["slotTypes", "days", "tasks"], async (tx, w) => {
+      const { all } = await this._cats(tx);
+      const cat = all.find((t) => t.id === id);
+      if (!cat || cat.deleted) return { ok: false, reason: "no-category" };
+      if (!canDeleteCategory(all, id)) return { ok: false, reason: "last-category" };
+      await w.put("slotTypes", { ...cat, deleted: true });
+      const released = new Set();
+      for (const day of await done(tx.objectStore("days").getAll())) {
+        const r = dropCategory(day, cat, today);
+        if (r.day === day) continue;
+        await w.put("days", r.day);
+        for (const t of r.release) released.add(t);
+      }
+      for (const t of await done(tx.objectStore("tasks").getAll())) {
+        const out = t.slot === id && (t.status === "parked" || (t.status === "pulled" && released.has(t.id)));
+        if (out) await w.put("tasks", { ...t, slot: null, status: "unplaced", day: null });
+      }
+      return { ok: true, category: cat };
     });
   }
 
@@ -159,9 +322,9 @@ export class Store {
 
   /** Writes a whole day, refused when it breaks section 5 or the cap (rules.dayError). {ok} or {ok: false, reason}. */
   putDay(day) {
-    const reason = dayError(day);
-    if (reason) return Promise.resolve({ ok: false, reason });
-    return this._write(["days"], async (tx) => {
+    return this._write(["days", "slotTypes"], async (tx) => {
+      const reason = dayError(day, (await this._cats(tx)).ids);
+      if (reason) return { ok: false, reason };
       await done(tx.objectStore("days").put(day));
       return { ok: true };
     });
@@ -176,10 +339,11 @@ export class Store {
     return this._write(["days", "tasks", "slotTypes"], async (tx) => {
       const day = await done(tx.objectStore("days").get(date));
       if (!day) return { ok: false, reason: "no-day" };
-      if (item?.kind === "chip" && CHIP_TYPES.includes(type)) {
-        // 6.3: a chip item comes from that type's baked-in list (rules.addItem refuses chips outside personal and family).
+      if (item?.kind === "chip") {
+        // 6.3 (S7): a chip item comes from that category's fixed items, for any category that has them.
         const t = await done(tx.objectStore("slotTypes").get(type));
-        if (t && !t.bakedIn.some((c) => c.id === item.chipId)) return { ok: false, reason: "no-such-chip" };
+        if (!t || !hasChips(t)) return { ok: false, reason: "no-chips" };
+        if (!t.bakedIn.some((c) => c.id === item.chipId)) return { ok: false, reason: "no-such-chip" };
       }
       let task = null;
       if (item?.kind === "task") {
@@ -202,12 +366,12 @@ export class Store {
    * written at once (6.2), so later opens find it as it was left.
    */
   planDay(date) {
-    return this._write(["days", SETTINGS], async (tx) => {
+    return this._write(["days", SETTINGS, "slotTypes"], async (tx) => {
       const os = tx.objectStore("days");
       const have = await done(os.get(date));
       if (have) return have;
-      // 7.4: the baseline snapshot is taken when the day is created.
-      const day = plannedDay(date, (await this._settings(tx)).baseline);
+      // 7.4: the baseline snapshot is taken when the day is created. Section 4 (S7): a deleted category is skipped.
+      const day = plannedDay(date, (await this._settings(tx)).baseline, (await this._cats(tx)).live);
       await done(os.put(day));
       return day;
     });
@@ -219,16 +383,17 @@ export class Store {
    * transaction. Returns {ok: true, day} or {ok: false, reason}.
    */
   _dayMove(date, rule) {
-    return this._write(["days", "tasks"], async (tx) => {
+    return this._write(["days", "tasks", "slotTypes"], async (tx) => {
       const day = await done(tx.objectStore("days").get(date));
       if (!day) return { ok: false, reason: "no-day" };
-      const r = rule(day);
+      const { ids, live } = await this._cats(tx);
+      const r = rule(day, live);
       if (!r.ok) return r;
-      const reason = dayError(r.day);
+      const reason = dayError(r.day, ids);
       if (reason) return { ok: false, reason };
       tx.objectStore("days").put(r.day);
       for (const id of r.release ?? []) {
-        const back = releaseTask(await done(tx.objectStore("tasks").get(id)), date);
+        const back = releaseTask(await done(tx.objectStore("tasks").get(id)), date, live);
         if (back) tx.objectStore("tasks").put(back);
       }
       return { ok: true, day: r.day };
@@ -237,17 +402,17 @@ export class Store {
 
   /** Section 4: a chip re-applies its default; slots that leave are swaps (6.4). */
   setPreset(date, preset) {
-    return this._dayMove(date, (d) => applyPreset(d, preset));
+    return this._dayMove(date, (d, live) => applyPreset(d, preset, live));
   }
 
   /** 6.4 "+ Slot". */
   addSlot(date, type) {
-    return this._dayMove(date, (d) => addSlot(d, type));
+    return this._dayMove(date, (d, live) => addSlot(d, type, live));
   }
 
   /** 6.4 "swap": pulled tasks back to parked, other items to the stash; a stashed type comes back with its items. */
   swapSlot(date, from, to) {
-    return this._dayMove(date, (d) => swapSlot(d, from, to));
+    return this._dayMove(date, (d, live) => swapSlot(d, from, to, live));
   }
 
   /** 6.4 "Remove slot". */
@@ -281,6 +446,7 @@ export class Store {
       const day = await done(tx.objectStore("days").get(date));
       if (!day) return { ok: false, reason: "no-day" };
       const t = await done(tx.objectStore("slotTypes").get("family"));
+      if (!t || t.deleted) return { ok: false, reason: "no-category" };
       let chip = t.bakedIn.find((c) => c.label.toLowerCase() === name.toLowerCase());
       const fresh = !chip;
       if (fresh) chip = { id: newId(), label: name };
@@ -301,7 +467,7 @@ export class Store {
 
   /** 7.4: the nearest date before `date` with a planned day, or null. */
   async previousDay(date) {
-    return previousDay(await this.days(), date);
+    return previousDay(await this.days(), date, liveIds(await this.slotTypes()));
   }
 
   /**
@@ -309,7 +475,7 @@ export class Store {
    * transaction. Run on app open, when the app comes to the foreground and at local midnight. Returns the ids sent back.
    */
   rollover(today = localDateKey()) {
-    return this._write(["days", "tasks"], (tx) => this._rollover(tx, today));
+    return this._write(["days", "tasks", "slotTypes"], (tx) => this._rollover(tx, today));
   }
 
   /** The rollover inside a transaction over days and tasks: each stale task to parked, its unticked item off its day. */
@@ -317,8 +483,9 @@ export class Store {
     const tasks = tx.objectStore("tasks");
     const days = tx.objectStore("days");
     const stale = staleTasks(await done(tasks.index("status").getAll("pulled")), today);
+    const { live } = await this._cats(tx);
     for (const t of stale) {
-      tasks.put(releaseTask(t, t.day));
+      tasks.put(releaseTask(t, t.day, live)); // a deleted category's task goes to Unfiltered (review should-fix 3)
       const day = await done(days.get(t.day));
       const next = dropTaskItem(day, t.id);
       if (next !== day) days.put(next);
@@ -332,7 +499,7 @@ export class Store {
    * baseline snapshot is taken again from Settings, then never rewritten. Returns the day.
    */
   showToday(today = localDateKey()) {
-    return this._write(["days", "tasks", SETTINGS, META], async (tx) => {
+    return this._write(["days", "tasks", SETTINGS, META, "slotTypes"], async (tx) => {
       await this._rollover(tx, today);
       const os = tx.objectStore("days");
       const meta = tx.objectStore(META);
@@ -341,7 +508,7 @@ export class Store {
       const first = !last || today > last;
       let day = await done(os.get(today));
       if (!day) {
-        day = plannedDay(today, (await this._settings(tx)).baseline);
+        day = plannedDay(today, (await this._settings(tx)).baseline, (await this._cats(tx)).live);
         os.put(day);
       } else if (first) {
         day = { ...day, baseline: baselineSnapshot((await this._settings(tx)).baseline, day.baseline) };
@@ -357,7 +524,7 @@ export class Store {
    * item moves its task in the same transaction (section 5: pulled ⇄ done). Returns {ok, item} or {ok: false, reason}.
    */
   tickItem(date, type, itemId, today = localDateKey()) {
-    return this._write(["days", "tasks"], async (tx) => {
+    return this._write(["days", "tasks", "slotTypes"], async (tx) => {
       const day = await done(tx.objectStore("days").get(date));
       if (!day) return { ok: false, reason: "no-day" };
       if (date > today) return { ok: false, reason: "future" };
@@ -365,10 +532,10 @@ export class Store {
       if (!r.ok) return r;
       let next = r.day;
       if (r.item.kind === "task") {
-        const task = taskAfterTick(await done(tx.objectStore("tasks").get(r.item.taskId)), date, r.item.done, today);
+        const task = orphanToUnfiltered(taskAfterTick(await done(tx.objectStore("tasks").get(r.item.taskId)), date, r.item.done, today), (await this._cats(tx)).live);
         if (task) tx.objectStore("tasks").put(task);
-        // Unticked on a past day, the task goes back to parked and its item leaves the day (as at the rollover).
-        if (task?.status === "parked") next = dropTaskItem(next, r.item.taskId);
+        // Unticked on a past day, the task goes back to parked (or Unfiltered) and its item leaves the day, as at the rollover.
+        if (task?.status === "parked" || task?.status === "unplaced") next = dropTaskItem(next, r.item.taskId);
       }
       tx.objectStore("days").put(next);
       return { ok: true, item: r.item, dropped: next !== r.day };
@@ -399,7 +566,7 @@ export class Store {
   }
 
   putTask(task) {
-    return this._write(["tasks"], (tx) => done(tx.objectStore("tasks").put({ ...task, title: clampText(task.title) })));
+    return this._write(["tasks"], (tx) => done(tx.objectStore("tasks").put({ ...task, title: clampText(task.title), error: task.error ?? null })));
   }
 
   // ---- Capture (section 8): every state move of a captured task, each in one transaction ----
@@ -419,9 +586,13 @@ export class Store {
    * as stored, or null when it is no longer pending (undone, or filed by another trigger meanwhile).
    */
   file(id, result) {
-    return this._write(["tasks"], async (tx) => {
+    return this._write(["tasks", "slotTypes"], async (tx) => {
       const t = await done(tx.objectStore("tasks").get(id));
       if (!t || t.status !== "pending") return null;
+      // S7: a category deleted while the note was in flight is not a place: it goes to Unfiltered.
+      if (result.outcome === "placed" && !(await this._cats(tx)).live.includes(result.fields?.slot)) {
+        result = { outcome: "unplaced", fields: { ...result.fields, slot: null } };
+      }
       const next = applyOutcome(t, result);
       await done(tx.objectStore("tasks").put({ ...next, title: clampText(next.title) }));
       return next;
@@ -436,10 +607,10 @@ export class Store {
 
   /** "Move to": an unplaced or parked task goes under `slot`, or back to Unfiltered with null. Returns the task. */
   moveTo(id, slot) {
-    return this._write(["tasks"], async (tx) => {
+    return this._write(["tasks", "slotTypes"], async (tx) => {
       const t = await done(tx.objectStore("tasks").get(id));
       if (!t) return null;
-      const next = moveTask(t, slot);
+      const next = moveTask(t, slot, (await this._cats(tx)).live);
       await done(tx.objectStore("tasks").put(next));
       return next;
     });
@@ -455,6 +626,73 @@ export class Store {
       if (!canUndo(t, shownAt, now)) return false;
       await done(tx.objectStore("tasks").delete(id));
       return true;
+    });
+  }
+
+  // ---- Edit and delete any item or task (S7, B3, rule 5): each delete returns an Undo token ----
+
+  /**
+   * Edit an item of a day in place (any day, any kind; 80 characters; empty refused). A task item's task takes the same
+   * title. Returns {ok, item} or {ok: false, reason}.
+   */
+  editItem(date, type, itemId, text) {
+    return this._write(["days", "tasks"], async (tx) => {
+      const day = await done(tx.objectStore("days").get(date));
+      if (!day) return { ok: false, reason: "no-day" };
+      const r = editItem(day, type, itemId, text);
+      if (!r.ok) return r;
+      tx.objectStore("days").put(r.day);
+      if (r.item.kind === "task") {
+        const t = await done(tx.objectStore("tasks").get(r.item.taskId));
+        if (t) tx.objectStore("tasks").put({ ...t, title: r.item.text });
+      }
+      return { ok: true, item: r.item };
+    });
+  }
+
+  /** Delete an item from a day (any day, any kind). A task item's task is deleted too. {ok, undo} or {ok: false, reason}. */
+  deleteItem(date, type, itemId) {
+    return this._undoable(["days", "tasks"], async (tx, w) => {
+      const day = await done(tx.objectStore("days").get(date));
+      if (!day) return { ok: false, reason: "no-day" };
+      const r = deleteItem(day, type, itemId);
+      if (!r.ok) return r;
+      await w.put("days", r.day);
+      if (r.taskId) await w.del("tasks", r.taskId);
+      return { ok: true, item: r.item };
+    });
+  }
+
+  /** Edit a task's title (Parked, 9). A pulled or done task's item on its day takes the same words. {ok, task}. */
+  editTask(id, text) {
+    return this._write(["tasks", "days"], async (tx) => {
+      const r = retitle(await done(tx.objectStore("tasks").get(id)), text);
+      if (!r.ok) return r;
+      tx.objectStore("tasks").put(r.task);
+      if (r.task.day) {
+        const day = await done(tx.objectStore("days").get(r.task.day));
+        const on = taskItemOn(day, id);
+        if (on) {
+          const e = editItem(day, on.type, on.item.id, r.task.title);
+          if (e.ok) tx.objectStore("days").put(e.day);
+        }
+      }
+      return { ok: true, task: r.task };
+    });
+  }
+
+  /** Delete a task (any state); a pulled or done one leaves its day too. {ok, undo} or {ok: false, reason}. */
+  deleteTask(id) {
+    return this._undoable(["tasks", "days"], async (tx, w) => {
+      const t = await done(tx.objectStore("tasks").get(id));
+      if (!t) return { ok: false, reason: "no-task" };
+      if (t.day) {
+        const day = await done(tx.objectStore("days").get(t.day));
+        const on = taskItemOn(day, id);
+        if (on) await w.put("days", deleteItem(day, on.type, on.item.id).day);
+      }
+      await w.del("tasks", id);
+      return { ok: true, task: t };
     });
   }
 

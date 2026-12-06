@@ -137,10 +137,10 @@
     <div id="baseline-list"></div>
   </div>
 
+  <!-- S7: the categories (SPEC 3, 10): name, hue, description, order, delete, and each one's fixed items. -->
   <div class="sec">
-    <h2>Baked in</h2>
-    <div id="chips-personal"></div>
-    <div id="chips-family"></div>
+    <h2>Categories</h2>
+    <div id="cat-list"></div>
   </div>
 
   <div class="sec">
@@ -165,6 +165,37 @@
   <div class="sec last">
     <h2>Version</h2>
     <p id="version"></p>
+  </div>
+</section>
+
+<!-- S7: the Edit/Delete sheet a long-press opens (6.3, 7.2, 9). No confirm: a delete has Undo for 6 s. -->
+<section class="sheet small" id="act" role="dialog" aria-modal="true" aria-labelledby="act-head" hidden>
+  <div class="small-in">
+    <h1 class="small-head fit" id="act-head">Item</h1>
+    <p class="act-text" id="act-text"></p>
+    <div id="act-edit" hidden>
+      <label class="label" for="act-input">The words</label>
+      <input class="field" id="act-input" type="text" maxlength="80" autocomplete="off">
+      <div class="row act-row">
+        <button class="btn primary grow fit" type="button" id="act-save">Save</button>
+      </div>
+    </div>
+    <div class="row act-row" id="act-buttons">
+      <button class="btn grow fit" type="button" id="act-edit-btn">Edit</button>
+      <button class="btn grow fit" type="button" id="act-delete">Delete</button>
+    </div>
+    <button class="btn wide fit" type="button" id="act-cancel">Cancel</button>
+  </div>
+</section>
+
+<!-- S7: deleting a category asks once what happens (SPEC 10). -->
+<section class="sheet small" id="confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-text" hidden>
+  <div class="small-in">
+    <p class="act-text" id="confirm-text"></p>
+    <div class="row act-row">
+      <button class="btn primary grow fit" type="button" id="confirm-yes">Delete</button>
+      <button class="btn grow fit" type="button" id="confirm-no">Cancel</button>
+    </div>
   </div>
 </section>
 </body>

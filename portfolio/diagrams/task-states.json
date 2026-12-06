@@ -1,7 +1,7 @@
 {
   "kind": "states",
-  "caption": "The life of a parked task. Only Undo, within seconds, deletes it; age is the evidence that it was not needed.",
-  "source": "docs/SPEC.md section 5 (task states), as built in rows S2, S3 and S4, 6 Dec 2026: www/js/rules.js and www/js/store.js",
+  "caption": "The life of a parked task. Nothing is deleted unless I delete it, and every delete can be undone for six seconds; age is the evidence that it was not needed.",
+  "source": "docs/SPEC.md section 5 (task states), as built in rows S2, S3, S4 and S7, 6 Dec 2026: www/js/rules.js and www/js/store.js",
   "states": [
     {
       "id": "spoken",
@@ -26,6 +26,10 @@
     {
       "id": "done",
       "label": "Crossed out"
+    },
+    {
+      "id": "deleted",
+      "label": "Deleted (Undo for 6 s)"
     }
   ],
   "moves": [
@@ -42,7 +46,7 @@
     {
       "from": "pending",
       "to": "unplaced",
-      "on": "no slot fits, no key, or three failed tries"
+      "on": "no slot fits, no key, a refused request or three failed tries; the reason is kept and shown when I open it"
     },
     {
       "from": "pending",
@@ -73,6 +77,31 @@
       "from": "done",
       "to": "pulled",
       "on": "tapped again on Today: the line goes"
+    },
+    {
+      "from": "parked",
+      "to": "unplaced",
+      "on": "its category is deleted in Settings"
+    },
+    {
+      "from": "parked",
+      "to": "deleted",
+      "on": "I long-press it and tap Delete"
+    },
+    {
+      "from": "unplaced",
+      "to": "deleted",
+      "on": "I long-press it and tap Delete"
+    },
+    {
+      "from": "pulled",
+      "to": "deleted",
+      "on": "I delete it from its day or from Parked: gone from both"
+    },
+    {
+      "from": "done",
+      "to": "deleted",
+      "on": "I delete it from its day"
     }
   ]
 }

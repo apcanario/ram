@@ -559,6 +559,30 @@ button.tile.open { border: 0; border-radius: 0; color: var(--ink); text-align: l
 #view-today .micbar { min-height: 52px; padding: 4px 4px 4px 12px; }
 #view-today .micbar i { width: 44px; height: 44px; }
 
+/* ---- S7: the long-press sheet (Edit, Delete) and the category delete confirm: a small sheet at the foot ---- */
+.sheet.small { top: auto; max-height: 80vh; z-index: 15; border-top: var(--rule); }
+.small-in { padding: 14px 12px 12px; }
+.small-head { font: 400 20px/1 var(--head); text-transform: uppercase; margin-bottom: 8px; }
+.act-text { font-size: 19px; line-height: 1.3; margin-bottom: 12px; overflow-wrap: anywhere; }
+.act-row { margin-bottom: 8px; }
+.act-row .btn.grow { max-width: none; }
+/* S7, 8.5: why a note was not filed, one small line under the words in Parked's opened row; it may wrap. */
+.parked-body .prow-error { font-size: 14px; line-height: 1.3; padding: 6px 10px 2px; overflow-wrap: anywhere; }
+.prow-acts { display: flex; gap: 18px; padding: 0 10px 6px; }
+.prow-acts .textbtn { font-size: 17px; min-width: 64px; text-align: left; }
+
+/* ---- S7: Settings › Categories: a block per category on its hue band, the seven swatches, its fixed items ---- */
+.cat { border-top: var(--rule); padding: 10px 0 4px; }
+.cat:first-child { border-top: 0; padding-top: 0; }
+.cat .row:last-child { margin-bottom: 0; }
+.cat-head .field.cat-name, .cat-new .field.cat-name { background: var(--c); font: 400 19px/1 var(--head); text-transform: uppercase; }
+.cat-new .field.cat-name { margin-bottom: 6px; }
+.cat-desc { margin: 6px 0; font-size: 15px; }
+.cat-sub { font: 400 15px/1 var(--head); text-transform: uppercase; margin: 6px 0; }
+.hues { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.hue { min-height: 44px; min-width: 0; color: var(--ink); background: var(--c); border: var(--rule); border-radius: 0; padding: 0; cursor: pointer; }
+.hue[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: -8px; }
+
 /* S6: the privacy policy page (www/privacy.html, written by tools/make_privacy.js from kit/play/privacy-policy.md).
    A plain document in the look: Anton headings, Newsreader body, cream ground, 2 px rules under the headings. */
 .doc { max-width: 680px; margin: 0 auto; padding: 20px 16px 48px; overflow-wrap: anywhere; }

@@ -1,0 +1,251 @@
+{
+ "app": "ram",
+ "schemaVersion": 2,
+ "exportedAt": "2026-12-06T12:00:00.000Z",
+ "settings": {
+  "baseline": [
+   {
+    "id": "6c1f2a7e-3d4b-4e8a-9c21-5a7b8d9e0f11",
+    "label": "water"
+   },
+   {
+    "id": "7d2e3b8f-4e5c-4f9b-8d32-6b8c9e0f1a22",
+    "label": "stretch"
+   },
+   {
+    "id": "8e3f4c9a-5f6d-4a0c-9e43-7c9d0f1a2b33",
+    "label": "read"
+   },
+   {
+    "id": "9f4a5d0b-6a7e-4b1d-8f54-8d0e1a2b3c44",
+    "label": "no screens"
+   }
+  ]
+ },
+ "slotTypes": [
+  {
+   "id": "work",
+   "name": "Work",
+   "hue": "#B6DB3F",
+   "bakedIn": [],
+   "description": "the job, colleagues, meetings, hiring, roadmaps",
+   "order": 0,
+   "deleted": false
+  },
+  {
+   "id": "personal",
+   "name": "Personal",
+   "hue": "#FF8F80",
+   "bakedIn": [
+    {
+     "id": "1af30060-f660-4885-a1ae-e2a7b8711f08",
+     "label": "partner"
+    },
+    {
+     "id": "20e965fb-51ed-4e96-89f2-3c4817ab2af4",
+     "label": "house"
+    },
+    {
+     "id": "f520ba3f-57c8-4570-953d-962a2dcede9b",
+     "label": "meals"
+    },
+    {
+     "id": "8ea6b818-127b-4be4-bff6-017510ebfa08",
+     "label": "chores"
+    },
+    {
+     "id": "c57d337e-c212-464d-a0cf-303f88dfa128",
+     "label": "inbox"
+    }
+   ],
+   "description": "partner, home, pets, shopping, errands, meals, chores, admin, inbox",
+   "order": 1,
+   "deleted": false
+  },
+  {
+   "id": "family",
+   "name": "Family",
+   "hue": "#A98BF0",
+   "bakedIn": [
+    {
+     "id": "4ee154de-454f-4ebd-a66d-bca5f7557832",
+     "label": "parents"
+    },
+    {
+     "id": "0814b9f3-e5e9-4bd6-9e5b-4d3b4c8126ef",
+     "label": "best friends"
+    },
+    {
+     "id": "82f1ae43-32dd-4dbf-9df0-a21420ab59ff",
+     "label": "Sofia"
+    },
+    {
+     "id": "f9d2d191-6395-4138-bb66-c648eb2fc016",
+     "label": "Marta"
+    },
+    {
+     "id": "5bf09733-2f36-4541-89ad-55172b3f18a0",
+     "label": "Leo"
+    },
+    {
+     "id": "20dbb8a8-24b9-4775-a3af-d7af308360bc",
+     "label": "Tomás"
+    }
+   ],
+   "description": "parents, relatives, friends",
+   "order": 2,
+   "deleted": false
+  },
+  {
+   "id": "sports",
+   "name": "Sports",
+   "hue": "#5AA7F2",
+   "bakedIn": [],
+   "description": "own training: karate, running, gym, swimming, cycling",
+   "order": 3,
+   "deleted": false
+  },
+  {
+   "id": "studio",
+   "name": "Studio",
+   "hue": "#F2503F",
+   "bakedIn": [],
+   "description": "the pottery studio: glazes, the kiln, orders, suppliers",
+   "order": 4,
+   "deleted": false
+  },
+  {
+   "id": "coaching",
+   "name": "Coaching",
+   "hue": "#FFC233",
+   "bakedIn": [],
+   "description": "coaching athletes and the karate team: rosters, federation, trips",
+   "order": 5,
+   "deleted": false
+  },
+  {
+   "id": "apps",
+   "name": "Apps",
+   "hue": "#3FD0AC",
+   "bakedIn": [],
+   "description": "building apps and side projects with AI",
+   "order": 6,
+   "deleted": false
+  }
+ ],
+ "days": [],
+ "tasks": [
+  {
+   "id": "2367b08d-4fd7-423e-b291-c12d1b264a07",
+   "slot": "work",
+   "title": "Send the roadmap draft to Marta",
+   "who": "Marta",
+   "why": "before the planning review",
+   "due": "2026-12-10",
+   "transcript": "Remind me to send the roadmap draft to Marta before the planning review on Thursday",
+   "createdAt": "2026-12-04T10:12:00.000Z",
+   "status": "parked",
+   "day": null,
+   "attempts": 0,
+   "error": null
+  },
+  {
+   "id": "05f1605d-ebaf-4f48-825f-54310b92b51c",
+   "slot": "work",
+   "title": "Book a room for the hiring panel",
+   "who": null,
+   "why": null,
+   "due": null,
+   "transcript": "Book a room for the hiring panel",
+   "createdAt": "2026-12-05T09:40:00.000Z",
+   "status": "parked",
+   "day": null,
+   "attempts": 0,
+   "error": null
+  },
+  {
+   "id": "f3bd3260-0e5e-4e42-9e6c-afae2d8df535",
+   "slot": "personal",
+   "title": "Fix the leaking kitchen tap",
+   "who": "partner",
+   "why": "it drips all night",
+   "due": null,
+   "transcript": "Partner says fix the leaking kitchen tap, it drips all night",
+   "createdAt": "2026-12-03T19:05:00.000Z",
+   "status": "parked",
+   "day": null,
+   "attempts": 0,
+   "error": null
+  },
+  {
+   "id": "da15dd55-6d2f-4fc6-9fc8-215ee8a721d7",
+   "slot": "family",
+   "title": "Call Leo about the birthday dinner",
+   "who": "Leo",
+   "why": null,
+   "due": "2026-12-12",
+   "transcript": "Call Leo about the birthday dinner on Saturday",
+   "createdAt": "2026-12-05T18:22:00.000Z",
+   "status": "parked",
+   "day": null,
+   "attempts": 0,
+   "error": null
+  },
+  {
+   "id": "54891446-0ac5-491e-acf6-d02246b243f1",
+   "slot": "sports",
+   "title": "Book a swim session for Tuesday",
+   "who": null,
+   "why": null,
+   "due": "2026-12-08",
+   "transcript": "Book a swim session for Tuesday",
+   "createdAt": "2026-12-02T07:30:00.000Z",
+   "status": "parked",
+   "day": null,
+   "attempts": 0,
+   "error": null
+  },
+  {
+   "id": "ff3da5be-d7e7-40f5-b8a3-c02b09bb6872",
+   "slot": "coaching",
+   "title": "Send the federation the team roster",
+   "who": null,
+   "why": "entries close Friday",
+   "due": "2026-12-11",
+   "transcript": "Send the federation the team roster, entries close Friday",
+   "createdAt": "2026-12-05T21:10:00.000Z",
+   "status": "parked",
+   "day": null,
+   "attempts": 0,
+   "error": null
+  },
+  {
+   "id": "f235cf83-de31-4138-b73d-019203cf930d",
+   "slot": "apps",
+   "title": "Try the new icon on the groove app",
+   "who": null,
+   "why": null,
+   "due": null,
+   "transcript": "Try the new icon on the groove app",
+   "createdAt": "2026-12-06T08:02:00.000Z",
+   "status": "parked",
+   "day": null,
+   "attempts": 0,
+   "error": null
+  },
+  {
+   "id": "2b5c0048-2f3e-4f61-a07f-e684a6e60176",
+   "slot": null,
+   "title": "Look into the thing Tomás mentioned",
+   "who": "Tomás",
+   "why": null,
+   "due": null,
+   "transcript": "Look into the thing Tomás mentioned",
+   "createdAt": "2026-12-06T09:15:00.000Z",
+   "status": "unplaced",
+   "day": null,
+   "attempts": 0,
+   "error": null
+  }
+ ]
+}

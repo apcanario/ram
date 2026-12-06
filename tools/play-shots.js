@@ -1,6 +1,7 @@
 // S6: the Play Store phone screenshots, kit/play/screenshots/, 1080x1920 (414x736 css px at 1080/414 = 2.61x, 9:16), PNG.
-// Taken by Playwright from a fixture database with invented content only: the demo seed (tools/seed-demo.json: invented
-// names, parked tasks in every slot type) plus the days below, written through the store as Plan would. The app runs as
+// Taken by Playwright from a fixture database with invented content only: tools/play-fixture.json (S7: the demo seed's
+// invented names and parked tasks, without the task in the shomen category, a real brand, and with an invented baseline:
+// water, stretch, read, no screens) plus the days below, written through the store as Plan would. The app runs as
 // the APK does (window.Capacitor native), with no API key set, on a fake clock (Monday 7 Dec 2026, 09:00), so the
 // shots are the same every run. Nothing is hand-edited: run `npm run play-shots`, or `npm run smoke`, which calls this
 // and checks every file. Screens: Today, the focus view, Plan, a slot sheet, Parked, Settings without a key.
@@ -10,7 +11,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const SHOTS_DIR = `${ROOT}kit/play/screenshots/`;
 export const SHOTS = ["1-today", "2-focus", "3-plan", "4-slot-sheet", "5-parked", "6-settings"];
-const seed = JSON.parse(readFileSync(`${ROOT}tools/seed-demo.json`, "utf8"));
+const seed = JSON.parse(readFileSync(`${ROOT}tools/play-fixture.json`, "utf8"));
 
 // The fixture days, invented. Items: text, {chip}, or {task} (a parked title from the seed, pulled onto the day).
 const TODAY = "2026-12-07";

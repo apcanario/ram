@@ -16,7 +16,8 @@ import { parseNote } from "./haiku.js";
 export function makeFiler({ store, native, online, fetchFn = (...a) => globalThis.fetch(...a), toast = () => {}, now = () => new Date() }) {
   const busy = new Set(); // task ids with a parse in flight, so a retry trigger never sends the same note twice
 
-  const parkedToast = (task) => ({ kind: "parked", task, text: `Parked in ${slotName(task.slot)} · Undo` });
+  let types = null; // the categories as the last parse saw them, for the toast's name
+  const parkedToast = (task) => ({ kind: "parked", task, text: `Parked in ${slotName(task.slot, types ?? undefined)} · Undo` });
   const couldntToast = (task) => ({ kind: "couldnt", task, text: "Couldn't place this" });
   const savedToast = (task) => ({ kind: "saved", task, text: "Saved · files when online" });
   const keyToast = () => ({ kind: "key", text: "API key rejected · check Settings" });
@@ -24,7 +25,8 @@ export function makeFiler({ store, native, online, fetchFn = (...a) => globalThi
   async function parseOnce(task, key) {
     busy.add(task.id);
     try {
-      const result = await parseNote({ key, transcript: task.transcript, today: localDateKey(now()), slotTypes: await store.slotTypes(), fetchFn });
+      types = await store.slotTypes();
+      const result = await parseNote({ key, transcript: task.transcript, today: localDateKey(now()), slotTypes: types, fetchFn });
       return { result, next: await store.file(task.id, result) };
     } finally {
       busy.delete(task.id);
@@ -46,7 +48,7 @@ export function makeFiler({ store, native, online, fetchFn = (...a) => globalThi
     const { result, next } = await parseOnce(task, key);
     if (!next) return null; // undone meanwhile
     if (result.outcome === "placed") toast(parkedToast(next));
-    else if (next.status === "unplaced" && result.silent) { /* any other 4xx: to Unfiltered silently (8.5) */ }
+    else if (next.status === "unplaced" && result.silent) { /* any other 4xx: to Unfiltered silently, its error kept (8.5) */ }
     else if (next.status === "unplaced") toast(couldntToast(next));
     else if (result.outcome === "rejected") toast(keyToast());
     else toast(savedToast(next)); // network, timeout, 429, 5xx
