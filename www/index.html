@@ -34,14 +34,23 @@
     </section>
 
     <section id="view-plan" class="view" role="tabpanel" aria-labelledby="tab-plan" hidden>
-      <header class="head">
-        <h1 class="date fit" id="plan-date"></h1>
-        <p class="sub" id="plan-sub"></p>
+      <!-- S3: the Plan board (6.1). One day on screen, never before today; four equal positions. -->
+      <header class="head plan-head">
+        <div class="plan-when">
+          <h1 class="date fit" id="plan-date"></h1>
+          <p class="sub" id="plan-sub"></p>
+        </div>
+        <button class="btn sq step" type="button" id="plan-prev" aria-label="One day back">‹</button>
+        <button class="btn sq step" type="button" id="plan-next" aria-label="One day ahead">›</button>
       </header>
-      <!-- S1: the board with its four open positions. Picking a slot, the sheets and saving are S3. -->
+      <div class="presets" id="plan-presets" role="group" aria-label="Default">
+        <button class="chip fit" type="button" data-preset="weekday" aria-pressed="false">Weekday</button>
+        <button class="chip fit" type="button" data-preset="weekend" aria-pressed="false">Weekend</button>
+        <button class="chip fit" type="button" data-preset="trip" aria-pressed="false">Trip</button>
+      </div>
       <div class="board plan-board" id="plan-board"></div>
       <div class="foot">
-        <button class="btn primary wide fit" type="button" disabled>Save day</button>
+        <button class="btn primary wide fit" type="button" id="save-day" disabled>Save day</button>
       </div>
     </section>
 
@@ -64,6 +73,25 @@
     <button class="fit" type="button" role="tab" id="tab-parked" data-tab="parked" aria-controls="view-parked">Parked</button>
   </nav>
 </div>
+
+<!-- S3: the slot sheet (6.3), full screen, its header band in the slot's hue. -->
+<section class="sheet slot" id="slot" role="dialog" aria-modal="true" aria-labelledby="slot-name" hidden>
+  <header class="slot-band" id="slot-band">
+    <button class="btn fit" type="button" id="slot-back"></button>
+    <h1 class="slot-name fit" id="slot-name"></h1>
+    <button class="btn fit" type="button" id="slot-done">Done</button>
+  </header>
+  <div class="slot-body" id="slot-body"></div>
+</section>
+
+<!-- S3: the slot picker (6.4): the seven hue tiles, names only. -->
+<section class="sheet picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="picker-head" hidden>
+  <header class="sheet-head">
+    <h1 class="date fit" id="picker-head">Pick a slot</h1>
+  </header>
+  <div class="picker-grid" id="picker-grid"></div>
+  <div class="foot picker-foot" id="picker-foot"></div>
+</section>
 
 <section class="sheet capture" id="capture" role="dialog" aria-modal="true" aria-labelledby="cap-head" hidden>
   <div class="cap-body">

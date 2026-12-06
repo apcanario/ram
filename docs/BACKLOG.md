@@ -6,17 +6,6 @@ Each row has two tests. **Done when** is what the agents prove before the row cl
 
 ## Queue
 
-### S3 · Plan
-`docs/SPEC.md` sections 4 and 6.
-- The Plan board, the date stepper (today to any day ahead, one at a time), defaults and the three chips, saving.
-- Slot sheet in its three forms (free text, Big 3, chips), "N of 3", everything the sheet does at 3 of 3, "+ person".
-- "Look in parked ›", pulling a task, returning one.
-- Slot picker, swap, stash, remove.
-- Check: every rule of section 6 in `rules.js` tests. Smoke: the cap through each of the three entry points; no parked title or count on the board, the picker or a collapsed sheet with the demo seed's parked tasks present; a swap and swap-back restores the items.
-
-**Done when:** check and smoke pass; the review's findings are applied.
-**Phone check (5 min):** prepare a full weekday in under 3 minutes; step to next Wednesday and plan it without any day in between being listed; a fourth item cannot be added by typing, by a chip or from parked; swap a slot that has items and swap it back: the items return; open Parked: a pulled task is gone from there, and back after it is removed from the day.
-
 ### S4 · Today and history
 `docs/SPEC.md` section 7.
 - The Today board for 1 to 4 slots, the empty state with "Plan today", crossing out, baseline chips with the day's snapshot, the focus view.
@@ -36,6 +25,7 @@ Tasks no agent can do. Each stays listed in every delivery until Pedro says it i
 - **H2. The key.** ram sends each transcript to Claude Haiku through Anthropic's API, and the API only answers a request that carries an API key: a long password that says whose account pays. It is made in the Claude Console (the developer side, billed by use, separate from the Claude app subscription): one key used only by ram, with a low monthly spend limit, pasted once into the installed app's Settings and nowhere else. Before the S2 phone check.
 - **H3. One full day.** After S4: use ram from one evening to the next. What it was like goes into the `Notes:` line of a follow-up chat, which records it in `portfolio/notes.md` and sets `status` to `live`. This was S4's done-when in the design; R0 moved it here so a row never waits a day to close.
 - **H4. The case study's words.** `why` in `docs/NARRATIVE.md` of apcanario/portfolio, and the review of the final text and verdicts at the end of the build (portfolio/notes.md, 14:32).
+- **H5. Names in the archived S1 review.** `docs/archive/2026-12-06-S1-review.md` line 35 quotes four real first names (S3 review, minor 5). The archive is never edited, so only Pedro can decide whether to accept it or have a chat rewrite that file. The names are also in git history.
 
 ## Ideas
 
@@ -45,6 +35,10 @@ New ideas from build chats land here as one line each. They are not built in v1.
 - (R0) A day that starts at 04:00 instead of midnight, for planning after midnight.
 
 ## Done
+
+### S3 · Plan · 6 Dec 2026
+The Plan board with the date stepper (today onwards, one day at a time), the section 4 defaults and chips, the slot sheet in its three forms with "Look in parked", the slot picker with swap, stash and remove, and Save day. Check 77 and smoke pass. Review: 0 error, 2 should-fix, 3 minor. Both should-fix and minor 4 applied; minor 3 recorded as a reading; minor 5 (names in the archived S1 review) left for Pedro. Phone check still with Pedro. `docs/archive/2026-12-06-S3-build.md`.
+**Phone check (5 min):** prepare a full weekday in under 3 minutes; step to next Wednesday and plan it without any day in between being listed; a fourth item cannot be added by typing, by a chip or from parked; swap a slot that has items and swap it back: the items return; open Parked: a pulled task is gone from there, and back after it is removed from the day. Swap-back returns typed items and chips; a pulled task goes back to Parked when its slot is swapped away (6.4), so check it there.
 
 ### S2 · Capture and Parked · 6 Dec 2026
 Speech in the APK and the web preview, the Capture shortcut, the capture sheet and mic bar, the Haiku parse with fixtures for every reply and error, filing with the toasts, Undo and retries, and the Parked tab with Unfiltered. Check 57 and smoke 125 pass. Review: 0 error, 2 should-fix, 4 minor, all applied. Phone check and H2 (the key) still with Pedro; the APK run is reported by the run chat after the push. `docs/archive/2026-12-06-S2-build.md`.

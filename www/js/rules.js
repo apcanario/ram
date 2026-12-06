@@ -486,3 +486,209 @@ export function ageLabel(createdAt, today) {
 
 /** The slot's display name, for the toasts and "Move to". */
 export const slotName = (id) => SLOT_TYPES.find((t) => t.id === id)?.name ?? id;
+
+// ---- Plan (sections 4 and 6): defaults, the date floor, slots, swap and stash, items, the sheet's words ----
+// Every function below is pure and returns a new day; the ones that can send a pulled task back to parked return
+// {ok, day, release} where `release` lists those task ids. store.js writes the day and moves the tasks in one
+// transaction, and refuses a day that dayError rejects, so the cap holds however a whole day is written.
+
+/** Section 4: the slot types each default opens with (weekday work + personal, weekend personal, trip 4 open). */
+export const PRESET_TYPES = { weekday: ["work", "personal"], weekend: ["personal"], trip: [] };
+
+export function defaultTypes(preset) {
+  if (!PRESETS.includes(preset)) throw new Error(`not a preset: ${preset}`);
+  return [...PRESET_TYPES[preset]];
+}
+
+/** A date opened in Plan for the first time: section 4's default for its weekday, slots empty. */
+export function plannedDay(date) {
+  const preset = presetFor(date);
+  return makeDay(date, preset, defaultTypes(preset));
+}
+
+/** 6.1: Plan never goes before today. A date before `today` is brought up to today. */
+export function planFloor(date, today) {
+  return isDateKey(date) && date > today ? date : today;
+}
+
+/** 6.1: one day back or ahead, never before today. */
+export function stepPlan(date, n, today) {
+  return planFloor(addDays(planFloor(date, today), n), today);
+}
+
+/** 6.1: "‹" exists only after today. */
+export const canStepBack = (date, today) => date > today;
+
+/** 6.1: the small label under the date: "today", "tomorrow" or nothing. */
+export function planLabel(date, today) {
+  if (date === today) return "today";
+  if (date === addDays(today, 1)) return "tomorrow";
+  return "";
+}
+
+/** 6.3: the sheet's section header. "Tomorrow · N of 3" (or "Today", or the date); "Big 3" for work; "Baked in" for chips. */
+export function sheetHeader(type, date, today, n) {
+  const count = `${n} of ${MAX_ITEMS}`;
+  if (type === "work") return `Big 3 · ${count}`;
+  if (CHIP_TYPES.includes(type)) return `Baked in · ${count}`;
+  const when = date === today ? "Today" : date === addDays(today, 1) ? "Tomorrow" : dayLabel(date);
+  return `${when} · ${count}`;
+}
+
+/** 6.3: a slot is full at 3 items (baked-in chips count). */
+export const isFull = (slot) => !!slot && slot.items.length >= MAX_ITEMS;
+
+/** 6.3: the line at 3 of 3. */
+export const fullLine = (type) => (CHIP_TYPES.includes(type) ? "Slot full: untick a chip to add" : "Slot full");
+
+/** 6.4: the picker's seven tiles in section 3's order; a type already on the day is taken (struck through). */
+export function pickerTiles(day, slotTypes = SLOT_TYPES) {
+  const on = new Set((day?.slots ?? []).map((s) => s.type));
+  return SLOT_IDS.map((id) => {
+    const t = slotTypes.find((x) => x.id === id) ?? SLOT_TYPES.find((x) => x.id === id);
+    return { id, name: t.name, hue: t.hue, taken: on.has(id) };
+  });
+}
+
+/** 6.4: "Remove slot" is offered from swap, except on the day's only slot of a saved day. */
+export const canRemoveSlot = (day) => !!day && !(day.slots.length <= 1 && day.savedAt);
+
+/** 6.3 "Look in parked": this slot type's parked tasks, newest first. Never unplaced (Unfiltered) ones, never another type's. */
+export function parkedFor(tasks, type) {
+  return tasks.filter((t) => t.status === "parked" && t.slot === type).sort(newestFirst);
+}
+
+/**
+ * 6.4: a slot leaves the day (swapped away, removed, or dropped by a chip). Its pulled tasks go back to parked
+ * (their ids in `release`); its other items go to day.stash[type]. Returns {stashed, release}.
+ */
+function leave(slot) {
+  const release = [];
+  const stashed = [];
+  for (const i of slot.items) {
+    if (i.kind === "task" && !i.done) release.push(i.taskId);
+    else stashed.push(structuredClone(i));
+  }
+  return { stashed, release };
+}
+
+/** 6.4: a type comes onto the day; if it was stashed that day, its items return (at most 3, as they left). */
+function arrive(next, type) {
+  const items = (next.stash[type] ?? []).slice(0, MAX_ITEMS);
+  delete next.stash[type];
+  return { type, items };
+}
+
+function stashOut(next, type, stashed) {
+  if (stashed.length) next.stash[type] = stashed;
+  else delete next.stash[type];
+}
+
+/** 6.4 "+ Slot": the picked type takes an open position. */
+export function addSlot(day, type) {
+  if (!SLOT_IDS.includes(type)) return { ok: false, reason: "bad-type" };
+  if (day.slots.length >= MAX_SLOTS) return { ok: false, reason: "four-slots" };
+  if (day.slots.some((s) => s.type === type)) return { ok: false, reason: "taken" };
+  const next = structuredClone(day);
+  next.slots.push(arrive(next, type));
+  return { ok: true, day: next, release: [] };
+}
+
+/** 6.4 "swap": `to` replaces `from` in its position. */
+export function swapSlot(day, from, to) {
+  const at = day.slots.findIndex((s) => s.type === from);
+  if (at < 0) return { ok: false, reason: "no-slot" };
+  if (!SLOT_IDS.includes(to)) return { ok: false, reason: "bad-type" };
+  if (day.slots.some((s) => s.type === to)) return { ok: false, reason: "taken" };
+  const next = structuredClone(day);
+  const { stashed, release } = leave(next.slots[at]);
+  stashOut(next, from, stashed);
+  next.slots[at] = arrive(next, to);
+  return { ok: true, day: next, release };
+}
+
+/** 6.4 "Remove slot": handled as a swap with nothing coming in; refused on the only slot of a saved day. */
+export function removeSlot(day, type) {
+  const at = day.slots.findIndex((s) => s.type === type);
+  if (at < 0) return { ok: false, reason: "no-slot" };
+  if (!canRemoveSlot(day)) return { ok: false, reason: "only-slot" };
+  const next = structuredClone(day);
+  const { stashed, release } = leave(next.slots[at]);
+  stashOut(next, type, stashed);
+  next.slots.splice(at, 1);
+  return { ok: true, day: next, release };
+}
+
+/**
+ * Section 4: whether a chip may re-apply its default. Tapping the chip the day already carries does nothing ("another
+ * chip"), and a saved day keeps a slot (6.4: the only slot of a saved day is not removed), so Trip, which leaves
+ * none, is refused on a saved day.
+ */
+export function canApplyPreset(day, preset) {
+  if (!day || !PRESETS.includes(preset) || preset === day.preset) return false;
+  return !(day.savedAt && defaultTypes(preset).length === 0);
+}
+
+/**
+ * Section 4: a chip re-applies its default. Types in both sets keep their items and their place; a slot that leaves is
+ * handled as a swap (6.4); a type that comes in gets its stashed items back.
+ */
+export function applyPreset(day, preset) {
+  if (!PRESETS.includes(preset)) return { ok: false, reason: "bad-preset" };
+  if (preset === day.preset) return { ok: false, reason: "same-preset" };
+  if (!canApplyPreset(day, preset)) return { ok: false, reason: "only-slot" };
+  const want = defaultTypes(preset);
+  const next = structuredClone(day);
+  const release = [];
+  const kept = [];
+  for (const s of next.slots) {
+    if (want.includes(s.type)) {
+      kept.push(s);
+    } else {
+      const l = leave(s);
+      stashOut(next, s.type, l.stashed);
+      release.push(...l.release);
+    }
+  }
+  for (const type of want) if (!kept.some((s) => s.type === type)) kept.push(arrive(next, type));
+  // Kept slots stay where they were; arrivals follow in the default's order.
+  next.slots = kept;
+  next.preset = preset;
+  return { ok: true, day: next, release };
+}
+
+/** 6.3: an item leaves its slot. A pulled task goes back to parked (6.3, section 5); a crossed-out one stays done. */
+export function removeItem(day, type, itemId) {
+  const slot = day.slots.find((s) => s.type === type);
+  const item = slot?.items.find((i) => i.id === itemId);
+  if (!item) return { ok: false, reason: "no-item" };
+  const next = structuredClone(day);
+  const s = next.slots.find((x) => x.type === type);
+  s.items = s.items.filter((i) => i.id !== itemId);
+  return { ok: true, day: next, release: item.kind === "task" && !item.done ? [item.taskId] : [] };
+}
+
+/** 6.3: a typed item's text changes; an emptied field removes the item. Chip and task items keep their words. */
+export function setItemText(day, type, itemId, text) {
+  const slot = day.slots.find((s) => s.type === type);
+  const item = slot?.items.find((i) => i.id === itemId);
+  if (!item) return { ok: false, reason: "no-item" };
+  if (item.kind !== "text") return { ok: false, reason: "not-text" };
+  const t = clampText(text);
+  if (!t) return removeItem(day, type, itemId);
+  const next = structuredClone(day);
+  next.slots.find((x) => x.type === type).items.find((i) => i.id === itemId).text = t;
+  return { ok: true, day: next, release: [] };
+}
+
+/** 6.2 "Save day": stamps savedAt; a day needs one slot to be saved. */
+export function saveDay(day, now = new Date()) {
+  if (!day.slots.length) return { ok: false, reason: "no-slot" };
+  return { ok: true, day: { ...structuredClone(day), savedAt: now.toISOString() }, release: [] };
+}
+
+/** Section 5 pulled → parked: the task keeps createdAt, so it sinks back to its place by age. */
+export function releaseTask(task, date) {
+  if (!task || task.status !== "pulled" || task.day !== date) return null;
+  return { ...task, status: "parked", day: null };
+}

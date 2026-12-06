@@ -4,6 +4,7 @@
 import {
   SCHEMA_VERSION, seed, addItem as addItemRule, dayError, makeBackup, readBackup, cleanLabels, clampText, CHIP_TYPES,
   makePending, applyOutcome, moveTask, canUndo,
+  plannedDay, addSlot, swapSlot, removeSlot, applyPreset, removeItem, setItemText, saveDay, releaseTask, CHIP_MAX, newId,
 } from "./rules.js";
 
 const META = "meta";
@@ -189,6 +190,102 @@ export class Store {
       tx.objectStore("days").put(r.day);
       if (task) tx.objectStore("tasks").put({ ...task, status: "pulled", day: date });
       return { ok: true, item: r.item };
+    });
+  }
+
+  // ---- Plan (sections 4 and 6): every move of a day, each in one transaction with the tasks it sends back ----
+
+  /**
+   * The day Plan shows for `date`. The first time an unplanned date is opened its default (section 4) is applied and
+   * written at once (6.2), so later opens find it as it was left.
+   */
+  planDay(date) {
+    return this._write(["days"], async (tx) => {
+      const os = tx.objectStore("days");
+      const have = await done(os.get(date));
+      if (have) return have;
+      const day = plannedDay(date);
+      await done(os.put(day));
+      return day;
+    });
+  }
+
+  /**
+   * Applies one pure rule of section 6 to a stored day and writes the result, refused when dayError rejects it (the
+   * cap holds for every whole-day write). The pulled tasks the rule lets go (`release`) go back to parked in the same
+   * transaction. Returns {ok: true, day} or {ok: false, reason}.
+   */
+  _dayMove(date, rule) {
+    return this._write(["days", "tasks"], async (tx) => {
+      const day = await done(tx.objectStore("days").get(date));
+      if (!day) return { ok: false, reason: "no-day" };
+      const r = rule(day);
+      if (!r.ok) return r;
+      const reason = dayError(r.day);
+      if (reason) return { ok: false, reason };
+      tx.objectStore("days").put(r.day);
+      for (const id of r.release ?? []) {
+        const back = releaseTask(await done(tx.objectStore("tasks").get(id)), date);
+        if (back) tx.objectStore("tasks").put(back);
+      }
+      return { ok: true, day: r.day };
+    });
+  }
+
+  /** Section 4: a chip re-applies its default; slots that leave are swaps (6.4). */
+  setPreset(date, preset) {
+    return this._dayMove(date, (d) => applyPreset(d, preset));
+  }
+
+  /** 6.4 "+ Slot". */
+  addSlot(date, type) {
+    return this._dayMove(date, (d) => addSlot(d, type));
+  }
+
+  /** 6.4 "swap": pulled tasks back to parked, other items to the stash; a stashed type comes back with its items. */
+  swapSlot(date, from, to) {
+    return this._dayMove(date, (d) => swapSlot(d, from, to));
+  }
+
+  /** 6.4 "Remove slot". */
+  removeSlot(date, type) {
+    return this._dayMove(date, (d) => removeSlot(d, type));
+  }
+
+  /** 6.3: an item leaves its slot; a pulled task returns to parked. */
+  removeItem(date, type, itemId) {
+    return this._dayMove(date, (d) => removeItem(d, type, itemId));
+  }
+
+  /** 6.3: a typed item is edited; emptied, it is removed. */
+  setItemText(date, type, itemId, text) {
+    return this._dayMove(date, (d) => setItemText(d, type, itemId, text));
+  }
+
+  /** 6.2 "Save day": stamps savedAt. */
+  saveDay(date, now = new Date()) {
+    return this._dayMove(date, (d) => saveDay(d, now));
+  }
+
+  /**
+   * 6.3 "+ person" (family): the name becomes a baked-in chip from now on and an included chip on this day, in one
+   * transaction; refused (and nothing written) when the family slot is full. A name already in the list is reused.
+   */
+  addPerson(date, label) {
+    const name = clampText(label, CHIP_MAX);
+    if (!name) return Promise.resolve({ ok: false, reason: "empty" });
+    return this._write(["days", "slotTypes"], async (tx) => {
+      const day = await done(tx.objectStore("days").get(date));
+      if (!day) return { ok: false, reason: "no-day" };
+      const t = await done(tx.objectStore("slotTypes").get("family"));
+      let chip = t.bakedIn.find((c) => c.label.toLowerCase() === name.toLowerCase());
+      const fresh = !chip;
+      if (fresh) chip = { id: newId(), label: name };
+      const r = addItemRule(day, "family", { kind: "chip", chipId: chip.id, text: chip.label });
+      if (!r.ok) return r;
+      if (fresh) tx.objectStore("slotTypes").put({ ...t, bakedIn: [...t.bakedIn, chip] });
+      tx.objectStore("days").put(r.day);
+      return { ok: true, item: r.item, chip };
     });
   }
 

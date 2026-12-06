@@ -34,9 +34,9 @@ The quickest capture would have been a chat. It was also the worst place: openin
 
 ![Today](shots/m-today.png "Today | Mockup. Baseline chips, four equal slots, a mic for everything else.")
 ![Crossed out](shots/m-crossed.png "Crossing out | Mockup. A tap draws the line. No counters, no confetti.")
-![Plan](shots/m-plan.png "Plan | Mockup. Tomorrow only. Empty slots are optional.")
-![Slot sheet](shots/m-slot.png "Slot sheet | Mockup. Three items. Parked tasks stay behind one closed row.")
-![Slot picker](shots/m-picker.png "Slot picker | Mockup. Names only, no counts.")
+![Plan](shots/plan.png "Plan | The built app. Opens on tomorrow, one day at a time. Empty slots are optional.")
+![Slot sheet](shots/slot.png "Slot sheet | The built app. Three items, then the slot is full. Parked tasks stay behind one closed row.")
+![Slot picker](shots/picker.png "Slot picker | The built app. Names only, no counts; slots already on the day are struck through.")
 ![Capture](shots/capture.png "Capture | The built app. Tap the mic, talk, tap Stop. Pauses keep it listening.")
 ![Parked](shots/parked.png "Parked | The built app. Grouped by slot, newest first; a row opens with why, when and the words as said.")
 

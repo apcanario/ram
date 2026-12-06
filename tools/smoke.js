@@ -8,6 +8,11 @@
 // Unfiltered; the two toasts, Undo and the slot pick; the Parked tab's groups, "+N older", a row opening in place and
 // "Move to"; the Capture shortcut cold and warm; the web preview never calls the API; nothing parked on Today (title
 // or number), on the mic bar or in the capture sheet after captures.
+// S3 cases: Plan opens on tomorrow with its default, steps one day at a time and never before today, shows one day
+// and no list; the chips re-apply; the cap through typing, a chip and a pulled task; no parked title or count on the
+// board, the picker or a collapsed slot sheet; "Look in parked" lists only that slot type's parked tasks; a swap and
+// swap-back restores the items; a pulled task leaves the Parked tab and comes back when removed; remove slot; + person;
+// every change survives a reload; Save day stamps savedAt and goes to Today.
 // Writes 720 px screenshots (360 css px at 2x) to portfolio/shots/.
 import { chromium } from "playwright";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -162,6 +167,10 @@ try {
   // Plan
   await tab(page, "plan");
   ok(await page.locator("#plan-sub").innerText() === "tomorrow", "plan: opens on tomorrow");
+  ok(await page.locator("#plan-board > .tile").count() === 4, "plan: four positions");
+  // S3: the first open applies the date's default; the Trip chip leaves four open positions (S1's case, kept).
+  await page.click("#plan-presets [data-preset=trip]");
+  await page.waitForFunction(() => document.querySelectorAll("#plan-board .tile.open").length === 4);
   ok(await page.locator("#plan-board .tile.open").count() === 4, "plan: four open positions");
   await noOverflow(page, "plan");
   await look(page, "plan");
@@ -178,9 +187,11 @@ try {
   // Settings (web preview: no key field)
   await page.click("#open-settings");
   await page.waitForSelector("#settings:not([hidden])");
+  await settled(page);
   ok(true, "settings opens");
   ok(await page.locator("#api-key").count() === 0, "settings (web): no API key field");
   ok((await page.locator("#key-body").innerText()).includes("Capture files in the installed app."), "settings (web): the line of 8.6");
+  await page.waitForFunction(() => [...document.querySelectorAll("#chips-family input")].some((e) => e.value === "Tomás"), null, { timeout: 3000 }).catch(() => {});
   ok(await page.locator("#chips-family input").evaluateAll((els) => els.some((e) => e.value === "Tomás")), "settings: family chips from the seed");
   await page.evaluate(() => document.fonts.ready);
   await noOverflow(page, "settings");
@@ -255,6 +266,7 @@ try {
   await page.waitForSelector("body[data-ready='1']");
   await page.click("#tab-parked");
   await page.click("#open-settings");
+  await settled(page);
   await page.waitForFunction(() => document.querySelector("#baseline-list input")?.value === "renamed item");
   ok(true, "a baseline rename survives a reload");
   await page.click("#paste-backup");
@@ -292,6 +304,9 @@ try {
 
   // ---------------- S2: capture and Parked ----------------
   await s2();
+
+  // ---------------- S3: Plan ----------------
+  await s3();
 } catch (err) {
   console.error(err);
   failures++;
@@ -627,4 +642,392 @@ async function s2() {
   ok(await warm.page.inputValue("#cap-input") === "half a thought about the roster" && await warm.page.getAttribute("#capture", "data-mode") === "typed",
     "shortcut while typing: the typed text is kept");
   await warm.context.close();
+}
+
+// ---- S3 helpers and cases ----
+
+/** The store, read from the page (the test's eyes on what was written at once). */
+function readStore(page, what, arg = null) {
+  return page.evaluate(async ([w, a]) => {
+  const { openStore } = await import("./js/store.js");
+  const s = await openStore();
+  const out = w === "day" ? await s.day(a) : w === "task" ? await s.task(a) : w === "tasks" ? await s.tasks() : await s.slotTypes();
+  s.close();
+  return out;
+}, [what, arg]);
+}
+
+function headText(page) { return page.evaluate(() => document.getElementById("slot-head")?.textContent ?? ""); }
+function waitHead(page, n) { return page.waitForFunction((k) => (document.getElementById("slot-head")?.textContent ?? "").endsWith(`${k} of 3`), n); }
+function boardTypes(page) { return page.evaluate(() => [...document.querySelectorAll("#plan-board .tile.set")].map((t) => t.dataset.type)); }
+function planSub(page) { return page.evaluate(() => document.getElementById("plan-sub").textContent); }
+
+async function openSheet(page, type) {
+  await page.click(`#plan-board .tile.set[data-type=${type}] .tile-main`);
+  await page.waitForSelector("#slot:not([hidden])");
+  await settled(page);
+}
+
+async function closeSheet(page) {
+  await page.click("#slot-done");
+  await page.waitForSelector("#slot", { state: "hidden" });
+  await settled(page);
+}
+
+/** Types into the first empty field, or "+ add item" then its field. */
+async function typeItem(page, words, n) {
+  if (await page.locator("#slot-body input[data-new]").count() === 0) await page.click("#slot-body .textbtn.add");
+  const f = page.locator("#slot-body input[data-new]").first();
+  await f.fill(words);
+  await f.press("Enter");
+  await waitHead(page, n);
+  await settled(page);
+}
+
+/** A click the app must ignore: dispatched straight to the element, past Playwright's enabled check. */
+function forceClick(loc) { return loc.evaluate((e) => e.click()); }
+
+async function pickType(page, type) {
+  await page.waitForSelector("#picker:not([hidden])");
+  await settled(page);
+  await page.click(`#picker-grid [data-type=${type}]`);
+  await page.waitForSelector("#picker", { state: "hidden" });
+  await settled(page);
+}
+
+async function parkedHas(page, title) {
+  await tab(page, "parked");
+  return page.evaluate((t) => [...document.querySelectorAll("#parked-body .prow-title")].some((e) => e.textContent === t), title);
+}
+
+async function s3() {
+  const { context, page: p } = await newPage();
+  await loadSeed(p);
+  // More sports tasks, so "Look in parked" shows 5 and "+N older", and "+ add" can read "full".
+  await p.evaluate(async () => {
+    const { openStore } = await import("./js/store.js");
+    const s = await openStore();
+    for (let i = 0; i < 6; i++) {
+      await s.putTask({ id: crypto.randomUUID(), slot: "sports", title: `Older sports plan ${i + 1}`, who: null, why: null, due: null,
+        transcript: `older sports plan ${i + 1}`, createdAt: new Date(Date.UTC(2026, 9, 1 + i)).toISOString(), status: "parked", day: null, attempts: 0 });
+    }
+    s.close();
+  });
+  const allTitles = (await readStore(p, "tasks")).map((t) => t.title);
+  const rules = await p.evaluate(async () => {
+    const r = await import("./js/rules.js");
+    const today = r.localDateKey();
+    const tomorrow = r.addDays(today, 1);
+    let wed = r.addDays(today, 1);
+    while (r.dateFromKey(wed).getDay() !== 3) wed = r.addDays(wed, 1);
+    return { today, tomorrow, wed, preset: r.presetFor(tomorrow), types: r.defaultTypes(r.presetFor(tomorrow)),
+      labels: { today: r.dayLabel(today), tomorrow: r.dayLabel(tomorrow), wed: r.dayLabel(wed) } };
+  });
+  const noParked = async (sel, where) => {
+    const t = await p.locator(sel).innerText();
+    const shown = allTitles.filter((x) => t.includes(x));
+    ok(shown.length === 0, `${where}: no parked title${shown.length ? ` (${shown.join(", ")})` : ""}`);
+    ok(!/\d\s*parked|parked\s*[·:(]?\s*\d/i.test(t), `${where}: no number next to "parked"`);
+  };
+
+  // ---- 6.1 the board: tomorrow, its default, four positions, the stepper and its floor ----
+  await tab(p, "plan");
+  ok(await planSub(p) === "tomorrow" && (await p.locator("#plan-date").textContent()) === rules.labels.tomorrow, `plan: opens on tomorrow (${rules.labels.tomorrow})`);
+  ok(JSON.stringify(await boardTypes(p)) === JSON.stringify(rules.types), `plan: the ${rules.preset} default applied on first open (${rules.types.join(", ") || "4 open"})`);
+  ok(await p.locator(`#plan-presets [data-preset=${rules.preset}]`).getAttribute("aria-pressed") === "true", "plan: the chip shows the default the day carries");
+  ok(JSON.stringify((await readStore(p, "day", rules.tomorrow))?.slots.map((x) => x.type)) === JSON.stringify(rules.types), "plan: the default is written at once");
+  await p.click("#plan-prev");
+  await p.waitForFunction(() => document.getElementById("plan-sub").textContent === "today");
+  ok((await p.locator("#plan-date").textContent()) === rules.labels.today, "plan: ‹ steps back to today, labelled \"today\"");
+  ok(await p.locator("#plan-prev").isDisabled(), "plan: ‹ is off on today");
+  await forceClick(p.locator("#plan-prev"));
+  await settled(p);
+  ok((await p.locator("#plan-date").textContent()) === rules.labels.today, "plan: never before today");
+  await p.click("#plan-next");
+  await p.waitForFunction(() => document.getElementById("plan-sub").textContent === "tomorrow");
+  await p.click("#plan-next");
+  await p.waitForFunction(() => document.getElementById("plan-sub").textContent === "");
+  ok(true, "plan: › one day ahead; nothing under a later date");
+  // Step to next Wednesday: one day on screen, no other date, no list or count of planned days (rule 3).
+  await p.click("#tab-plan");
+  await settled(p);
+  for (let i = 0; i < 7 && (await p.locator("#plan-date").textContent()) !== rules.labels.wed; i++) {
+    await p.click("#plan-next");
+    await settled(p);
+  }
+  ok((await p.locator("#plan-date").textContent()) === rules.labels.wed, `plan: stepped to next Wednesday (${rules.labels.wed})`);
+  const wedText = await p.locator("#view-plan").innerText();
+  const otherDays = ["MON", "TUE", "THU", "FRI", "SAT", "SUN"].filter((w) => wedText.includes(w));
+  ok(otherDays.length === 0 && !/\bWEEK\b/i.test(wedText), `plan: one day on screen, no other day listed${otherDays.length ? ` (${otherDays})` : ""}`);
+
+  // ---- Section 4 chips ----
+  await p.click("#tab-plan");
+  await settled(p);
+  await p.click("#plan-presets [data-preset=weekday]");
+  await p.waitForFunction(() => document.querySelector("#plan-presets [data-preset=weekday]").getAttribute("aria-pressed") === "true");
+  await settled(p);
+  ok(JSON.stringify(await boardTypes(p)) === "[\"work\",\"personal\"]" && await p.locator("#plan-board .tile.open").count() === 2, "chips: Weekday is work + personal, 2 open");
+  ok(!(await p.locator("#save-day").isDisabled()), "Save day: enabled from one slot");
+  await noParked("#view-plan", "plan board");
+  const tileText = await p.locator("#plan-board .tile.set[data-type=work]").innerText();
+  ok(/WORK/.test(tileText) && /0 of 3/.test(tileText) && /SWAP/.test(tileText), "plan tile: name, \"N of 3\" and swap");
+  ok((await p.locator("#plan-board .tile.open").first().innerText()).replace(/\s+/g, " ").trim() === "+ SLOT optional", "plan: an open position reads \"+ Slot · optional\"");
+
+  // ---- The cap through typing (work: three numbered fields) ----
+  await openSheet(p, "work");
+  ok(await headText(p) === "Big 3 · 0 of 3", "work sheet: \"Big 3 · 0 of 3\"");
+  ok(await p.locator("#slot-body .num").count() === 3, "work sheet: three numbered fields");
+  await noParked("#slot", "work sheet (collapsed)");
+  for (const [i, w] of ["Ship the roadmap", "Hiring panel notes", "Review Marta's deck"].entries()) await typeItem(p, w, i + 1);
+  ok(await headText(p) === "Big 3 · 3 of 3", "work sheet: three typed, \"3 of 3\"");
+  ok(await p.locator("#slot-body input[data-new]").count() === 0 && await p.locator("#slot-body .textbtn.add").count() === 0, "cap (typing): no field left to type a fourth");
+  ok((await p.locator("#slot-full").textContent()) === "Slot full", "cap (typing): \"Slot full\"");
+  ok(await p.locator(".look-row").isDisabled(), "at 3 of 3: \"Look in parked\" is dimmed");
+  await forceClick(p.locator(".look-row"));
+  await settled(p);
+  ok(await p.locator(".look .plist").count() === 0, "at 3 of 3: \"Look in parked\" does not open");
+  ok((await readStore(p, "day", rules.tomorrow)).slots.find((x) => x.type === "work").items.length === 3, "cap (typing): three in the store");
+  await noOverflow(p, "slot sheet (work)");
+  await look(p, "slot sheet (work)");
+  // An emptied field removes the item.
+  const second = p.locator("#slot-body input[data-item]").nth(1);
+  await second.fill("");
+  await second.press("Enter");
+  await waitHead(p, 2);
+  ok(JSON.stringify((await readStore(p, "day", rules.tomorrow)).slots.find((x) => x.type === "work").items.map((i) => i.text)) === "[\"Ship the roadmap\",\"Review Marta's deck\"]", "an emptied field removes the item");
+  await typeItem(p, "Hiring panel notes", 3);
+  await closeSheet(p);
+
+  // ---- The cap through a chip (personal), the collapsed sheet, then "Look in parked" ----
+  await openSheet(p, "personal");
+  ok(await headText(p) === "Baked in · 0 of 3", "personal sheet: \"Baked in · 0 of 3\"");
+  ok(await p.locator(".look-row").getAttribute("aria-expanded") === "false", "Look in parked: collapsed on open");
+  ok((await p.locator(".look-row").textContent()) === "Look in parked ›", "Look in parked: a plain row, no count");
+  await noParked("#slot", "personal sheet (collapsed)");
+  for (const [i, label] of ["partner", "house", "meals"].entries()) {
+    await p.click(`#slot-body .chips .chip:text-is("${label}")`);
+    await waitHead(p, i + 1);
+  }
+  await settled(p);
+  ok(await p.locator("#slot-body .chips .chip[aria-pressed=true]").count() === 3, "personal: three chips included");
+  const offChips = p.locator("#slot-body .chips .chip[aria-pressed=false]");
+  ok(await offChips.count() === 2 && await offChips.evaluateAll((els) => els.every((e) => e.disabled)), "cap (chip): the chips not included are dimmed and do not respond");
+  await forceClick(offChips.first());
+  await settled(p);
+  ok(await headText(p) === "Baked in · 3 of 3" && (await readStore(p, "day", rules.tomorrow)).slots.find((x) => x.type === "personal").items.length === 3, "cap (chip): a fourth chip is refused");
+  ok((await p.locator("#slot-full").textContent()) === "Slot full: untick a chip to add" && await p.locator("#slot-body .textbtn.add").count() === 0, "cap (chip): \"Slot full: untick a chip to add\", no \"+ add item\"");
+  await p.click("#slot-body .chips .chip:text-is(\"meals\")");
+  await waitHead(p, 2);
+  await settled(p);
+  await p.click(".look-row");
+  await p.waitForSelector(".look .plist");
+  await settled(p);
+  const personalLook = await p.locator(".look").innerText();
+  ok(personalLook.includes("Fix the leaking kitchen tap") && !personalLook.includes("Look into the thing Tomás mentioned")
+    && !personalLook.includes("Send the roadmap draft to Marta"), "Look in parked: this slot type's parked tasks only, never Unfiltered");
+  await p.click(".look-task .look-add");
+  await waitHead(p, 3);
+  await settled(p);
+  ok((await readStore(p, "tasks")).find((t) => t.title === "Fix the leaking kitchen tap").status === "pulled", "pulling a parked task: it is pulled into the day");
+  await closeSheet(p);
+  await openSheet(p, "personal");
+  ok(await p.locator(".look-row").getAttribute("aria-expanded") === "false", "Look in parked: collapsed again on the next open");
+  await closeSheet(p);
+
+  // ---- "+ Slot": the picker; then the cap through a pulled task (sports) ----
+  await p.click("#plan-board .tile.open");
+  await p.waitForSelector("#picker:not([hidden])");
+  await settled(p);
+  ok(await p.locator("#picker-grid .pick").count() === 7, "picker: the seven hue tiles");
+  const taken = await p.evaluate(() => [...document.querySelectorAll("#picker-grid .pick.taken")].map((e) => [e.dataset.type, e.disabled, getComputedStyle(e).textDecorationLine]));
+  ok(JSON.stringify(taken) === JSON.stringify([["work", true, "line-through"], ["personal", true, "line-through"]]), "picker: the day's types struck through, not responding");
+  ok(await p.locator("#remove-slot").count() === 0 && await p.locator("#picker-cancel").isVisible(), "picker from + Slot: Cancel, no Remove slot");
+  const cols = await p.evaluate(() => getComputedStyle(document.getElementById("picker-grid")).gridTemplateColumns.split(" ").length);
+  ok(cols === 2, "picker: a 2-column grid");
+  await noParked("#picker", "picker");
+  await noOverflow(p, "picker");
+  await look(p, "picker");
+  await shot(p, "picker");
+  await forceClick(p.locator("#picker-grid [data-type=work]"));
+  await settled(p);
+  ok(await p.locator("#picker").isVisible(), "picker: a struck-through type does not respond");
+  await p.click("#picker-cancel");
+  await p.waitForSelector("#picker", { state: "hidden" });
+  await p.click("#plan-board .tile.open");
+  await pickType(p, "sports");
+  ok(JSON.stringify(await boardTypes(p)) === "[\"work\",\"personal\",\"sports\"]", "+ Slot: the picked type takes the open position");
+  // Section 4 (review): tapping the chip the day already carries does not re-apply it; sports stays.
+  await p.click("#plan-presets [aria-pressed=true]");
+  await settled(p);
+  ok(JSON.stringify(await boardTypes(p)) === "[\"work\",\"personal\",\"sports\"]", "chips: re-tapping the chip the day carries changes nothing");
+  await openSheet(p, "sports");
+  ok(await headText(p) === "Tomorrow · 0 of 3", "free-text sheet: \"Tomorrow · 0 of 3\"");
+  await typeItem(p, "Easy run", 1);
+  await typeItem(p, "Stretch", 2);
+  await p.click(".look-row");
+  await p.waitForSelector(".look .plist");
+  await settled(p);
+  ok(await p.locator(".look-task").count() === 5 && (await p.locator(".look .more").textContent()) === "+2 older", "Look in parked: newest 5 and \"+2 older\"");
+  ok((await p.locator(".look-task .prow-title").first().textContent()) === "Book a swim session for Tuesday", "Look in parked: newest first");
+  await p.click(".look .more");
+  await settled(p);
+  ok(await p.locator(".look-task").count() === 7, "Look in parked: \"+N older\" shows the rest");
+  await p.click(".look-task:first-child .look-add");
+  await waitHead(p, 3);
+  await settled(p);
+  const adds = p.locator(".look-task .look-add");
+  ok(await adds.count() === 6 && (await adds.allTextContents()).every((t) => t === "full") && await adds.evaluateAll((els) => els.every((e) => e.disabled)), "at 3 of 3 with the list open: each \"+ add\" reads \"full\"");
+  await forceClick(adds.first());
+  await settled(p);
+  ok(await headText(p) === "Tomorrow · 3 of 3" && (await readStore(p, "day", rules.tomorrow)).slots.find((x) => x.type === "sports").items.length === 3, "cap (pulled task): a fourth is refused");
+  await noOverflow(p, "slot sheet (sports, parked open)");
+  await look(p, "slot sheet (sports, parked open)");
+  await closeSheet(p);
+
+  // A pulled task leaves the Parked tab; removing it from the day brings it back.
+  ok(!(await parkedHas(p, "Book a swim session for Tuesday")), "Parked tab: a pulled task is gone from there");
+  await tab(p, "plan");
+  await openSheet(p, "sports");
+  await p.click("#slot-body .task-item .btn.sq");
+  await waitHead(p, 2);
+  await closeSheet(p);
+  ok(await parkedHas(p, "Book a swim session for Tuesday"), "Parked tab: removed from the day, the task is back");
+  ok((await readStore(p, "tasks")).find((t) => t.title === "Book a swim session for Tuesday").status === "parked", "removed: the task is parked again");
+
+  // ---- Swap and swap back: the items return; no confirm ----
+  await tab(p, "plan");
+  const workBefore = (await readStore(p, "day", rules.tomorrow)).slots.find((x) => x.type === "work").items;
+  p.lastDialog = null;
+  await p.click("#plan-board .tile.set[data-type=work] .tag");
+  await page2Picker(p);
+  ok(await p.locator("#remove-slot").isVisible(), "picker from swap: Remove slot is offered");
+  await pickType(p, "coaching");
+  ok(JSON.stringify(await boardTypes(p)) === "[\"coaching\",\"personal\",\"sports\"]" && /0 of 3/.test(await p.locator("#plan-board [data-type=coaching]").innerText()), "swap: coaching takes work's position, empty");
+  ok(JSON.stringify((await readStore(p, "day", rules.tomorrow)).stash.work) === JSON.stringify(workBefore), "swap: work's items wait in the day's stash");
+  await p.click("#plan-board .tile.set[data-type=coaching] .tag");
+  await pickType(p, "work");
+  const workAfter = (await readStore(p, "day", rules.tomorrow)).slots.find((x) => x.type === "work").items;
+  ok(JSON.stringify(workAfter) === JSON.stringify(workBefore) && /3 of 3/.test(await p.locator("#plan-board [data-type=work]").innerText()), "swap back: the items return");
+  ok(p.lastDialog === null, "swap: no confirm");
+  // Swapping personal away returns its pulled task to Parked.
+  await p.click("#plan-board .tile.set[data-type=personal] .tag");
+  await pickType(p, "family");
+  ok(await parkedHas(p, "Fix the leaking kitchen tap"), "swap: the outgoing slot's pulled task is back in Parked");
+  await tab(p, "plan");
+
+  // ---- + person (family) ----
+  await openSheet(p, "family");
+  await p.click("#slot-body .person-add");
+  await p.fill("#slot-body .field.person", "Leo");
+  await p.press("#slot-body .field.person", "Enter");
+  await waitHead(p, 1);
+  await settled(p);
+  ok(await p.locator("#slot-body .chips .chip[aria-pressed=true]").allTextContents().then((l) => l.includes("Leo")), "+ person: the name is an included chip now");
+  ok((await readStore(p, "slotTypes")).find((t) => t.id === "family").bakedIn.some((c) => c.label === "Leo"), "+ person: and a baked-in chip from then on");
+  await noOverflow(p, "slot sheet (family)");
+  await look(p, "slot sheet (family)");
+  await closeSheet(p);
+  // Back to personal for the board's shot: swap family → personal, its stashed chips return.
+  await p.click("#plan-board .tile.set[data-type=family] .tag");
+  await pickType(p, "personal");
+  ok((await readStore(p, "day", rules.tomorrow)).slots.find((x) => x.type === "personal").items.map((i) => i.text).join() === "partner,house", "swap back: the chips return");
+
+  // ---- Remove slot ----
+  await p.click("#plan-board .tile.set[data-type=sports] .tag");
+  await page2Picker(p);
+  await p.click("#remove-slot");
+  await p.waitForSelector("#picker", { state: "hidden" });
+  await settled(p);
+  ok(JSON.stringify(await boardTypes(p)) === "[\"work\",\"personal\"]" && await p.locator("#plan-board .tile.open").count() === 2, "Remove slot: the position is open again");
+  ok(p.lastDialog === null, "remove: no confirm");
+  await noOverflow(p, "plan");
+  await look(p, "plan");
+  await noParked("#view-plan", "plan board (planned)");
+  await shot(p, "plan");
+  await openSheet(p, "work");
+  await shot(p, "slot");
+  await closeSheet(p);
+
+  // ---- 6.2 (review): typed words are written at once, not only on Enter or blur ----
+  await openSheet(p, "work");
+  const firstField = p.locator("#slot-body input[data-item]").first();
+  await firstField.fill("Ship the roadmap v2"); // typing, no Enter, no blur
+  await p.waitForFunction(async (d) => {
+    const { openStore } = await import("./js/store.js");
+    const s = await openStore();
+    const day = await s.day(d);
+    s.close();
+    return day.slots.find((x) => x.type === "work").items[0].text === "Ship the roadmap v2";
+  }, rules.tomorrow, { timeout: 3000 }).then(() => true, () => false).then((r) => ok(r, "typing: an edited item is written after a pause, with no Enter or blur"));
+  await firstField.fill("Ship the roadmap");
+  await p.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await p.waitForFunction(async (d) => {
+    const { openStore } = await import("./js/store.js");
+    const s = await openStore();
+    const day = await s.day(d);
+    s.close();
+    return day.slots.find((x) => x.type === "work").items[0].text === "Ship the roadmap";
+  }, rules.tomorrow, { timeout: 3000 }).then(() => true, () => false).then((r) => ok(r, "typing: an edit is written when the app is put away"));
+  await p.evaluate(() => { delete document.visibilityState; });
+  await closeSheet(p);
+  await openSheet(p, "personal");
+  await p.click("#slot-body .textbtn.add");
+  await p.locator("#slot-body input[data-new]").fill("Half typed");
+  await p.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+  await p.waitForFunction(async (d) => {
+    const { openStore } = await import("./js/store.js");
+    const s = await openStore();
+    const day = await s.day(d);
+    s.close();
+    return day.slots.find((x) => x.type === "personal").items.some((i) => i.text === "Half typed");
+  }, rules.tomorrow, { timeout: 3000 }).then(() => true, () => false).then((r) => ok(r, "typing: a new item half typed is written when the app is put away"));
+  await closeSheet(p);
+  ok((await readStore(p, "day", rules.tomorrow)).slots.find((x) => x.type === "personal").items.filter((i) => i.text === "Half typed").length === 1, "typing: written once, not again on blur");
+
+  // ---- Written at once: a reload keeps it all; Save day stamps savedAt and goes to Today ----
+  await p.reload();
+  await p.waitForSelector("body[data-ready='1']");
+  await tab(p, "plan");
+  ok(JSON.stringify(await boardTypes(p)) === "[\"work\",\"personal\"]" && /3 of 3/.test(await p.locator("#plan-board [data-type=work]").innerText()), "every change is written at once: the day survives a reload unsaved");
+  await p.click("#save-day");
+  await p.waitForSelector("#view-today:not([hidden])");
+  await settled(p);
+  ok(await p.locator("#tab-today").getAttribute("aria-selected") === "true", "Save day: switches to Today");
+  ok(typeof (await readStore(p, "day", rules.tomorrow)).savedAt === "string", "Save day: savedAt stamped");
+  ok((await readStore(p, "day", rules.tomorrow)).slots.find((x) => x.type === "personal").items.some((i) => i.text === "Half typed"), "typing: the half-typed item survived the reload");
+  // Section 4 and 6.4 (review): Trip would leave a saved day with no slot, so it is dimmed and does nothing.
+  await tab(p, "plan");
+  ok(await p.locator("#plan-presets [data-preset=trip]").isDisabled(), "saved day: Trip is dimmed");
+  await forceClick(p.locator("#plan-presets [data-preset=trip]"));
+  await settled(p);
+  ok(JSON.stringify(await boardTypes(p)) === "[\"work\",\"personal\"]" && (await readStore(p, "day", rules.tomorrow)).slots.length === 2, "saved day: Trip does not empty it");
+
+  // Remove slot is not offered on the only slot of a saved day.
+  await tab(p, "plan");
+  await p.click("#plan-next");
+  await settled(p);
+  await p.click("#plan-presets [data-preset=weekend]");
+  await p.waitForFunction(() => document.querySelectorAll("#plan-board .tile.set").length === 1);
+  await p.click("#save-day");
+  await p.waitForSelector("#view-today:not([hidden])");
+  await tab(p, "plan");
+  await p.click("#plan-next");
+  await settled(p);
+  await p.click("#plan-board .tile.set .tag");
+  await page2Picker(p);
+  ok(await p.locator("#remove-slot").count() === 0, "picker from swap on a saved day's only slot: no Remove slot");
+  await p.click("#picker-cancel");
+  await p.waitForSelector("#picker", { state: "hidden" });
+
+  ok(p.outside.length === 0, `plan: no request leaves www/${p.outside.length ? ` (${p.outside.join(", ")})` : ""}`);
+  ok(p.errors.length === 0, `plan: no page errors${p.errors.length ? ` (${p.errors.join(" | ")})` : ""}`);
+  await context.close();
+}
+
+async function page2Picker(page) {
+  await page.waitForSelector("#picker:not([hidden])");
+  await settled(page);
 }

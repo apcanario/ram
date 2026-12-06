@@ -2,6 +2,62 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 6 Dec 2026 · S3 · Plan
+
+Run chat Sonnet 5.5; builder a fresh Opus 5.5 agent; reviewer a fresh Opus 5.5 agent. Builder's notes: `docs/archive/2026-12-06-S3-build.md`; review: `docs/archive/2026-12-06-S3-review.md`; the prompt that ran: `docs/archive/2026-12-06-prompt-S3.md`. The prompt's `Notes:` line was empty.
+
+- **Rules (`www/js/rules.js`, pure).** Sections 4 and 6:
+  - defaults by weekday (`defaultTypes`, `plannedDay`);
+  - the date floor and the label (`planFloor`, `stepPlan`, `canStepBack`, `planLabel`);
+  - the sheet's words (`sheetHeader`, `isFull`, `fullLine`);
+  - the picker (`pickerTiles`, `canRemoveSlot`) and "Look in parked" (`parkedFor`: that slot type's `parked` tasks only, newest first, never unplaced);
+  - the day moves `addSlot`, `swapSlot`, `removeSlot`, `applyPreset` (with `canApplyPreset`), `removeItem`, `setItemText`, `saveDay` and `releaseTask`.
+
+  Each move returns a new day and the pulled tasks it lets go.
+- **Store (`www/js/store.js`).** Every Plan state move is one transaction. `planDay`: the first open of a date applies its default and writes it. `setPreset`, `addSlot`, `swapSlot`, `removeSlot`, `removeItem`, `setItemText` and `saveDay` all go through `_dayMove`, which refuses any day `dayError` rejects (so no whole-day write passes the cap) and sends released tasks pulled → parked. `addPerson` handles family's "+ person". Items still enter only through S1's `Store.addItem`.
+- **Screens.**
+  - The Plan board (6.1): the date in Anton with "today", "tomorrow" or nothing under it; "‹" and "›", with "‹" off on today. The Weekday / Weekend / Trip chips. Four equal positions: a hue tile with its name, "N of 3" and "swap", or a dashed "+ Slot · optional". "Save day" stamps `savedAt` and goes to Today.
+  - The slot sheet (6.3), in three forms:
+    - free text, with "+ add item";
+    - work's three numbered fields;
+    - personal and family's chip row and "Also", with family's "+ person".
+
+    At 3 of 3, "+ add item" is hidden, the chips not included and "Look in parked" are dimmed, and the "Slot full" lines show. "Look in parked ›" is collapsed on each open, with no count; it shows the newest 5, "+N older", "+ add" ("full" at 3 of 3) and "Nothing parked here."
+  - The slot picker (6.4): two columns of the seven hue tiles, the day's types struck through, "Cancel", and "Remove slot" from swap. No confirm.
+
+  Settings now draws under `body[data-busy]`, so the smoke run waits for it.
+- **Checks.** `npm run check`: 77 pass. New `test/plan.test.js` (20 cases): every rule of section 6 (defaults, chip re-apply, swap, stash and return, remove, the date floor), then the same moves through the store.
+
+  `npm run smoke`: all pass (230 ok lines). It adds:
+  - Plan opens on tomorrow, written at once; never before today; next Wednesday with no other day on screen;
+  - the chips;
+  - the cap through typing, a chip and a pulled task, each with a forced click on the disabled control;
+  - no parked title or count on the board, the picker or a collapsed sheet, with the demo seed's parked tasks present;
+  - "Look in parked" lists only its type;
+  - pull and remove against the Parked tab;
+  - swap and swap-back return the same items;
+  - Remove slot; "+ person"; a reload; Save day.
+
+  S1's "plan: four open positions" now runs after a Trip tap, since tomorrow opens on its default. No case was removed. Shots: `plan.png` redone; `slot.png` and `picker.png` new.
+- **Decided.**
+  - The first open of a date writes its default day (section 4's "first time", 6.2's "at once").
+  - A ticked (done) task item leaving a slot is stashed with the other items; only pulled tasks go back to parked.
+  - "+ person" is dimmed at 3 of 3.
+  - A pulled task shows as its title with "×" back to parked, not as an editable field.
+  - The picker's eighth cell is cream, and a taken tile is struck through but not dimmed (dimming a hue is a tint).
+  - **Positions (review minor 3, a reading):** `day.slots` is an ordered list of 1 to 4 with no holes (section 5). The board shows the set slots first and the open positions after. "+ Slot" fills the first open position, and Remove slot closes the gap. Keeping holes would change section 5's data shape for a placement Today never shows (7.1 has no empty placeholders).
+- **Review:** 0 error, 2 should-fix, 3 minor; verdict fix. The builder (continued) applied both should-fix and minor 4, recorded minor 3 and left minor 5. No second review round (no error).
+  - should-fix 1: on a saved day, the Trip chip emptied every slot. `canApplyPreset` now refuses a chip that would leave a saved day with no slot; Trip is dimmed there. Covered by tests and two smoke cases.
+  - should-fix 2: a typed item was written only on Enter or blur. Edits are now also written after a 400 ms pause, and every field of the open sheet is written when the app is put away (`visibilitychange`, `pagehide`, the APK's `appStateChange`). Covered by three smoke cases, one across a reload.
+  - minor 3: "+ Slot" does not take the tapped position. Not changed; the reading is under Decided above.
+  - minor 4: re-tapping the chip the day already carries re-applied it. Now it does nothing (section 4: "another chip"). Covered by tests and a smoke case; one S3 store test changed its route (Weekend then Weekday), not removed.
+  - minor 5: real first names are quoted in `docs/archive/2026-12-06-S1-review.md:35`. This is not S3's: the archive is never edited.
+- **Open, for Pedro (H5 in BACKLOG):** whether to accept those names in the archived S1 review or have a chat rewrite that file (an exception to the archive rule that only he can make). They are also in git history.
+- **For S4:** opening a date in Plan writes its default day, so stepping "›" leaves unsaved days with empty slots on every date passed. S4 decides, against 7.1 and 7.4, whether such a day counts as planned on Today and for history's "‹".
+- **Portfolio.** In `ia.json`, Plan, the slot sheet and the slot picker are now live. `task-states.json` gives the pulled → parked move its swap. The gallery's Plan, slot sheet and picker mockups are replaced by the smoke run's shots; the mockup files stay. `case.toml` has a new state, outcome and timeline line. The S3 timeline time (16:30) was written before the commit; the run chat corrects it if the commit time differs. `tools/check.py` from the portfolio clone: one error, the same as before S3 (ram is not a `[[source]]` in the portfolio's `sources.toml`, task H4); checked on a copy named `ram`, since the folder-name check reads the directory name.
+- **Phone check note:** swap-back returns typed items and chips. Pulled tasks go back to Parked when their slot is swapped away (6.4) and do not return with it.
+- Models: Claude Sonnet 5.5 (run chat), Claude Opus 5.5 (builder), Claude Opus 5.5 (reviewer).
+
 ## 6 Dec 2026 · S2 · Capture and Parked
 
 Run chat Sonnet 5.5; builder a fresh Opus 5.5 agent; reviewer a fresh Opus 5.5 agent. Builder's notes: `docs/archive/2026-12-06-S2-build.md`; review: `docs/archive/2026-12-06-S2-review.md`; the prompt that ran: `docs/archive/2026-12-06-prompt-S2.md`. The prompt's `Notes:` line was empty.
