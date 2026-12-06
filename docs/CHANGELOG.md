@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 6 Dec 2026 · F1 merged into S7
+
+Pedro: "I want f1 and s7 running together in one session. Combine them". His call against PROCESS's one row per session. Row F1 removed from the Queue; row S7 now holds the capture fix (part A, done first, its Notes: line carried), categories and editing (part B) and the kit (part C: privacy, Data safety, the retaken screenshots). One builder, one reviewer. A3's personal description becomes the seeded description of the personal category under B1. `docs/prompts/F1.md` deleted (its draft stays in `docs/archive/2026-12-06-prompt-F1-draft.md`); `docs/prompts/S7.md` rewritten, copied to `docs/archive/2026-12-06-prompt-S7-combined.md`. Run chat Opus 5.5; no agents.
+
 ## 6 Dec 2026 · S7 queued · Categories and editing
 
 Pedro, same chat: "i want to be able to delete notes and add baked in options to genres other than personal. I need to create categories, fixed items in the categories, and be able to delete them, and delete or edit any item, parked or otherwise". Not added to F1 (one row per session; F1 is the capture fix). It reverses SPEC 1 rule 5 ("Never deleted"), SPEC 3's fixed seven types and SPEC 14's "new slot types"; Pedro's call. Defaults set by the run chat, for his veto: new categories take one of the seven SPEC 11 hues (repeats allowed) and a one-line description for Haiku; deleting a category sends its parked tasks to Unfiltered and keeps past days as they were; long-press Edit/Delete on any item with a 6 s Undo and no confirm; rule 5 becomes "nothing is deleted without Pedro's action; every delete has Undo". No Fable plan review (PROCESS lists one for a plan that changes a lot): the builder writes the SPEC changes first, marked, and the reviewer checks them; Pedro vetoes. Added: row S7 in the Queue, `docs/prompts/S7.md` (copied to `docs/archive/2026-12-06-prompt-S7-draft.md`). Run chat Opus 5.5; no agents.

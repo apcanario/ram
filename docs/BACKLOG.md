@@ -6,27 +6,16 @@ Each row has two tests. **Done when** is what the agents prove before the row cl
 
 ## Queue
 
-### F1 · Capture fails on the phone
-Pedro, 6 Dec 2026, first capture on the S6 APK with his key saved: "I said buying cat food and it saved unfiltered and didn't even correct to 'buy cat food'" · "No toast, just straight to list". SPEC 8.5's silent path: the API refused the request with a status other than 401, 403, 429 or 5xx. Prompt: `docs/prompts/F1.md`. Runs before H3's day of use.
-- The request checked against the current API docs and fixed; pinned by a fixture test, with recorded 200, 400 and 404 replies.
-- A note filed to Unfiltered by the silent path or after 3 tries keeps its status and error; Parked's opened row shows it (SPEC 5, 8.5, 9; Pedro's call, vetoable).
-- SPEC 8.3: personal adds pets, shopping and errands; titles in the imperative (Pedro's call, vetoable).
-- The store screenshots retaken with no Shōmen task and an invented baseline.
+### S7 · Capture fix, categories and editing
+F1 merged in by Pedro, 6 Dec 2026: "I want f1 and s7 running together in one session. Combine them". Prompt: `docs/prompts/S7.md` (the F1 and S7 drafts in `docs/archive/` are superseded). Runs before H3.
+- **Capture (was F1).** Pedro, first capture on the S6 APK with his key saved: "I said buying cat food and it saved unfiltered and didn't even correct to 'buy cat food'" · "No toast, just straight to list" (SPEC 8.5's silent path). The request checked against the current API docs and fixed, pinned by a fixture test with recorded 200, 400 and 404 replies; a note filed to Unfiltered silently or after 3 tries keeps and shows its error; SPEC 8.3: pets, shopping and errands under personal, imperative titles.
+- **Categories and editing.** Pedro: "i want to be able to delete notes and add baked in options to genres other than personal. I need to create categories, fixed items in the categories, and be able to delete them, and delete or edit any item, parked or otherwise". Reverses SPEC 1 rule 5, SPEC 3's fixed seven types and SPEC 14's "new slot types". Categories in Settings (add, rename, recolour, describe, reorder, delete: parked tasks to Unfiltered, past days keep their snapshot, at least one stays), Haiku's prompt and schema from them; fixed items for every category; long-press Edit/Delete on any item with a 6 s Undo; schemaVersion 2 with a migration.
+- **Kit.** Privacy policy and Data safety follow the code; store screenshots retaken with no Shōmen task and an invented baseline.
 
-**Done when:** check and smoke pass with the request, reply, error-line, prompt and fixture cases; the review's findings are applied.
-**Phone check (3 min):** say "buying cat food": toast "Parked in Personal · Undo" and the title "Buy cat food"; airplane mode, say anything: "Saved · files when online", and it files when the network is back; Parked, Unfiltered: an earlier failed note's row shows its "Not filed: …" line.
+**Done when:** check and smoke pass with the request, reply, error-line, prompt, migration, category, fixed-item, edit, delete and fixture cases; the review's findings are applied.
+**Phone check (6 min):** say "buying cat food": toast "Parked in Personal · Undo", title "Buy cat food"; airplane mode, say anything: "Saved · files when online", and it files when the network is back; Parked, Unfiltered: the earlier cat-food note shows its "Not filed: …" line. Settings: add a category "Garden" with a description and two fixed items; plan tomorrow with it: its chips show; say "water the tomatoes": it parks in Garden; long-press a parked task, edit it, delete it, Undo; delete Garden: its task is in Unfiltered and yesterday's history looks the same.
 
-### S7 · Categories and editing
-Added by Pedro, 6 Dec 2026: "i want to be able to delete notes and add baked in options to genres other than personal. I need to create categories, fixed items in the categories, and be able to delete them, and delete or edit any item, parked or otherwise". Reverses SPEC 1 rule 5, SPEC 3's fixed seven types and SPEC 14's "new slot types". Prompt: `docs/prompts/S7.md`. Runs after F1, before H3.
-- Categories in Settings: add, rename, recolour, describe, reorder, delete (parked tasks to Unfiltered, past days keep their snapshot, at least one stays); Haiku's prompt and schema follow them.
-- Fixed items (baked-in chips) for every category.
-- Long-press Edit/Delete on any item: parked, unfiltered, on a day, in a sheet; Undo for 6 s on every delete.
-- schemaVersion 2 with a migration; backup, export, privacy policy and Data safety follow.
-
-**Done when:** check and smoke pass with the migration, category, fixed-item, edit and delete cases; the review's findings are applied.
-**Phone check (5 min):** Settings: add a category "Garden" with a description and two fixed items; plan tomorrow with it: its chips show; say "water the tomatoes": it parks in Garden; long-press a parked task, edit its text, then delete it and Undo; delete Garden: its task is in Unfiltered and yesterday's history still looks the same.
-
-(S1 to S6 are built. Next: F1, then S7, then task H3, one full day of use.)
+(S1 to S6 are built. Next: S7, then task H3, one full day of use.)
 
 ## For Pedro
 
