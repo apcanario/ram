@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 6 Dec 2026 · Portfolio: every shot placed
+
+Asked by Pedro in the portfolio chat ("Fix the layout to allow the grid to expand"; ram added as the portfolio's sixth source, row A5 there). Claude Opus 5.5 in the Learning Project, no agents; pushed after Pedro confirmed the S7 session was finished. No app code changed.
+
+- **Done.** `portfolio/case.md` places the eleven shots it never named (three built screens of S7: Settings, Categories, the unfiltered note with its error; the eight mockups of the approved spec page), so the portfolio's `coverage.py` reports none missing. Captions are short and factual, one sentence each, in the existing style; Pedro reviews them with the rest of the text at the end of the build (task H4).
+- **Not changed.** `why` stays the placeholder; the portfolio now shows no passage for it (its row A5) until Pedro's passage is in its `docs/NARRATIVE.md`.
+
 ## 6 Dec 2026 · S7 · Capture fix, categories and editing
 
 Row added by Pedro, F1 merged into it ("I want f1 and s7 running together in one session. Combine them"). Run chat Sonnet 5.5; builder a fresh Opus 5.5 agent; reviewer a fresh Opus 5.5 agent. Builder's notes: `docs/archive/2026-12-06-S7-build.md`; review: `docs/archive/2026-12-06-S7-review.md`; the prompt that ran: `docs/archive/2026-12-06-prompt-S7.md`; the spec before this row: `docs/archive/2026-12-06-spec-pre-S7.md`. Notes: line (a failure, fixed first): Pedro, first capture on the S6 APK with his key, "I said buying cat food and it saved unfiltered and didn't even correct to 'buy cat food'" · "No toast, just straight to list". The Console: line was empty.

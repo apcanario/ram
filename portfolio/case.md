@@ -39,6 +39,17 @@ The quickest capture would have been a chat. It was also the worst place: openin
 ![Slot picker](shots/picker.png "Slot picker | The built app. Names only, no counts; slots already on the day are struck through.")
 ![Capture](shots/capture.png "Capture | The built app. Tap the mic, talk, tap Stop. Pauses keep it listening.")
 ![Parked](shots/parked.png "Parked | The built app. Grouped by slot, newest first; a row opens with why, when and the words as said.")
+![Settings](shots/settings.png "Settings | The built app. The baseline sits above the slots; every line moves or goes in place.")
+![Categories](shots/settings-categories.png "Categories | The built app. My own slots: a name, a colour, what belongs there, and fixed items.")
+![Unfiltered](shots/parked-error.png "Unfiltered | The built app. A note the model could not file stays as said, with the reason.")
+![Today, mockup](shots/m-today.png "Today | Mockup from the approved spec page. Equal tiles, the baseline on top.")
+![Crossing out, mockup](shots/m-crossed.png "Crossing out | Mockup. A tap strikes the item through.")
+![Focus, mockup](shots/m-focus.png "Focus | Mockup. One slot on the whole screen.")
+![Plan, mockup](shots/m-plan.png "Plan | Mockup. Tomorrow, with the fourth slot optional.")
+![Slot sheet, mockup](shots/m-slot.png "Slot sheet | Mockup. Three lines, parked tasks behind one closed row.")
+![Slot picker, mockup](shots/m-picker.png "Slot picker | Mockup. Slots already on the day are struck through.")
+![Parked, opened, mockup](shots/m-parked-open.png "Parked, opened | Mockup. Shown only when I go looking.")
+![Baked in, mockup](shots/m-baked-in.png "Baked in | Mockup. Fixed chips count toward the three.")
 
 The look comes from another project of mine: the pseudo-Swiss poster mode I had designed for rstr that same morning. Flat colour tiles, one black ink, condensed capitals. Each slot owns a colour, so the day reads as a small poster.
 
