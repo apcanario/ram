@@ -11,6 +11,7 @@ Asked by Pedro in the Learning Project ("Let's do the rest of the projects befor
 - **Rejected.** Keeping the eight decisions with verdicts, "Where it went wrong", the timeline, the three other diagrams and the eight mockups (no place in the new shape; all in `docs/archive/2026-12-11-portfolio-before-t3f/`). Changing `tools/smoke.js` so it stops writing every screen into `portfolio/shots/` (app tooling, not this row; noted in `docs/NEXT.md`).
 - **Checks.** Portfolio `tools/check.py` on the folder: 0 errors, 0 warnings. `npm run check` passed. No smoke (it would rewrite the shots; no file it tests changed).
 - Report: `docs/archive/2026-12-11-t3f-portfolio-rewrite.md`.
+- **Follow-up, same chat.** `why` opens "I built it because I wanted" (his own first words) so it does not open as rstr's passage does; the portfolio's check over all seven folders then gives ram no warning.
 
 ## 6 Dec 2026 · Portfolio: every shot placed
 
