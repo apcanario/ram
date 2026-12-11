@@ -1,22 +1,30 @@
+# Row T3f of apcanario/portfolio (11 Dec 2026): the new shape of portfolio/docs/CONTRACT.md, to portfolio/docs/TONE.md.
+# `why` and `[outcome].use` are Pedro's own words, dictated 11 Dec 2026, cleaned of voice-to-text noise and shown to him: no chat rewords either.
+# The folder as it stood before is docs/archive/2026-12-11-portfolio-before-t3f/.
 id = "ram"
 name = "ram"
 kind = "Planner"
 accent = "violet"
 line = "Up to four focus slots a day, three items each. Everything else is said into the mic and parked out of sight."
-why = "Not written yet: Pedro writes this passage in docs/NARRATIVE.md of apcanario/portfolio."
-summary = "A habit list became a one-day planner, fully specified and mocked in one design chat before any code."
+why = "I wanted something that made me limit myself when I plan my days, so that I didn't overschedule and overextend my mental capacity. I was taking on more in a day than a day can hold."
+summary = "A planner for one day at a time: four slots, three items each, and a voice note for everything else."
 status = "building"
 started = 2026-12-06
-updated = 2026-12-06
+updated = 2026-12-11
 
 [links]
 live = "https://apcanario.github.io/ram/"
 
 [role]
-me = "Product owner and designer. The system, the rules, every cut and every colour. The only test that counts: whether today feels smaller."
-ai = "Claude in one design chat for critique, cost research, spec and mockups. Sonnet run chats and fresh Opus agents build the rows."
+me = "The system, the rules, every cut and every colour. The only test that counts: whether today feels smaller."
+ai = "Claude in one design chat for critique, cost research, spec and mockups. Sonnet run chats and fresh Opus agents build each task."
 stack = "Plain HTML, CSS and JavaScript wrapped as a Capacitor Android APK, data on the phone in IndexedDB, Android's own speech service for voice notes, Claude Haiku 5.5 to file them. The same pages are a preview on GitHub Pages."
-state = "Seven build rows done on 6 Dec 2026: the app shell, data, Settings and APK; voice capture filed by Claude Haiku and the Parked tab; planning tomorrow's slots; the Today board, where a tap crosses an item out and yesterday is one step back; a full export of everything as readable text; and the app icon, four slots with one left empty, with everything the Play Store asks for short of publishing; then a seventh, after the first real capture failed without a word: the capture request checked against the docs and every unfiled note made to say why, and categories I can add, recolour, describe and delete, fixed items for each, and any item edited or deleted with Undo. Next: one full day of real use."
+
+[outcome]
+result = "Each evening I pick up to four slots for tomorrow, three items each. Everything else I say into the mic, and it's parked out of sight."
+use = "It made me more intentional about how I plan my days, and more focused on what I chose for each one. It's easier to say no: if something isn't set for today it goes to the backlog, and at night I move it to the day I pick. Prioritizing got a lot more guilt-free. I'll get to it when I can, and when I do, it has my undivided attention."
+learned = "AI defaults to showing more: an overview, a count, a reminder. In a product meant to narrow attention, each one has to justify itself. And a rule said once in conversation reached every screen only after it was written down."
+next = "The Play Store. The icon and the listing are done; the signing is not."
 
 [[stats]]
 value = "53 min"
@@ -38,209 +46,54 @@ value = "$0.14"
 label = "estimated monthly running cost at 20 voice notes a day"
 source = "docs/archive/2026-12-06-spec-page.html, running cost table (Claude Haiku 5.5 list price, 6 Dec 2026); an estimate, not a bill"
 
-[[timeline]]
-at = "Sun 6 Dec 13:31"
-text = "A screenshot of a ten-rule habit reel."
+[[decisions]]
+title = "A no gets somewhere to go."
+key = true
+text = "Anything outside today's slots is said into the mic and parked under its slot. Saying no is easier when the no is recorded. The real feature is where the declined thing goes."
 
-[[timeline]]
-at = "13:35 to 13:41"
-text = "My own list, cut to what can be ticked. \"Don't overfill your RAM slots.\""
+[[decisions]]
+title = "Only one day on screen."
+key = true
+text = "Plan opens on tomorrow and steps forward one day at a time. History steps back the same way. There's no week, no calendar and no count of days planned ahead."
 
-[[timeline]]
-at = "13:43 to 13:52"
-text = "Slots picked each night for tomorrow. Anything else is parked, never deleted."
+[[decisions]]
+title = "Outside Claude, on purpose."
+key = true
+text = "The quickest capture would have been a chat. It was also the worst place: opening Claude pulls me into building something. So capture is its own app, and a small model files each voice note without asking me to confirm."
 
-[[timeline]]
-at = "13:53 to 13:56"
-text = "Voice capture, outside Claude. \"Let's just build the thing.\""
+[[decisions]]
+title = "The pile is the point."
+key = false
+text = "Claude proposed expiring parked tasks after thirty days. I kept them. Things I said no to and never needed again show that saying no worked, so they sink and nothing expires."
 
-[[timeline]]
-at = "13:58"
-text = "Spec page published."
+[[changes]]
+title = "The week view."
+text = "Claude added a week strip, to show history and let me plan ahead. I removed it on first sight: it reminded me of everything else I still had to do. The app shows one day and nothing more."
 
-[[timeline]]
-at = "14:00 to 14:18"
-text = "Fourteen revisions: rstr's poster style, the week view cut, colours, the three-item cap, equal tiles, parked tasks hidden."
+[[changes]]
+title = "Counts crept back in."
+text = "The mockups showed \"+3 parked\" on Today and counts in the slot picker. Each one undid the parking. All of them went, and parked tasks now open only when I go looking."
 
-[[timeline]]
-at = "14:24"
-text = "Spec, process and this case study pushed to the repo."
-
-[[timeline]]
-at = "14:55"
-text = "Plan review before any code: the app as planned could not have heard me. Fixed on paper."
-
-[[timeline]]
-at = "15:18"
-text = "First build row: the app shell, its data and an installable APK, with a fresh reviewer's fixes applied."
-
-[[timeline]]
-at = "15:58"
-text = "Second build row: voice capture, filed by Claude Haiku, and the Parked tab. The reviewer caught a toast covering the mic."
-
-[[timeline]]
-at = "16:24"
-text = "Third build row: planning. The reviewer caught words typed but not yet saved, and a chip that could empty a saved day."
-
-[[timeline]]
-at = "16:54"
-text = "Fourth build row: Today and history. The fresh reviewer agreed that a day nobody touched is not a plan, and asked for it in the spec."
-
-[[timeline]]
-at = "17:40"
-text = "A fifth row I added: export everything, done and not done, to read and keep. Built the same evening, without the API key."
-
-[[timeline]]
-at = "18:46"
-text = "A sixth row I added: the icon, four slots with one left empty, and the Play Store kit. The reviewer held the privacy policy to what the code really sends."
-
-[[timeline]]
-at = "20:20"
-text = "My first real voice note failed without a word. The seventh row makes every unfiled note say why, and gives me my own categories, and edit and delete with Undo."
-
-[[orchestration]]
-role = "Design"
-model = "Opus 5.5"
-why = "One chat for the system, the critique, the cost research, the spec page and its mockups. No code."
-
-[[orchestration]]
-role = "Run"
-model = "Sonnet 5.5"
-why = "Reads the backlog row, launches agents, keeps the records and this folder. Kept thin."
-
-[[orchestration]]
-role = "Build and review"
-model = "Opus 5.5, a fresh agent each"
-why = "The reviewer has not seen the build, so the author never checks its own work."
-
-[[checks]]
-name = "Measured contrast"
-what = "Every slot colour carries black text at 4.5:1 or more. The lowest, the red, measured 5.6:1."
-
-[[checks]]
-name = "A done-when per row"
-what = "Each build row ends on a test on the phone, such as ten dictations landing under the right slot with no taps."
-
-[[evidence]]
-label = "Spec"
-url = "https://github.com/apcanario/ram/blob/main/docs/SPEC.md"
-
-[[evidence]]
-label = "Spec page as approved, with the mockups"
-url = "https://github.com/apcanario/ram/blob/main/docs/archive/2026-12-06-spec-page.html"
-
-[[evidence]]
-label = "Backlog"
-url = "https://github.com/apcanario/ram/blob/main/docs/BACKLOG.md"
-
-[[evidence]]
-label = "Changelog"
-url = "https://github.com/apcanario/ram/blob/main/docs/CHANGELOG.md"
+[[changes]]
+title = "My first real voice note failed without a word."
+text = "The app set it aside and didn't say why. The same evening every note it can't file got to state its reason, and I got my own categories, with edit, delete and Undo."
 
 [shows]
 strategy = "Defined the product by what it hides: the future, the backlog and every count."
 product = "Turned a generic habit list into a system with one rule for saying no."
 design = "Reused a poster style from another project and corrected it where it fought the product."
 ai = "Caught the AI adding overview, progress and reminders the product exists to remove."
-planning = "Scope, cost, build rows and their tests fixed before the first line of code."
+planning = "Scope, cost, build tasks and their tests fixed before the first line of code."
 delivery = "From a screenshot to a repo with spec, process and backlog in under an hour."
 
 [method]
 started_as = "A screenshot of someone else's habit list"
-first_working = "Not yet; 53 minutes to an approved spec"
+first_working = "53 minutes to an approved spec; the first build that afternoon"
 biggest_cut = "The week view, and every count of parked tasks"
 memory = "Spec, backlog, changelog, portfolio notes"
-review = "A fresh reviewer on every build row"
-judge = "Each row's done-when, measured contrast"
+review = "A fresh reviewer on every build task"
+judge = "Each task's done-when, measured contrast"
 my_test = "One full day, evening to evening"
-
-[outcome]
-result = "Nothing for the user yet. The design is settled: four slots, three items each, a voice note for everything else."
-evidence = "Rows S1 to S7 built and checked on 6 Dec 2026, capture tested only against hand-written API replies; the first real capture, on the S6 build, was refused by the API and filed without a word, which S7 answers by keeping the reason."
-not_measured = "Whether a nightly plan and voice parking change what I say yes to. Nothing has been used yet."
-next = "The phone checks of S1 to S7, then one full day of use, evening to evening."
 
 [cleared]
 people = []
-
-# Decisions in review. verdict: "held" or "needs work". key = true: one of the three shown in the brief.
-
-[[decisions]]
-title = "A no gets somewhere to go"
-key = true
-verdict = "held"
-section = "Strategy"
-what = "Anything outside today's slots is spoken into the mic and parked under its slot, instead of being done or forgotten."
-tradeoff = "A growing pile I chose never to clean."
-evidence = "It survived two later challenges in the chat: an expiry rule and the visibility revision both changed how parked tasks behave, not whether they exist (portfolio/notes.md, 13:50 and 14:16)."
-insight = "Saying no is easier when the no is recorded. The system's real feature is where the declined thing goes."
-
-[[decisions]]
-title = "Parked tasks are never deleted"
-key = false
-verdict = "held"
-section = "Strategy"
-what = "Old parked tasks sink to the bottom of their slot. Nothing expires."
-tradeoff = "No automatic cleanup."
-evidence = "Claude proposed a 30-day expiry; I rejected it: \"if the section only ever grows, that's fine, because it proves that the system works\" (portfolio/notes.md, 13:52)."
-insight = "The AI treated a growing list as a fault. For this product it is the proof."
-
-[[decisions]]
-title = "Outside Claude"
-key = true
-verdict = "held"
-section = "Strategy"
-what = "Capture lives in its own app with a small API call, not in a Claude chat or my unfinished home agent."
-tradeoff = "A key to manage and a few cents a month."
-evidence = "Claude offered a Project in claude.ai; I turned it down because opening Claude pulls me into building. The cost check that followed kept the call (portfolio/notes.md, 13:55)."
-insight = "The best tool for the job can still be the wrong place to do it. Pick the place by what it does to your attention."
-
-[[decisions]]
-title = "The week view"
-key = true
-verdict = "needs work"
-section = "Where it went wrong"
-what = "Claude added a week strip to show history and let me plan days ahead."
-tradeoff = "Two minutes and a revision, and a reminder of everything still to do."
-evidence = "I removed it on first sight: \"that weekly view becomes very overwhelming\". The spec now forbids any week, calendar or count of planned days (portfolio/notes.md, 14:05)."
-insight = "The AI's default is to show more. In a product meant to narrow attention, every overview has to justify itself."
-
-[[decisions]]
-title = "Parked counts on screen"
-key = false
-verdict = "needs work"
-section = "Where it went wrong"
-what = "The mockups showed \"+3 parked\" on Today, counts in the slot picker and previews in each slot sheet."
-tradeoff = "Exactly the background noise the parking exists to remove."
-evidence = "I caught it: \"I want things that are parked to be out of sight and out of mind\". All counts removed; parked tasks now open only on tap (portfolio/notes.md, 14:16)."
-insight = "A rule stated once in conversation did not reach every screen. It is now written in the spec as a rule, not a preference."
-
-[[decisions]]
-title = "Copying the poster style whole"
-key = false
-verdict = "needs work"
-section = "Product"
-what = "The Today board took the rstr poster rule that the first tile is the largest."
-tradeoff = "Unequal weight between slots I treat as equal."
-evidence = "I asked why the squares were asymmetric; the tiles became equal, as rows for fewer slots (portfolio/notes.md, 14:16)."
-insight = "A style brings its rules with it. Keep the look, check each rule against the product."
-
-[[decisions]]
-title = "Three items per slot"
-key = false
-verdict = "held"
-section = "Product"
-what = "At most three items in any slot, so twelve in a day, enforced on every way in."
-tradeoff = "Days that really need more have to choose."
-evidence = "The cap reshaped the next mockup: the personal sheet's fourth item was removed and its baked-in chips now count toward the three (docs/SPEC.md, Slot sheet)."
-insight = "A limit is only real if every entry point enforces it, including the friendly ones."
-
-[[decisions]]
-title = "Black text on every colour"
-key = false
-verdict = "held"
-section = "Leadership"
-what = "Every slot colour is light enough for black text. No inverted tiles."
-tradeoff = "The deepest blues and reds are off the table."
-evidence = "It held through three palette rounds in the chat; each colour was measured, the lowest at 5.6:1 (docs/SPEC.md, Look)."
-insight = "A measurable rule lets taste move freely inside it."

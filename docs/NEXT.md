@@ -62,3 +62,5 @@ Reply with:
 - the "For Pedro" tasks still open;
 - the next prompt in a code block.
 ```
+
+Carried from 11 Dec 2026 (portfolio row T3f, docs/archive/2026-12-11-t3f-portfolio-rewrite.md): `portfolio/` is in the portfolio's new shape. `case.md` places six shots (today, crossed, plan, capture, parked, settings-categories) and the portfolio's coverage fails on any other file in `portfolio/shots/`. `npm run smoke` writes every screen there: after a smoke, keep only those six (or change `tools/smoke.js` in a row that says so). `[outcome]` now has `result`, `use`, `learned`, `next`; `use` and `why` are Pedro's words and are never reworded by a chat.

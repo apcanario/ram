@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 11 Dec 2026 · Portfolio folder rewritten to the new shape (portfolio row T3f)
+
+Asked by Pedro in the Learning Project ("Let's do the rest of the projects before going back and reviewing"); row T3f of apcanario/portfolio, not a row of this backlog. Fable 5.2, one design chat, no agents, no separate reviewer. No app code changed.
+
+- **Done.** `portfolio/` rewritten to the portfolio's new shape and tone (its `docs/CONTRACT.md`, `docs/TONE.md` at b1034be): `why` is Pedro's passage and `[outcome].use` his line, both dictated 11 Dec and cleaned of voice-to-text noise (his words as received are in `portfolio/notes.md`); four calls (three key), three changes of course, result, learned, next; `case.md` 125 words; six built screens (no new capture). The loop's caption no longer says the build has not run.
+- **Decided.** `status` stays "building" and tasks H3 and H4 stay open: his words say he uses it, but the day report and the `live` status belong to H3's follow-up chat.
+- **Rejected.** Keeping the eight decisions with verdicts, "Where it went wrong", the timeline, the three other diagrams and the eight mockups (no place in the new shape; all in `docs/archive/2026-12-11-portfolio-before-t3f/`). Changing `tools/smoke.js` so it stops writing every screen into `portfolio/shots/` (app tooling, not this row; noted in `docs/NEXT.md`).
+- **Checks.** Portfolio `tools/check.py` on the folder: 0 errors, 0 warnings. `npm run check` passed. No smoke (it would rewrite the shots; no file it tests changed).
+- Report: `docs/archive/2026-12-11-t3f-portfolio-rewrite.md`.
+
 ## 6 Dec 2026 · Portfolio: every shot placed
 
 Asked by Pedro in the portfolio chat ("Fix the layout to allow the grid to expand"; ram added as the portfolio's sixth source, row A5 there). Claude Opus 5.5 in the Learning Project, no agents; pushed after Pedro confirmed the S7 session was finished. No app code changed.
