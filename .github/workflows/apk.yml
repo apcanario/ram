@@ -5,6 +5,13 @@ name: Build debug APK
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'portfolio/**'
+      - '.agent/**'
+      - '.agents/**'
+      - '.claude/**'
+      - '**/*.md'
   workflow_dispatch:
 
 permissions:
