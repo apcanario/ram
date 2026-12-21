@@ -1,5 +1,7 @@
 # Process
 
+The general process (stages, hand-off shape) is in `apcanario/personal-assistant-vault`, `system/pipeline/`; the router is in `AGENTS.md`. This file holds what is special to ram. Close of a row: write `docs/NEXT.md`. Where the router says agents never run the full run, ram's rule below wins: the run chat runs one full `npm run check` and `npm run smoke` at the close of a row (about 42 s).
+
 How ram is built, so every session runs the same way and the development record can be read later for the portfolio.
 
 ## The record rule
