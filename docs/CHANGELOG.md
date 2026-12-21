@@ -2,6 +2,19 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 21 Dec 2026 · Lean gate adopted (restructure step B3, not a row of this backlog)
+
+Asked by Pedro through the vault's restructure plan (apcanario/personal-assistant-vault, `system/restructure/steps/B.md`, step B3). Claude Sonnet 5.5 in a C-cloud session, no agents, no separate reviewer. No app code changed: `www/` is byte-identical.
+
+- **Done.** `tools/gate.py` (vendored from apcanario/toolkit v0.3.0, main `2d9e851`), `.agent/gate.toml`, `npm run gate`, `.gate/` in `.gitignore`. `docs/PROCESS.md`: builder, reviewer and fixer run `npm run gate`; the run chat still runs one full `check` and `smoke` at the close of a row. `paths-ignore` (docs, portfolio, `.agent`, `.agents`, `.claude`, `**/*.md`) in `pages.yml`, `apk.yml`, `aab.yml`. New `.github/workflows/full-nightly.yml` (the toolkit's template, unchanged): nightly full check and smoke, one issue "Full run failed".
+- **Measured here (4 cores, Chromium present).** `npm run check` 7.1 s (134 tests); `npm run smoke` 34.6 s; both together about 42 s. So no "related" tier: any change to `www/`, `test/`, `tools/`, `kit/` or `package*.json` runs both (gate kind "force": 41.1 s measured with one line added to `www/js/version.js`, then reverted); a docs-only change runs nothing (0.06 s, exit 0, `"kind": "nothing"`).
+- **Tier rule.** Nothing converted: no test and no smoke case loops over seeds or cases (the loops in `tools/smoke.js` and `test/` are UI steps and fixtures of 6 to 10), and no share check exists. `unit.slow` is empty. A future seeded check must read `GATE_TIER`.
+- **Decided.** Keep a full `check` and `smoke` at the close of a row, because together they take under 10 minutes (the brief's condition). Vendor `gate.py` rather than call a toolkit checkout, so a builder in a one-repo session still has it; the nightly uses the toolkit checkout at `v0.3.0`.
+- **Rejected.** A "related" test mapping (no gain at 7 s). Editing `docs/SPEC.md` section 12: it still names `check` and `smoke`, which the gate runs.
+- **This merge deploys once** (workflow files changed are not in `paths-ignore`). The pull request stays open for Pedro.
+- **Not verified.** That a docs-only push to `main` starts no Pages or APK run (needs the merge first; check `gh run list --limit 3` after the next docs-only push). `full-nightly.yml` has not run on GitHub; it is parsed (PyYAML) only. `actionlint` not installed.
+- Report: `system/restructure/reports/B3.md` in the vault; build note: `docs/archive/2026-12-21-B3-build.md`.
+
 ## 11 Dec 2026 · Portfolio folder rewritten to the new shape (portfolio row T3f)
 
 Asked by Pedro in the Learning Project ("Let's do the rest of the projects before going back and reviewing"); row T3f of apcanario/portfolio, not a row of this backlog. Fable 5.2, one design chat, no agents, no separate reviewer. No app code changed.

@@ -1,0 +1,29 @@
+# Gate config for ram (step B3, 2026-12-21). Format: toolkit gate/README.md. Paths are relative to the repo root.
+# ram is small: `npm run check` takes 7 s and `npm run smoke` 35 s (measured 2026-12-21), so there is no "related" tier.
+# Any change to code or tests runs both (kind "force"); a docs-only change runs nothing.
+
+[gate]
+docs = ["**/*.md", "docs/**", "portfolio/**", ".agent/**", ".agents/**", ".claude/**", "LICENSE"]
+# a change here runs the unit suite and the one smoke part
+force = ["www/**", "test/**", "tools/**", "kit/**", "package.json", "package-lock.json"]
+source = []
+shared = ["test/fixtures/**", "tools/seed-demo.json", "tools/serve.js"]
+
+[unit]
+# node's test runner has no "related" mode; a forced run uses `full`
+full = "npm run check"
+# no test loops over seeds or cases (checked in B3), so nothing is slow; GATE_TIER changes nothing here
+slow = []
+
+[smoke]
+command = "node tools/smoke.js"
+parts_env = "GATE_PART"
+parts = ["smoke"]
+timeout_minutes = 15
+
+[seed]
+small = {}
+
+[quarantine]
+parts = []
+tests = []
