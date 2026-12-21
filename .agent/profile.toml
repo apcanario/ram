@@ -1,0 +1,19 @@
+# Repo profile for ram. Format: apcanario/personal-assistant-vault system/pipeline/profile.md. Written by step D1, 2026-12-21.
+type = "code"
+skills = []                      # ram's process uses no skill (docs/PROCESS.md names none)
+modules = []                     # none listed in docs/PROCESS.md; the portfolio run rule is in PROCESS.md itself
+
+[commands]
+check = "npm run check"          # package.json
+gate = "npm run gate"            # package.json -> tools/gate.py run --base origin/main (step B3); the gate sets the base itself
+full = "npm run check && npm run smoke"   # docs/PROCESS.md; GitHub Actions runs it nightly (full-nightly.yml)
+
+[paths]
+spec = "docs/SPEC.md"
+backlog = "docs/BACKLOG.md"
+changelog = "docs/CHANGELOG.md"
+next = "docs/NEXT.md"
+
+[budget]
+full_minutes = 10                # the plan's target for one run (DECISIONS 4); measured 2026-12-21: check + smoke about 42 s
+code_lines = 0                   # no budget set

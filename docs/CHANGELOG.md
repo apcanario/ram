@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 21 Dec 2026 · Process pilot adopted (restructure step D1, not a row of this backlog)
+
+Asked by Pedro through the vault's restructure plan (apcanario/personal-assistant-vault, `system/restructure/steps/D.md`, step D1). Claude Sonnet 5.5 in a C-cloud session; one Sonnet subagent for the throw-away check. No app code changed.
+
+- **Done.** `.agent/profile.toml` (type code; check, gate, full; paths; no skills), `AGENTS.md` (router text word for word, the pointer line, then ram's old `CLAUDE.md` rules unchanged), `CLAUDE.md` is now `@AGENTS.md`, `.claude/settings.json` + `.claude/hooks/print-next.sh` (SessionStart prints `docs/NEXT.md`), `.agent/skills.lock` (empty: ram lists no skill), `.agent/check_skills_lock.py`, two lines at the top of `docs/PROCESS.md`. `docs/NEXT.md` kept as it was (the H3 prompt).
+- **No deploy.** Every changed file is under `paths-ignore` (`**/*.md`, `.agent/**`, `.claude/**`); `git diff --stat` shows no file under `www/`, `test/`, `tools/`, `kit/`, `android/`.
+- **Decided.** No CI job for the lock check: a new file under `.github/` is not in `paths-ignore`, so adding it would deploy. The script sits in `.agent/` and a job waits for a row that may deploy. The script checks presence only, because the lock holds hashes of the vault sources and the copies are transformed; content drift is the vault's weekly check. ram's rule that the run chat runs one full check and smoke stays, and PROCESS.md says it wins over router rule 7.
+- **Pilot.** A fresh subagent named the right next step (the H3 follow-up) but took the stages answer from `PROCESS.md`, not from the router or manifest, and did not open the vault. Gap: a one-repo session has no vault, so the stage files are out of reach.
+- Report: `system/restructure/reports/D1.md` in the vault.
+
 ## 21 Dec 2026 · Lean gate adopted (restructure step B3, not a row of this backlog)
 
 Asked by Pedro through the vault's restructure plan (apcanario/personal-assistant-vault, `system/restructure/steps/B.md`, step B3). Claude Sonnet 5.5 in a C-cloud session, no agents, no separate reviewer. No app code changed: `www/` is byte-identical.
