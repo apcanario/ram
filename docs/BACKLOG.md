@@ -155,10 +155,6 @@ Minutes: about 5, after the day of use
 
 - (S6 review) A "Privacy policy" link in Settings to https://apcanario.github.io/ram/privacy.html, which Play asks for inside the app; Pedro's call with H8.
 
-### 23-lean-drop-the-devdependency-fontsource-anton · Lean: drop the devDependency @fontsource/anton
-
-docs/lean-report.md, priority 35. No code reads it; www/fonts/ holds byte-equal copies of its two woff2 files (checked 22 Dec). docs/SPEC.md section 11 names the package as the source: keep that sentence or record the version first.
-
 ### 24-lean-drop-the-devdependency-fontsource-newsreade · Lean: drop the devDependency @fontsource/newsreader
 
 docs/lean-report.md, priority 35. As for @fontsource/anton: no code reads it; the two woff2 files in www/fonts/ are byte-equal to the package (checked 22 Dec).
@@ -172,6 +168,12 @@ docs/lean-report.md, priority 20. Only its definition names it (checked 22 Dec).
 docs/lean-report.md, priority 20. Only its definition names it; parseRequest calls parseSchema(slotTypes) itself (checked 22 Dec).
 
 ## Done
+
+### 23-lean-drop-the-devdependency-fontsource-anton · Lean: drop the devDependency @fontsource/anton (S · closed 2026-12-22)
+
+docs/lean-report.md, priority 35. No code reads it; www/fonts/ holds byte-equal copies of its two woff2 files (checked 22 Dec). docs/SPEC.md section 11 names the package as the source: keep that sentence or record the version first.
+
+Done 22 Dec 2026: claim true, package removed with npm; source and version (5.3.1) recorded in docs/SPEC.md section 11. Evidence: the four www/fonts woff2 files were byte-equal to the packages before removal.
 
 ### 10-h1-pages-source · H1. Pages source
 
