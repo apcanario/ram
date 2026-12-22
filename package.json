@@ -6,7 +6,7 @@
   "scripts": {
     "check": "node --test test/*.test.js",
     "smoke": "node tools/smoke.js",
-    "gate": "python3 tools/gate.py run --base origin/main",
+    "gate": "python3 .agent/gate.py run --base origin/main",
     "serve": "node tools/serve.js",
     "icon": "python3 tools/make_icon.py",
     "media:build": "node tools/media/build.mjs",

@@ -2,6 +2,17 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 22 Dec 2026 · One set of guardrails (restructure step P6, not a row of this backlog)
+
+Asked by the restructure run's conductor session. One cloud worker chat (Opus 5.6), no agents, no separate reviewer. No file under `www/` or `android/` changed.
+
+- **Done.** The guard of apcanario/toolkit 0.14.0 (`d1bdc38`), installed with its `guard/install.py`: the checks `gate` and `guard`, `scripts/guard/`, the session hooks and deny rules in `.claude/settings.json` (in place of `print-next.sh`), Dependabot for the actions, `.agent/guard.lock`. `tools/gate.py` is now `.agent/gate.py`.
+- **Workflows.** `aab.yml`, `apk.yml`, `pages.yml`: each action pinned by commit (each commit compared with its tag on GitHub); the checkout keeps no token (no later step uses git with it: the APK release step has its own `GH_TOKEN`); a change under `scripts/guard/` starts no deploy. `aab.yml`: the job `gate` reports as `signing`, because `gate` is now the required check. `pages.yml`: only the job `deploy` has `pages: write` and `id-token: write`. Signing steps and secrets not touched. `test/kit.test.js` expects the pinned upload action.
+- **Decided.** `gate.toml` names the real unit command, not `npm run check`: a script alias in `package.json` is not guarded. A session now ends with a pull request, not a push to `main` (`docs/PROCESS.md`, `docs/NEXT.md`): the ruleset that goes with the guard stops direct pushes.
+- **Left out.** `full-nightly.yml` is not pinned: a change to it brings about 25 findings into this pull request.
+- **Open.** The new pins and permissions of the three deploy workflows are proved only by their first run on `main`. The ruleset is Pedro's step.
+- Record: `docs/archive/2026-12-22-prompt-P6.md`.
+
 ## 22 Dec 2026 · Board fixes after the review (restructure step P5, not a row of this backlog)
 
 Claude Sonnet 5.6 in a cloud session; a fresh review of the board had said "fix". No app code changed.

@@ -5,7 +5,7 @@ modules = []                     # none listed in docs/PROCESS.md; the portfolio
 
 [commands]
 check = "npm run check"          # package.json
-gate = "npm run gate"            # package.json -> tools/gate.py run --base origin/main (step B3); the gate sets the base itself
+gate = "npm run gate"            # package.json -> .agent/gate.py run --base origin/main (toolkit v0.14.0, .agent/guard.lock); the gate sets the base itself
 full = "npm run check && npm run smoke"   # docs/PROCESS.md; GitHub Actions runs it nightly (full-nightly.yml)
 
 [paths]
