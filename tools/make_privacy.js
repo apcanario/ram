@@ -58,6 +58,7 @@ export function render(md) {
 <meta name="theme-color" content="#F1E9DA">
 <title>${esc(title)}</title>
 <link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>

@@ -38,6 +38,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { serve } from "./serve.js";
+import { css } from "./css.js";
 import { buildMediaApp } from "./media/build.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -1272,8 +1273,7 @@ async function s4() {
   // Without reduced motion the line draws in about 250 ms.
   const motion = await p.evaluate(() => getComputedStyle(document.querySelector("#today-board .item .t"), "::after").transitionDuration);
   ok(motion === "0s", `reduced motion: no draw (${motion})`);
-  const css = readFileSync(`${ROOT}www/css/app.css`, "utf8");
-  ok(/\.item \.t::after \{[^}]*transition: transform \.25s/.test(css), "the strikethrough draws in 250 ms when motion is allowed");
+  ok(/\.item \.t::after \{[^}]*transition: transform \.25s/.test(css()), "the strikethrough draws in 250 ms when motion is allowed");
 
   // A tick survives a reload and shows in the focus view.
   await p.reload();
