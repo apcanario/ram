@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 22 Dec 2026 · H5: names out of the archived S1 review
+
+Asked by Pedro on 22 Dec 2026, in the conductor session of the restructure run: remove the four real first names. One line of `docs/archive/2026-12-06-S1-review.md`, the one exception to "the archive is never edited". They were in no other file. The git history keeps them. No file under `www/` or `android/` changed. Models: Claude Opus 5.6, no agents.
+
 ## 22 Dec 2026 · Restructure P6: the guard is proved on GitHub and updated (not a row of this backlog)
 
 Asked by the restructure run's conductor session, which did it on Pedro's laptop, with his approval of each command. No file under `www/` or `android/` changed.
