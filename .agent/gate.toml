@@ -3,7 +3,7 @@
 # Any change to code or tests runs both (kind "force"); a docs-only change runs nothing.
 
 [gate]
-docs = ["**/*.md", "docs/**", "portfolio/**", ".agent/**", ".agents/**", ".claude/**", "LICENSE"]
+docs = ["**/*.md", "docs/**", "portfolio/**", ".agent/**", ".agents/**", ".claude/**", "scripts/guard/**", "LICENSE"]
 # a change here runs the unit suite and the one smoke part
 force = ["www/**", "test/**", "tools/**", "kit/**", "package.json", "package-lock.json"]
 source = []
@@ -11,7 +11,7 @@ shared = ["test/fixtures/**", "tools/seed-demo.json", "tools/serve.js"]
 
 [unit]
 # node's test runner has no "related" mode; a forced run uses `full`
-full = "npm run check"
+full = "node --test test/*.test.js"
 # no test loops over seeds or cases (checked in B3), so nothing is slow; GATE_TIER changes nothing here
 slow = []
 

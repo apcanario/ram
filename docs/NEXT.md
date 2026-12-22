@@ -26,7 +26,7 @@ Otherwise:
    - S4's open call (SPEC 6.2: a default Plan wrote and nobody touched is not a plan): if Pedro's notes veto it, it is a failure for F1; if they do not mention it, ask him in the reply, do not change it.
    - python3 tools/check.py <path to ram's portfolio/> from the portfolio clone (one known error while ram is not a [[source]] in sources.toml, task H4).
 4. docs/CHANGELOG.md entry; docs/NEXT.md: the next prompt in this format (F1's follow-up if F1 ran, or the case-study review of task H4).
-5. Commit, fetch, rebase and push (never force); report the Pages and APK runs if you can see them.
+5. Commit, push your branch (never force, never to main) and open a pull request to main; the checks `gate` and `guard` must be green (docs/PROCESS.md, "The guard"). After the merge, report the Pages and APK runs if you can see them.
 
 Carried from S4, for whoever builds next (docs/archive/2026-12-06-S4-build.md, docs/archive/2026-12-06-S4-review.md):
 - Today counts a day as planned only when it has a slot and is not an untouched default (rules.isPlanned); history's "‹" stops only on planned days (rules.previousDay). Marked in SPEC 6.2, 7.1 and 7.4 as S4's call for Pedro to veto.
