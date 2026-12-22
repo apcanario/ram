@@ -44,16 +44,16 @@ jobs:
       has_parts: ${{ steps.plan.outputs.has_parts }}
       has_unit: ${{ steps.plan.outputs.has_unit }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Checkout toolkit
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: apcanario/toolkit
           ref: ${{ env.TOOLKIT_REF }}
           path: .toolkit
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
@@ -87,20 +87,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Checkout toolkit
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: apcanario/toolkit
           ref: ${{ env.TOOLKIT_REF }}
           path: .toolkit
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
@@ -116,7 +116,7 @@ jobs:
           fi
 
       - name: Restore gate ledger for this run
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .gate
           key: gate-ledger-unit-${{ github.run_id }}-${{ github.run_attempt }}
@@ -143,7 +143,7 @@ jobs:
 
       - name: Upload unit ledger
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gate-ledger-unit
           path: .gate/ledger.json
@@ -161,20 +161,20 @@ jobs:
       matrix:
         part: ${{ fromJson(needs.plan.outputs.parts) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Checkout toolkit
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: apcanario/toolkit
           ref: ${{ env.TOOLKIT_REF }}
           path: .toolkit
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
@@ -196,7 +196,7 @@ jobs:
           fi
 
       - name: Restore gate ledger for this run
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .gate
           key: gate-ledger-${{ matrix.part }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -216,7 +216,7 @@ jobs:
 
       - name: Upload part ledger
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gate-ledger-${{ matrix.part }}
           path: .gate/ledger.json
@@ -231,7 +231,7 @@ jobs:
     steps:
       - name: Download part ledgers
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: gate-ledger-*
           path: .gate-parts
@@ -314,7 +314,7 @@ jobs:
           PY
 
       - name: Upload merged ledger
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gate-ledger
           path: .gate/ledger.json
@@ -322,7 +322,7 @@ jobs:
 
       - name: Open or update "Full run failed" issue
         if: steps.summarize.outputs.failed == 'true'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const fs = require('fs');
