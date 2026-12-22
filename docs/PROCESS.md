@@ -83,3 +83,5 @@ In practice, at the end of each row (the builder does this; the run chat does no
 - No API key in the repo, a prompt, a chat, a test, a log or an export. No live call to the Anthropic API from an agent.
 - Invented names only in anything committed.
 - Mobile-first, 360 px and up. Light only.
+
+Test line of step P6.
