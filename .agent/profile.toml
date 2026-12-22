@@ -10,7 +10,7 @@ full = "npm run check && npm run smoke"   # docs/PROCESS.md; GitHub Actions runs
 
 [paths]
 spec = "docs/SPEC.md"
-backlog = "docs/BACKLOG.md"
+backlog = "backlog/"
 changelog = "docs/CHANGELOG.md"
 next = "docs/NEXT.md"
 
