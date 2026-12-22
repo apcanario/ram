@@ -155,10 +155,6 @@ Minutes: about 5, after the day of use
 
 - (S6 review) A "Privacy policy" link in Settings to https://apcanario.github.io/ram/privacy.html, which Play asks for inside the app; Pedro's call with H8.
 
-### 24-lean-drop-the-devdependency-fontsource-newsreade · Lean: drop the devDependency @fontsource/newsreader
-
-docs/lean-report.md, priority 35. As for @fontsource/anton: no code reads it; the two woff2 files in www/fonts/ are byte-equal to the package (checked 22 Dec).
-
 ### 25-lean-delete-the-unused-export-chip-types-www-js · Lean: delete the unused export CHIP_TYPES (www/js/rules.js)
 
 docs/lean-report.md, priority 20. Only its definition names it (checked 22 Dec). The comment above it says tests name it: they do not; fix the comment with it.
@@ -168,6 +164,12 @@ docs/lean-report.md, priority 20. Only its definition names it (checked 22 Dec).
 docs/lean-report.md, priority 20. Only its definition names it; parseRequest calls parseSchema(slotTypes) itself (checked 22 Dec).
 
 ## Done
+
+### 24-lean-drop-the-devdependency-fontsource-newsreade · Lean: drop the devDependency @fontsource/newsreader (S · closed 2026-12-22)
+
+docs/lean-report.md, priority 35. As for @fontsource/anton: no code reads it; the two woff2 files in www/fonts/ are byte-equal to the package (checked 22 Dec).
+
+Done 22 Dec 2026: claim true, package removed with npm; source and version (5.3.1) recorded in docs/SPEC.md section 11. Evidence: the two www/fonts woff2 files were byte-equal to the package before removal.
 
 ### 23-lean-drop-the-devdependency-fontsource-anton · Lean: drop the devDependency @fontsource/anton (S · closed 2026-12-22)
 

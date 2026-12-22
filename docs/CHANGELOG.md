@@ -6,7 +6,8 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 Asked by the restructure run's conductor session. One cloud worker chat (Claude Sonnet 5.6). Prompt: `docs/archive/2026-12-22-prompt-restructure-H3.md`.
 
-- **23, `@fontsource/anton`.** Claim true: no code, test, tool, kit file or workflow imports it; `www/fonts/anton-*.woff2` are byte-equal to the package's files. Removed with `npm uninstall`. `package.json` 29 → 28 lines, `package-lock.json` 1694 → 1684. The source and version (5.3.1) stay in `docs/SPEC.md` section 11; OFL text stays. Tests of the behaviour: `test/repo.test.js` "the bundled fonts and their licences are there", and the font cases of `npm run smoke`.
+- **23, `@fontsource/anton`.** Claim true: no code, test, tool, kit file or workflow imports it; `www/fonts/anton-*.woff2` are byte-equal to the package's files. Removed with `npm uninstall`. `package.json` 29 → 28 lines, `package-lock.json` 1694 → 1683. The source and version (5.3.1) stay in `docs/SPEC.md` section 11; OFL text stays. Tests of the behaviour: `test/repo.test.js` "the bundled fonts and their licences are there", and the font cases of `npm run smoke`.
+- **24, `@fontsource/newsreader`.** Claim true, same checks as 23. Removed with `npm uninstall`. `package.json` 28 → 27 lines, `package-lock.json` 1683 → 1672. Version 5.3.1 is in SPEC section 11 (written in 23's commit). Same tests as 23.
 
 ## 22 Dec 2026 · Restructure lane 2: router text, token file, lean report (not a row of this backlog; H2 in the line below is the restructure run's step, not item H2)
 
