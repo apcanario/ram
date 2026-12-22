@@ -12,6 +12,7 @@ Notes:
 Task H3 of docs/BACKLOG.md ("For Pedro"): one full day of use, the follow-up chat.
 
 You are the run chat: Sonnet 5.5, thin. Read CLAUDE.md, docs/PROCESS.md and task H3 in docs/BACKLOG.md. Copy docs/NEXT.md to docs/archive/YYYY-MM-DD-prompt-H3.md (YYYY-MM-DD is today's date in every file name of this prompt) before anything else.
+The backlog is now one file per row in backlog/; docs/BACKLOG.md is generated (docs/PROCESS.md, "The backlog"). Where this prompt says to add a row or mark one done in docs/BACKLOG.md, do it in backlog/ with .agent/board.py, then run its view.
 
 If the Notes: line above is empty, stop and ask Pedro what the day was like; do nothing else.
 
