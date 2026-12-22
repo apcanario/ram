@@ -2,6 +2,20 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 22 Dec 2026 · Restructure lane 2: router text, token file, lean report (not a row of this backlog; H2 in the line below is the restructure run's step, not item H2)
+
+Asked by the restructure run's conductor session. One cloud worker chat (Claude Sonnet 5.6), no agents, no separate reviewer. No file under `www/` or `android/` changed.
+
+- **Router.** The router part of `AGENTS.md` is now byte-equal to the one in apcanario/rdr (rule 3 gains `product`). ram's own rules below it are byte-equal to before.
+- **Tokens.** `design/tokens.json` and `design/tokens-report.md`, from `www/css/app.css` with the toolkit's `tokens/extract.py`. `--check` passes. Nine text pairs, all over 4.5:1 (lowest `ink` on `shomen`, 5.62). Under 4.5:1 and outside the file: ticked items (opacity .5, 2.60 to 3.54) and disabled or placeholder text (.35, 1.92 to 2.28). Nothing reads the file yet. Page: `docs/archive/2026-12-22-lane2-token-showcase.html`.
+- **Workflows.** `design/**` in `paths-ignore` of `aab.yml`, `apk.yml`, `pages.yml`, and in `[gate] docs`. These are guarded paths: the pull request needs the label `guard-change`.
+- **Lean report.** `docs/lean-report.md`: 27 findings, 84 of 9306 lines, 11 duplicate blocks, 2 unused dependencies. `code_lines = 9772`. Items 23 to 26.
+- **Ruling:** the thirteen token names are in the `semantic` tier with their CSS names unchanged — the CSS comments say each role — cost if wrong: a few lines of JSON.
+- **Ruling:** items 23 to 26 are `inbox`, not `ready` — a ready item would come before H3 in `board.py next --agent` — cost if wrong: four lines.
+- **Ruling:** no item for duplicates of the toolkit — the copies are installed on purpose (report, "Checked by hand") — cost if wrong: one line.
+- **Ruling:** `portfolio/` unchanged — nothing that it states changed — cost if wrong: one line.
+- Prompt: `docs/archive/2026-12-22-prompt-restructure-lane2.md`.
+
 ## 22 Dec 2026 · First refresh of the case from its record (restructure step E6, not a row of this backlog)
 
 Asked by the restructure run's conductor session. One cloud worker chat, four fresh agents. No app file changed, no text on the page changed.

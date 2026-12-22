@@ -65,3 +65,5 @@ Reply with:
 ```
 
 Carried from 11 Dec 2026 (portfolio row T3f, docs/archive/2026-12-11-t3f-portfolio-rewrite.md): `portfolio/` is in the portfolio's new shape. `case.md` places six shots (today, crossed, plan, capture, parked, settings-categories; since F2 named `<screen>-case.png`) and the portfolio's coverage fails on any other file in `portfolio/shots/`. Since F2 only the media kit writes there (`media.toml`); `npm run smoke` writes its own screenshots to `.gate/shots/`. `[outcome]` now has `result`, `use`, `learned`, `next`; `use` and `why` are Pedro's words and are never reworded by a chat.
+
+Carried from restructure lane 2, 22 Dec 2026 (docs/CHANGELOG.md): the next step is still H3, after the pull request of branch `restructure/lane2` is merged (place: cloud, model: Sonnet 5.6 as the block above says). `design/tokens.json` mirrors the colours and fonts of `www/css/app.css`: a row that changes one changes both. The seven hues are also in `www/js/rules.js`. Items 23 to 26 are the lean findings, in `inbox`.
