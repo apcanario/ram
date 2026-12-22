@@ -2,6 +2,21 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 22 Dec 2026 · Restructure H3: lean rows, board items 23 to 26 (not item H3 of this backlog)
+
+Asked by the restructure run's conductor session. One cloud worker chat (Claude Sonnet 5.6). Prompt: `docs/archive/2026-12-22-prompt-restructure-H3.md`.
+
+- **23, `@fontsource/anton`.** Claim true: no code, test, tool, kit file or workflow imports it; `www/fonts/anton-*.woff2` are byte-equal to the package's files. Removed with `npm uninstall`. `package.json` 29 → 28 lines, `package-lock.json` 1694 → 1683. The source and version (5.3.1) stay in `docs/SPEC.md` section 11; OFL text stays. Tests of the behaviour: `test/repo.test.js` "the bundled fonts and their licences are there", and the font cases of `npm run smoke`.
+- **24, `@fontsource/newsreader`.** Claim true, same checks as 23. Removed with `npm uninstall`. `package.json` 28 → 27 lines, `package-lock.json` 1683 → 1672. Version 5.3.1 is in SPEC section 11 (written in 23's commit). Same tests as 23.
+- **25, `CHIP_TYPES`.** Claim true: only the definition named it (also checked: the four imports of the whole module, no computed access). Deleted with its two-line comment, which was wrong (no test and no v1 data step used it). `www/js/rules.js` 1214 → 1211 lines. No test covered the constant; none is needed. The chip rows come from each category's fixed items, covered by `test/s7.test.js` "S7 B2".
+- **26, `PARSE_SCHEMA`.** Claim true: `parseRequest` calls `parseSchema(slotTypes)` itself. Deleted with its comment and one blank line. `www/js/rules.js` 1211 → 1208 lines. No test imported it. The schema is covered by `test/s7.test.js` "S7 A1" (the whole request body, pinned) and "S7 B1" (`parseSchema` follows the categories).
+- **Proof of what ships.** `diff -r` of `www/` and of the synced android assets, before and after: only `js/rules.js`, only deleted lines. `npm run check` 134 pass, `npm run smoke` all passed, `sh scripts/guard/verify.sh` OK.
+- **Review.** One fresh Claude Opus agent: 0 errors, 1 should-fix (this record), 1 minor (a count), both fixed. `docs/archive/2026-12-22-restructure-H3-review.md`.
+- **Ruling:** the items were `inbox` with no size; each got `size: S`, `done_when` and `ready` before `claim` and `done` — `board.py` closes no inbox item — cost if wrong: four lines each.
+- **Ruling:** claim and done are in the item's one commit, with no separate claim push — one commit per item was asked — cost if wrong: none to the app.
+- **Ruling:** this chat built, with no separate builder agent — four deletions — cost if wrong: one agent run.
+- **Ruling:** `portfolio/` unchanged — nothing that it states changed — cost if wrong: one line.
+
 ## 22 Dec 2026 · Restructure lane 2: router text, token file, lean report (not a row of this backlog; H2 in the line below is the restructure run's step, not item H2)
 
 Asked by the restructure run's conductor session. One cloud worker chat (Claude Sonnet 5.6), no agents, no separate reviewer. No file under `www/` or `android/` changed.

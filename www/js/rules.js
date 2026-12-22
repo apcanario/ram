@@ -27,9 +27,6 @@ export const SLOT_IDS = SLOT_TYPES.map((t) => t.id); // the seeded ids
 /** S7: the seven hues a category can take (SPEC 11), repeats allowed. */
 export const HUES = SLOT_TYPES.map((t) => t.hue);
 export const HUE_NAMES = ["pistachio", "salmon", "violet", "sky blue", "coral red", "mustard", "mint"];
-// Until S7 only personal and family had a chip row; now any category with fixed items has one, and family keeps its
-// row (for "+ person") even when it has none. Kept for the v1 data step and the tests that name it.
-export const CHIP_TYPES = ["personal", "family"];
 
 export const BASELINE = ["no takeout", "meds", "ataraxia", "water"];
 
@@ -514,9 +511,6 @@ export function parseSchema(slotTypes = SLOT_TYPES) {
     additionalProperties: false,
   };
 }
-
-/** The schema with the seeded categories (S2's name, kept). */
-export const PARSE_SCHEMA = parseSchema(SLOT_TYPES);
 
 /** The request body: the transcript is the user message and nothing else. */
 export function parseRequest(transcript, today, slotTypes = SLOT_TYPES) {
