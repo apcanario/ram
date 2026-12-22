@@ -19,7 +19,7 @@ claim:
 ## For Pedro
 Device: computer, and the Android phone with ram
 App: ram, then play.google.com/console
-Button: in ram: Copy backup, and keep it in a private note; uninstall the debug APK. In Play Console: Testing, Closed testing, upload the AAB, add at least 12 testers, keep them opted in for 14 days in a row; install from Play; Paste backup; then Apply for production
-Paste: nothing
+Button: in Play Console: Testing, Closed testing, upload the AAB, add at least 12 testers, release it. When the test is live: in ram, Copy backup into a private note; uninstall the debug APK; install ram from the test link; Paste backup. Keep the testers opted in for 14 days in a row, then Apply for production. Then new session on apcanario/ram (Claude app, Code tab), paste, send
+Paste: H9 is done.
 You see: "Production access" is requested
 Minutes: about 45, plus 14 days

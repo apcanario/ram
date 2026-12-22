@@ -18,7 +18,7 @@ The items H1 and up are tasks no agent can do. Each stays until Pedro says it is
 #### For Pedro
 Device: Android phone (a computer only if a new key is needed)
 App: ram
-Button: tap the mic and say the line below, then open Parked. Filed under a slot: done. "Not filed: 400" on the note: on platform.claude.com make a new key scoped to one workspace (not the organisation) with a low monthly limit, then in ram: Parked, Settings, API key, Paste, and say the line again
+Button: tap the mic and say the line below, then open Parked. Filed under a slot: done. "Not filed: 400" on the note: on platform.claude.com make a new key scoped to one workspace (not the organisation) with a low monthly limit, then in ram: Parked, Settings, API key, Paste, and say the line again. Then, in a session on apcanario/ram, paste "H2 is done."
 Paste:
 ```
 buying cat food
@@ -33,10 +33,10 @@ Minutes: about 3; about 10 with a new key
 #### For Pedro
 Device: phone or computer
 App: GitHub, then the Claude app, Code tab, on apcanario/ram
-Button: read https://github.com/apcanario/ram/blob/main/portfolio/case.toml , https://github.com/apcanario/ram/blob/main/portfolio/case.md (captions, verdicts) and https://github.com/apcanario/portfolio/blob/main/docs/NARRATIVE.md (why); then new session, paste, send
+Button: read the [[decisions]] and [[changes]] blocks and `why` in https://github.com/apcanario/ram/blob/main/portfolio/case.toml , https://github.com/apcanario/ram/blob/main/portfolio/case.md (captions) and https://github.com/apcanario/portfolio/blob/main/docs/NARRATIVE.md (why); then new session, paste, send
 Paste:
 ```
-H4: the why, the case text and the verdicts stand.
+H4: the why, the captions, the decisions and the changes stand.
 (or) H4: change: <your words>
 ```
 You see: the chat records your answer; your words are not reworded
@@ -67,8 +67,8 @@ Minutes: about 2
 #### For Pedro
 Device: computer, and the Android phone for the device check
 App: play.google.com/console, then the Play Console app
-Button: upload the identity document; declare the trader status; in the Play Console app on the phone, do the device check; after the identity check passes, verify the contact phone
-Paste: nothing
+Button: upload the identity document; declare the trader status; in the Play Console app on the phone, do the device check; after the identity check passes, verify the contact phone. Then new session on apcanario/ram (Claude app, Code tab), paste, send
+Paste: H6 is done.
 You see: no open check on the account, and "Create app" works
 Minutes: about 20, plus Google's wait for the identity check
 
@@ -81,7 +81,7 @@ Minutes: about 20, plus Google's wait for the identity check
 #### For Pedro
 Device: your laptop (Windows)
 App: PowerShell, then github.com, apcanario/ram
-Button: run the one command below (it copies the key file as text). Then Settings, Secrets and variables, Actions, New repository secret, four times: ANDROID_KEYSTORE_B64 (paste), ANDROID_KEYSTORE_PASSWORD (the key file's password), ANDROID_KEY_ALIAS (pedro-upload), ANDROID_KEY_PASSWORD (the same password again: this kind of key file has one). Then Actions, "Build release AAB", Run workflow
+Button: run the one command below (it copies the key file as text). Then Settings, Secrets and variables, Actions, New repository secret, four times: ANDROID_KEYSTORE_B64 (paste), ANDROID_KEYSTORE_PASSWORD (the key file's password), ANDROID_KEY_ALIAS (pedro-upload), ANDROID_KEY_PASSWORD (the same password again: this kind of key file has one). Then Actions, "Build release AAB", Run workflow. Then, in a session on apcanario/ram, paste "H7 is done."
 Paste:
 ```
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\keys\pedro-upload.jks")) | Set-Clipboard
@@ -113,8 +113,8 @@ Minutes: about 5
 #### For Pedro
 Device: computer, and the Android phone with ram
 App: ram, then play.google.com/console
-Button: in ram: Copy backup, and keep it in a private note; uninstall the debug APK. In Play Console: Testing, Closed testing, upload the AAB, add at least 12 testers, keep them opted in for 14 days in a row; install from Play; Paste backup; then Apply for production
-Paste: nothing
+Button: in Play Console: Testing, Closed testing, upload the AAB, add at least 12 testers, release it. When the test is live: in ram, Copy backup into a private note; uninstall the debug APK; install ram from the test link; Paste backup. Keep the testers opted in for 14 days in a row, then Apply for production. Then new session on apcanario/ram (Claude app, Code tab), paste, send
+Paste: H9 is done.
 You see: "Production access" is requested
 Minutes: about 45, plus 14 days
 

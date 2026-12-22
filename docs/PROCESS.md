@@ -17,8 +17,8 @@ Record everything: every session and every change to this repo gets a docs/CHANG
 
 One file per item in `backlog/`. `docs/BACKLOG.md` is generated from those files: never edit it. After a change to an item, run `python3 .agent/board.py view`, then `python3 .agent/board.py check`, and commit both. If `docs/BACKLOG.md` conflicts in a merge, take either side and run `view` again.
 
-- `.agent/board.py` is a copy, unchanged, of `board/board.py` from apcanario/toolkit at commit `50495d6caeb9f8a115d420dc319a7246579f6ffc`. Do not edit it here: change it in the toolkit and copy it again. The file format and the commands are in the toolkit's `board/README.md` (Python 3.11+).
-- `board.py next --agent` says which item to work on; `board.py next` is Pedro's view. `docs/NEXT.md` says how, and Pedro's `Notes:` line comes first. When the two differ, the board wins: say so in one line.
+- `.agent/board.py` is a copy, unchanged, of `board/board.py` from apcanario/toolkit at commit `71138b8a708953168eb066f5dea5858fe516045c`. Do not edit it here: change it in the toolkit and copy it again. The file format and the commands are in the toolkit's `board/README.md` (Python 3.11+).
+- `board.py next --agent` says which item to work on; `board.py next` is Pedro's view. `docs/NEXT.md` says how, and Pedro's `Notes:` line comes first. When the two differ, the board wins: say so in one line. An item that Pedro names or answers in this chat comes before the board: claim that item and do it.
 - Before a build: `claim <id>`, `view`, commit and push. Then `done <id>`, `view`. `add "<title>"` writes a new item.
 - A task for Pedro has `needs_pedro` and a `## For Pedro` block: Device, App, Button, Paste, You see, Minutes. Every line must be enough with no other file open.
 

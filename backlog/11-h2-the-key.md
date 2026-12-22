@@ -21,7 +21,7 @@ claim:
 ## For Pedro
 Device: Android phone (a computer only if a new key is needed)
 App: ram
-Button: tap the mic and say the line below, then open Parked. Filed under a slot: done. "Not filed: 400" on the note: on platform.claude.com make a new key scoped to one workspace (not the organisation) with a low monthly limit, then in ram: Parked, Settings, API key, Paste, and say the line again
+Button: tap the mic and say the line below, then open Parked. Filed under a slot: done. "Not filed: 400" on the note: on platform.claude.com make a new key scoped to one workspace (not the organisation) with a low monthly limit, then in ram: Parked, Settings, API key, Paste, and say the line again. Then, in a session on apcanario/ram, paste "H2 is done."
 Paste:
 ```
 buying cat food

@@ -5,10 +5,10 @@ size: S
 state: waiting
 blocked_by: []
 touches:
-needs_pedro: Do the case study's words stand: `why` (ram portfolio/case.toml and portfolio's docs/NARRATIVE.md), the captions, and the verdicts?
+needs_pedro: Do the case study's words stand: `why` (ram portfolio/case.toml and portfolio's docs/NARRATIVE.md), the captions, and the decisions and changes?
 place:
 model:
-done_when: Pedro has said that the why, the case text and the verdicts stand, or his changes are in
+done_when: Pedro has said that the why, the captions, the decisions and the changes stand, or his changes are in
 claim:
 ---
 
@@ -19,10 +19,10 @@ claim:
 ## For Pedro
 Device: phone or computer
 App: GitHub, then the Claude app, Code tab, on apcanario/ram
-Button: read https://github.com/apcanario/ram/blob/main/portfolio/case.toml , https://github.com/apcanario/ram/blob/main/portfolio/case.md (captions, verdicts) and https://github.com/apcanario/portfolio/blob/main/docs/NARRATIVE.md (why); then new session, paste, send
+Button: read the [[decisions]] and [[changes]] blocks and `why` in https://github.com/apcanario/ram/blob/main/portfolio/case.toml , https://github.com/apcanario/ram/blob/main/portfolio/case.md (captions) and https://github.com/apcanario/portfolio/blob/main/docs/NARRATIVE.md (why); then new session, paste, send
 Paste:
 ```
-H4: the why, the case text and the verdicts stand.
+H4: the why, the captions, the decisions and the changes stand.
 (or) H4: change: <your words>
 ```
 You see: the chat records your answer; your words are not reworded

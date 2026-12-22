@@ -21,7 +21,7 @@ claim:
 ## For Pedro
 Device: your laptop (Windows)
 App: PowerShell, then github.com, apcanario/ram
-Button: run the one command below (it copies the key file as text). Then Settings, Secrets and variables, Actions, New repository secret, four times: ANDROID_KEYSTORE_B64 (paste), ANDROID_KEYSTORE_PASSWORD (the key file's password), ANDROID_KEY_ALIAS (pedro-upload), ANDROID_KEY_PASSWORD (the same password again: this kind of key file has one). Then Actions, "Build release AAB", Run workflow
+Button: run the one command below (it copies the key file as text). Then Settings, Secrets and variables, Actions, New repository secret, four times: ANDROID_KEYSTORE_B64 (paste), ANDROID_KEYSTORE_PASSWORD (the key file's password), ANDROID_KEY_ALIAS (pedro-upload), ANDROID_KEY_PASSWORD (the same password again: this kind of key file has one). Then Actions, "Build release AAB", Run workflow. Then, in a session on apcanario/ram, paste "H7 is done."
 Paste:
 ```
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\keys\pedro-upload.jks")) | Set-Clipboard

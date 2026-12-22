@@ -21,7 +21,7 @@ claim:
 ## For Pedro
 Device: computer, and the Android phone for the device check
 App: play.google.com/console, then the Play Console app
-Button: upload the identity document; declare the trader status; in the Play Console app on the phone, do the device check; after the identity check passes, verify the contact phone
-Paste: nothing
+Button: upload the identity document; declare the trader status; in the Play Console app on the phone, do the device check; after the identity check passes, verify the contact phone. Then new session on apcanario/ram (Claude app, Code tab), paste, send
+Paste: H6 is done.
 You see: no open check on the account, and "Create app" works
 Minutes: about 20, plus Google's wait for the identity check
