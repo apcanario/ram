@@ -4,11 +4,14 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 ## 22 Dec 2026 · First refresh of the case from its record (restructure step E6, not a row of this backlog)
 
-Asked by the restructure run's conductor session. One cloud worker chat (Opus 5.6), two fresh agents of the same model (a verifier, a reader). No app file changed, no text on the page changed.
+Asked by the restructure run's conductor session. One cloud worker chat, four fresh agents. No app file changed, no text on the page changed.
 
 - **Done.** `portfolio/ledger.jsonl`: 1,060 rows of this repo's own record, built by apcanario/toolkit `narrative/ledger.py` at `a3b7bc5`; `last_read` in `portfolio/case.toml` is `665328e`.
 - **Left out of the ledger.** 108 of 1,168 rows, because the ledger is published with the case: private matters, accounts and keys, and lines about names. The places are in the report of the step.
 - **Decided.** `portfolio/facts-allow.txt` holds six items that were on the page before this run, by the conductor's ruling for this first run. Two of them are the figure "53 min": it is the time from 13:31 to 14:24 in `portfolio/notes.md`, and no row states the sum. Pedro can delete any line.
+- **Found.** The verifier found statements on the page that the record contradicts, for example "every finding is fixed" and "counts of parked tasks on any screen". Eleven new texts wait for Pedro in `portfolio/proposed/2026-12-22.md`; none is applied. `why` and `use` are not touched.
+- **Checks.** Fact gate `PASS`; the portfolio's `tools/check.py`: 0 errors, 0 warnings; the site built with the new folder is the same as before, byte for byte; `sh scripts/guard/verify.sh` OK.
+- **Models.** The worker, two fresh verifiers and two fresh readers, all Opus 5.6. Record: `docs/archive/2026-12-22-E6-case-refresh.md`. `docs/NEXT.md` stays: the next step is still H3.
 - **Not set.** `reviewed`: it is the day Pedro approves the text.
 
 ## 22 Dec 2026 · One set of guardrails (restructure step P6, not a row of this backlog)
