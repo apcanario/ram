@@ -155,15 +155,17 @@ Minutes: about 5, after the day of use
 
 - (S6 review) A "Privacy policy" link in Settings to https://apcanario.github.io/ram/privacy.html, which Play asks for inside the app; Pedro's call with H8.
 
-### 25-lean-delete-the-unused-export-chip-types-www-js · Lean: delete the unused export CHIP_TYPES (www/js/rules.js)
-
-docs/lean-report.md, priority 20. Only its definition names it (checked 22 Dec). The comment above it says tests name it: they do not; fix the comment with it.
-
 ### 26-lean-delete-the-unused-export-parse-schema-www-j · Lean: delete the unused export PARSE_SCHEMA (www/js/rules.js)
 
 docs/lean-report.md, priority 20. Only its definition names it; parseRequest calls parseSchema(slotTypes) itself (checked 22 Dec).
 
 ## Done
+
+### 25-lean-delete-the-unused-export-chip-types-www-js · Lean: delete the unused export CHIP_TYPES (www/js/rules.js) (S · closed 2026-12-22)
+
+docs/lean-report.md, priority 20. Only its definition names it (checked 22 Dec). The comment above it says tests name it: they do not; fix the comment with it.
+
+Done 22 Dec 2026: claim true (only the definition named it); deleted with its comment. Evidence: grep of www, test, tools, kit, android, workflows and docs found no other use.
 
 ### 24-lean-drop-the-devdependency-fontsource-newsreade · Lean: drop the devDependency @fontsource/newsreader (S · closed 2026-12-22)
 
