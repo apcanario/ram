@@ -42,22 +42,6 @@ H4: the why, the captions, the decisions and the changes stand.
 You see: the chat records your answer; your words are not reworded
 Minutes: about 15
 
-### 14-h5-names-in-the-archived-s1-review · H5. Names in the archived S1 review (S · needs Pedro)
-
-- **H5. Names in the archived S1 review.** `docs/archive/2026-12-06-S1-review.md` line 35 quotes four real first names (S3 review, minor 5). The archive is never edited, so only Pedro can decide whether to accept it or have a chat rewrite that file. The names are also in git history.
-
-#### For Pedro
-Device: phone or computer
-App: GitHub (apcanario/ram), then the Claude app, Code tab, on apcanario/ram
-Button: open docs/archive/2026-12-06-S1-review.md, read line 35; then new session, paste one line, send
-Paste:
-```
-H5: accept
-(or) H5: rewrite that file
-```
-You see: the chat records your answer (the names stay in git history in both cases)
-Minutes: about 2
-
 ### 15-h6-play-console-account · H6. Play Console account (S · needs Pedro)
 
 - **H6. Play Console account.** Create the Google Play Console developer account (personal): a one-time registration fee and an identity check by Google, then the device check in the Play Console app. Rules and sources: `kit/play/checklist.md`, section 0.
@@ -180,6 +164,22 @@ Done 22 Dec 2026: claim true, package removed with npm; source and version (5.3.
 docs/lean-report.md, priority 35. No code reads it; www/fonts/ holds byte-equal copies of its two woff2 files (checked 22 Dec). docs/SPEC.md section 11 names the package as the source: keep that sentence or record the version first.
 
 Done 22 Dec 2026: claim true, package removed with npm; source and version (5.3.1) recorded in docs/SPEC.md section 11. Evidence: the four www/fonts woff2 files were byte-equal to the packages before removal.
+
+### 14-h5-names-in-the-archived-s1-review · H5. Names in the archived S1 review (S · closed 2026-12-22)
+
+- **H5. Names in the archived S1 review.** `docs/archive/2026-12-06-S1-review.md` line 35 quotes four real first names (S3 review, minor 5). The archive is never edited, so only Pedro can decide whether to accept it or have a chat rewrite that file. The names are also in git history.
+
+#### For Pedro
+Device: phone or computer
+App: GitHub (apcanario/ram), then the Claude app, Code tab, on apcanario/ram
+Button: open docs/archive/2026-12-06-S1-review.md, read line 35; then new session, paste one line, send
+Paste:
+```
+H5: accept
+(or) H5: rewrite that file
+```
+You see: the chat records your answer (the names stay in git history in both cases)
+Minutes: about 2
 
 ### 10-h1-pages-source · H1. Pages source
 

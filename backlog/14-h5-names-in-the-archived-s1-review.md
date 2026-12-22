@@ -2,7 +2,7 @@
 id: 14-h5-names-in-the-archived-s1-review
 type: code
 size: S
-state: waiting
+state: done
 blocked_by: []
 touches:
 needs_pedro: docs/archive/2026-12-06-S1-review.md line 35 quotes four real first names: accept it, or have a chat rewrite that file?
@@ -10,6 +10,7 @@ place:
 model:
 done_when: Pedro has answered accept or rewrite, and the answer is carried out
 claim:
+closed: 2026-12-22
 ---
 
 # H5. Names in the archived S1 review
