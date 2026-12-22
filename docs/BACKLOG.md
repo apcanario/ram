@@ -155,6 +155,22 @@ Minutes: about 5, after the day of use
 
 - (S6 review) A "Privacy policy" link in Settings to https://apcanario.github.io/ram/privacy.html, which Play asks for inside the app; Pedro's call with H8.
 
+### 23-lean-drop-the-devdependency-fontsource-anton · Lean: drop the devDependency @fontsource/anton
+
+docs/lean-report.md, priority 35. No code reads it; www/fonts/ holds byte-equal copies of its two woff2 files (checked 22 Dec). docs/SPEC.md section 11 names the package as the source: keep that sentence or record the version first.
+
+### 24-lean-drop-the-devdependency-fontsource-newsreade · Lean: drop the devDependency @fontsource/newsreader
+
+docs/lean-report.md, priority 35. As for @fontsource/anton: no code reads it; the two woff2 files in www/fonts/ are byte-equal to the package (checked 22 Dec).
+
+### 25-lean-delete-the-unused-export-chip-types-www-js · Lean: delete the unused export CHIP_TYPES (www/js/rules.js)
+
+docs/lean-report.md, priority 20. Only its definition names it (checked 22 Dec). The comment above it says tests name it: they do not; fix the comment with it.
+
+### 26-lean-delete-the-unused-export-parse-schema-www-j · Lean: delete the unused export PARSE_SCHEMA (www/js/rules.js)
+
+docs/lean-report.md, priority 20. Only its definition names it; parseRequest calls parseSchema(slotTypes) itself (checked 22 Dec).
+
 ## Done
 
 ### 10-h1-pages-source · H1. Pages source
