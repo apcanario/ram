@@ -256,6 +256,21 @@ test("kit: the listing's lengths are within Play's limits and the stated counts 
   assert.doesNotMatch(name + short + full, /\b(best|#1|free|sale)\b/i, "no ranking or price claims");
 });
 
+test("fastlane: the store listing (what a release reads) is kit/play/: the same words, the same pictures", () => {
+  const dir = join(ROOT, "fastlane/metadata/android/en-GB");
+  const s = readFileSync(join(KIT, "listing.md"), "utf8");
+  for (const [h, f] of [["App name", "title"], ["Short description", "short_description"], ["Full description", "full_description"]]) {
+    const words = s.match(new RegExp(`## ${h}\\n\\n\`\`\`text\\n([\\s\\S]*?)\\n\`\`\``))[1];
+    assert.equal(readFileSync(join(dir, `${f}.txt`), "utf8"), `${words}\n`, `${f}.txt: copy it from kit/play/listing.md`);
+  }
+  const shots = readdirSync(join(KIT, "screenshots"));
+  assert.deepEqual(readdirSync(join(dir, "images/phoneScreenshots")), shots);
+  for (const [from, to] of [["icon-512.png", "icon.png"], ["feature-graphic-1024x500.png", "featureGraphic.png"],
+    ...shots.map((f) => [`screenshots/${f}`, `phoneScreenshots/${f}`])]) {
+    assert.ok(readFileSync(join(KIT, from)).equals(readFileSync(join(dir, "images", to))), `images/${to}: copy it from kit/play/${from}`);
+  }
+});
+
 test("kit: the release notes are 500 characters at most, and the stated count is the real one", () => {
   const s = readFileSync(join(KIT, "release-notes.md"), "utf8");
   const m = s.match(/<en-GB>\n([\s\S]*?)\n<\/en-GB>/);

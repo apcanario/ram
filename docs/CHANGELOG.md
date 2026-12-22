@@ -1,6 +1,33 @@
 # Changelog
 
-Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
+Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran. `[Unreleased]` holds what a user notices; a release takes its notes from there.
+
+## [Unreleased]
+
+First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed.
+
+## 22 Dec 2026 · Restructure P12: the shared pipeline, second part (not a row of this backlog)
+
+Asked by the restructure run's conductor session. One cloud worker chat (Claude Opus 5.6), no agents, no separate reviewer. Prompt: `docs/archive/2026-12-22-prompt-P12.md`. Source: apcanario/toolkit v0.26.1 (`7fe836b`).
+
+- **Template.** `.copier-answers.yml` (web and Android), `design/README.md`, `docs/decisions/README.md`, `marketing/product.md` (empty: Pedro's words). `template/adopt.py` ran in a scratch clone only, because it also runs the guard's installer.
+- **Release path.** `scripts/release/` and `release.yml`, copied byte for byte. `[release]` in `.agent/profile.toml`; `code_base = 1000` (the highest run so far: 26 of `apk.yml`, 14 of `aab.yml`; nothing is on Play yet). A release writes the version into `package.json` and `www/js/version.js`, and its build stamps the build number in Settings as `apk.yml` does. The dry run gives 0.2.0, versionCode 3000. No release was opened.
+- **versionName** is `package.json`'s version alone. It held the run number ("0.1.0+26"), which `release.py` refuses, because the store would show it. Android still sees an update by the versionCode.
+- **The one change of the app.** `www/index.html` logs `release: page ready` once, when `body[data-ready]` becomes 1. `diff -r` of `www/` and of the synced Android assets, before and after: that line only.
+- **Store listing.** `fastlane/metadata/android/en-GB/`: the three texts of `kit/play/listing.md`, the icon, the feature graphic and the six screenshots, unchanged. `kit/play/` stays.
+- **Gate.** New part `release` (Play's lengths and picture sizes). Each file that was in no list now has one. A docs-only change still runs nothing.
+- **Deploy filter.** Seven more lines in `aab.yml`, `apk.yml` and `pages.yml`: an update of the guard, the template, the release path or the board starts no deploy. The pins and the checkouts were right already; each pin was compared with its tag.
+- **Tests added.** `fastlane/` equals `kit/play/`; the pages log one constant line and no other; `versionName` holds no run number; smoke reads the line at each load. None removed or loosened. `npm run check` 136 pass, `npm run smoke` all passed.
+- **Board.** Items 27 (the nightly run's copy is behind), 28 (two workflows can sign a bundle), 29 (the CSS values from the token file). H3 is not touched.
+- **Not changed: the guard.** It stays at toolkit 0.23.0 until Pedro's one update for all repos. `tools/tokens.mjs` and `.gitleaks.toml` come with it.
+- **Ruling:** the line is in `index.html`, not in `app.js` where the ready mark is set — `test/repo.test.js` allows no console call under `www/js/`, and a test is not loosened — cost if wrong: one line to move.
+- **Ruling:** the listing's locale is `en-GB` — the release notes and the app's own language say so — cost if wrong: one folder name.
+- **Ruling:** the listing is in two places with a test that compares them, not moved — `kit/play/` has its own tests, media kit and checklist — cost if wrong: 580 KB and one test.
+- **Ruling:** `[Unreleased]` starts with the first release's text from `kit/play/release-notes.md` — the first release needs notes, and those were written for it — cost if wrong: one paragraph.
+- **Ruling:** the token step is on the board, not in `[on_purpose]` — `drift/` reads only `nightly` and `deploy` there, and the step is still to do — cost if wrong: one item.
+- **Ruling:** items 27 to 29 are `inbox` — a ready item would come before H3 — cost if wrong: three lines.
+- **Ruling:** `portfolio/` unchanged — nothing that it states changed — cost if wrong: one line.
+- **Deploy.** The merge starts Pages, the APK and the AAB workflow once.
 
 ## 22 Dec 2026 · H5: names out of the archived S1 review
 

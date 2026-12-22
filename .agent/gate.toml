@@ -1,25 +1,34 @@
 # Gate config for ram (step B3, 2026-12-21). Format: toolkit gate/README.md. Paths are relative to the repo root.
 # ram is small: `npm run check` takes 7 s and `npm run smoke` 35 s (measured 2026-12-21), so there is no "related" tier.
-# Any change to code or tests runs both (kind "force"); a docs-only change runs nothing.
+# Any change to code or tests runs both (kind "force"), plus the store listing check; a docs-only change runs nothing.
 
 [gate]
-docs = ["**/*.md", "docs/**", "design/**", "portfolio/**", ".agent/**", ".agents/**", ".claude/**", "scripts/guard/**", "LICENSE"]
-# a change here runs the unit suite and the one smoke part
-force = ["www/**", "test/**", "tools/**", "kit/**", "package.json", "package-lock.json"]
+docs = ["**/*.md", "docs/**", "design/**", "portfolio/**", ".agent/**", ".agents/**", ".claude/**", "scripts/guard/**", "backlog/**", "marketing/**", ".copier-answers.yml", ".gitignore", "LICENSE"]
+# a change here runs the unit suite and every smoke part (the tests read android/, the workflows and media.toml)
+force = ["www/**", "test/**", "tools/**", "kit/**", "android/**", ".github/**", "scripts/release/**", "capacitor.config.ts", "media.toml", "media.lock", "package.json", "package-lock.json"]
 source = []
-shared = ["test/fixtures/**", "tools/seed-demo.json", "tools/serve.js"]
+shared = ["test/fixtures/**", "tools/seed-demo.json", "tools/serve.js", "fastlane/**"]
 
 [unit]
 # node's test runner has no "related" mode; a forced run uses `full`
 full = "node --test test/*.test.js"
+related = "node --test"           # only for the files of unit.map
 # no test loops over seeds or cases (checked in B3), so nothing is slow; GATE_TIER changes nothing here
 slow = []
 
 [smoke]
-command = "node tools/smoke.js"
+# the part `release` is the store listing check; each other part is `npm run <part>`
+command = "python3 scripts/release/release.py part"
 parts_env = "GATE_PART"
-parts = ["smoke"]
+parts = ["smoke", "release"]
 timeout_minutes = 15
+
+# A change of the store listing alone runs the Play length checks and the test that compares it with kit/play/.
+[smoke.map]
+"fastlane/**" = ["release"]
+
+[unit.map]
+"fastlane/**" = ["test/kit.test.js"]
 
 [seed]
 small = {}

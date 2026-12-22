@@ -38,6 +38,7 @@ test("the APK is signed only with the debug key: no release signing", () => {
   const release = g.slice(g.indexOf("release {"));
   assert.doesNotMatch(release.slice(0, release.indexOf("}")), /signingConfig/);
   assert.match(g, /versionCode runNumber/);
+  assert.match(g, /versionName webVersion/); // no run number in the name that the store shows
 });
 
 test("the manifest: INTERNET and RECORD_AUDIO only, the speech service query, no backup, portrait", () => {
@@ -82,6 +83,11 @@ test("no request or header is logged, and the key never leaves Settings and the 
   }
   const callers = files.filter((f) => f.startsWith("www/js/") && /\bapiKey\(\)/.test(readFileSync(join(ROOT, f), "utf8")));
   assert.deepEqual(callers.sort(), ["www/js/app.js", "www/js/filing.js", "www/js/store.js"]);
+});
+
+test("the pages log one constant line and no other: the release check waits for it (scripts/release/smoke.sh)", () => {
+  const html = files.filter((f) => /^www\/.*\.html$/.test(f)).map((f) => readFileSync(join(ROOT, f), "utf8")).join("\n");
+  assert.deepEqual(html.match(/console\b[^;]*;/g), ['console.log("release: page ready");']);
 });
 
 test("www loads nothing from the network and imports no package", () => {
