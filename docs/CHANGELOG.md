@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 22 Dec 2026 · What waits for Pedro, written into the backlog (restructure step P5, follow-up)
+
+Asked through the restructure conductor. One cloud worker chat.
+
+- **Done.** `needs_pedro` and the "For Pedro" block on H2 to H8 (`backlog/11` to `17`); those that were `inbox` are now `waiting`, size S, with a `done_when` taken from their own text, so that the board shows them. Row texts unchanged. `docs/BACKLOG.md` regenerated.
+- **Left empty.** H9 (`backlog/18`): the repo does not say who the 12 testers are, or the Play Console and upload steps of a closed test.
+- **Estimates.** The "Minutes" lines are this chat's estimates; the repo states none for these tasks.
+
 ## 22 Dec 2026 · Backlog converted to the board (restructure step P5, not a row of this backlog)
 
 Asked by the restructure run's conductor session, on Pedro's restructure plan. Claude Sonnet 5.6 in a C-cloud session, no agents, no separate reviewer. No app code changed.
