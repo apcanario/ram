@@ -19,9 +19,12 @@ claim:
 The Queue note of the old docs/BACKLOG.md: (S1 to S7 are built. Next: task H3, one full day of use.)
 
 ## For Pedro
-Device: Android phone, then any device with Claude Code
-App: ram, then Claude (a new Claude Code chat on Sonnet)
-Button: use ram from one evening to the next; then New chat, paste, write your words after "Notes:", send
-Paste: the code block in docs/NEXT.md of apcanario/ram
+Device: Android phone
+App: ram, then the Claude app, Code tab
+Button: use ram from one evening to the next; then new session on apcanario/ram, model Sonnet, paste, write your words after "Notes:", send
+Paste:
+```
+Run the prompt in docs/NEXT.md of apcanario/ram. Notes:
+```
 You see: the chat writes your words into portfolio/notes.md and sets status to live
-Minutes: 5 to write the notes, after the day of use
+Minutes: about 5, after the day of use

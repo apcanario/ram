@@ -17,14 +17,16 @@ Record everything: every session and every change to this repo gets a docs/CHANG
 
 One file per item in `backlog/`. `docs/BACKLOG.md` is generated from those files: never edit it. After a change to an item, run `python3 .agent/board.py view`, then `python3 .agent/board.py check`, and commit both. If `docs/BACKLOG.md` conflicts in a merge, take either side and run `view` again.
 
-- `.agent/board.py` is a copy, unchanged, of `board/board.py` from apcanario/toolkit at commit `b5efe142c746a02516074a0936d8315969d53794`. Do not edit it here: change it in the toolkit and copy it again. The file format and the commands are in the toolkit's `board/README.md` (Python 3.11+).
-- `board.py next` prints the item to do. `claim <id>` takes it, `done <id>` closes it, `add "<title>"` writes a new one.
+- `.agent/board.py` is a copy, unchanged, of `board/board.py` from apcanario/toolkit at commit `71138b8a708953168eb066f5dea5858fe516045c`. Do not edit it here: change it in the toolkit and copy it again. The file format and the commands are in the toolkit's `board/README.md` (Python 3.11+).
+- `board.py next --agent` says which item to work on; `board.py next` is Pedro's view. `docs/NEXT.md` says how, and Pedro's `Notes:` line comes first. When the two differ, the board wins: say so in one line. An item that Pedro names or answers in this chat comes before the board: claim that item and do it.
+- Before a build: `claim <id>`, `view`, commit and push. Then `done <id>`, `view`. `add "<title>"` writes a new item.
+- A task for Pedro has `needs_pedro` and a `## For Pedro` block: Device, App, Button, Paste, You see, Minutes. Every line must be enough with no other file open.
 
 One row per session, in order. The next row's prompt is in `docs/NEXT.md`. A closed row moves to Done with its commit. (Now: `board.py done <id>`, and a line in the item's text says what was done.)
 
 Each row has two tests. **Done when** is what the agents prove before the row closes (`npm run check`, `npm run smoke`, the review). **Phone check** is what Pedro does on his phone afterwards, in minutes; what fails goes into the `Notes:` line of the next prompt and is fixed first in that session (`docs/PROCESS.md`).
 
-**For Pedro** (the items H1 and up). Tasks no agent can do. Each stays listed in every delivery until Pedro says it is done. One with no done-when line is in state `inbox`.
+**For Pedro** (the items H1 and up). Tasks no agent can do. Each stays listed in every delivery until Pedro says it is done.
 
 **Ideas** (state `inbox`). New ideas from build chats land here as one line each. They are not built in v1. (Now: `board.py add "<the idea>"`, no size.)
 
