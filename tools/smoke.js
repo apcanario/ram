@@ -30,15 +30,19 @@
 // Settings without a key) from the fixture; each file is 1080x1920; no request leaves the page; no key is set or shown;
 // rule 2 and rule 4 hold on the screens they cover; only invented names appear. The privacy page (www/privacy.html)
 // opens at 360 px with no overflow, in the look, with the bundled fonts and no outside request.
-// Writes 720 px screenshots (360 css px at 2x) to portfolio/shots/.
+// The S6 cases drive the media kit's Play screens (media.toml, tools/media/harness.js) and check the committed PNGs.
+// Writes its own 720 px screenshots (360 css px at 2x) to .gate/shots/, for looking only: the committed store and case
+// shots come from the media kit (see media.toml), never from here.
 import { chromium } from "playwright";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { serve } from "./serve.js";
-import { playShots, SHOTS as PLAY_SHOTS } from "./play-shots.js";
+import { buildMediaApp } from "./media/build.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const SHOTS = `${ROOT}portfolio/shots/`;
+const SHOTS = `${ROOT}.gate/shots/`;
+const PLAY_SHOTS = ["1-today", "2-focus", "3-plan", "4-slot-sheet", "5-parked", "6-settings"];
 const seed = JSON.parse(readFileSync(`${ROOT}tools/seed-demo.json`, "utf8"));
 const parkedTitles = seed.tasks.map((t) => t.title);
 const KEY = "test-key-not-real";
@@ -1787,8 +1791,44 @@ function pngSize(path) {
   return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), alpha: b[25] === 6 };
 }
 
+/** The kit's screens and sizes, from media.toml (Python reads the TOML; node has no reader). */
+function media() {
+  return JSON.parse(execFileSync("python3", ["-c", "import json,tomllib;print(json.dumps(tomllib.load(open('media.toml','rb'))))"], { cwd: ROOT, encoding: "utf8" }));
+}
+
+/** Drives each Play screen as the kit does (same harness, clicks, wait and fixed Date); returns its text and requests. */
+async function playScreens() {
+  const cfg = media();
+  const app = await serve(0, buildMediaApp());
+  const base = `http://127.0.0.1:${app.address().port}`;
+  const size = cfg.sizes.play;
+  const out = { shots: [], outside: [], errors: [], keyField: null, storedKey: undefined };
+  try {
+    for (const s of cfg.screens.filter((x) => x.sizes.includes("play"))) {
+      const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: size.scale, reducedMotion: "reduce", timezoneId: "UTC", locale: "en-US" });
+      const page = await context.newPage();
+      await page.clock.setFixedTime(cfg.time.fixed);
+      page.on("request", (r) => { if (!r.url().startsWith(base)) out.outside.push(r.url()); });
+      page.on("pageerror", (e) => out.errors.push(String(e)));
+      await page.goto(base + s.route);
+      for (const sel of s.clicks ?? []) await page.click(sel);
+      await page.waitForSelector(s.wait);
+      await page.evaluate(() => document.fonts.ready);
+      out.shots.push({ name: s.name, file: `${ROOT}${cfg.out.store}/${s.name}-play.png`, text: await page.locator(s.text).innerText() });
+      if (s.name === "6-settings") {
+        out.keyField = await page.locator("#api-key").inputValue();
+        out.storedKey = await page.evaluate(async () => { const { openStore } = await import("./js/store.js"); const st = await openStore(); const k = await st.apiKey(); st.close(); return k; });
+      }
+      await context.close();
+    }
+  } finally {
+    app.close();
+  }
+  return out;
+}
+
 async function s6() {
-  const r = await playShots(browser, BASE);
+  const r = await playScreens();
   ok(JSON.stringify(r.shots.map((x) => x.name)) === JSON.stringify(PLAY_SHOTS), `S6 play shots: the six screens (${r.shots.map((x) => x.name).join(", ")})`);
   for (const x of r.shots) {
     const d = pngSize(x.file);

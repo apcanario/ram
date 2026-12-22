@@ -54,7 +54,7 @@ In practice, at the end of each row (the builder does this; the run chat does no
 
 - `portfolio/case.toml`: `updated`, `[role].state`, `[role].stack` when the stack changes, `status` (to `live` once the APK is installed and used for a day, task H3), `[links].live` once Pages serves the app, new `[[timeline]]` lines with real times from the commit log (a shallow clone has no log: run `git fetch --depth=50` first), `[outcome]` when something was learned from use.
 - `portfolio/diagrams/ia.json`: a screen moves from `planned` to `live` when it ships; a cut screen is marked `cut`, never deleted. `task-states.json` follows `docs/SPEC.md` section 5 when a row builds a state.
-- `portfolio/shots/`: once a screen is built, the smoke run's 720 px screenshot of it is added and replaces the matching `m-*` mockup in `case.md`'s gallery; the mockup file stays.
+- `portfolio/shots/`: once a screen is built, its 720 px shot from the shared media kit (a screen in `media.toml`, seeded in `tools/media/harness.js`; the commands are at the top of `media.toml`) is added and replaces the matching `m-*` mockup in `case.md`'s gallery; the mockup file stays.
 - `portfolio/notes.md`: one dated line for anything worth telling: a call Pedro made, something cut, something that went wrong and who caught it, a review finding that mattered. Quote Pedro's words where he gave them.
 - Do not rewrite `case.md`'s story or `why`. The design chat turns notes into the story; `why` comes only from `docs/NARRATIVE.md` in apcanario/portfolio, written by Pedro.
 - The contract is `docs/CONTRACT.md` in apcanario/portfolio. If that repo is cloned, run `python3 tools/check.py <path to this portfolio/>` there before pushing.

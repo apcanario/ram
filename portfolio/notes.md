@@ -45,3 +45,4 @@ Dated lines from build chats: who said what, what was cut, what went wrong and w
 - 2026-12-11 (same chat, after checking all seven folders together): `why` now opens "I built it because I wanted", his own first words, in place of "I wanted": the portfolio's check warns when two passages open alike (NARRATIVE rule 5), and rstr's opens "I wanted". Pedro saw the shorter opening; this one is for his veto.
 
 - 2026-12-21: the build gate changed. A docs-only push now starts no Pages or APK run, and the agents run `npm run gate` (about 45 s here) instead of check and smoke by hand. No screen or app file changed.
+- 2026-12-22: the store and case shots now come from the shared media kit, with their hashes in `media.lock`. Seven of the twelve are byte for byte the old ones; no screen changed. The kit's icon step generated nothing and reported success; the icons stay as drawn by `tools/make_icon.py`.

@@ -10,11 +10,11 @@ const TYPES = {
   ".json": "application/json", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8", ".png": "image/png",
 };
 
-export function serve(port = 0) {
+export function serve(port = 0, root = WWW) {
   const server = createServer(async (req, res) => {
     const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
-    const file = normalize(join(WWW, path.endsWith("/") ? `${path}index.html` : path));
-    if (!file.startsWith(WWW)) { res.writeHead(403).end(); return; }
+    const file = normalize(join(root, path.endsWith("/") ? `${path}index.html` : path));
+    if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
     try {
       const body = await readFile(file);
       res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" });

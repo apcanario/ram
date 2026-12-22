@@ -1,0 +1,127 @@
+# The shared media kit (apcanario/toolkit media/, pinned at commit a46300335416cb2319360bf4fcef821636d614a5) makes
+# the Play Store shots (kit/play/screenshots/) and the case shots (portfolio/shots/). With a clone of it at $TOOLKIT and
+# `pip install playwright==1.66.1`:
+#   npm run media:build
+#   python3 $TOOLKIT/media/shots.py --config media.toml
+#   python3 $TOOLKIT/media/hashes.py write --config media.toml     (or `check`)
+# tools/media/harness.js seeds each ?scene=. body[data-ready] in the first click and in wait: the app has booted.
+# `text` is ours (the kit ignores it): what smoke reads on a Play screen.
+# No [icons]: tools/make_icon.py stays the icons' source; the lock only records the committed icon files.
+
+[app]
+dir = ".media/app"
+
+[time]
+fixed = "2026-12-07T09:00:00Z"   # Monday
+
+[out]
+shots = "portfolio/shots"
+store = "kit/play/screenshots"
+cards = "kit/play/screenshots"   # no cards are configured; this keeps the lock from looking elsewhere
+lock = "media.lock"
+
+[sizes.play]                      # 1080x1920, 9:16
+width = 414
+height = 736
+scale = 2.608695652173913
+to = ["store"]
+
+[sizes.case]                      # 720x1480
+width = 360
+height = 740
+scale = 2
+to = ["shots"]
+
+[lock]
+include = [
+  "android/app/src/main/res/mipmap-*/*.png",
+  "kit/play/*.png",
+]
+
+[[screens]]
+name = "1-today"
+route = "/?scene=play"
+wait = "body[data-ready='1']:not([data-busy]) #view-today:not([hidden]) .day-tile"
+sizes = ["play"]
+text = "#view-today"
+
+[[screens]]
+name = "2-focus"
+route = "/?scene=play"
+clicks = ["body[data-ready='1'] #today-board [data-type=work] .tile-name"]
+wait = "body[data-ready='1']:not([data-busy]) #focus"
+sizes = ["play"]
+text = "#focus"
+
+[[screens]]
+name = "3-plan"
+route = "/?scene=play"
+clicks = ["body[data-ready='1'] #tab-plan"]
+wait = "body[data-ready='1']:not([data-busy]) #plan-board .tile.set"
+sizes = ["play"]
+text = "#view-plan"
+
+[[screens]]
+name = "4-slot-sheet"
+route = "/?scene=play"
+clicks = ["body[data-ready='1'] #tab-plan", "#plan-board .tile.set[data-type=work] .tile-main"]
+wait = "body[data-ready='1']:not([data-busy]) #slot"
+sizes = ["play"]
+text = "#slot"
+
+[[screens]]
+name = "5-parked"
+route = "/?scene=play"
+clicks = ["body[data-ready='1'] #tab-parked"]
+wait = "body[data-ready='1']:not([data-busy]) #parked-body .pgroup"
+sizes = ["play"]
+text = "#view-parked"
+
+[[screens]]
+name = "6-settings"
+route = "/?scene=play"
+clicks = ["body[data-ready='1'] #tab-parked", "#open-settings"]
+wait = "body[data-ready='1']:not([data-busy]) #api-key"
+sizes = ["play"]
+text = "#settings"
+
+[[screens]]
+name = "today"
+route = "/?scene=case-today"
+wait = "body[data-ready='1']:not([data-busy]) #today-board .day-tile"
+sizes = ["case"]
+
+[[screens]]
+name = "crossed"
+route = "/?scene=case-today"
+clicks = ["body[data-ready='1'] #today-board [data-type=work] .item >> nth=0", "#today-board [data-type=personal] .item:has-text('Fix the leaking kitchen tap')", "#today-baseline .chip:text-is('meds')"]
+wait = "body[data-ready='1']:not([data-busy]) #today-baseline .chip[aria-pressed=true]"
+sizes = ["case"]
+
+[[screens]]
+name = "plan"
+route = "/?scene=case-plan"
+clicks = ["body[data-ready='1'] #tab-plan"]
+wait = "body[data-ready='1']:not([data-busy]) #plan-board .tile.set"
+sizes = ["case"]
+
+[[screens]]
+name = "capture"
+route = "/?scene=case-capture"
+clicks = ["body[data-ready='1'] #micbar"]
+wait = "body[data-ready='1']:not([data-busy]) #cap-text:has-text('for spring')"
+sizes = ["case"]
+
+[[screens]]
+name = "parked"
+route = "/?scene=case-parked"
+clicks = ["body[data-ready='1'] #tab-parked", "#parked-body [data-group=work] .prow:has-text(\"Send the roadmap draft to Marta\") .prow-head"]
+wait = "body[data-ready='1']:not([data-busy]) #parked-body .prow.open"
+sizes = ["case"]
+
+[[screens]]
+name = "settings-categories"
+route = "/?scene=case-categories"
+clicks = ["body[data-ready='1'] #tab-parked", "#open-settings"]
+wait = "body[data-scrolled]:not([data-busy])"
+sizes = ["case"]
