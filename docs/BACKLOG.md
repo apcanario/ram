@@ -155,11 +155,13 @@ Minutes: about 5, after the day of use
 
 - (S6 review) A "Privacy policy" link in Settings to https://apcanario.github.io/ram/privacy.html, which Play asks for inside the app; Pedro's call with H8.
 
-### 26-lean-delete-the-unused-export-parse-schema-www-j · Lean: delete the unused export PARSE_SCHEMA (www/js/rules.js)
+## Done
+
+### 26-lean-delete-the-unused-export-parse-schema-www-j · Lean: delete the unused export PARSE_SCHEMA (www/js/rules.js) (S · closed 2026-12-22)
 
 docs/lean-report.md, priority 20. Only its definition names it; parseRequest calls parseSchema(slotTypes) itself (checked 22 Dec).
 
-## Done
+Done 22 Dec 2026: claim true (only the definition named it in code); deleted. Evidence: S7 A1 pins the request body with the schema.
 
 ### 25-lean-delete-the-unused-export-chip-types-www-js · Lean: delete the unused export CHIP_TYPES (www/js/rules.js) (S · closed 2026-12-22)
 

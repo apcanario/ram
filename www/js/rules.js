@@ -512,9 +512,6 @@ export function parseSchema(slotTypes = SLOT_TYPES) {
   };
 }
 
-/** The schema with the seeded categories (S2's name, kept). */
-export const PARSE_SCHEMA = parseSchema(SLOT_TYPES);
-
 /** The request body: the transcript is the user message and nothing else. */
 export function parseRequest(transcript, today, slotTypes = SLOT_TYPES) {
   return {
