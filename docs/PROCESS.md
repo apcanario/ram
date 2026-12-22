@@ -11,7 +11,22 @@ Record everything: every session and every change to this repo gets a docs/CHANG
 - A chat that touches nothing in the repo still leaves its record: if Pedro brings its output here, the next chat archives it.
 - `docs/archive/` names: `YYYY-MM-DD-<what>.<ext>` (e.g. `2026-12-06-spec-page.html`). Superseded versions stay; nothing in the archive is edited or deleted.
 - The changelog entry is part of the commit it describes, never a later commit.
-- What a build session archives, written straight to the archive by the agent that made it (never pasted through the run chat): the builder's notes `YYYY-MM-DD-<row>-build.md`, the review `YYYY-MM-DD-<row>-review.md`, and the prompt that ran `YYYY-MM-DD-prompt-<row>.md` (a copy of `docs/NEXT.md` taken before it is replaced). A file that is rewritten in place (`docs/SPEC.md`, `docs/BACKLOG.md`) is copied to the archive first only when a session changes what it decides, not for a row moving to Done.
+- What a build session archives, written straight to the archive by the agent that made it (never pasted through the run chat): the builder's notes `YYYY-MM-DD-<row>-build.md`, the review `YYYY-MM-DD-<row>-review.md`, and the prompt that ran `YYYY-MM-DD-prompt-<row>.md` (a copy of `docs/NEXT.md` taken before it is replaced). A file that is rewritten in place (`docs/SPEC.md`, an item file in `backlog/`) is copied to the archive first only when a session changes what it decides, not for a row moving to Done. `docs/BACKLOG.md` is generated and is not copied.
+
+## The backlog
+
+One file per item in `backlog/`. `docs/BACKLOG.md` is generated from those files: never edit it. After a change to an item, run `python3 .agent/board.py view`, then `python3 .agent/board.py check`, and commit both. If `docs/BACKLOG.md` conflicts in a merge, take either side and run `view` again.
+
+- `.agent/board.py` is a copy, unchanged, of `board/board.py` from apcanario/toolkit at commit `b5efe142c746a02516074a0936d8315969d53794`. Do not edit it here: change it in the toolkit and copy it again. The file format and the commands are in the toolkit's `board/README.md` (Python 3.11+).
+- `board.py next` prints the item to do. `claim <id>` takes it, `done <id>` closes it, `add "<title>"` writes a new one.
+
+One row per session, in order. The next row's prompt is in `docs/NEXT.md`. A closed row moves to Done with its commit. (Now: `board.py done <id>`, and a line in the item's text says what was done.)
+
+Each row has two tests. **Done when** is what the agents prove before the row closes (`npm run check`, `npm run smoke`, the review). **Phone check** is what Pedro does on his phone afterwards, in minutes; what fails goes into the `Notes:` line of the next prompt and is fixed first in that session (`docs/PROCESS.md`).
+
+**For Pedro** (the items H1 and up). Tasks no agent can do. Each stays listed in every delivery until Pedro says it is done. One with no done-when line is in state `inbox`.
+
+**Ideas** (state `inbox`). New ideas from build chats land here as one line each. They are not built in v1. (Now: `board.py add "<the idea>"`, no size.)
 
 ## Roles
 
@@ -26,14 +41,14 @@ Record everything: every session and every change to this repo gets a docs/CHANG
 
 ## A session
 
-1. The run chat reads `CLAUDE.md`, this file and the row in `docs/BACKLOG.md`. It does not read `docs/SPEC.md` in full, the source, a diff or an agent's working output: the agents do. It copies `docs/NEXT.md` to the archive (the prompt that ran).
+1. The run chat reads `CLAUDE.md`, this file and the row's item file in `backlog/`. It does not read `docs/SPEC.md` in full, the source, a diff or an agent's working output: the agents do. It copies `docs/NEXT.md` to the archive (the prompt that ran).
 2. It takes the row named in the prompt, and first any `Notes:` line under it (Pedro's phone-check failures from the row before): those are fixed before new work.
 3. **Builder** (one fresh Opus 5.5 agent). Brief: the row's text, the paths of `docs/SPEC.md`, this file and `portfolio/notes.md`, and "build the row, run `npm run gate` until it passes, write your notes to the archive, then write the records of step 6". It returns at most ten lines: what was built, check and smoke results, anything it could not do.
 4. **Reviewer** (one fresh Opus 5.5 agent that has seen none of the above). Brief: the row's text, the spec sections it names, the commit range or working tree, and "run `npm run gate` first; then review against Done when, the spec and rules 1 to 7 of its section 1; write the review to the archive as findings marked error, should-fix or minor, each with file and line". It returns the counts and the verdict (pass or fix).
 5. **Fixes.** The builder agent is continued (not a new one) with the review file's path and applies every error and should-fix, and each minor unless it says why not in the review file. If the review had an error, the reviewer agent is continued once to confirm the fixes on the diff. No third round: what is still open goes to the next prompt's `Notes:` line and the changelog says so.
 6. **Records**, written by the builder, in the same commit as the work:
    - `docs/CHANGELOG.md`: date, row, what was built, the review's counts and what was done about each error and should-fix, the models that actually ran.
-   - `docs/BACKLOG.md`: the row moves to Done with one line; "For Pedro" tasks still open stay listed.
+   - `backlog/`: `board.py done <id>` on the row's item, one line in its text on what was done, then `board.py view`; "For Pedro" tasks still open stay listed.
    - `portfolio/`: run rule below.
    - `docs/NEXT.md`: the next row's paste-ready prompt in the same format as this one, with the clone line, the RULE line of the record rule right after it, an empty `Notes:` line for Pedro, and any correction this session found that the next row must know.
 7. The run chat commits, fetches, rebases and pushes. Never force. If it can see the workflow runs, it waits for Pages and APK to finish and reports them; a red run is fixed in a follow-up commit with its own changelog line.
@@ -61,7 +76,7 @@ In practice, at the end of each row (the builder does this; the run chat does no
 
 ## Hard rules
 
-- Build only what `docs/SPEC.md` describes. Ideas go to BACKLOG "Ideas", one line, unbuilt.
+- Build only what `docs/SPEC.md` describes. An idea goes to `backlog/` as an `inbox` item (`board.py add`), one line, unbuilt.
 - No API key in the repo, a prompt, a chat, a test, a log or an export. No live call to the Anthropic API from an agent.
 - Invented names only in anything committed.
 - Mobile-first, 360 px and up. Light only.
