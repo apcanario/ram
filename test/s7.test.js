@@ -1,6 +1,6 @@
 // npm run check, row S7 (docs/SPEC.md as changed by S7: sections 1, 3 to 11): the capture request pinned to the shape
 // the docs give, the recorded replies, the error kept on a note that was not filed, the seeded prompt, the v1 → v2
-// migration, categories, fixed items for any category, edit and delete with Undo, and the play-shots fixture.
+// migration, categories, fixed items for any category, edit and delete with Undo, and the Play screens' fixture.
 // Never a live call, never a key: "KEY" and the key below are placeholders, and test/repo.test.js scans for real ones.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -481,9 +481,9 @@ test("S7: no apiKey in a backup or an export with errors, categories and fixed i
   s.close();
 });
 
-// ---- C2: the play-shots fixture ----
+// ---- C2: the Play screens' fixture ----
 
-test("S7 C2: the play-shots fixture has no Shōmen task, an invented baseline and invented names only", () => {
+test("S7 C2: the Play screens' fixture has no Shōmen task, an invented baseline and invented names only", () => {
   const f = read("../tools/play-fixture.json");
   assert.equal(readBackup(f).ok, true, readBackup(f).reason);
   assert.equal(f.tasks.some((t) => t.slot === "shomen"), false, "no task in the shomen category (a real brand)");
@@ -494,9 +494,11 @@ test("S7 C2: the play-shots fixture has no Shōmen task, an invented baseline an
   // "water" is both in the app's default baseline and in the invented list the row gave (S7 default: kept as given).
   for (const label of BASELINE.filter((l) => l !== "water")) assert.equal(f.settings.baseline.some((b) => b.label === label), false, label);
   assert.deepEqual(BASELINE, ["no takeout", "meds", "ataraxia", "water"], "the app's own default baseline is unchanged");
-  const src = readFileSync(new URL("../tools/play-shots.js", import.meta.url), "utf8");
-  assert.match(src, /tools\/play-fixture\.json/);
-  assert.equal(src.includes("seed-demo.json"), false);
+  // The media kit's harness seeds the Play screens: its "play" scene reads the invented fixture, never the demo seed.
+  const src = readFileSync(new URL("../tools/media/harness.js", import.meta.url), "utf8");
+  const play = src.slice(src.indexOf("async play(s)"), src.indexOf('async "case-today"'));
+  assert.match(play, /load\(s, "play-fixture\.json"\)/);
+  assert.equal(play.includes("seed-demo.json"), false);
   assert.ok(liveCategories(f.slotTypes).length === 7);
 });
 

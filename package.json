@@ -9,7 +9,7 @@
     "gate": "python3 tools/gate.py run --base origin/main",
     "serve": "node tools/serve.js",
     "icon": "python3 tools/make_icon.py",
-    "play-shots": "node tools/play-shots.js",
+    "media:build": "node tools/media/build.mjs",
     "privacy": "node tools/make_privacy.js",
     "sync": "cap sync android"
   },

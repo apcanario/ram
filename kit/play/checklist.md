@@ -82,7 +82,7 @@ marked **Not confirmed**. The tasks for Pedro are H6 to H9 in `docs/BACKLOG.md`.
   device imagery (same page). ram: `kit/play/feature-graphic-1024x500.png`, RGB.
 - [ ] **Phone screenshots.** "between 2 and 8 phone screenshots", "JPEG or 24-bit PNG (no alpha)", each side 320 to 3,840
   px, the long side at most 2.3 times the short, 9:16 portrait, "up to 8 MB each"; at least four at 1080 px or more for
-  large-format promotion (same page). ram: six in `kit/play/screenshots/`, 1080x1920 RGB, from `npm run play-shots`.
+  large-format promotion (same page). ram: six in `kit/play/screenshots/`, 1080x1920 RGB, from the shared media kit (`media.toml`; the commands are at its top).
 - [ ] **Category: Productivity. Tags:** picked in Play Console from Google's list. **Not confirmed:** the tag names
   (the list is only visible in Play Console).
 

@@ -10,7 +10,7 @@ why = "I built it because I wanted something that made me limit myself when I pl
 summary = "A planner for one day at a time: four slots, three items each, and a voice note for everything else."
 status = "building"
 started = 2026-12-06
-updated = 2026-12-11
+updated = 2026-12-22
 
 [links]
 live = "https://apcanario.github.io/ram/"

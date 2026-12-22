@@ -266,7 +266,7 @@ Run by the builder before handing over and by the reviewer before anything else.
 
 - `npm run check`: unit tests (`node --test`) of `rules.js` and of the store with a fake IndexedDB: the cap (a fourth item is refused from each entry point), task state moves, date keys, swap and stash, backup and the readable export (S5) without the key, import round trip, migration; from S2 the parse validation and the error table of 8.5 against recorded fixture responses (never a live call, never a key). Plus a scan that fails on anything shaped like an Anthropic key (`sk-ant-`) or a keystore other than the debug one.
 - `npm run smoke`: Playwright against `www/` at 360×740 with a demo seed (`tools/seed-demo.json`, invented names, including parked tasks in every slot type): no horizontal overflow on any screen; every screen built so far opens; **no parked title and no number next to the word "parked" on Today, the Plan board, the picker or a collapsed slot sheet**; the cap cannot be passed through the UI; the bundled fonts are the ones rendered. It also writes the 720 px screenshots the portfolio needs.
-- S7 adds: the request pinned to the documented shape, the recorded replies' outcomes, the error kept and shown, the seeded prompt, the v1 → v2 migration, categories, fixed items, edit and delete with Undo, and the play-shots fixture's content.
+- S7 adds: the request pinned to the documented shape, the recorded replies' outcomes, the error kept and shown, the seeded prompt, the v1 → v2 migration, categories, fixed items, edit and delete with Undo, and the Play screenshot fixture's content.
 - Each row adds its own cases; none is removed.
 
 ## 13. Where this differs from the approved mockups

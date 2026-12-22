@@ -20,6 +20,15 @@ Asked by the restructure run's conductor session, on Pedro's restructure plan. C
 - **Checked.** Compare script: 22 rows before, each in exactly one of 22 files; `board.py check` no failure; skills lock OK; `npm run check` 134 pass (after `npm ci`); `npm run gate` "nothing".
 - Records: `docs/archive/2026-12-22-prompt-P5.md`, `-backlog-pre-board.md`, `-P5-compare.py`.
 
+## 22 Dec 2026 · Shots from the shared media kit (restructure step F2, not a row of this backlog)
+
+Asked through the restructure conductor. One cloud worker chat, no sub-agents, no fresh review. Full report: `docs/archive/2026-12-22-F2-media-kit.md`.
+
+- **Done.** `media.toml`, `media.lock` (36 files), `tools/media/` (build and harness). Six Play shots and six case shots now come from the kit; `tools/play-shots.js` and `npm run play-shots` are gone; `npm run media:build` is new. `tools/smoke.js` drives the Play screens from `media.toml` and writes its own screenshots to `.gate/shots/`. Four unplaced files in `portfolio/shots/` removed.
+- **Not changed.** `www/`, `android/`, the icons.
+- **Rejected.** The kit's `icons.py`: a path bug makes it generate nothing and exit 0, and `@capacitor/assets` run by hand gives different pixels.
+- **Checks.** `npm run check` 134 pass; `npm run smoke` 500 ok, all passed; two kit runs give the same `media.lock`.
+
 ## 21 Dec 2026 · Process pilot adopted (restructure step D1, not a row of this backlog)
 
 Asked by Pedro through the vault's restructure plan (apcanario/personal-assistant-vault, `system/restructure/steps/D.md`, step D1). Claude Sonnet 5.5 in a C-cloud session; one Sonnet subagent for the throw-away check. No app code changed.
