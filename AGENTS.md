@@ -22,3 +22,4 @@ Read `docs/PROCESS.md` before doing anything. It is the process file; this is it
 - Every session ends with: `docs/CHANGELOG.md` entry, backlog row closed (`board.py done`, then `view`), `portfolio/` updated, the next prompt written to `docs/NEXT.md` and printed.
 - Never commit an API key. The Anthropic key is typed into the app's Settings on the phone, never into a chat, prompt or file.
 - A new idea during a build is not built: it goes to `backlog/` as an `inbox` item (`python3 .agent/board.py add "<the idea>"`), one line.
+- Release: `python3 scripts/release/release.py open --bump minor --dry-run` shows the next release; without `--dry-run` it opens its pull request, and Pedro's merge of that releases it. Open one only when Pedro asks. Settings: `[release]` in `.agent/profile.toml`. What a user notices gets one plain line under `[Unreleased]`, at the top of `docs/CHANGELOG.md`: the release notes are made from it.

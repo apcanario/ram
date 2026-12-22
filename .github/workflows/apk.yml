@@ -12,7 +12,14 @@ on:
       - '.agent/**'
       - '.agents/**'
       - '.claude/**'
+      - 'backlog/**'
       - 'scripts/guard/**'
+      - '.github/workflows/gate.yml'
+      - '.github/workflows/guard.yml'
+      - '.github/dependabot.yml'
+      - 'scripts/release/**'
+      - '.github/workflows/release.yml'
+      - '.copier-answers.yml'
       - '**/*.md'
   workflow_dispatch:
 

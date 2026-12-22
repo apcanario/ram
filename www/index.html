@@ -198,5 +198,6 @@
     </div>
   </div>
 </section>
+<script>new MutationObserver((_, o) => { if (document.body.dataset.ready === "1") { o.disconnect(); console.log("release: page ready"); } }).observe(document.body, { attributes: true, attributeFilter: ["data-ready"] });</script>
 </body>
 </html>

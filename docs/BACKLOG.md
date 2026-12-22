@@ -139,6 +139,18 @@ Minutes: about 5, after the day of use
 
 - (S6 review) A "Privacy policy" link in Settings to https://apcanario.github.io/ram/privacy.html, which Play asks for inside the app; Pedro's call with H8.
 
+### 27-the-nightly-run-take-the-toolkit-s-newest-full-n · The nightly run: take the toolkit's newest full-nightly.yml
+
+- (P12, 22 Dec 2026) Both first nightly runs were green (22 Dec; the smoke job took 59 s and 85 s). The workflow here is an older copy: the toolkit's `workflows/full-nightly.yml` now moves its own clone out of the workspace, so that a repo's test runner cannot pick up the toolkit's tests. ram's glob `test/*.test.js` does not, so nothing is red today. `drift/` does not compare this file. It is in `.github/`: the pull request needs the label `guard-change`.
+
+### 28-one-signed-bundle-not-two-aab-yml-or-release-yml · One signed bundle, not two: aab.yml or release.yml
+
+- (P12, 22 Dec 2026) Two workflows can make a signed bundle from the same four secrets. `aab.yml` runs on each push to `main` and gives versionCode 15, 16 and so on; `release.yml` runs on a release and gives 3000 for 0.2.0. Play refuses a versionCode that is not above the last one, so after the first upload from a release no bundle of `aab.yml` can be uploaded. To settle before H9: keep `release.yml` alone, then `aab.yml` goes, with its test in `test/kit.test.js` and the lines in `kit/play/checklist.md` and H7 that name it.
+
+### 29-build-the-css-values-from-design-tokens-json-tok · Build the CSS values from design/tokens.json (token step 2)
+
+- (P12, 22 Dec 2026) The custom properties in `www/css/app.css` are written by hand; `design/tokens.json` mirrors them and nothing compares the two. The step: toolkit `tokens/README.md`, "Adopt step 2". `tools/tokens.mjs` comes with the next update of the guard, because `guard/install.py` copies and locks it. The seven hues are also in `www/js/rules.js`.
+
 ## Done
 
 ### 26-lean-delete-the-unused-export-parse-schema-www-j · Lean: delete the unused export PARSE_SCHEMA (www/js/rules.js) (S · closed 2026-12-22)

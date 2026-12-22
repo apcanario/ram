@@ -19,7 +19,7 @@ Download `ram-debug.apk` on the phone.
 
 Download the new `ram-debug.apk` and install it over the old one. Do not uninstall first: your days, parked tasks and settings stay with an update and are deleted with an uninstall (the app opts out of Android backup, so a reinstall does not bring them back). Before anything risky, use Settings → Copy backup and keep the text somewhere private.
 
-Every build is signed with the same key (`android/app/debug.keystore`, committed) and carries a higher version number (the workflow's run number, also shown in Settings), so Android takes it as an update of the same app.
+Every build is signed with the same key (`android/app/debug.keystore`, committed) and carries a higher version code (the workflow's run number, also shown in Settings as the build), so Android takes it as an update of the same app.
 
 The key is a debug key, public by design (alias `androiddebugkey`, passwords `android`). It is not a secret and is good only for this debug build: it must never sign a Play Store release, which would need its own private key kept out of the repo.
 

@@ -11,7 +11,7 @@ name: Build release AAB
 # built unsigned and signed here with jarsigner, as Play expects for an upload key.
 #
 # versionCode is this workflow's run number (GITHUB_RUN_NUMBER, android/app/build.gradle), so it rises with every run;
-# versionName is package.json's version plus that number. docs/archive/2026-12-06-S6-build.md says how each is raised.
+# versionName is package.json's version alone. docs/archive/2026-12-06-S6-build.md says how each is raised.
 on:
   push:
     branches: [main]
@@ -22,7 +22,14 @@ on:
       - '.agent/**'
       - '.agents/**'
       - '.claude/**'
+      - 'backlog/**'
       - 'scripts/guard/**'
+      - '.github/workflows/gate.yml'
+      - '.github/workflows/guard.yml'
+      - '.github/dependabot.yml'
+      - 'scripts/release/**'
+      - '.github/workflows/release.yml'
+      - '.copier-answers.yml'
       - '**/*.md'
   workflow_dispatch:
 

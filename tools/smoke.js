@@ -84,11 +84,12 @@ async function newPage({ native = false, init = null, arg = null, clockAt = null
   const page = await context.newPage();
   page.outside = [];
   page.errors = [];
+  page.said = [];
   page.on("request", (r) => {
     if (!r.url().startsWith(BASE)) page.outside.push(r.url());
   });
   page.on("pageerror", (e) => page.errors.push(String(e)));
-  page.on("console", (m) => { if (m.type() === "error") page.errors.push(m.text()); });
+  page.on("console", (m) => { (m.type() === "error" ? page.errors : page.said).push(m.text()); });
   page.on("dialog", (d) => {
     page.lastDialog = d.message();
     d.accept();
@@ -178,6 +179,8 @@ try {
   mkdirSync(SHOTS, { recursive: true });
   const { context, page } = await newPage();
   await loadSeed(page);
+  // Two page loads so far. The emulator check of a release waits for this line (scripts/release/smoke.sh).
+  ok(page.said.join("|") === "release: page ready|release: page ready", `start: each load says once that the page is drawn (${page.said.join("|")})`);
 
   // Today
   await tab(page, "today");
