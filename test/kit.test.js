@@ -312,7 +312,7 @@ test("the AAB workflow: signed from the four secrets, skipped without them, an a
   }
   assert.match(y, /needs: gate\n\s+if: needs\.gate\.outputs\.signing == 'yes'/);
   assert.match(y, /bundleRelease/);
-  assert.match(y, /actions\/upload-artifact@[0-9a-f]{40} # v4/);
+  assert.match(y, /actions\/upload-artifact@[0-9a-f]{40} # v\d/);
   assert.doesNotMatch(y, /gh release|softprops|action-gh-release|releases/);
   assert.match(y, /KEYSTORE="\$RUNNER_TEMP\/upload\.keystore"/);
   assert.match(y, /if: always\(\)\n\s+run: rm -f "\$RUNNER_TEMP\/upload\.keystore"/);

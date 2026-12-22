@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 22 Dec 2026 · Restructure P6: the guard is proved on GitHub and updated (not a row of this backlog)
+
+Asked by the restructure run's conductor session, which did it on Pedro's laptop, with his approval of each command. No file under `www/` or `android/` changed.
+
+- **Pilot of the guard.** `gate` works (89 s for code, 5 s for docs). `guard` did not run at first: GitHub blocks `pull_request_target` in public repos by default since 2 Dec 2026. `guard/ruleset.sh` of apcanario/toolkit allows it for that one file; test pull request 14 proved it (`guard` and `gate` green), then the ruleset `guard-main` was set: no direct push to `main`, both checks required.
+- **Update.** `guard/install.py` of toolkit 0.23.0 (`832440b`): `gate.yml`, `guard.yml`, `guard.py`, `gate.py`, the lock. New: a warning over 10 minutes of `gate`, a failure over 20; an edit of a pull request removes the label `guard-change`.
+- **Copied from the toolkit.** `full-nightly.yml` (actions pinned by commit) and `dependabot.yml` (no major versions).
+- **Test.** The AAB test takes any major version of `upload-artifact`, still pinned by commit.
+
 ## 22 Dec 2026 · Restructure H3: lean rows, board items 23 to 26 (not item H3 of this backlog)
 
 Asked by the restructure run's conductor session. One cloud worker chat (Claude Sonnet 5.6). Prompt: `docs/archive/2026-12-22-prompt-restructure-H3.md`.
