@@ -1,0 +1,35 @@
+Step G4, 22 Dec 2026. Tools: capture.mjs of apcanario/toolkit 7fe836b; dist.sh, cap.sh, states.mjs, static.mjs, fade.mjs in this folder.
+60 states at 375x812 and 1280x800: 120 captures, 240 files. ram has one theme, light; the state today-dark asks for dark.
+
+main against main
+EQUAL, 240 files
+
+main against the branch
+EQUAL, 240 files
+One of four shards hung in the first run of the branch: states.mjs polled in the page, where the clock stands still. It polls
+from outside now; that shard (60 files) ran again with it.
+
+control: the branch with --space-gap at 7px in place of 6px, four states
+DIFFERENT, 16 of 16 files
+  1280-plan.txt: 5 HEADER: column-gap:6px -> column-gap:7px
+  1280-today.txt: 5 HEADER: block-size:52px -> block-size:53px
+  375-slot-work.txt: 5 HEADER: column-gap:6px -> column-gap:7px  (and so on)
+
+old app.css against tokens.css + app.css with the values put in (static.mjs)
+204 rules before, 204 after, 0 differ
+
+the moving parts, processor slowed 6 times, median of 9 (fade.mjs)
+tick on the board        main     26 frames in 0.4 s, style 14.0 ms, layout 3.0 ms
+tick on the board        branch   26 frames in 0.4 s, style 15.4 ms, layout 2.4 ms
+sheet slides up          main     25 frames in 0.4 s, style 18.9 ms, layout 10.3 ms
+sheet slides up          branch   25 frames in 0.4 s, style 18.0 ms, layout 10.3 ms
+tick in the focus view   main     25 frames in 0.4 s, style 10.6 ms, layout 3.3 ms
+tick in the focus view   branch   25 frames in 0.4 s, style 9.6 ms, layout 3.1 ms
+
+planted faults, each in a copy of the tree (test/tokens.test.js)
+no link to tokens.css in index.html: "every page links tokens.css, then app.css" fails
+a value changed in tokens.json only, and a value changed by hand in tokens.css: "tokens.css is what design/tokens.json gives" fails
+a hue changed in www/js/rules.js: "the same colours outside the CSS" fails
+
+npx cap sync android, in a copy of the tree
+android/app/src/main/assets/public/css/tokens.css is byte-equal to www/css/tokens.css; public/ differs from www/ only by cordova.js and cordova_plugins.js

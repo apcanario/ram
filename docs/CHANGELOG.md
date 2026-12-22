@@ -6,6 +6,24 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed.
 
+## 22 Dec 2026 · Restructure G4: the CSS values come from design/tokens.json (board item 29)
+
+Asked by the restructure run's conductor session. One cloud worker chat (Claude Opus 5.6), no agents, no separate reviewer. Prompt: `docs/archive/2026-12-22-prompt-G4.md`. Nothing visible changes.
+
+- **One source.** `npm run tokens` writes `www/css/tokens.css` from `design/tokens.json`; both pages link it before `app.css`. `tools/tokens.mjs` is the toolkit's `tokens/check.mjs`, byte for byte (`7fe836b`).
+- **Names.** 13 became 48, in ram's own words. `cream` and `ink` stay as the two colours; the rules use their roles `ground`, `text`, `line`, `fill`, `on-fill`. New: 13 type sizes, 8 spacings, lines, corner, tap sizes, `done`, two times. `design/tokens-report.md` has the names, what stays hard-coded and why, and the nearly equal values for Pedro.
+- **Proof.** 60 states at two widths: main equals main, main equals the branch, a planted 1 px is found. All 204 rules are the same with the values put in. Frames of the strikethrough and of the sheet: the same. `docs/archive/2026-12-22-g4-tokens/`.
+- **Tests added** (`test/tokens.test.js`): the built file is right; each page has the link; `app.css` holds no colour and no token; the hues in `rules.js`, `theme-color` and the APK's ground are the tokens. The look test and the strikethrough case of smoke now read both CSS files with the values put in (`tools/css.js`); what they ask is unchanged. `npm run check` 141 pass, `npm run smoke` all passed.
+- **Gate.** A change of `design/tokens.json` alone runs `test/tokens.test.js` (one line in `.agent/gate.toml`; it ran nothing before).
+- **Not changed: the guard.** `.agent/guard.lock` does not name `tools/tokens.mjs` until the guard's next update.
+- **Ruling:** `cream` and `ink` get roles above them — a change of the ground must not change the words on a black button — cost if wrong: five names.
+- **Ruling:** the hues keep the names of the categories that start with them, though a category can take another hue — the data and SPEC 3 use them — cost if wrong: seven names.
+- **Ruling:** `--c` is not a token — the app sets it from the data on each tile — cost if wrong: none to the app.
+- **Ruling:** line heights stay in the rules — they belong to a face at a size — cost if wrong: about five names.
+- **Ruling:** `app.css` has no `@import` of the token file as a second way in — the preview has no service worker, and a cached page expires before the CSS that it loaded — cost if wrong: one line.
+- **Ruling:** `portfolio/` unchanged — nothing that it states changed — cost if wrong: one line.
+- **Deploy.** The merge starts Pages, the APK and the AAB workflow once.
+
 ## 22 Dec 2026 · Restructure P12: the shared pipeline, second part (not a row of this backlog)
 
 Asked by the restructure run's conductor session. One cloud worker chat (Claude Opus 5.6), no agents, no separate reviewer. Prompt: `docs/archive/2026-12-22-prompt-P12.md`. Source: apcanario/toolkit v0.26.1 (`7fe836b`).

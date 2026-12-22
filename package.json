@@ -10,6 +10,7 @@
     "serve": "node tools/serve.js",
     "icon": "python3 tools/make_icon.py",
     "media:build": "node tools/media/build.mjs",
+    "tokens": "node tools/tokens.mjs design/tokens.json www/css/tokens.css --write",
     "privacy": "node tools/make_privacy.js",
     "sync": "cap sync android"
   },

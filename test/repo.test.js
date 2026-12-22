@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { css as look } from "../tools/css.js";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const SKIP = new Set(["node_modules", ".git", ".gradle", "build", "capacitor-cordova-android-plugins"]);
@@ -107,7 +108,7 @@ test("the bundled fonts and their licences are there", () => {
 });
 
 test("the look: no radius, no shadow, no gradient, no grey in the CSS", () => {
-  const css = readFileSync(join(ROOT, "www/css/app.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const css = look(); // both CSS files, the values of the tokens in place
   assert.doesNotMatch(css, /border-radius:(?!\s*0[;\s}])/);
   assert.doesNotMatch(css, /box-shadow|text-shadow|gradient\(/);
   assert.doesNotMatch(css, /\bgr[ae]y\b/i);

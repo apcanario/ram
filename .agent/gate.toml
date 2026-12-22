@@ -28,6 +28,7 @@ timeout_minutes = 15
 "fastlane/**" = ["release"]
 
 [unit.map]
+"design/tokens.json" = ["test/tokens.test.js"]   # a docs path, but www/css/tokens.css is built from it
 "fastlane/**" = ["test/kit.test.js"]
 
 [seed]
