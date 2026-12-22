@@ -17,6 +17,7 @@ on:
     branches: [main]
     paths-ignore:
       - 'docs/**'
+      - 'design/**'
       - 'portfolio/**'
       - '.agent/**'
       - '.agents/**'

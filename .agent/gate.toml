@@ -3,7 +3,7 @@
 # Any change to code or tests runs both (kind "force"); a docs-only change runs nothing.
 
 [gate]
-docs = ["**/*.md", "docs/**", "portfolio/**", ".agent/**", ".agents/**", ".claude/**", "scripts/guard/**", "LICENSE"]
+docs = ["**/*.md", "docs/**", "design/**", "portfolio/**", ".agent/**", ".agents/**", ".claude/**", "scripts/guard/**", "LICENSE"]
 # a change here runs the unit suite and the one smoke part
 force = ["www/**", "test/**", "tools/**", "kit/**", "package.json", "package-lock.json"]
 source = []
