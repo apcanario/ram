@@ -5,10 +5,10 @@ size: S
 state: waiting
 blocked_by: []
 touches:
-needs_pedro: Is a workspace-scoped key for ram in the app's Settings, and does a voice note file under its slot?
+needs_pedro: Does a test voice note file under its slot with the key that is in ram now?
 place:
 model:
-done_when: Pedro says the key is in ram's Settings and a voice note was filed under its slot
+done_when: a test note was filed under its slot with no "Not filed" line
 claim:
 ---
 
@@ -16,10 +16,15 @@ claim:
 
 - **H2. The key.** ram sends each transcript to Claude Haiku through Anthropic's API, and the API only answers a request that carries an API key: a long password that says whose account pays. It is made in the Claude Console (the developer side, billed by use, separate from the Claude app subscription): one key used only by ram, with a low monthly spend limit, pasted once into the installed app's Settings and nowhere else. Before the S2 phone check.
 
+6 Dec 2026: a first capture with Pedro's key failed; the likely cause in portfolio/notes.md is a key scoped to the whole organisation. So test before a new key is made.
+
 ## For Pedro
-Device: computer or phone for the key; the Android phone to paste it
-App: browser (Claude Console, platform.claude.com), then ram
-Button: Claude Console: API keys, then Create key, scoped to one workspace (not the whole organisation), with a low monthly spend limit that you choose. ram: Parked, Settings, API key, Paste.
-Paste: the new key, into ram's API key field only (never into a chat or a file)
-You see: "Saved on this phone." under the field; a note said into the mic then shows "Parked in …"
-Minutes: 10
+Device: Android phone (a computer only if a new key is needed)
+App: ram
+Button: tap the mic and say the line below, then open Parked. Filed under a slot: done. "Not filed: 400" on the note: on platform.claude.com make a new key scoped to one workspace (not the organisation) with a low monthly limit, then in ram: Parked, Settings, API key, Paste, and say the line again
+Paste:
+```
+buying cat food
+```
+You see: "Parked in …" and no "Not filed" line. A new key goes into ram's API key field only, never into a chat or a file
+Minutes: about 3; about 10 with a new key

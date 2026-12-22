@@ -18,8 +18,12 @@ claim:
 
 ## For Pedro
 Device: phone or computer
-App: GitHub (apcanario/ram), then a Claude Code chat on apcanario/ram
-Button: open docs/archive/2026-12-06-S1-review.md, read line 35
-Paste: "H5: accept" or "H5: rewrite that file" (the names stay in git history in both cases)
-You see: the chat records your answer
-Minutes: 2
+App: GitHub (apcanario/ram), then the Claude app, Code tab, on apcanario/ram
+Button: open docs/archive/2026-12-06-S1-review.md, read line 35; then new session, paste one line, send
+Paste:
+```
+H5: accept
+(or) H5: rewrite that file
+```
+You see: the chat records your answer (the names stay in git history in both cases)
+Minutes: about 2

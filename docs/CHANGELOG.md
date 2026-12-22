@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date, row, what changed, review findings and what was done about each, models that ran.
 
+## 22 Dec 2026 · Board fixes after the review (restructure step P5, not a row of this backlog)
+
+Claude Sonnet 5.6 in a cloud session; a fresh review of the board had said "fix". No app code changed.
+
+- **Done.** `.agent/board.py` copied again from apcanario/toolkit. H2 to H9: H2 tests the present key before a new one; H3 has a full paste line; H4 names the why, the captions and the verdicts with links; H6 asks only for the four open checks; H7 reuses the upload key of 20 Dec, one command; H8 gives the support email and says that Play requires the in-app link; H9 is blocked by H6, H7 and H8 and has its actions. Minutes say "about". `backlog/README.md` holds the old intro. `AGENTS.md` and `docs/PROCESS.md`: the board says which item, `docs/NEXT.md` says how.
+- **Not checked.** The screens and button names in the actions; whether `pedro-upload` is also the key's alias.
+
 ## 22 Dec 2026 · What waits for Pedro, written into the backlog (restructure step P5, follow-up)
 
 Asked through the restructure conductor. One cloud worker chat.
