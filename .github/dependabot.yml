@@ -11,3 +11,4 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+# Test line of step P6.
