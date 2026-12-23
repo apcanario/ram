@@ -1,15 +1,16 @@
 ---
 id: 27-the-nightly-run-take-the-toolkit-s-newest-full-n
 type: code
-size:
-state: inbox
+size: S
+state: done
 blocked_by: []
 touches:
 needs_pedro:
 place:
 model:
-done_when:
+done_when: .github/workflows/full-nightly.yml is the toolkit's newest copy, which moves its clone out of the workspace
 claim:
+closed: 2026-12-23
 ---
 
 # The nightly run: take the toolkit's newest full-nightly.yml

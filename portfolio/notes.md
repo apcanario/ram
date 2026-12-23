@@ -46,3 +46,10 @@ Dated lines from build chats: who said what, what was cut, what went wrong and w
 
 - 2026-12-21: the build gate changed. A docs-only push now starts no Pages or APK run, and the agents run `npm run gate` (about 45 s here) instead of check and smoke by hand. No screen or app file changed.
 - 2026-12-22: the store and case shots now come from the shared media kit, with their hashes in `media.lock`. Seven of the twelve are byte for byte the old ones; no screen changed. The kit's icon step generated nothing and reported success; the icons stay as drawn by `tools/make_icon.py`.
+- 2026-12-22: the backlog became one file per item, with `docs/BACKLOG.md` generated (pull request 4). A fresh review of the new board said "fix"; the fixes are pull requests 5 and 6.
+- 2026-12-22: the checks `gate` and `guard` were installed (pull request 7). `guard` did not run at first, because GitHub blocks `pull_request_target` in public repos by default; a ruleset now allows that one file, and `main` takes no direct push (pull request 15).
+- 2026-12-22: a ledger of the repo's own record was built and the case page was read against it (pull request 11). A fresh verifier found statements on the page that the record contradicts, among them "every finding is fixed". The new texts wait in `portfolio/proposed/2026-12-22.md`; none is applied.
+- 2026-12-22: four unused things were deleted: two font packages and two exports (pull request 13). The router text and a token file came with pull request 12, and four names left one archived review (pull request 16).
+- 2026-12-22: a release path and the store listing in `fastlane/` were added; no release was opened (pull request 17). After its merge the debug APK build failed: Maven Central answered 429, Too Many Requests (commit a44a2e2). The next merge built it (commit ae5a49d).
+- 2026-12-22: the values of the look now come from `design/tokens.json`; captures before and after are equal (pull request 18).
+- 2026-12-23: the guard went to toolkit 0.27.0, 0.28.0 and 0.28.1 and the project template to its newest version (pull requests 19, 21, 22, 23). No change of the app.
