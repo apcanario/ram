@@ -6,6 +6,23 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed.
 
+## 23 Dec 2026 · Guard updates and project template (not rows of this backlog)
+
+Pull requests 19, 21, 22 and 23, merged 23 Dec 2026, made by the toolkit's scripts. No change of the app.
+
+- **Guard.** v0.27.0, v0.28.0, v0.28.1. v0.28.0 lets the check `gate` run its tests on several machines; v0.28.1 stops a slow download of the browser packages and tries another server. No check dropped.
+- **Template.** The newest version of the project template, with the toolkit's newest `full-nightly.yml`.
+- **Deploy.** The merges of 19 and 21 started Pages, the APK and the AAB workflow (all green); 22 and 23 started none.
+
+## 23 Dec 2026 · The record brought up to date (restructure row CL, not a row of this backlog)
+
+Asked by Pedro through the restructure run's conductor session. One cloud worker chat (Claude Sonnet 5.6), no agents, no separate reviewer. Prompt: `docs/archive/2026-12-23-prompt-CL.md`.
+
+- **Done.** The entry above; a note after four lines of older entries that were no longer true; `README.md` (status, the categories, the gate command); `docs/NEXT.md` (what is merged and done); `docs/PROCESS.md` (the guard's and the board's version); `portfolio/notes.md` (22 and 23 Dec).
+- **Board.** Item 27 closed: pull request 21 brought the workflow that it asks for. A scheduled run of that workflow is not yet seen.
+- **Not changed.** The app, the tests, `portfolio/` except `notes.md`. No line for `[Unreleased]`: a user notices nothing.
+- **Ruling:** `docs/PROCESS.md` corrected although the prompt's list does not name it, because two version statements were false. Cost if wrong: two lines.
+
 ## 22 Dec 2026 · Restructure G4: the CSS values come from design/tokens.json (board item 29)
 
 Asked by the restructure run's conductor session. One cloud worker chat (Claude Opus 5.6), no agents, no separate reviewer. Prompt: `docs/archive/2026-12-22-prompt-G4.md`. Nothing visible changes.
@@ -15,7 +32,7 @@ Asked by the restructure run's conductor session. One cloud worker chat (Claude 
 - **Proof.** 60 states at two widths: main equals main, main equals the branch, a planted 1 px is found. All 204 rules are the same with the values put in. Frames of the strikethrough and of the sheet: the same. `docs/archive/2026-12-22-g4-tokens/`.
 - **Tests added** (`test/tokens.test.js`): the built file is right; each page has the link; `app.css` holds no colour and no token; the hues in `rules.js`, `theme-color` and the APK's ground are the tokens. The look test and the strikethrough case of smoke now read both CSS files with the values put in (`tools/css.js`); what they ask is unchanged. `npm run check` 141 pass, `npm run smoke` all passed.
 - **Gate.** A change of `design/tokens.json` alone runs `test/tokens.test.js` (one line in `.agent/gate.toml`; it ran nothing before).
-- **Not changed: the guard.** `.agent/guard.lock` does not name `tools/tokens.mjs` until the guard's next update.
+- **Not changed: the guard.** `.agent/guard.lock` does not name `tools/tokens.mjs` until the guard's next update. (It does since 23 Dec 2026, pull request 19.)
 - **Ruling:** `cream` and `ink` get roles above them — a change of the ground must not change the words on a black button — cost if wrong: five names.
 - **Ruling:** the hues keep the names of the categories that start with them, though a category can take another hue — the data and SPEC 3 use them — cost if wrong: seven names.
 - **Ruling:** `--c` is not a token — the app sets it from the data on each tile — cost if wrong: none to the app.
@@ -37,7 +54,7 @@ Asked by the restructure run's conductor session. One cloud worker chat (Claude 
 - **Deploy filter.** Seven more lines in `aab.yml`, `apk.yml` and `pages.yml`: an update of the guard, the template, the release path or the board starts no deploy. The pins and the checkouts were right already; each pin was compared with its tag.
 - **Tests added.** `fastlane/` equals `kit/play/`; the pages log one constant line and no other; `versionName` holds no run number; smoke reads the line at each load. None removed or loosened. `npm run check` 136 pass, `npm run smoke` all passed.
 - **Board.** Items 27 (the nightly run's copy is behind), 28 (two workflows can sign a bundle), 29 (the CSS values from the token file). H3 is not touched.
-- **Not changed: the guard.** It stays at toolkit 0.23.0 until Pedro's one update for all repos. `tools/tokens.mjs` and `.gitleaks.toml` come with it.
+- **Not changed: the guard.** It stays at toolkit 0.23.0 until Pedro's one update for all repos. `tools/tokens.mjs` and `.gitleaks.toml` come with it. (Updated since: 23 Dec 2026, pull requests 19, 22 and 23.)
 - **Ruling:** the line is in `index.html`, not in `app.js` where the ready mark is set — `test/repo.test.js` allows no console call under `www/js/`, and a test is not loosened — cost if wrong: one line to move.
 - **Ruling:** the listing's locale is `en-GB` — the release notes and the app's own language say so — cost if wrong: one folder name.
 - **Ruling:** the listing is in two places with a test that compares them, not moved — `kit/play/` has its own tests, media kit and checklist — cost if wrong: 580 KB and one test.
@@ -134,7 +151,7 @@ Asked by the restructure run's conductor session, on Pedro's restructure plan. C
 
 - **Done.** 22 item files in `backlog/` (9 closed build rows, H1 to H9, 4 ideas), each row's text word for word. `docs/BACKLOG.md` is now generated by `board.py view`. `.agent/board.py`: an unchanged copy from apcanario/toolkit `b5efe14`. The backlog lines of `AGENTS.md`, `docs/PROCESS.md`, `.agent/profile.toml`; one line added to the H3 prompt in `docs/NEXT.md`. The old file's intro lines are in `docs/PROCESS.md`, "The backlog".
 - **Decided.** `board.py` sits in `.agent/`, not `tools/` as the gate does: a file under `tools/` starts a deploy. H1 and the closed rows are `done`; H3 is `ready` (size S, model sonnet, its done-when from its own text); H2, H4 to H9 state no done-when, so they are `inbox`; no item has `needs_pedro`, because the repo states the full actions for none. H9 is blocked by H8 ("decide before H9"). The Queue note is in H3's file.
-- **Open.** Pull request 3 (restructure/F2) changes one line of the S6 row in `docs/BACKLOG.md`: after this merge that change belongs in `backlog/08-s6-app-icon-and-play-store-kit.md`, then `board.py view`.
+- **Open.** Pull request 3 (restructure/F2) changes one line of the S6 row in `docs/BACKLOG.md`: after this merge that change belongs in `backlog/08-s6-app-icon-and-play-store-kit.md`, then `board.py view`. (Done in pull request 3, merged 22 Dec 2026.)
 - **Checked.** Compare script: 22 rows before, each in exactly one of 22 files; `board.py check` no failure; skills lock OK; `npm run check` 134 pass (after `npm ci`); `npm run gate` "nothing".
 - Records: `docs/archive/2026-12-22-prompt-P5.md`, `-backlog-pre-board.md`, `-P5-compare.py`.
 
@@ -166,7 +183,7 @@ Asked by Pedro through the vault's restructure plan (apcanario/personal-assistan
 - **Tier rule.** Nothing converted: no test and no smoke case loops over seeds or cases (the loops in `tools/smoke.js` and `test/` are UI steps and fixtures of 6 to 10), and no share check exists. `unit.slow` is empty. A future seeded check must read `GATE_TIER`.
 - **Decided.** Keep a full `check` and `smoke` at the close of a row, because together they take under 10 minutes (the brief's condition). Vendor `gate.py` rather than call a toolkit checkout, so a builder in a one-repo session still has it; the nightly uses the toolkit checkout at `v0.3.0`.
 - **Rejected.** A "related" test mapping (no gain at 7 s). Editing `docs/SPEC.md` section 12: it still names `check` and `smoke`, which the gate runs.
-- **This merge deploys once** (workflow files changed are not in `paths-ignore`). The pull request stays open for Pedro.
+- **This merge deploys once** (workflow files changed are not in `paths-ignore`). The pull request stays open for Pedro. (Merged since: pull request 1, 21 Dec 2026.)
 - **Not verified.** That a docs-only push to `main` starts no Pages or APK run (needs the merge first; check `gh run list --limit 3` after the next docs-only push). `full-nightly.yml` has not run on GitHub; it is parsed (PyYAML) only. `actionlint` not installed.
 - Report: `system/restructure/reports/B3.md` in the vault; build note: `docs/archive/2026-12-21-B3-build.md`.
 
