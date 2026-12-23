@@ -56,7 +56,8 @@
       "Read(**/*.jks)",
       "Read(**/*.keystore)",
       "Read(**/id_rsa*)",
-      "Read(**/id_ed25519*)"
+      "Read(**/id_ed25519*)",
+      "Edit(/tools/tokens.mjs)"
     ]
   }
 }
