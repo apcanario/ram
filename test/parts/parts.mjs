@@ -228,7 +228,8 @@ test("sheets: the page under a sheet is silent, and the small sheet in it is not
 // ---- a finger that draws on the toast (the one thing in ram that follows a finger) ----
 /** Real touches, as Chromium gets them from the glass. busy: the page has work, 12 of 25 ms, as a phone has it. `hits` counts the taps on `where`, and nobody hears them. */
 async function glass(a, where, { busy = true } = {}) {
-  const cdp = await a.p.context().newCDPSession(a.p), send = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  const cdp = await a.p.context().newCDPSession(a.p), send = (type, x, y) => { clock = Math.max(clock + 0.012, Date.now() / 1000); return cdp.send("Input.dispatchTouchEvent", { type, timestamp: clock, touchPoints: type === "touchEnd" ? [] : [{ x, y }] }); };
+  let clock = 0; // 12 ms between two events, or the speed of the stroke is that of the machine
   if (where) await a.p.evaluate(([w, b]) => { window.hits = { ups: 0, clicks: 0 }; if (b) setInterval(() => { const t = performance.now(); while (performance.now() - t < 12); }, 25);
     addEventListener("pointerup", (e) => { if (e.target.closest?.(w)) hits.ups++; }, true); addEventListener("click", (e) => { if (e.target.closest?.(w)) { hits.clicks++; e.stopPropagation(); e.preventDefault(); } }, true); }, [where, busy]);
   await a.p.evaluate(() => { window.moves = []; addEventListener("touchmove", (e) => moves.push(e.defaultPrevented)); });
