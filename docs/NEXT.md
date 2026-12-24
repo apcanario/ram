@@ -4,7 +4,7 @@ This section stands above Pedro's prompt and does not replace it: the board's ne
 
 - **State.** RAM-3 is on the branch `restructure/RAM-3`, one pull request to `main`: the app says when the phone is full, `data`, `front` and `parts` are parts of the gate, and the case names no app store. Before it, RAM-2: ram runs on the behaviour library (sheet, tabs, pager) and on five parts of its own. It looks as before; what is repaired is in `docs/CHANGELOG.md`.
 - **Next step of the restructure, in `apcanario/toolkit`:** bring in `docs/plans/ram-2/lib/` (how: `docs/plans/ram-2/parts.md`) and the engine `storage` (`docs/plans/ram-1/engines/storage/`), then draw the five parts in each look. Place: cloud. Model: the builder's of `docs/PROCESS.md`.
-- **Open from RAM-3, for Pedro:** move the line `AI I` from `portfolio/proposed/facts-allow.txt` to `portfolio/facts-allow.txt` (without it the portfolio's check has one error); in `.agent/profile.toml`, `commands.full` leaves out `data`, `front` and `parts`.
+- **Open from RAM-3, for Pedro:** in `.agent/profile.toml`, `commands.full` leaves out `data`, `front` and `parts`.
 - **After that, in ram:** take both with `ui/take.py`; `www/parts/` and two tests go. Make the record of `npm run front` again from the commit of `main` that has RAM-3, and empty `test/front/known.json` and `record/meant.txt`.
 - **Faults of today, named and not repaired:** `fault` in `test/front/cases.mjs` (two), `test/data/known.md` (six).
 - **For Pedro, before the next APK goes on the phone:** make one "Copy backup". After it: open each sheet one time, type a word in a slot and tap Done, hold an item, and say if anything feels different.

@@ -1,3 +1,0 @@
-# Proposed 2026-12-24 for portfolio/facts-allow.txt, from row PF9b of apcanario/portfolio (docs/plans/pf9b/ram/facts-allow-new.txt).
-# Reason: "with AI I built the app", in [role].me: the check reads "AI I" as one name. Until Pedro adds the line, the check of the folder has one error.
-AI I
