@@ -60,7 +60,7 @@ export async function open(b, url, screen, { db = (d) => d, low, native, speech,
   await page.addInitScript(`Object.assign(window, ${JSON.stringify({ __now: NOW, __names: names, __native: !!native, __speech: speech === true ? "granted" : speech, ...set })});`);
   await page.addInitScript(STILL); if (answers.length) await page.addInitScript(`window.__still.answers.push(...${JSON.stringify(answers)});`);
   page.on("pageerror", (e) => extra.push(["error", `${e.name}: ${e.message}`]));
-  page.on("console", (m) => extra.push([m.type() === "error" ? "error" : "says", m.text()]));
+  page.on("console", (m) => { if (!m.text().startsWith("[DOM]")) extra.push([m.type() === "error" ? "error" : "says", m.text()]); }); // a hint of Chromium itself, on real time: a chance
   page.on("request", (r) => { if (!r.url().startsWith(url) && !r.url().startsWith("data:")) extra.push(["error", `asks ${r.url()}`]); });
   const run = (ms) => page.evaluate((n) => window.__still.run(n), ms);
   const arrived = async () => { await page.evaluate(() => window.__still.frames()); await run(0); };
