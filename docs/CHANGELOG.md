@@ -6,6 +6,10 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since.
 
+## 24 Dec 2026 · A full check runs all five test groups (no app change)
+
+- `.agent/profile.toml`: `commands.full` has `data`, `front` and `parts` too. Pedro approved the line.
+
 ## 24 Dec 2026 · RAM-4: the named faults are repaired (restructure row, not a row of this backlog)
 
 Asked by the restructure run's conductor. One cloud worker chat, and one fresh reader agent that did not build it. Prompt: `docs/archive/2026-12-24-prompt-RAM-4.md`.
