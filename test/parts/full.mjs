@@ -168,7 +168,7 @@ export function cases({ app, test, source }) {
   });
   test("undo: a note whose place is taken by now goes to Parked, where it is seen", async () => {
     const a = await app(); await pulled(a); await tap(a, "#slot-done"); await tap(a, "#tab-plan"); await tap(a, "#plan-prev"); await tap(a, "[data-type=work] .tile-main"); await held(a, "#slot-body .task-item .btn"); await tap(a, "#act-delete"); assert.equal((await a.rows("tasks")).length, 0);
-    for (const w of ["Second", "Third"]) { await a.p.fill("#slot-body [data-new] >> nth=0", w); await a.p.keyboard.press("Enter"); await a.calm(); } await tap(a, ".toast-undo"); const [t] = await a.rows("tasks"); assert.deepEqual([t.title, t.status, t.day], ["Order seeds", "parked", null]); await a.close();
+    for (const w of ["Second", "Third"]) { await a.p.fill("#slot-body [data-new] >> nth=0", w); await a.p.keyboard.press("Enter"); await a.calm(); } await tap(a, ".toast-undo"); const [t] = await a.rows("tasks"); assert.deepEqual([t.title, t.status, t.day], ["Order seeds", "parked", null]); assert.equal((await toast(a)).words, "The slot is full. It's in Parked."); await a.close();
   });
   // ---- what the fresh reader of RAM-4 found ----
   test("saved later: a tick on a new day", async () => {
@@ -193,6 +193,15 @@ export function cases({ app, test, source }) {
     const a = await app(); await park(a); await a.p.selectOption("#toast select", "work"); await a.calm(); await a.full(true); await tap(a, ".toast-undo"); await says(a); await a.full(false);
     await tap(a, "#tab-parked"); await tap(a, ".prow-head"); await a.p.selectOption(".prow select", "personal"); await a.calm(); if (await toast(a)) await a.p.tap("#toast .toast-text"); assert.equal(await toast(a), null); assert.equal((await a.rows("tasks"))[0].slot, "personal");
     await a.full(true); await tap(a, "[data-act=delete]"); await says(a); await a.p.tap("#toast .toast-text"); assert.equal(await toast(a), null, "nor after the next sentence"); await a.close();
+  });
+  test("undo: typed words with no place go to Unfiltered, and the toast says so", async () => {
+    const a = await app(), b = await app(); await work(a); await held(a, "#slot-body [data-item]"); await tap(a, "#act-delete"); for (const w of ["One", "Two", "Three"]) { await a.p.fill("#slot-body [data-new] >> nth=0", w); await a.p.keyboard.press("Enter"); await a.calm(); }
+    await tap(a, ".toast-undo"); assert.deepEqual(await toast(a), { words: "The slot is full. It's in Parked.", role: "status", live: "polite", seen: true }); await tap(a, "#slot-done"); await tap(a, "#tab-parked"); assert.match(await a.p.textContent("[data-group=unfiltered]"), /Draft the plan/); await a.p.waitForTimeout(6300); assert.equal(await toast(a), null); await a.close();
+    await work(b); await held(b, "#slot-body [data-item]"); await tap(b, "#act-delete"); await tap(b, "#slot-done"); await tap(b, "[data-type=work] .tag"); await tap(b, "#picker-grid [data-type=sports]"); await tap(b, ".toast-undo"); assert.equal((await toast(b)).words, "The slot is gone. It's in Parked."); assert.deepEqual((await b.rows("tasks")).map((t) => [t.title, t.status]), [["Draft the plan", "unplaced"]]); await b.close();
+  });
+  test("undo: a refused Undo with no place writes nothing, and is offered again", async () => {
+    const a = await app(); await work(a); await held(a, "#slot-body [data-item]"); await tap(a, "#act-delete"); for (const w of ["One", "Two", "Three"]) { await a.p.fill("#slot-body [data-new] >> nth=0", w); await a.p.keyboard.press("Enter"); await a.calm(); }
+    await a.full(true); await tap(a, ".toast-undo"); await says(a); assert.equal((await a.rows("tasks")).length, 0); await a.full(false); await a.p.tap("#toast .toast-text"); await tap(a, ".toast-undo"); assert.equal((await a.rows("tasks")).length, 1); assert.equal((await toast(a)).words, "The slot is full. It's in Parked."); await a.close();
   });
   test("undo: a chip that is there again does not come two times", async () => {
     const a = await app(); await board(a); await tap(a, "[data-type=personal] .tile-main"); await tap(a, "#slot-body .chip"); await held(a, "#slot-body .chip"); await tap(a, "#act-delete"); await tap(a, "#slot-body .chip"); await tap(a, ".toast-undo");
@@ -270,7 +279,10 @@ export const PLANTS = [
   { name: "a write of the app keeps the sentence", see: "saved later: a tick on a new day", ...swap("js/store.js", '[...this.missing.values()].includes("change")', "this.missing.size > 0") },
   { name: "another person counts for the one that is refused", see: "saved later: another person or another new label does not count", ...swap("js/store.js", '["addPerson", date, name]', '["addPerson", date]') },
   { name: "another new label counts for the one that is refused", see: "saved later: another person or another new label does not count", ...app("value ?? text,", "value,") },
-  { name: "a chip comes back two times", see: "undo: a chip", ...swap("js/rules.js", " || (item.chipId && slot.items.some((i) => i.chipId === item.chipId))", "") },
+  { name: "a chip comes back two times", see: "undo: a chip", ...swap("js/rules.js", " || (item.chipId && i.chipId === item.chipId)", "") },
+  { name: "words with no place are nowhere", see: "undo: typed words with no place", ...swap("js/store.js", 'if (r.item && r.item.kind !== "task")', "if (false)") },
+  { name: "nothing says where the words are", see: "undo: typed words with no place", ...app("if (r.why) showToast(", "if (false) showToast(") },
+  { name: "a slot that has gone is called a full one", see: "undo: typed words with no place", ...swap("js/rules.js", 'slot ? "full" : "gone"', '"full"') },
   { name: "the Undo lies on Delete", see: "undo: the toast", ...app("small || bar", "stays && small ? small : bar") },
   { name: "words with no place left are gone", see: "words with no place: a slot that is full by now", ...app("if (f) box.append(leftField(f));", "") },
   { name: "no place counts as stored", see: "words with no place: a slot that is full by now", ...swap("js/dom.js", "f._saved === words) f._saved = was; // there is no place", "false) f._saved = was; // there is no place") },
@@ -280,6 +292,6 @@ export const PLANTS = [
   { name: "an edit is lost at midnight", see: "words: Edit is open at midnight, and the note is in Parked again", ...app('if (r?.reason === "no-item" && a.taskId)', "if (false)") },
   { name: "a field that is empty for a moment takes the item away", see: "words: a field that is empty", ...swap("js/dom.js", "!(away && !f.value.trim())", "true") },
   { name: "a later version is called a full phone", see: "a later version of ram", ...app('if (err?.name === "VersionError")', "if (false)") },
-  { name: "an undone note with no place is nowhere", see: "undo: a note", ...swap("js/store.js", "back = releaseTask(back, back.day, (await this._cats(tx)).live);", "") },
+  { name: "an undone note with no place is nowhere", see: "undo: a note", ...swap("js/store.js", "back = releaseTask({ ...back, status: \"pulled\" }, back.day, (await this._cats(tx)).live);", "") },
   { name: "each error is a full phone", see: sentence("a code fault"), ...swap("js/store.js", 'if (err instanceof DOMException || err?.message === "transaction aborted") ', "") },
 ];

@@ -186,29 +186,37 @@ export class Store {
   /**
    * S7, rule 5: Undo within 6 s of the toast that offered it (opened at `shownAt`). Each record the delete changed goes
    * back to what it was, unless something has changed it since (then it is left as it is). A deleted item also comes back
-   * to a day that has changed since, among what is there now (rules.itemBack); a task that finds no place on its day goes
-   * to parked, where it is seen. {ok, restored} or {ok: false}.
+   * to a day that has changed since, among what is there now (rules.itemBack). One that finds no place goes to Parked (Pedro,
+   * 24 Dec 2026): a note under its category, other words to Unfiltered. {ok, restored, why} or {ok: false}; why: no place.
    */
   undo(token, shownAt, now = Date.now()) {
     if (!token?.changes || !inUndoWindow(shownAt, now)) return Promise.resolve({ ok: false, reason: "late" });
-    const names = [...new Set([...token.changes.map((c) => c.store), "slotTypes"])];
+    const names = [...new Set([...token.changes.map((c) => c.store), "slotTypes", "tasks"])];
     return this._write(names, async (tx) => {
-      let restored = 0;
+      let restored = 0, why;
       const last = (c) => Number(c.store === "tasks"); // a task looks at its day
       for (const c of [...token.changes].reverse().sort((a, b) => last(a) - last(b))) {
         const os = tx.objectStore(c.store);
         const cur = (await done(os.get(c.key))) ?? null;
         let back = c.before;
-        if (!sameRecord(cur, c.after)) back = c.store === "days" && cur ? itemBack(cur, c.before, c.after) : null;
-        else if (c.store === "tasks" && names.includes("days") && back?.status === "pulled" && !taskItemOn(await done(tx.objectStore("days").get(back.day)), back.id)) {
-          back = releaseTask(back, back.day, (await this._cats(tx)).live);
+        if (!sameRecord(cur, c.after)) {
+          const r = c.store === "days" && cur ? itemBack(cur, c.before, c.after) : { day: null };
+          back = r.day;
+          why = r.why ?? why;
+          if (r.item && r.item.kind !== "task") {
+            const { text } = r.item, title = clampText(text);
+            tx.objectStore("tasks").put(applyOutcome(makePending(text, new Date(now)), { outcome: "unplaced", fields: { title } }));
+            restored++;
+          }
+        } else if (c.store === "tasks" && names.includes("days") && back?.day && !taskItemOn(await done(tx.objectStore("days").get(back.day)), back.id)) {
+          back = releaseTask({ ...back, status: "pulled" }, back.day, (await this._cats(tx)).live); // also a ticked one: done and on no day, it is on no screen
         }
         if (back) os.put(back);
         else if (c.before === null && sameRecord(cur, c.after)) os.delete(c.key);
         else continue;
         restored++;
       }
-      return { ok: true, restored };
+      return { ok: true, restored, ...(why ? { why } : {}) };
     });
   }
 

@@ -448,11 +448,14 @@ test("S7 B3: edit and delete a pulled task and a day item (today, ahead, past), 
   at = Date.now();
   await s.undo(d3.undo, at, at + 10);
   assert.equal((await s.day(past)).slots[0].items[0].text, "Old");
-  // Undo leaves alone a record changed since the delete.
+  // Undo leaves alone a day that is full again since the delete; the words go to Unfiltered (Pedro, 24 Dec 2026).
   const d4 = await s.deleteItem(date, "personal", typed.item.id);
   await s.addItem(date, "personal", { kind: "text", text: "Written after" });
   at = Date.now();
-  assert.deepEqual(await s.undo(d4.undo, at, at + 10), { ok: true, restored: 0 });
+  const full = await s.day(date);
+  assert.deepEqual(await s.undo(d4.undo, at, at + 10), { ok: true, restored: 1, why: "full" });
+  assert.deepEqual(await s.day(date), full);
+  assert.deepEqual((await s.tasks()).filter((x) => x.status === "unplaced").map((x) => [x.title, x.transcript, x.slot, x.day]), [["Groceries and milk", "Groceries and milk", null, null]]);
   assert.equal((await s.day(date)).slots[0].items.some((i) => i.text === "Written after"), true);
   s.close();
 });
@@ -481,7 +484,7 @@ test("RAM-4: Undo brings a deleted item back to a day that has changed since, an
   r = await s.deleteItem(date, "personal", b.id);
   await s.removeSlot(date, "personal");
   const was = await s.day(date);
-  assert.deepEqual(await s.undo(r.undo, at, at + 10), { ok: true, restored: 1 });
+  assert.deepEqual(await s.undo(r.undo, at, at + 10), { ok: true, restored: 1, why: "gone" });
   assert.deepEqual([await s.day(date), (await s.task(t.id)).status, (await s.task(t.id)).day], [was, "parked", null]);
   // a deleted category on a day that has changed since: the day is left as it is (section 10), and the note is not hidden on it
   await s.addSlot(date, "personal");
@@ -491,6 +494,34 @@ test("RAM-4: Undo brings a deleted item back to a day that has changed since, an
   const left = await s.day(date);
   await s.undo(r.undo, at, at + 10);
   assert.deepEqual([await s.day(date), (await s.task(t.id)).status, (await s.task(t.id)).slot], [left, "parked", "personal"]);
+  s.close();
+});
+
+test("RAM-4: an Undo with no place loses nothing: typed words, a chip, a ticked note; the same chip is not doubled", async () => {
+  const s = await fresh(), date = "2026-12-07", at = Date.now(), t = task({ slot: "personal", title: "Fix the tap" });
+  await s.putTask(t);
+  await s.putDay(makeDay(date, "weekday", ["personal"]));
+  const chips = (await s.categories()).find((x) => x.id === "personal").bakedIn, add = async (item) => (await s.addItem(date, "personal", item)).item, chip = (n) => ({ kind: "chip", chipId: chips[n].id, text: chips[n].label });
+  const loose = async () => (await s.tasks()).filter((x) => x.status === "unplaced").map((x) => x.title), empty = async () => { for (const i of (await s.day(date)).slots[0].items) await s.deleteItem(date, "personal", i.id); };
+  // the same chip is there again: nothing is lost, and nothing comes two times. With other words, the words go to Unfiltered
+  let i = await add(chip(0)), r = await s.deleteItem(date, "personal", i.id);
+  i = await add(chip(0));
+  assert.deepEqual(await s.undo(r.undo, at, at + 10), { ok: true, restored: 0 });
+  await s.editItem(date, "personal", i.id, "partner: dinner");
+  r = await s.deleteItem(date, "personal", i.id);
+  await add(chip(0));
+  assert.deepEqual(await s.undo(r.undo, at, at + 10), { ok: true, restored: 1, why: "there" });
+  assert.deepEqual([await loose(), (await s.day(date)).slots[0].items.length], [["partner: dinner"], 1]);
+  // a ticked note whose slot is full by now: it is in Parked, to do again
+  await empty();
+  const note = await add({ kind: "task", taskId: t.id });
+  await s.tickItem(date, "personal", note.id, date);
+  r = await s.deleteItem(date, "personal", note.id);
+  for (const n of [0, 1, 2]) await add(chip(n));
+  assert.deepEqual(await s.undo(r.undo, at, at + 10), { ok: true, restored: 1, why: "full" });
+  assert.deepEqual([(await s.task(t.id)).status, (await s.task(t.id)).day, (await s.task(t.id)).slot], ["parked", null, "personal"]);
+  // the backup of all this goes in again
+  assert.deepEqual(await s.importBackup(await s.exportJSON()), { ok: true });
   s.close();
 });
 

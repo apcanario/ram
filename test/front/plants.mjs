@@ -21,7 +21,7 @@ export const PLANTS = [
   { name: "a hold ticks the item too", files: hold("e.preventDefault(); e.stopImmediatePropagation(); ", ""), feel: ["today: hold"] },
   { name: "the undo goes away after 5 s", files: rules("UNDO_MS = 6000", "UNDO_MS = 5000"), feel: ["today: delete"] },
   { name: "an undo brings the day back, and not the note", files: store('if (r.taskId) await w.del("tasks", r.taskId);', 'if (r.taskId) tx.objectStore("tasks").delete(r.taskId);'), feel: ["today: delete"] },
-  { name: "an undo brings nothing back to a day that has changed since", files: store("itemBack(cur, c.before, c.after)", "null"), feel: ["today: an undo after"] },
+  { name: "an undo brings nothing back to a day that has changed since", files: store("itemBack(cur, c.before, c.after)", "{ day: null }"), feel: ["today: an undo after"] },
   { name: "words are lost when the app is put away", files: app('if (document.visibilityState === "hidden") flushFields(true); else {', 'if (document.visibilityState !== "hidden") {'), feel: ["plan: what is typed"] },
   { name: "Escape closes the wrong sheet first", files: app('if (!$("confirm").hidden) $("confirm").hidden = true;\n    else if', "if"), feel: ["settings: a category, deleted"] },
   { name: "a sheet lets Tab go to the page under it", files: { ...app("sheet.showModal();\n  open.push(sheet);", "sheet.show();\n  open.push(sheet);") }, feel: ["keys: Tab over Plan"] },

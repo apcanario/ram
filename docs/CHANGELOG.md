@@ -4,7 +4,19 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 ## [Unreleased]
 
-First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since.
+First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so.
+
+## 24 Dec 2026 · RAM-4, second part: an Undo with no place loses nothing (restructure row)
+
+Pedro's answer to question 2 of `docs/archive/2026-12-24-RAM-4-review.md`, passed on by the restructure run's conductor. One cloud worker chat, no separate reviewer.
+
+- **Undo with no place.** The slot is full again, or has left the day: typed words and chips go to Unfiltered, a note goes to parked under its category, also a ticked one (it is to do again). It is one write, so a full disk leaves neither half.
+- **The toast says it,** 6 seconds: "The slot is full. It's in Parked.", "The slot is gone. It's in Parked.", and "It's in Parked." for a chip that is there again and had words of its own.
+- **Tests changed.** Two lines of `test/s7.test.js` held that such an Undo gives nothing back; they hold the new rule now.
+- **Proofs.** One test and two cases are new, and three planted faults, all found.
+- **Stored data.** No new field: the words become a note as one that is typed in the capture sheet of the web preview. Old code reads it.
+- **Open.** Questions 1 and 3 wait for Pedro.
+- **Ruling:** a note goes under its category and not to Unfiltered — SPEC 5 sends a note that leaves its day there — cost if wrong: one line.
 
 ## 24 Dec 2026 · RAM-4: the named faults are repaired (restructure row, not a row of this backlog)
 
