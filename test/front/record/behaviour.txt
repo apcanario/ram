@@ -418,20 +418,20 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     36 lines, 4b883c6695
 - tap #focus-back
     over: focus -> -
-    focus: #focus-items/2 "✓Review the hiring loop, then write to t" -> nothing
+    focus: #focus-items/2 "✓Review the hiring loop, then write to t" -> #today-board/0/0 "Work ›"
     gone: button | ‹ Today | Work | button | Draft the plan | button | Ask Marta about the invoice | ✓ | Review the hiring loop, then write to the three who wait since last week
     come: -
     27 lines, 66a752a4df
 - tap #today-board .tile-name|Garden
     moves #focus slide-up 220ms linear
     over: - -> focus
-    focus: nothing -> #focus-back "‹ Today"
+    focus: #today-board/0/0 "Work ›" -> #focus-back "‹ Today"
     gone: -
     come: ‹ Today | Garden and balcony
     29 lines, 807d266753
 - key Escape
     over: focus -> -
-    focus: #focus-back "‹ Today" -> nothing
+    focus: #focus-back "‹ Today" -> #today-board/3/0 "Garden and balcony ›" (ring)
     gone: ‹ Today | Garden and balcony
     come: -
     27 lines, 66a752a4df
@@ -728,14 +728,14 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     come: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | Work | 2 of 3 | swap (Swap Work) | (Personal, 3 of 3) | Personal | 3 of 3 | swap (Swap Personal) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
     25 lines, 6c28993ac9
 - tap #plan-prev
-    focus: #tab-plan "Plan" -> nothing
+    focus: #tab-plan "Plan" -> #plan-prev "One day back"
     gone: Thu 10 Dec | tomorrow | ‹ (One day back) | Trip | (Work, 2 of 3) | (Personal, 3 of 3) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional
     come: Wed 9 Dec | today | ‹ (One day back) off | Trip off | (Work, 3 of 3) | (Personal, 2 of 3) | (Family, 1 of 3) | Family | 1 of 3 | swap (Swap Family) | (Garden and balcony, 0 of 3) | Garden and balcony | 0 of 3 | swap (Swap Garden and balcony)
     27 lines, d8a097c800
 - tap #plan-board [data-type=garden] .tile-main
     moves #slot slide-up 220ms linear
     over: - -> slot
-    focus: nothing -> #slot-done "Done"
+    focus: #plan-prev "One day back" -> #slot-done "Done"
     gone: -
     come: ‹ Wed 9 Dec | Garden and balcony | Done | Fixed items · 0 of 3 | water | weed | Also | + add item | Look in parked ›
     36 lines, 51f288b25c
@@ -801,12 +801,13 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 13 lines, d34c5b22e3
     36 lines, 4f6f25190c
 - tap #slot-done
     over: slot -> -
+    focus: nothing -> #plan-board/0/0 "Work, 1 of 3"
     gone: ‹ Wed 9 Dec | Work | Done | Big 3 · 1 of 3 | 1 | holds "First thing" (Big 1) | 2 | holds "" (Big 2) | 3 | holds "" (Big 3) | Look in parked ›
     come: -
     25 lines, 269b063fb7
 - tap #tab-today
     tab: Plan -> Today
-    focus: nothing -> #tab-today "Today"
+    focus: #plan-board/0/0 "Work, 1 of 3" -> #tab-today "Today"
     gone: today | ‹ (One day back) off | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 1 of 3) | Work | 1 of 3 | swap (Swap Work) | (Personal, 0 of 3) | Personal | 0 of 3 | swap (Swap Personal) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
     come: ‹ (Earlier day) | water | stretch | read | no screens | Work › | button | First thing | Personal › | button | Park something
     15 lines, e170fd91f5
@@ -842,13 +843,12 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     come: Thu 10 Dec | tomorrow | (Work, 2 of 3) | 2 of 3 | (Personal, 3 of 3) | 3 of 3
     25 lines, 6c28993ac9
 - tap #plan-prev
-    focus: #plan-prev "One day back" -> nothing
     gone: Thu 10 Dec | tomorrow | ‹ (One day back) | Trip | (Work, 2 of 3) | (Personal, 3 of 3) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional
     come: Wed 9 Dec | today | ‹ (One day back) off | Trip off | (Work, 3 of 3) | (Personal, 2 of 3) | (Family, 1 of 3) | Family | 1 of 3 | swap (Swap Family) | (Garden and balcony, 0 of 3) | Garden and balcony | 0 of 3 | swap (Swap Garden and balcony)
     27 lines, d8a097c800
 - tap #plan-prev
 - tap #tab-plan
-    focus: nothing -> #tab-plan "Plan"
+    focus: #plan-prev "One day back" -> #tab-plan "Plan"
     gone: Wed 9 Dec | today | ‹ (One day back) off | Trip off | (Work, 3 of 3) | (Personal, 2 of 3) | (Family, 1 of 3) | Family | 1 of 3 | swap (Swap Family) | (Garden and balcony, 0 of 3) | Garden and balcony | 0 of 3 | swap (Swap Garden and balcony)
     come: Thu 10 Dec | tomorrow | ‹ (One day back) | Trip | (Work, 2 of 3) | (Personal, 3 of 3) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional
     25 lines, 6c28993ac9
@@ -897,36 +897,41 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - tap #plan-board .open
     moves #picker slide-up 220ms linear
     over: - -> picker
-    focus: #tab-plan "Plan" -> nothing
+    focus: #tab-plan "Plan" -> #picker-grid/2 "Family"
     gone: -
     come: Pick a slot | Work off taken | Personal off taken | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Cancel
     35 lines, bf7eda80c8
 - tap #picker-grid [data-type=sports]
     writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]},{"typ… 448 letters, 1b012d10add5
     over: picker -> -
+    focus: #picker-grid/2 "Family" -> #plan-board/3 "Add a slot (optional)"
     gone: (Add a slot (optional)) | + Slot | optional | Pick a slot | Work off taken | Personal off taken | Family | Shōmen | Coaching | Apps | Garden and balcony | Cancel
     come: (Sports, 0 of 3) | 0 of 3 | swap (Swap Sports)
     26 lines, d24f45cbdf
 - tap #plan-board .open
     moves #picker slide-up 220ms linear
     over: - -> picker
+    focus: #plan-board/3 "Add a slot (optional)" -> #picker-grid/2 "Family"
     gone: -
     come: Pick a slot | Work off taken | Personal off taken | Family | Sports off taken | Shōmen | Coaching | Apps | Garden and balcony | Cancel
     36 lines, cacbbdd04f
 - tap #picker-grid [data-type=garden]
     writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]},{"typ… 477 letters, 925484015285
     over: picker -> -
+    focus: #picker-grid/2 "Family" -> #plan-board/3/0 "Garden and balcony, 0 of 3"
     gone: (Add a slot (optional)) | + Slot | optional | Pick a slot | Work off taken | Personal off taken | Family | Sports off taken | Shōmen | Coaching | Apps | Cancel
     come: (Garden and balcony, 0 of 3) | 0 of 3 | swap (Swap Garden and balcony)
     27 lines, a3db968c8a
 - tap #plan-board [data-type=garden] .tag
     moves #picker slide-up 220ms linear
     over: - -> picker
+    focus: #plan-board/3/0 "Garden and balcony, 0 of 3" -> #picker-grid/2 "Family"
     gone: -
     come: Pick a slot | Work off taken | Personal off taken | Family | Sports off taken | Shōmen | Coaching | Apps | Garden and balcony off taken | Remove slot | Cancel
     38 lines, 60ca50617c
 - tap #picker-cancel
     over: picker -> -
+    focus: #picker-grid/2 "Family" -> #plan-board/3/1 "Swap Garden and balcony"
     gone: Pick a slot | Work off taken | Personal off taken | Family | Sports off taken | Shōmen | Coaching | Apps | Garden and balcony off taken | Remove slot | Cancel
     come: -
     27 lines, a3db968c8a
@@ -944,7 +949,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - tap #plan-board [data-type=personal] .tag
     moves #picker slide-up 220ms linear
     over: - -> picker
-    focus: #tab-plan "Plan" -> nothing
+    focus: #tab-plan "Plan" -> #picker-grid/2 "Family"
     gone: -
     come: Pick a slot | Work off taken | Personal off taken | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Remove slot | Cancel
     36 lines, c01f987940
@@ -952,18 +957,21 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]},{"type":"apps","items":[]}]; stash {"personal":[{"id":"i22","text":"plants","done":false,"kind":"chip","chipId":"personal-c1"},{"id":"i23","text":"post","done":false,"kind":"chip","chipId":"personal-c2"}]}
     writes tasks t22: status "parked"; day null
     over: picker -> -
+    focus: #picker-grid/2 "Family" -> #plan-board/1/1 "Swap Apps"
     gone: (Personal, 3 of 3) | Personal | 3 of 3 | swap (Swap Personal) | Pick a slot | Work off taken | Personal off taken | Family | Sports | Shōmen | Coaching | Garden and balcony | Remove slot | Cancel
     come: (Apps, 0 of 3) | 0 of 3 | swap (Swap Apps)
     25 lines, e7162a34cf
 - tap #plan-board [data-type=apps] .tag
     moves #picker slide-up 220ms linear
     over: - -> picker
+    focus: #plan-board/1/1 "Swap Apps" -> #picker-grid/1 "Personal"
     gone: -
     come: Pick a slot | Work off taken | Personal | Family | Sports | Shōmen | Coaching | Apps off taken | Garden and balcony | Remove slot | Cancel
     36 lines, 3e13d93046
 - tap #picker-grid [data-type=personal]
     writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]},{"typ… 341 letters, ca82f11cd4e1; stash {}
     over: picker -> -
+    focus: #picker-grid/1 "Personal" -> #plan-board/1/1 "Swap Personal"
     gone: (Apps, 0 of 3) | Apps | 0 of 3 | swap (Swap Apps) | Pick a slot | Work off taken | Family | Sports | Shōmen | Coaching | Apps off taken | Garden and balcony | Remove slot | Cancel
     come: (Personal, 2 of 3) | 2 of 3 | swap (Swap Personal)
     25 lines, 001182c275
@@ -981,7 +989,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - tap #plan-board [data-type=personal] .tag
     moves #picker slide-up 220ms linear
     over: - -> picker
-    focus: #tab-plan "Plan" -> nothing
+    focus: #tab-plan "Plan" -> #picker-grid/2 "Family"
     gone: -
     come: Pick a slot | Work off taken | Personal off taken | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Remove slot | Cancel
     36 lines, c01f987940
@@ -989,12 +997,14 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]}]; stash {"personal":[{"id":"i22","text":"plants","done":false,"kind":"chip","chipId":"personal-c1"},{"id":"i23","text":"post","done":false,"kind":"chip","chipId":"personal-c2"}]}
     writes tasks t22: status "parked"; day null
     over: picker -> -
+    focus: #picker-grid/2 "Family" -> #plan-board/1 "Add a slot (optional)"
     gone: (Personal, 3 of 3) | Personal | 3 of 3 | swap (Swap Personal) | Pick a slot | Work off taken | Personal off taken | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Remove slot | Cancel
     come: (Add a slot (optional)) | + Slot | optional
     24 lines, 778f97da45
 - tap #save-day
     writes days 2026-12-10: savedAt "2026-12-09T08:00:01.900Z"
     tab: Plan -> Today
+    focus: #plan-board/1 "Add a slot (optional)" -> nothing
     gone: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | Work | 2 of 3 | swap (Swap Work) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
     come: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | button | Draft the plan | button | Ask Marta about the invoice | button | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | button | Book the train | Family › | button | Leo | Garden and balcony › | button | Park something
     27 lines, 4390229e43
@@ -1007,18 +1017,18 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - tap #plan-board [data-type=work] .tag
     moves #picker slide-up 220ms linear
     over: - -> picker
-    focus: #tab-plan "Plan" -> nothing
+    focus: #tab-plan "Plan" -> #picker-grid/1 "Personal"
     gone: -
     come: Pick a slot | Work off taken | Personal | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Cancel
     34 lines, 213a1d651d
 - key Escape
     over: picker -> -
+    focus: #picker-grid/1 "Personal" -> #plan-board/0/1 "Swap Work" (ring)
     gone: Pick a slot | Work off taken | Personal | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Cancel
     come: -
     24 lines, 4381508b6c
 
 ## plan: type, edit and empty the fields
-TODAY: FAULT: after an edit, the step to the next field loses the focus: the sheet is drawn again under the finger, and the first letters go nowhere
 begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     asks to keep the data
     says release: page ready
@@ -1054,12 +1064,11 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - wait 0.45 s
     writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare it","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"},{"id":"new-901"… 476 letters, 42b1bba5be9c
 - type "" in #slot-body [data-item=i21]
-    focus: #slot-body/1/0/1 "Big 1" (ring) -> nothing
-- type "" in #slot-body [data-item=i21]
-    focus: nothing -> #slot-body/1/1/1 "Big 2" (ring)
+    focus: #slot-body/1/0/1 "Big 1" (ring) -> #slot-body/1/1/1 "Big 2" (ring)
     gone: holds "Send notes" (Big 2)
     come: holds "" (Big 2)
     37 lines, 50e82d97cd
+- type "" in #slot-body [data-item=i21]
 - wait 1 s
 - key Enter
     writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare it","done":false,"kind":"text"},{"id":"new-901","text":"Third thing","done":false,"kind":"text"}]},{"type":… 416 letters, 3c784d5f6696
@@ -1069,6 +1078,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     36 lines, 02966fd8fb
 - tap #slot-done
     over: slot -> -
+    focus: nothing -> #plan-board/0/0 "Work, 2 of 3"
     gone: ‹ Thu 10 Dec | Work | Done | Big 3 · 2 of 3 | 1 | holds "Prepare it" (Big 1) | 2 | holds "Third thing" (Big 2) | 3 | holds "" (Big 3) | Look in parked ›
     come: -
     25 lines, 6c28993ac9
@@ -1098,9 +1108,8 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - the app is put away
     writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the short review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]}… 425 letters, 904cf4ad702a
 - the app is in front
-    focus: #slot-body/1/0/1 "Big 1" (ring) -> nothing
 - type "and one more" in #slot-body [data-new]
-    focus: nothing -> #slot-body/1/2/1 "Big 3" (ring)
+    focus: #slot-body/1/0/1 "Big 1" (ring) -> #slot-body/1/2/1 "Big 3" (ring)
     gone: holds "" (Big 3)
     come: holds "and one more" (Big 3)
     36 lines, bd56f34169
@@ -1125,20 +1134,23 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     come: ‹ Thu 10 Dec | Personal | Done | Fixed items · 3 of 3 | plants pressed | post pressed | meals off | house off | a very long label indeed off | Also | Mend the lamp | × (Back to parked: Mend the lamp) | Slot full: untick a chip to add | Look in parked › off
     39 lines, 6f7b4925cf
 - tap #slot-body .chip|meals
-    focus: #slot-done "Done" -> nothing
+    focus: #slot-done "Done" -> #slot "‹ Thu 10 Dec Personal Done Fixed items ·"
 - tap #slot-body .chip|post
     writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]},{"typ… 342 letters, d64b644cde7c
+    focus: #slot "‹ Thu 10 Dec Personal Done Fixed items ·" -> #slot-body/1/1 "post"
     gone: (Personal, 3 of 3) | 3 of 3 | Fixed items · 3 of 3 | post pressed | meals off | house off | a very long label indeed off | Slot full: untick a chip to add | Look in parked › off
     come: (Personal, 2 of 3) | 2 of 3 | Fixed items · 2 of 3 | post | meals | house | a very long label indeed | + add item | Look in parked ›
     39 lines, b843644e00
 - tap #slot-body .chip|meals
     writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]},{"typ… 424 letters, 8853e486edaf
+    focus: #slot-body/1/1 "post" -> #slot-body/1/2 "meals"
     gone: (Personal, 2 of 3) | 2 of 3 | Fixed items · 2 of 3 | post | meals | house | a very long label indeed | + add item | Look in parked ›
     come: (Personal, 3 of 3) | 3 of 3 | Fixed items · 3 of 3 | post off | meals pressed | house off | a very long label indeed off | Slot full: untick a chip to add | Look in parked › off
     39 lines, 4510969269
 - tap #slot-body .task-item .btn
     writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]},{"typ… 346 letters, 2c0dee75b1aa
     writes tasks t22: status "parked"; day null
+    focus: #slot-body/1/2 "meals" -> nothing
     gone: (Personal, 3 of 3) | 3 of 3 | Fixed items · 3 of 3 | post off | house off | a very long label indeed off | Mend the lamp | × (Back to parked: Mend the lamp) | Slot full: untick a chip to add | Look in parked › off
     come: (Personal, 2 of 3) | 2 of 3 | Fixed items · 2 of 3 | post | house | a very long label indeed | + add item | Look in parked ›
     37 lines, 3f898fae58
@@ -1169,14 +1181,14 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     come: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | Work | 2 of 3 | swap (Swap Work) | (Personal, 3 of 3) | Personal | 3 of 3 | swap (Swap Personal) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
     25 lines, 6c28993ac9
 - tap #plan-prev
-    focus: #tab-plan "Plan" -> nothing
+    focus: #tab-plan "Plan" -> #plan-prev "One day back"
     gone: Thu 10 Dec | tomorrow | ‹ (One day back) | Trip | (Work, 2 of 3) | (Personal, 3 of 3) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional
     come: Wed 9 Dec | today | ‹ (One day back) off | Trip off | (Work, 3 of 3) | (Personal, 2 of 3) | (Family, 1 of 3) | Family | 1 of 3 | swap (Swap Family) | (Garden and balcony, 0 of 3) | Garden and balcony | 0 of 3 | swap (Swap Garden and balcony)
     27 lines, d8a097c800
 - tap #plan-board [data-type=family] .tile-main
     moves #slot slide-up 220ms linear
     over: - -> slot
-    focus: nothing -> #slot-done "Done"
+    focus: #plan-prev "One day back" -> #slot-done "Done"
     gone: -
     come: ‹ Wed 9 Dec | Family | Done | Fixed items · 1 of 3 | parents | Leo pressed | + person | Also | + add item | Look in parked ›
     37 lines, 88e34d1b90
@@ -1229,33 +1241,39 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     come: ‹ Thu 10 Dec | Work | Done | Big 3 · 2 of 3 | 1 | holds "Prepare the review" (Big 1) | 2 | holds "Send notes" (Big 2) | 3 | holds "" (Big 3) | Look in parked ›
     36 lines, 9e076e80e2
 - tap #slot-body .look-row
-    focus: #slot-done "Done" -> nothing
+    focus: #slot-done "Done" -> #slot-body/2/0 "Look in parked ›"
     gone: Look in parked ›
     come: Look in parked › open | Answer the survey | 2 days ago · Ines | + add | Write to the bank | 3 days ago | + add | Clean the shared folder | 4 days ago | + add | Plan the offsite | 5 days ago | + add | Read the contract | 6 days ago | + add | +2 older
     52 lines, a6907f2a27
 - tap #slot-body .more
+    focus: #slot-body/2/0 "Look in parked ›" -> #slot-body/2/1/5/1 "+ add"
     gone: +2 older
     come: Ask for the new badge | 7 days ago | + add | Order paper | 8 days ago | + add
     57 lines, e1f03a3e3e
 - tap #slot-body .look-task .btn|+ add
     writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"},{"id":"… 504 letters, 2c2664886a52
     writes tasks t7: status "pulled"; day "2026-12-10"
+    focus: #slot-body/2/1/5/1 "+ add" -> nothing
     gone: (Work, 2 of 3) | 2 of 3 | Big 3 · 2 of 3 | holds "" (Big 3) | 2 days ago · Ines | + add | + add | + add | + add | + add | + add | + add
     come: (Work, 3 of 3) | 3 of 3 | Big 3 · 3 of 3 | × (Back to parked: Answer the survey) | Slot full | full off | full off | full off | full off | full off | full off
     56 lines, a8fb0d15bb
 - tap #slot-body .look-task .btn
+    focus: nothing -> #slot "‹ Thu 10 Dec Work Done Big 3 · 3 of 3123"
 - tap #slot-body .task-item .btn
     writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]},{"typ… 419 letters, 7e9ff70ae021
     writes tasks t7: status "parked"; day null
+    focus: #slot "‹ Thu 10 Dec Work Done Big 3 · 3 of 3123" -> nothing
     gone: (Work, 3 of 3) | 3 of 3 | Big 3 · 3 of 3 | × (Back to parked: Answer the survey) | Slot full | full off | full off | full off | full off | full off | full off
     come: (Work, 2 of 3) | 2 of 3 | Big 3 · 2 of 3 | holds "" (Big 3) | 2 days ago · Ines | + add | + add | + add | + add | + add | + add | + add
     57 lines, e1f03a3e3e
 - tap #slot-body .look-row
+    focus: nothing -> #slot-body/2/0 "Look in parked ›"
     gone: Look in parked › open | Answer the survey | 2 days ago · Ines | + add | Write to the bank | 3 days ago | + add | Clean the shared folder | 4 days ago | + add | Plan the offsite | 5 days ago | + add | Read the contract | 6 days ago | + add | Ask for the new badge | 7 days ago | + add | Order paper | 8 days ago | + add
     come: Look in parked ›
     36 lines, 9e076e80e2
 - key Escape
     over: slot -> -
+    focus: #slot-body/2/0 "Look in parked ›" -> #plan-board/0/0 "Work, 2 of 3" (ring)
     gone: ‹ Thu 10 Dec | Work | Done | Big 3 · 2 of 3 | 1 | holds "Prepare the review" (Big 1) | 2 | holds "Send notes" (Big 2) | 3 | holds "" (Big 3) | Look in parked ›
     come: -
     25 lines, 6c28993ac9
@@ -1313,11 +1331,12 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     come: Work | Answer the survey | 2 days ago · Ines | Write to the bank | 3 days ago | Clean the shared folder | 4 days ago | Plan the offsite | 5 days ago | Read the contract | 6 days ago | +2 older | Personal | Fix the kitchen tap that drips and wakes the whole house at night before spring | yesterday | Family | button | Find the old photos | 19 days ago · Leo | Garden and balcony | button | Buy seeds | 4 days ago | Unfiltered | button | Something about the blue one | 2 days ago | button | Look up the opening hours | 7 days ago | Settings | Parked
     41 lines, 673949128e
 - tap [data-task=t7] .prow-head
-    focus: #tab-parked "Parked" -> nothing
+    focus: #tab-parked "Parked" -> #parked-body/0/1/0/0 "Answer the survey2 days ago · Ines"
     gone: button
     come: open | Why | they close the list on Friday | Due | Fri 18 Dec | Said | answer the survey | holds "work" (Move to) | ▾ | Edit | Delete
     51 lines, 9dab1a7b1d
 - tap [data-task=t6] .prow-head
+    focus: #parked-body/0/1/0/0 "Answer the survey2 days ago · Ines" -> #parked-body/0/1/1/0 "Write to the bank3 days ago"
     gone: Why | they close the list on Friday | Due | Fri 18 Dec | answer the survey
     come: write to the bank
     47 lines, 2c1309ec06
@@ -1326,6 +1345,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     come: button
     41 lines, 673949128e
 - tap [data-group=work] .more
+    focus: #parked-body/0/1/1/0 "Write to the bank3 days ago" -> #parked-body/0/1/5/0 "Ask for the new badge7 days ago"
     gone: +2 older
     come: Ask for the new badge | Order paper | 8 days ago | button | button | 7 days ago
     46 lines, 1c9e1d5eb3
@@ -1342,12 +1362,13 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     41 lines, 673949128e
 - tap [data-task=t11] .prow-head
     at: the top -> #view-parked 319
-    focus: #tab-parked "Parked" -> nothing
+    focus: #tab-parked "Parked" -> #parked-body/4/1/0/0 "Something about the blue one2 days ago"
     gone: button
     come: open | Said | something about the blue one | Not filed: 400 · invalid_request_error · no | holds "" (Move to) | ▾ | Edit | Delete
     48 lines, 4f7a421d5e
 - choose garden in [data-task=t11] select
     writes tasks t11: slot "garden"; status "parked"
+    focus: #parked-body/4/1/0/0 "Something about the blue one2 days ago" -> nothing
     gone: holds "" (Move to)
     come: holds "garden" (Move to)
     48 lines, afc074702a
@@ -1391,12 +1412,14 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     come: Fix the tap
     41 lines, 8023230ccf
 - tap [data-task=t9] .prow-head
+    focus: nothing -> #parked-body/2/1/0/0 "Find the old photos19 days ago · Leo"
     gone: button
     come: open | Said | find the old photos | holds "family" (Move to) | ▾ | Edit | Delete
     47 lines, d0829ba4ad
 - tap [data-act=delete]
     gone tasks t9
     at: the top -> #view-parked 261
+    focus: #parked-body/2/1/0/0 "Find the old photos19 days ago · Leo" -> nothing
     gone: Family | open | Find the old photos | 19 days ago · Leo | Said | find the old photos | holds "family" (Move to) | ▾ | Edit | Delete
     come: Deleted | Undo
     39 lines, 509c9c97c2
@@ -1446,7 +1469,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - tap #cap-park
     new tasks new-901: {"id":"new-901","slot":null,"title":"Return the ladder to Leo","who":null,"why":null,"due":null,"transcript":"Return the ladder \n to Leo","createdAt":"2026-12-09T08:00:01.700Z","status":"unplaced","day":null,"attempts":0,"error":null}
     over: capture -> -
-    focus: #cap-input "" (ring) -> nothing
+    focus: #cap-input "" (ring) -> #micbar "Park something"
     gone: Park something | Type it | holds " Return the ladder 
  to Leo " | Park | Cancel
     come: Couldn't place this | Return the ladder to Leo | holds "" (Pick a slot) | ▾
@@ -1459,6 +1482,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     29 lines, 267a37e07d
 - tap #toast .toast-undo
     writes tasks new-901: slot null; status "unplaced"
+    focus: #micbar "Park something" -> nothing
     gone: Parked in Apps | Undo
     come: -
     27 lines, 4390229e43
@@ -1481,7 +1505,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - tap #cap-park
     new tasks new-901: {"id":"new-901","slot":null,"title":"Return the ladder","who":null,"why":null,"due":null,"transcript":"Return the ladder","createdAt":"2026-12-09T08:00:01.350Z","status":"unplaced","day":null,"attempts":0,"error":null}
     over: capture -> -
-    focus: #cap-input "" (ring) -> nothing
+    focus: #cap-input "" (ring) -> #micbar "Park something"
     gone: Park something | Type it | holds "Return the ladder" | Park | Cancel
     come: Couldn't place this | Return the ladder | holds "" (Pick a slot) | ▾
     31 lines, 73979d8ad0
@@ -1508,20 +1532,19 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     32 lines, 84ed4e32b6
 - tap #cap-cancel
     over: capture -> -
-    focus: #cap-input "" (ring) -> nothing
+    focus: #cap-input "" (ring) -> #micbar "Park something"
     gone: Park something | Type it | holds "nothing of this" | Park | Cancel
     come: -
     27 lines, 4390229e43
 - tap #micbar
     moves #capture slide-up 220ms linear
     over: - -> capture
-    focus: nothing -> #cap-input "" (ring)
+    focus: #micbar "Park something" -> #cap-input "" (ring)
     gone: -
     come: Park something | Type it | holds "" | Park | Cancel
     32 lines, 1a0fd90a06
 
 ## capture: Escape does not close it
-TODAY: FAULT: Escape closes each other sheet, and not this one
 begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     asks to keep the data
     says release: page ready
@@ -1533,6 +1556,11 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     come: Park something | Type it | holds "" | Park | Cancel
     32 lines, 1a0fd90a06
 - key Escape
+    over: capture -> -
+    focus: #cap-input "" (ring) -> #micbar "Park something" (ring)
+    gone: Park something | Type it | holds "" | Park | Cancel
+    come: -
+    27 lines, 4390229e43
 
 ## capture: by voice
 begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
@@ -1542,7 +1570,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     speech starts, en-GB
     moves #capture slide-up 220ms linear
     over: - -> capture
-    focus: nothing -> #micbar "Park something"
+    focus: nothing -> #cap-stop "Stop"
     gone: -
     come: Listening… | Stop | Cancel | Type instead
     31 lines, 46e39b5211
@@ -1560,7 +1588,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     speech stops
     new tasks new-901: {"id":"new-901","slot":null,"title":"ask Leo about the garden chairs","who":null,"why":null,"due":null,"transcript":"ask Leo about the garden chairs","createdAt":"2026-12-09T08:00:01.470Z","status":"unplaced","day":null,"attempts":0,"error":null}
     over: capture -> -
-    focus: #micbar "Park something" -> nothing
+    focus: #cap-stop "Stop" -> #micbar "Park something"
     gone: Listening… | Stop | Cancel | Type instead
     come: Couldn't place this | holds "" (Pick a slot) | ▾
     31 lines, f72060b494
@@ -1574,7 +1602,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     speech starts, en-GB
     moves #capture slide-up 220ms linear
     over: - -> capture
-    focus: nothing -> #micbar "Park something"
+    focus: nothing -> #cap-stop "Stop"
     gone: -
     come: Listening… | Stop | Cancel | Type instead
     31 lines, 46e39b5211
@@ -1586,6 +1614,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     speech stops
     new tasks new-901: {"id":"new-901","slot":null,"title":"ask Leo","who":null,"why":null,"due":null,"transcript":"ask Leo","createdAt":"2026-12-09T08:01:01.020Z","status":"unplaced","day":null,"attempts":0,"error":null}
     over: capture -> -
+    focus: #cap-stop "Stop" -> #micbar "Park something"
     gone: Listening… | Stop | Cancel | Type instead
     come: Couldn't place this | holds "" (Pick a slot) | ▾
     31 lines, 56b95a8d3f
@@ -1598,19 +1627,19 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     speech starts, en-GB
     moves #capture slide-up 220ms linear
     over: - -> capture
-    focus: nothing -> #micbar "Park something"
+    focus: nothing -> #cap-stop "Stop"
     gone: -
     come: Listening… | Stop | Cancel | Type instead
     31 lines, 46e39b5211
 - the microphone error "not-allowed"
     speech is cut
-    focus: #micbar "Park something" -> #cap-input "" (ring)
+    focus: #cap-stop "Stop" -> #cap-input "" (ring)
     gone: Listening… | Stop | Type instead
     come: Park something | Microphone access was denied. | Type it | holds "" | Park
     33 lines, c791dbf1e5
 - tap #cap-cancel
     over: capture -> -
-    focus: #cap-input "" (ring) -> nothing
+    focus: #cap-input "" (ring) -> #micbar "Park something"
     gone: Park something | Microphone access was denied. | Type it | holds "" | Park | Cancel
     come: -
     27 lines, 4390229e43
@@ -1618,19 +1647,19 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     speech starts, en-GB
     moves #capture slide-up 220ms linear
     over: - -> capture
-    focus: nothing -> #micbar "Park something"
+    focus: #micbar "Park something" -> #cap-stop "Stop"
     gone: -
     come: Listening… | Stop | Cancel | Type instead
     31 lines, 46e39b5211
 - the microphone error "network"
     speech is cut
-    focus: #micbar "Park something" -> #cap-input "" (ring)
+    focus: #cap-stop "Stop" -> #cap-input "" (ring)
     gone: Listening… | Stop | Type instead
     come: Park something | Offline: speech needs the network. | Type it | holds "" | Park
     33 lines, 6c2603869b
 - tap #cap-cancel
     over: capture -> -
-    focus: #cap-input "" (ring) -> nothing
+    focus: #cap-input "" (ring) -> #micbar "Park something"
     gone: Park something | Offline: speech needs the network. | Type it | holds "" | Park | Cancel
     come: -
     27 lines, 4390229e43
@@ -1638,19 +1667,19 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     speech starts, en-GB
     moves #capture slide-up 220ms linear
     over: - -> capture
-    focus: nothing -> #micbar "Park something"
+    focus: #micbar "Park something" -> #cap-stop "Stop"
     gone: -
     come: Listening… | Stop | Cancel | Type instead
     31 lines, 46e39b5211
 - the microphone error "audio-capture"
     speech is cut
-    focus: #micbar "Park something" -> #cap-input "" (ring)
+    focus: #cap-stop "Stop" -> #cap-input "" (ring)
     gone: Listening… | Stop | Type instead
     come: Park something | No speech recogniser on this phone. | Type it | holds "" | Park
     33 lines, 28aa8e4fd5
 - tap #cap-cancel
     over: capture -> -
-    focus: #cap-input "" (ring) -> nothing
+    focus: #cap-input "" (ring) -> #micbar "Park something"
     gone: Park something | No speech recogniser on this phone. | Type it | holds "" | Park | Cancel
     come: -
     27 lines, 4390229e43
@@ -1658,13 +1687,13 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     speech starts, en-GB
     moves #capture slide-up 220ms linear
     over: - -> capture
-    focus: nothing -> #micbar "Park something"
+    focus: #micbar "Park something" -> #cap-stop "Stop"
     gone: -
     come: Listening… | Stop | Cancel | Type instead
     31 lines, 46e39b5211
 - tap #cap-stop
     speech stops
-    focus: #micbar "Park something" -> #cap-input "" (ring)
+    focus: #cap-stop "Stop" -> #cap-input "" (ring)
     gone: Listening… | Stop | Type instead
     come: Park something | No speech heard. | Type it | holds "" | Park
     33 lines, 684624015d
@@ -1689,7 +1718,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     sends POST https://api.anthropic.com/v1/messages content-type: application/json, authorization: Bearer invented-key-for-the-proof, anthropic-version: 2026-10-21, anth… 1883 letters, db860d77d1f4
     new tasks new-901: {"id":"new-901","slot":null,"title":"book the hall with Ines","who":null,"why":null,"due":null,"transcript":"book the hall with Ines","createdAt":"2026-12-09T08:00:01.350Z","status":"pending","day":null,"attempts":0,"error":null}
     over: capture -> -
-    focus: #cap-input "" (ring) -> nothing
+    focus: #cap-input "" (ring) -> #micbar "Park something"
     gone: Park something | No speech recogniser on this phone. | Type it | holds "book the hall with Ines" | Park | Cancel
     come: -
     27 lines, 4390229e43
@@ -1700,6 +1729,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     29 lines, e0335cb793
 - tap #toast .toast-undo
     gone tasks new-901
+    focus: #micbar "Park something" -> nothing
     gone: Parked in Coaching | Undo
     come: -
     27 lines, 4390229e43
@@ -1723,7 +1753,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     sends POST https://api.anthropic.com/v1/messages content-type: application/json, authorization: Bearer invented-key-for-the-proof, anthropic-version: 2026-10-21, anth… 1868 letters, 6e6ecceb3874
     new tasks new-901: {"id":"new-901","slot":null,"title":"note one","who":null,"why":null,"due":null,"transcript":"note one","createdAt":"2026-12-09T08:00:01.350Z","status":"pending","day":null,"attempts":0,"error":null}
     over: capture -> -
-    focus: #cap-input "" (ring) -> nothing
+    focus: #cap-input "" (ring) -> #micbar "Park something"
     gone: Park something | No speech recogniser on this phone. | Type it | holds "note one" | Park | Cancel
     come: API key rejected · check Settings
     28 lines, 3148e9ec85
@@ -1731,7 +1761,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - tap #micbar
     moves #capture slide-up 220ms linear
     over: - -> capture
-    focus: nothing -> #cap-input "" (ring)
+    focus: #micbar "Park something" -> #cap-input "" (ring)
     gone: -
     come: Park something | No speech recogniser on this phone. | Type it | holds "" | Park | Cancel
     34 lines, 1a565fa47c
@@ -1743,7 +1773,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     sends POST https://api.anthropic.com/v1/messages content-type: application/json, authorization: Bearer invented-key-for-the-proof, anthropic-version: 2026-10-21, anth… 1868 letters, 00038034304a
     new tasks new-902: {"id":"new-902","slot":null,"title":"note two","who":null,"why":null,"due":null,"transcript":"note two","createdAt":"2026-12-09T08:00:02.400Z","status":"pending","day":null,"attempts":1,"error":null}
     over: capture -> -
-    focus: #cap-input "" (ring) -> nothing
+    focus: #cap-input "" (ring) -> #micbar "Park something"
     gone: API key rejected · check Settings | Park something | No speech recogniser on this phone. | Type it | holds "note two" | Park | Cancel
     come: Saved · files when online | Undo
     29 lines, 794bb9d0d8
@@ -1751,7 +1781,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - tap #micbar
     moves #capture slide-up 220ms linear
     over: - -> capture
-    focus: nothing -> #cap-input "" (ring)
+    focus: #micbar "Park something" -> #cap-input "" (ring)
     gone: -
     come: Park something | No speech recogniser on this phone. | Type it | holds "" | Park | Cancel
     35 lines, 053e5eefff
@@ -1763,7 +1793,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     sends POST https://api.anthropic.com/v1/messages content-type: application/json, authorization: Bearer invented-key-for-the-proof, anthropic-version: 2026-10-21, anth… 1870 letters, 2339df0ec36b
     new tasks new-903: {"id":"new-903","slot":null,"title":"note three","who":null,"why":null,"due":null,"transcript":"note three","createdAt":"2026-12-09T08:00:03.450Z","status":"unp… 274 letters, 087127b0f5f6
     over: capture -> -
-    focus: #cap-input "" (ring) -> nothing
+    focus: #cap-input "" (ring) -> #micbar "Park something"
     gone: Park something | No speech recogniser on this phone. | Type it | holds "note three" | Park | Cancel
     come: -
     29 lines, 794bb9d0d8
@@ -1771,7 +1801,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - tap #micbar
     moves #capture slide-up 220ms linear
     over: - -> capture
-    focus: nothing -> #cap-input "" (ring)
+    focus: #micbar "Park something" -> #cap-input "" (ring)
     gone: -
     come: Park something | No speech recogniser on this phone. | Type it | holds "" | Park | Cancel
     35 lines, 053e5eefff
@@ -1783,7 +1813,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     sends POST https://api.anthropic.com/v1/messages content-type: application/json, authorization: Bearer invented-key-for-the-proof, anthropic-version: 2026-10-21, anth… 1869 letters, e9ca6e6ce66f
     new tasks new-904: {"id":"new-904","slot":null,"title":"note four","who":null,"why":null,"due":null,"transcript":"note four","createdAt":"2026-12-09T08:00:04.500Z","status":"pending","day":null,"attempts":1,"error":null}
     over: capture -> -
-    focus: #cap-input "" (ring) -> nothing
+    focus: #cap-input "" (ring) -> #micbar "Park something"
     gone: Park something | No speech recogniser on this phone. | Type it | holds "note four" | Park | Cancel
     come: -
     29 lines, 794bb9d0d8
@@ -1791,7 +1821,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - tap #micbar
     moves #capture slide-up 220ms linear
     over: - -> capture
-    focus: nothing -> #cap-input "" (ring)
+    focus: #micbar "Park something" -> #cap-input "" (ring)
     gone: -
     come: Park something | No speech recogniser on this phone. | Type it | holds "" | Park | Cancel
     35 lines, 053e5eefff
@@ -1803,7 +1833,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     sends POST https://api.anthropic.com/v1/messages content-type: application/json, authorization: Bearer invented-key-for-the-proof, anthropic-version: 2026-10-21, anth… 1869 letters, 97019f7882d7
     new tasks new-905: {"id":"new-905","slot":null,"title":"note five","who":null,"why":null,"due":null,"transcript":"note five","createdAt":"2026-12-09T08:00:05.550Z","status":"pending","day":null,"attempts":0,"error":null}
     over: capture -> -
-    focus: #cap-input "" (ring) -> nothing
+    focus: #cap-input "" (ring) -> #micbar "Park something"
     gone: Park something | No speech recogniser on this phone. | Type it | holds "note five" | Park | Cancel
     come: -
     29 lines, 794bb9d0d8
@@ -1828,7 +1858,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - tap #cap-park
     new tasks new-901: {"id":"new-901","slot":null,"title":"order chairs","who":null,"why":null,"due":null,"transcript":"order chairs","createdAt":"2026-12-09T08:00:01.350Z","status":"pending","day":null,"attempts":0,"error":null}
     over: capture -> -
-    focus: #cap-input "" (ring) -> nothing
+    focus: #cap-input "" (ring) -> #micbar "Park something"
     gone: Park something | No speech recogniser on this phone. | Type it | holds "order chairs" | Park | Cancel
     come: Saved · files when online | Undo
     29 lines, 794bb9d0d8
@@ -1855,7 +1885,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - tap #cap-park
     new tasks new-901: {"id":"new-901","slot":null,"title":"order chairs","who":null,"why":null,"due":null,"transcript":"order chairs","createdAt":"2026-12-09T08:00:01.350Z","status":"unplaced","day":null,"attempts":0,"error":null}
     over: capture -> -
-    focus: #cap-input "" (ring) -> nothing
+    focus: #cap-input "" (ring) -> #micbar "Park something"
     gone: Park something | No speech recogniser on this phone. | Type it | holds "order chairs" | Park | Cancel
     come: Couldn't place this | order chairs | holds "" (Pick a slot) | ▾
     31 lines, c55e439991
@@ -1899,7 +1929,6 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     writes settings settings: apiKey "invented-key-for-the-proof"
 
 ## settings: the baseline
-TODAY: FAULT: each change of a list draws it again, and the focus is lost: a person with keys begins at the top
 begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     asks to keep the data
     says release: page ready
@@ -1924,27 +1953,31 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     238 lines, 558e13ccaf
 - key Tab
     writes settings settings: baseline [{"id":"b1","label":"tea"},{"id":"b2","label":"stretch"},{"id":"b3","label":"read"},{"id":"b4","label":"no screens"}]
-    focus: #baseline-list/0/0 "Baseline 1" (ring) -> nothing
+    focus: #baseline-list/0/0 "Baseline 1" (ring) -> #baseline-list/0/1 "Move tea up" (ring)
     gone: ↑ (Move water up) off | ↓ (Move water down) | × (Remove water)
     come: ↑ (Move tea up) off | ↓ (Move tea down) | × (Remove tea)
     238 lines, 3e235f692e
 - tap #baseline-list .btn|Move stretch up
     writes settings settings: baseline [{"id":"b2","label":"stretch"},{"id":"b1","label":"tea"},{"id":"b3","label":"read"},{"id":"b4","label":"no screens"}]
+    focus: #baseline-list/0/1 "Move tea up" (ring) -> #baseline-list/0/1 "Move stretch up"
     gone: holds "tea" (Baseline 1) | ↑ (Move tea up) off | holds "stretch" (Baseline 2) | ↑ (Move stretch up)
     come: holds "stretch" (Baseline 1) | ↑ (Move stretch up) off | holds "tea" (Baseline 2) | ↑ (Move tea up)
     238 lines, ece2107464
 - tap #baseline-list .btn|Move stretch down
     writes settings settings: baseline [{"id":"b1","label":"tea"},{"id":"b2","label":"stretch"},{"id":"b3","label":"read"},{"id":"b4","label":"no screens"}]
+    focus: #baseline-list/0/1 "Move stretch up" -> #baseline-list/1/2 "Move stretch down"
     gone: holds "stretch" (Baseline 1) | ↑ (Move stretch up) off | holds "tea" (Baseline 2) | ↑ (Move tea up)
     come: holds "tea" (Baseline 1) | ↑ (Move tea up) off | holds "stretch" (Baseline 2) | ↑ (Move stretch up)
     238 lines, 3e235f692e
 - tap #baseline-list .btn|Remove read
     writes settings settings: baseline [{"id":"b1","label":"tea"},{"id":"b2","label":"stretch"},{"id":"b4","label":"no screens"}]
+    focus: #baseline-list/1/2 "Move stretch down" -> #baseline-list/2/3 "Remove no screens"
     gone: holds "read" (Baseline 3) | ↑ (Move read up) | ↓ (Move read down) | × (Remove read) | holds "no screens" (Baseline 4)
     come: Deleted | Undo | holds "no screens" (Baseline 3)
     236 lines, e4c1c42802
 - tap #toast .toast-undo
     writes settings settings: baseline [{"id":"b1","label":"tea"},{"id":"b2","label":"stretch"},{"id":"b3","label":"read"},{"id":"b4","label":"no screens"}]
+    focus: #baseline-list/2/3 "Remove no screens" -> nothing
     gone: Deleted | Undo | holds "no screens" (Baseline 3)
     come: holds "read" (Baseline 3) | ↑ (Move read up) | ↓ (Move read down) | × (Remove read) | holds "no screens" (Baseline 4)
     238 lines, 3e235f692e
@@ -1993,13 +2026,13 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     238 lines, 558e13ccaf
 - key Tab
     writes settings settings: baseline [{"id":"b1","label":"tea"},{"id":"b2","label":"stretch"},{"id":"b3","label":"read"},{"id":"b4","label":"no screens"}]
-    focus: #baseline-list/0/0 "Baseline 1" (ring) -> nothing
+    focus: #baseline-list/0/0 "Baseline 1" (ring) -> #baseline-list/0/1 "Move tea up" (ring)
     gone: ↑ (Move water up) off | ↓ (Move water down) | × (Remove water)
     come: ↑ (Move tea up) off | ↓ (Move tea down) | × (Remove tea)
     238 lines, 3e235f692e
 - tap #close-settings
     over: settings -> -
-    focus: nothing -> #open-settings "Settings"
+    focus: #baseline-list/0/1 "Move tea up" (ring) -> #open-settings "Settings"
     gone: Settings | Done | API key | Capture files in the installed app. | Baseline | holds "tea" (Baseline 1) | ↑ (Move tea up) off | ↓ (Move tea down) | × (Remove tea) | holds "stretch" (Baseline 2) | ↑ (Move stretch up) | ↓ (Move stretch down) | × (Remove stretch) | holds "read" (Baseline 3) | ↑ (Move read up) | ↓ (Move read down) | × (Remove read) | holds "no screens" (Baseline 4) | ↑ (Move no screens up) | ↓ (Move no screens down) off | × (Remove no screens) | holds "" (Add to Baseline) | Add | Categories | holds "Work" (Work: name) | ↑ (Move Work up) off | ↓ (Move Work down) | × (Delete Work) | (Work: pistachio) pressed | (Work: salmon) | (Work: violet) | (Work: sky blue) | (Work: coral red) | (Work: mustard) | (Work: mint) | holds "what goes under Work" (Work: description) | Fixed items | holds "" (Add to Work fixed items) | Add | holds "Personal" (Personal: name) | ↑ (Move Personal up) | ↓ (Move Personal down) | × (Delete Personal) | (Personal: pistachio) | (Personal: salmon) pressed | (Personal: violet) | (Personal: sky blue) | (Personal: coral red) | (Personal: mustard) | (Personal: mint) | holds "what goes under Personal" (Personal: description) | Fixed items | holds "plants" (Personal fixed items 1) | ↑ (Move plants up) off | ↓ (Move plants down) | × (Remove plants) | holds "post" (Personal fixed items 2) | ↑ (Move post up) | ↓ (Move post down) | × (Remove post) | holds "meals" (Personal fixed items 3) | ↑ (Move meals up) | ↓ (Move meals down) | × (Remove meals) | holds "house" (Personal fixed items 4) | ↑ (Move house up) | ↓ (Move house down) | × (Remove house) | holds "a very long label indeed" (Personal fixed items 5) | ↑ (Move a very long label indeed up) | ↓ (Move a very long label indeed down) off | × (Remove a very long label indeed) | holds "" (Add to Personal fixed items) | Add | holds "Family" (Family: name) | ↑ (Move Family up) | ↓ (Move Family down) | × (Delete Family) | (Family: pistachio) | (Family: salmon) | (Family: violet) pressed | (Family: sky blue) | (Family: coral red) | (Family: mustard) | (Family: mint) | holds "what goes under Family" (Family: description) | Fixed items | holds "parents" (Family fixed items 1) | ↑ (Move parents up) off | ↓ (Move parents down) | × (Remove parents) | holds "Leo" (Family fixed items 2) | ↑ (Move Leo up) | ↓ (Move Leo down) off | × (Remove Leo) | holds "" (Add to Family fixed items) | Add | holds "Sports" (Sports: name) | ↑ (Move Sports up) | ↓ (Move Sports down) | × (Delete Sports) | (Sports: pistachio) | (Sports: salmon) | (Sports: violet) | (Sports: sky blue) pressed | (Sports: coral red) | (Sports: mustard) | (Sports: mint) | holds "what goes under Sports" (Sports: description) | Fixed items | holds "" (Add to Sports fixed items) | Add | holds "Shōmen" (Shōmen: name) | ↑ (Move Shōmen up) | ↓ (Move Shōmen down) | × (Delete Shōmen) | (Shōmen: pistachio) | (Shōmen: salmon) | (Shōmen: violet) | (Shōmen: sky blue) | (Shōmen: coral red) pressed | (Shōmen: mustard) | (Shōmen: mint) | holds "what goes under Shōmen" (Shōmen: description) | Fixed items | holds "" (Add to Shōmen fixed items) | Add | holds "Coaching" (Coaching: name) | ↑ (Move Coaching up) | ↓ (Move Coaching down) | × (Delete Coaching) | (Coaching: pistachio) | (Coaching: salmon) | (Coaching: violet) | (Coaching: sky blue) | (Coaching: coral red) | (Coaching: mustard) pressed | (Coaching: mint) | holds "what goes under Coaching" (Coaching: description) | Fixed items | holds "" (Add to Coaching fixed items) | Add | holds "Apps" (Apps: name) | ↑ (Move Apps up) | ↓ (Move Apps down) | × (Delete Apps) | (Apps: pistachio) | (Apps: salmon) | (Apps: violet) | (Apps: sky blue) | (Apps: coral red) | (Apps: mustard) | (Apps: mint) pressed | holds "what goes under Apps" (Apps: description) | Fixed items | holds "" (Add to Apps fixed items) | Add | holds "Garden and balcony" (Garden and balcony: name) | ↑ (Move Garden and balcony up) | ↓ (Move Garden and balcony down) off | × (Delete Garden and balcony) | (Garden and balcony: pistachio) | (Garden and balcony: salmon) | (Garden and balcony: violet) | (Garden and balcony: sky blue) | (Garden and balcony: coral red) | (Garden and balcony: mustard) | (Garden and balcony: mint) pressed | holds "what goes under Garden and balcony" (Garden and balcony: description) | Fixed items | holds "water" (Garden and balcony fixed items 1) | ↑ (Move water up) off | ↓ (Move water down) | × (Remove water) | holds "weed" (Garden and balcony fixed items 2) | ↑ (Move weed up) | ↓ (Move weed down) off | × (Remove weed) | holds "" (Add to Garden and balcony fixed items) | Add | New category | holds "" (New category: name) | (New category: pistachio) pressed | (New category: salmon) | (New category: violet) | (New category: sky blue) | (New category: coral red) | (New category: mustard) | (New category: mint) | holds "" (New category: description) | Add category | Backup | Copy backup | Copy export | Paste backup | Version | ram 0.1.0 · web preview
     come: -
     41 lines, 673949128e
@@ -2043,11 +2076,12 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     238 lines, 227ce3aa2b
 - tap [data-cat=garden] .hue:nth-child(2)
     writes slotTypes garden: hue "#FF8F80"
+    focus: nothing -> #cat-list/7/1/1 "Balcony: salmon"
     gone: (Balcony: salmon) | (Balcony: mint) pressed
     come: (Balcony: salmon) pressed | (Balcony: mint)
     238 lines, 2dcf6dc856
 - type "pots" in [data-cat=garden] .cat-desc
-    focus: nothing -> #cat-list/7/2 "Balcony: description" (ring)
+    focus: #cat-list/7/1/1 "Balcony: salmon" -> #cat-list/7/2 "Balcony: description" (ring)
     gone: holds "what goes under Garden and balcony" (Balcony: description)
     come: holds "pots" (Balcony: description)
     238 lines, 3c924440e2
@@ -2057,11 +2091,12 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - tap [data-cat=garden] .cat-head .btn|up
     writes slotTypes apps: order 7
     writes slotTypes garden: order 6
+    focus: nothing -> #cat-list/6/0/1 "Move Balcony up"
     gone: ↓ (Move Apps down) | ↓ (Move Balcony down) off
     come: ↓ (Move Balcony down) | ↓ (Move Apps down) off
     238 lines, ad9683840d
 - type "" in [data-cat=garden] .cat-name
-    focus: nothing -> #cat-list/6/0/0 "Balcony: name" (ring)
+    focus: #cat-list/6/0/1 "Move Balcony up" -> #cat-list/6/0/0 "Balcony: name" (ring)
     gone: holds "Balcony" (Balcony: name)
     come: holds "" (Balcony: name)
     238 lines, e91de82ab5
@@ -2072,11 +2107,12 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     238 lines, ad9683840d
 - tap #chips-garden .btn|Remove weed
     writes slotTypes garden: bakedIn [{"id":"garden-c1","label":"water"}]
+    focus: nothing -> #chips-garden/0/3 "Remove water"
     gone: ↓ (Move water down) | holds "weed" (Balcony fixed items 2) | ↑ (Move weed up) | ↓ (Move weed down) off | × (Remove weed)
     come: Deleted | Undo | ↓ (Move water down) off
     236 lines, 450e15dc6e
 - type "sow" in #chips-garden .field[placeholder=Add]
-    focus: nothing -> #chips-garden/1/0 "Add to Balcony fixed items" (ring)
+    focus: #chips-garden/0/3 "Remove water" -> #chips-garden/1/0 "Add to Balcony fixed items" (ring)
     gone: holds "" (Add to Balcony fixed items)
     come: holds "sow" (Add to Balcony fixed items)
     236 lines, 2659f039e3
@@ -2116,25 +2152,25 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     come: holds "Music" (New category: name)
     239 lines, 6d4e11dd06
 - tap #cat-new .hue:nth-child(3)
-    focus: #cat-new/1 "New category: name" (ring) -> nothing
+    focus: #cat-new/1 "New category: name" (ring) -> #cat-new/2/2 "New category: violet"
     gone: (New category: pistachio) pressed | (New category: violet) | A category needs a name.
     come: (New category: pistachio) | (New category: violet) pressed
     238 lines, 6bdfa191e5
 - type "the piano" in #cat-new .cat-desc
-    focus: nothing -> #cat-new/3 "New category: description" (ring)
+    focus: #cat-new/2/2 "New category: violet" -> #cat-new/3 "New category: description" (ring)
     gone: holds "" (New category: description)
     come: holds "the piano" (New category: description)
     238 lines, e015c3c488
 - tap #cat-add
     new slotTypes new-901: {"id":"new-901","name":"Music","hue":"#A98BF0","bakedIn":[],"description":"the piano","order":9,"deleted":false}
-    focus: #cat-new/3 "New category: description" (ring) -> nothing
+    focus: #cat-new/3 "New category: description" (ring) -> #cat-add "Add category"
     gone: ↓ (Move Garden and balcony down) off | holds "Music" (New category: name) | (New category: pistachio) | (New category: violet) pressed | holds "the piano" (New category: description)
     come: ↓ (Move Garden and balcony down) | holds "Music" (Music: name) | ↑ (Move Music up) | ↓ (Move Music down) off | × (Delete Music) | (Music: pistachio) | (Music: salmon) | (Music: violet) pressed | (Music: sky blue) | (Music: coral red) | (Music: mustard) | (Music: mint) | holds "the piano" (Music: description) | Fixed items | holds "" (Add to Music fixed items) | Add | holds "" (New category: name) | (New category: pistachio) pressed | (New category: violet) | holds "" (New category: description)
     253 lines, 02d6c4ab50
 - tap #close-settings
     over: settings -> -
     at: #view-parked 319, #settings 2473 -> #view-parked 319
-    focus: nothing -> #open-settings "Settings"
+    focus: #cat-add "Add category" -> #open-settings "Settings"
     gone: Settings | Done | API key | Capture files in the installed app. | Baseline | holds "water" (Baseline 1) | ↑ (Move water up) off | ↓ (Move water down) | × (Remove water) | holds "stretch" (Baseline 2) | ↑ (Move stretch up) | ↓ (Move stretch down) | × (Remove stretch) | holds "read" (Baseline 3) | ↑ (Move read up) | ↓ (Move read down) | × (Remove read) | holds "no screens" (Baseline 4) | ↑ (Move no screens up) | ↓ (Move no screens down) off | × (Remove no screens) | holds "" (Add to Baseline) | Add | Categories | holds "Work" (Work: name) | ↑ (Move Work up) off | ↓ (Move Work down) | × (Delete Work) | (Work: pistachio) pressed | (Work: salmon) | (Work: violet) | (Work: sky blue) | (Work: coral red) | (Work: mustard) | (Work: mint) | holds "what goes under Work" (Work: description) | Fixed items | holds "" (Add to Work fixed items) | Add | holds "Personal" (Personal: name) | ↑ (Move Personal up) | ↓ (Move Personal down) | × (Delete Personal) | (Personal: pistachio) | (Personal: salmon) pressed | (Personal: violet) | (Personal: sky blue) | (Personal: coral red) | (Personal: mustard) | (Personal: mint) | holds "what goes under Personal" (Personal: description) | Fixed items | holds "plants" (Personal fixed items 1) | ↑ (Move plants up) off | ↓ (Move plants down) | × (Remove plants) | holds "post" (Personal fixed items 2) | ↑ (Move post up) | ↓ (Move post down) | × (Remove post) | holds "meals" (Personal fixed items 3) | ↑ (Move meals up) | ↓ (Move meals down) | × (Remove meals) | holds "house" (Personal fixed items 4) | ↑ (Move house up) | ↓ (Move house down) | × (Remove house) | holds "a very long label indeed" (Personal fixed items 5) | ↑ (Move a very long label indeed up) | ↓ (Move a very long label indeed down) off | × (Remove a very long label indeed) | holds "" (Add to Personal fixed items) | Add | holds "Family" (Family: name) | ↑ (Move Family up) | ↓ (Move Family down) | × (Delete Family) | (Family: pistachio) | (Family: salmon) | (Family: violet) pressed | (Family: sky blue) | (Family: coral red) | (Family: mustard) | (Family: mint) | holds "what goes under Family" (Family: description) | Fixed items | holds "parents" (Family fixed items 1) | ↑ (Move parents up) off | ↓ (Move parents down) | × (Remove parents) | holds "Leo" (Family fixed items 2) | ↑ (Move Leo up) | ↓ (Move Leo down) off | × (Remove Leo) | holds "" (Add to Family fixed items) | Add | holds "Sports" (Sports: name) | ↑ (Move Sports up) | ↓ (Move Sports down) | × (Delete Sports) | (Sports: pistachio) | (Sports: salmon) | (Sports: violet) | (Sports: sky blue) pressed | (Sports: coral red) | (Sports: mustard) | (Sports: mint) | holds "what goes under Sports" (Sports: description) | Fixed items | holds "" (Add to Sports fixed items) | Add | holds "Shōmen" (Shōmen: name) | ↑ (Move Shōmen up) | ↓ (Move Shōmen down) | × (Delete Shōmen) | (Shōmen: pistachio) | (Shōmen: salmon) | (Shōmen: violet) | (Shōmen: sky blue) | (Shōmen: coral red) pressed | (Shōmen: mustard) | (Shōmen: mint) | holds "what goes under Shōmen" (Shōmen: description) | Fixed items | holds "" (Add to Shōmen fixed items) | Add | holds "Coaching" (Coaching: name) | ↑ (Move Coaching up) | ↓ (Move Coaching down) | × (Delete Coaching) | (Coaching: pistachio) | (Coaching: salmon) | (Coaching: violet) | (Coaching: sky blue) | (Coaching: coral red) | (Coaching: mustard) pressed | (Coaching: mint) | holds "what goes under Coaching" (Coaching: description) | Fixed items | holds "" (Add to Coaching fixed items) | Add | holds "Apps" (Apps: name) | ↑ (Move Apps up) | ↓ (Move Apps down) | × (Delete Apps) | (Apps: pistachio) | (Apps: salmon) | (Apps: violet) | (Apps: sky blue) | (Apps: coral red) | (Apps: mustard) | (Apps: mint) pressed | holds "what goes under Apps" (Apps: description) | Fixed items | holds "" (Add to Apps fixed items) | Add | holds "Garden and balcony" (Garden and balcony: name) | ↑ (Move Garden and balcony up) | ↓ (Move Garden and balcony down) | × (Delete Garden and balcony) | (Garden and balcony: pistachio) | (Garden and balcony: salmon) | (Garden and balcony: violet) | (Garden and balcony: sky blue) | (Garden and balcony: coral red) | (Garden and balcony: mustard) | (Garden and balcony: mint) pressed | holds "what goes under Garden and balcony" (Garden and balcony: description) | Fixed items | holds "water" (Garden and balcony fixed items 1) | ↑ (Move water up) off | ↓ (Move water down) | × (Remove water) | holds "weed" (Garden and balcony fixed items 2) | ↑ (Move weed up) | ↓ (Move weed down) off | × (Remove weed) | holds "" (Add to Garden and balcony fixed items) | Add | holds "Music" (Music: name) | ↑ (Move Music up) | ↓ (Move Music down) off | × (Delete Music) | (Music: pistachio) | (Music: salmon) | (Music: violet) pressed | (Music: sky blue) | (Music: coral red) | (Music: mustard) | (Music: mint) | holds "the piano" (Music: description) | Fixed items | holds "" (Add to Music fixed items) | Add | New category | holds "" (New category: name) | (New category: pistachio) pressed | (New category: salmon) | (New category: violet) | (New category: sky blue) | (New category: coral red) | (New category: mustard) | (New category: mint) | holds "" (New category: description) | Add category | Backup | Copy backup | Copy export | Paste backup | Version | ram 0.1.0 · web preview
     come: -
     41 lines, 673949128e
@@ -2148,7 +2184,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - tap #plan-board .open
     moves #picker slide-up 220ms linear
     over: - -> picker
-    focus: #tab-plan "Plan" -> nothing
+    focus: #tab-plan "Plan" -> #picker-grid/2 "Family"
     gone: -
     come: Pick a slot | Work off taken | Personal off taken | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Music | Cancel
     36 lines, a5b83bd73b
@@ -2303,7 +2339,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - tap #baseline-list .btn|Remove water
     writes settings settings: baseline [{"id":"b2","label":"stretch"},{"id":"b3","label":"read"},{"id":"b4","label":"no screens"}]
     at: #view-parked 319, #settings 2473 -> #view-parked 319
-    focus: #copy-backup "Copy backup" -> nothing
+    focus: #copy-backup "Copy backup" -> #baseline-list/0/3 "Remove stretch"
     gone: holds "water" (Baseline 1) | holds "stretch" (Baseline 2) | ↑ (Move stretch up) | holds "read" (Baseline 3) | holds "no screens" (Baseline 4) | ↑ (Move water up) off | ↓ (Move water down) | × (Remove water)
     come: Deleted | Undo | holds "stretch" (Baseline 1) | ↑ (Move stretch up) off | holds "read" (Baseline 2) | holds "no screens" (Baseline 3)
     237 lines, 276a34e8ff
@@ -2311,7 +2347,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     asks Replace everything on this phone? It is told yes
     writes settings settings: baseline [{"id":"b1","label":"water"},{"id":"b2","label":"stretch"},{"id":"b3","label":"read"},{"id":"b4","label":"no screens"}]
     at: #view-parked 319 -> #view-parked 319, #settings 2473
-    focus: nothing -> #paste-backup "Paste backup"
+    focus: #baseline-list/0/3 "Remove stretch" -> #paste-backup "Paste backup"
     gone: holds "stretch" (Baseline 1) | ↑ (Move stretch up) off | holds "read" (Baseline 2) | holds "no screens" (Baseline 3) | Copied. No API key in it; your names are: keep it private.
     come: holds "water" (Baseline 1) | holds "stretch" (Baseline 2) | ↑ (Move stretch up) | holds "read" (Baseline 3) | holds "no screens" (Baseline 4) | ↑ (Move water up) off | ↓ (Move water down) | × (Remove water) | Backup restored.
     241 lines, c9438e3668
@@ -2387,13 +2423,13 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - tap #copy-backup
     asks the old way to copy
     at: #view-parked 319 -> #view-parked 319, #settings 2473
-    focus: #close-settings "Done" -> nothing
+    focus: #close-settings "Done" -> #copy-backup "Copy backup"
     gone: -
     come: Could not reach the clipboard.
     239 lines, 9df8e39317
 - tap #copy-export
     asks the old way to copy
-    focus: nothing -> #export-area "" (ring)
+    focus: #copy-backup "Copy backup" -> #export-area "" (ring)
     gone: Could not reach the clipboard.
     come: Select all and copy the export | holds "# ram export
 
@@ -2420,45 +2456,44 @@ For reading and keeping; it cannot be pasted back (use Copy backup for… 5069 l
     242 lines, 4b2f322f84
 
 ## full: a tick, a note, an item, on a full disk
-TODAY: FAULT: a write that the disk refuses is not said to the person: the tick stays on the screen until the next draw, the note is gone
 begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     asks to keep the data
 - tap #today-board .item|Draft
-    error nobody catches: Error: transaction aborted
-    error Error: transaction aborted
     says release: page ready
-    moves #today-board/0/1/0/0::after transform 250ms ease-out
+    focus: nothing -> #today-board/0/1/0 "Draft the plan"
+    gone: -
+    come: Your phone is full. This change isn't saved.
+    28 lines, 1ec018709a
 - tap #tab-parked
     tab: Today -> Parked
-    focus: nothing -> #tab-parked "Parked"
+    focus: #today-board/0/1/0 "Draft the plan" -> #tab-parked "Parked"
     gone: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | Draft the plan | Ask Marta about the invoice | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | Book the train | Family › | Leo | Garden and balcony › | Park something
     come: Work | Answer the survey | 2 days ago · Ines | Write to the bank | 3 days ago | Clean the shared folder | 4 days ago | Plan the offsite | 5 days ago | Read the contract | 6 days ago | +2 older | Personal | Fix the kitchen tap that drips and wakes the whole house at night before spring | yesterday | Family | button | Find the old photos | 19 days ago · Leo | Garden and balcony | button | Buy seeds | 4 days ago | Unfiltered | button | Something about the blue one | 2 days ago | button | Look up the opening hours | 7 days ago | Settings | Parked
-    41 lines, 673949128e
+    42 lines, 6d8916def0
 - tap #tab-today
     tab: Parked -> Today
     focus: #tab-parked "Parked" -> #tab-today "Today"
     gone: Work | Answer the survey | 2 days ago · Ines | Write to the bank | 3 days ago | Clean the shared folder | 4 days ago | Plan the offsite | 5 days ago | Read the contract | 6 days ago | +2 older | Personal | Fix the kitchen tap that drips and wakes the whole house at night before spring | yesterday | Family | button | Find the old photos | 19 days ago · Leo | Garden and balcony | button | Buy seeds | 4 days ago | Unfiltered | button | Something about the blue one | 2 days ago | button | Look up the opening hours | 7 days ago | Settings | Parked
     come: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | Draft the plan | Ask Marta about the invoice | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | Book the train | Family › | Leo | Garden and balcony › | Park something
-    27 lines, 4390229e43
+    28 lines, 1ec018709a
 - tap #micbar
     moves #capture slide-up 220ms linear
     over: - -> capture
     focus: #tab-today "Today" -> #cap-input "" (ring)
     gone: -
     come: Park something | Type it | holds "" | Park | Cancel
-    32 lines, 1a0fd90a06
+    33 lines, 1e0b83eb96
 - type "this note is lost" in #cap-input
     gone: holds ""
     come: holds "this note is lost"
-    32 lines, 084f81b440
+    33 lines, 2db0128844
 - tap #cap-park
     error nobody catches: Error: transaction aborted
     error Error: transaction aborted
-    over: capture -> -
-    focus: #cap-input "" (ring) -> nothing
-    gone: Park something | Type it | holds "this note is lost" | Park | Cancel
-    come: -
-    27 lines, 4390229e43
+    moves #capture slide-up 220ms linear
+    gone: Your phone is full. This change isn't saved.
+    come: Your phone is full. This note isn't saved.
+    33 lines, 139d8cc9c6
 - wait 1 s
 
 ## keys: Tab over Today (desk)
@@ -2515,7 +2550,6 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     focus: #today-baseline/3 "no screens" (ring) -> #today-board/0/0 "Work ›" (ring)
 
 ## keys: Tab over Plan and its sheet (desk)
-TODAY: FAULT: Tab leaves an open sheet and goes to the page under it
 begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     asks to keep the data
     says release: page ready
@@ -2569,32 +2603,46 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - key Tab
     focus: #slot-body/1/2/1 "Big 3" (ring) -> #slot-body/2/0 "Look in parked ›" (ring)
 - key Tab
-    focus: #slot-body/2/0 "Look in parked ›" (ring) -> nothing
+    focus: #slot-body/2/0 "Look in parked ›" (ring) -> #slot-back "‹ Thu 10 Dec" (ring)
 - key Tab
-    focus: nothing -> #plan-prev "One day back" (ring)
+    focus: #slot-back "‹ Thu 10 Dec" (ring) -> #slot-done "Done" (ring)
 - key Tab
-    focus: #plan-prev "One day back" (ring) -> #plan-next "One day ahead" (ring)
+    focus: #slot-done "Done" (ring) -> #slot-body/1/0/1 "Big 1" (ring)
 - key Tab
-    focus: #plan-next "One day ahead" (ring) -> #plan-presets/0 "Weekday" (ring)
+    focus: #slot-body/1/0/1 "Big 1" (ring) -> #slot-body/1/1/1 "Big 2" (ring)
 - key Tab
-    focus: #plan-presets/0 "Weekday" (ring) -> #plan-presets/1 "Weekend" (ring)
+    focus: #slot-body/1/1/1 "Big 2" (ring) -> #slot-body/1/2/1 "Big 3" (ring)
 - key Tab
-    focus: #plan-presets/1 "Weekend" (ring) -> #plan-presets/2 "Trip" (ring)
+    focus: #slot-body/1/2/1 "Big 3" (ring) -> #slot-body/2/0 "Look in parked ›" (ring)
 
 ## keys: the arrows on the tabs (desk)
-TODAY: FAULT: the tabs say that they are tabs, and the arrow keys do nothing: only the chosen one can have the focus, so the keys cannot reach the others
 begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     asks to keep the data
     says release: page ready
 - focus #tab-today
     focus: nothing -> #tab-today "Today" (ring)
 - key ArrowRight
+    tab: Today -> Plan
+    focus: #tab-today "Today" (ring) -> #tab-plan "Plan" (ring)
+    gone: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | button | Draft the plan | button | Ask Marta about the invoice | button | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | button | Book the train | Family › | button | Leo | Garden and balcony › | button | Park something
+    come: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | Work | 2 of 3 | swap (Swap Work) | (Personal, 3 of 3) | Personal | 3 of 3 | swap (Swap Personal) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
+    25 lines, 6c28993ac9
 - key ArrowLeft
+    tab: Plan -> Today
+    focus: #tab-plan "Plan" (ring) -> #tab-today "Today" (ring)
+    gone: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | Work | 2 of 3 | swap (Swap Work) | (Personal, 3 of 3) | Personal | 3 of 3 | swap (Swap Personal) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
+    come: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | button | Draft the plan | button | Ask Marta about the invoice | button | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | button | Book the train | Family › | button | Leo | Garden and balcony › | button | Park something
+    27 lines, 4390229e43
 - key Home
 - key End
+    tab: Today -> Parked
+    focus: #tab-today "Today" (ring) -> #tab-parked "Parked" (ring)
+    gone: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | Draft the plan | Ask Marta about the invoice | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | Book the train | Family › | Leo | Garden and balcony › | Park something
+    come: Work | Answer the survey | 2 days ago · Ines | Write to the bank | 3 days ago | Clean the shared folder | 4 days ago | Plan the offsite | 5 days ago | Read the contract | 6 days ago | +2 older | Personal | Fix the kitchen tap that drips and wakes the whole house at night before spring | yesterday | Family | button | Find the old photos | 19 days ago · Leo | Garden and balcony | button | Buy seeds | 4 days ago | Unfiltered | button | Something about the blue one | 2 days ago | button | Look up the opening hours | 7 days ago | Settings | Parked
+    41 lines, 673949128e
 - key Enter
 - key Tab
-    focus: #tab-today "Today" (ring) -> nothing
+    focus: #tab-parked "Parked" (ring) -> nothing
 
 ## keys: Enter and Space on each kind (desk)
 begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
@@ -2625,12 +2673,12 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     35 lines, 9877246bf5
 - key Enter
     over: focus -> -
-    focus: #focus-back "‹ Today" (ring) -> nothing
+    focus: #focus-back "‹ Today" (ring) -> #today-board/0/0 "Work ›" (ring)
     gone: ‹ Today | Work | button | Draft the plan | button | Ask Marta about the invoice | button | Review the hiring loop, then write to the three who wait since last week
     come: -
     27 lines, 4390229e43
 - focus #micbar
-    focus: nothing -> #micbar "Park something" (ring)
+    focus: #today-board/0/0 "Work ›" (ring) -> #micbar "Park something" (ring)
 - key Space
     moves #capture slide-up 220ms linear
     over: - -> capture
@@ -2640,23 +2688,23 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     32 lines, 1a0fd90a06
 
 ## keys: Edit and Delete of an item (desk)
-TODAY: FAULT: the sheet for Edit and Delete opens only with a hold: no key opens it on Today
 begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     asks to keep the data
     says release: page ready
 - focus #today-board .item
     focus: nothing -> #today-board/0/1/0 "Draft the plan" (ring)
 - key ContextMenu
-- key Shift+F10
-- hold #today-board .item
     moves #act slide-up 220ms linear
     over: - -> act
     focus: #today-board/0/1/0 "Draft the plan" (ring) -> #act-edit-btn "Edit" (ring)
     gone: -
     come: Item | Draft the plan | Edit | Delete | Cancel
     32 lines, a0d13bdca0
+- key Shift+F10
+- hold #today-board .item
+    focus: #act-edit-btn "Edit" (ring) -> #act-edit-btn "Edit"
 - key Tab
-    focus: #act-edit-btn "Edit" (ring) -> #act-delete "Delete" (ring)
+    focus: #act-edit-btn "Edit" -> #act-delete "Delete" (ring)
 - key Enter
     writes days 2026-12-09: slots [{"type":"work","items":[{"id":"i11","text":"Ask Marta about the invoice","done":false,"kind":"task","taskId":"t21"},{"id":"i12","text":"Review the hiring loop,… 544 letters, 7f3add3da6bc
     over: act -> -
@@ -2666,7 +2714,6 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     27 lines, aa875c32dd
 
 ## keys: where the focus goes when a sheet closes (desk)
-TODAY: FAULT: the focus is lost when a sheet closes: it does not go back to the control that opened it (Settings alone gives it back)
 begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     asks to keep the data
     says release: page ready
@@ -2679,13 +2726,13 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     35 lines, 9877246bf5
 - key Escape
     over: focus -> -
-    focus: #focus-back "‹ Today" -> nothing
+    focus: #focus-back "‹ Today" -> #today-board/0/0 "Work ›" (ring)
     gone: ‹ Today | Work | button | Draft the plan | button | Ask Marta about the invoice | button | Review the hiring loop, then write to the three who wait since last week
     come: -
     27 lines, 4390229e43
 - tap #tab-plan
     tab: Today -> Plan
-    focus: nothing -> #tab-plan "Plan"
+    focus: #today-board/0/0 "Work ›" (ring) -> #tab-plan "Plan"
     gone: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | button | Draft the plan | button | Ask Marta about the invoice | button | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | button | Book the train | Family › | button | Leo | Garden and balcony › | button | Park something
     come: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | Work | 2 of 3 | swap (Swap Work) | (Personal, 3 of 3) | Personal | 3 of 3 | swap (Swap Personal) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
     25 lines, 6c28993ac9
@@ -2698,24 +2745,26 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     36 lines, 9e076e80e2
 - key Escape
     over: slot -> -
-    focus: #slot-done "Done" -> nothing
+    focus: #slot-done "Done" -> #plan-board/0/0 "Work, 2 of 3" (ring)
     gone: ‹ Thu 10 Dec | Work | Done | Big 3 · 2 of 3 | 1 | holds "Prepare the review" (Big 1) | 2 | holds "Send notes" (Big 2) | 3 | holds "" (Big 3) | Look in parked ›
     come: -
     25 lines, 6c28993ac9
 - tap #plan-board .open
     moves #picker slide-up 220ms linear
     over: - -> picker
+    focus: #plan-board/0/0 "Work, 2 of 3" (ring) -> #picker-grid/2 "Family"
     gone: -
     come: Pick a slot | Work off taken | Personal off taken | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Cancel
     35 lines, bf7eda80c8
 - key Escape
     over: picker -> -
+    focus: #picker-grid/2 "Family" -> #plan-board/2 "Add a slot (optional)" (ring)
     gone: Pick a slot | Work off taken | Personal off taken | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Cancel
     come: -
     25 lines, 6c28993ac9
 - tap #tab-parked
     tab: Plan -> Parked
-    focus: nothing -> #tab-parked "Parked"
+    focus: #plan-board/2 "Add a slot (optional)" (ring) -> #tab-parked "Parked"
     gone: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | 2 of 3 | swap (Swap Work) | (Personal, 3 of 3) | 3 of 3 | swap (Swap Personal) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
     come: button | Answer the survey | 2 days ago · Ines | button | Write to the bank | 3 days ago | button | Clean the shared folder | 4 days ago | button | Plan the offsite | 5 days ago | button | Read the contract | 6 days ago | +2 older | button | Fix the kitchen tap that drips and wakes the whole house at night before spring | yesterday | Family | button | Find the old photos | 19 days ago · Leo | Garden and balcony | button | Buy seeds | 4 days ago | Unfiltered | button | Something about the blue one | 2 days ago | button | Look up the opening hours | 7 days ago | Settings | Parked
     41 lines, 673949128e
@@ -2834,7 +2883,6 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
       - button "Send the old invoices" [pressed]
 
 ## names: Plan, its picker and a sheet
-TODAY: FAULT: the page under an open sheet is still told to a screen reader
 begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     asks to keep the data
     says release: page ready
@@ -2868,7 +2916,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - tap #plan-board .open
     moves #picker slide-up 220ms linear
     over: - -> picker
-    focus: #tab-plan "Plan" -> nothing
+    focus: #tab-plan "Plan" -> #picker-grid/2 "Family"
     gone: -
     come: Pick a slot | Work off taken | Personal off taken | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Cancel
     35 lines, bf7eda80c8
@@ -2886,13 +2934,14 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
       - button "Cancel"
 - key Escape
     over: picker -> -
+    focus: #picker-grid/2 "Family" -> #plan-board/2 "Add a slot (optional)" (ring)
     gone: Pick a slot | Work off taken | Personal off taken | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Cancel
     come: -
     25 lines, 6c28993ac9
 - tap #plan-board [data-type=personal] .tile-main
     moves #slot slide-up 220ms linear
     over: - -> slot
-    focus: nothing -> #slot-done "Done"
+    focus: #plan-board/2 "Add a slot (optional)" (ring) -> #slot-done "Done"
     gone: -
     come: ‹ Thu 10 Dec | Personal | Done | Fixed items · 3 of 3 | plants pressed | post pressed | meals off | house off | a very long label indeed off | Also | Mend the lamp | × (Back to parked: Mend the lamp) | Slot full: untick a chip to add | Look in parked › off
     39 lines, 6f7b4925cf
@@ -2945,7 +2994,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     come: Work | Answer the survey | 2 days ago · Ines | Write to the bank | 3 days ago | Clean the shared folder | 4 days ago | Plan the offsite | 5 days ago | Read the contract | 6 days ago | +2 older | Personal | Fix the kitchen tap that drips and wakes the whole house at night before spring | yesterday | Family | button | Find the old photos | 19 days ago · Leo | Garden and balcony | button | Buy seeds | 4 days ago | Unfiltered | button | Something about the blue one | 2 days ago | button | Look up the opening hours | 7 days ago | Settings | Parked
     41 lines, 673949128e
 - tap [data-task=t7] .prow-head
-    focus: #tab-parked "Parked" -> nothing
+    focus: #tab-parked "Parked" -> #parked-body/0/1/0/0 "Answer the survey2 days ago · Ines"
     gone: button
     come: open | Why | they close the list on Friday | Due | Fri 18 Dec | Said | answer the survey | holds "work" (Move to) | ▾ | Edit | Delete
     51 lines, 9dab1a7b1d
@@ -3010,7 +3059,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     moves #settings slide-up 220ms linear
     over: - -> settings
     at: the top -> #view-parked 572
-    focus: nothing -> #close-settings "Done"
+    focus: #parked-body/0/1/0/0 "Answer the survey2 days ago · Ines" -> #close-settings "Done"
     gone: -
     come: Settings | Done | API key | Capture files in the installed app. | Baseline | holds "water" (Baseline 1) | ↑ (Move water up) off | ↓ (Move water down) | × (Remove water) | holds "stretch" (Baseline 2) | ↑ (Move stretch up) | ↓ (Move stretch down) | × (Remove stretch) | holds "read" (Baseline 3) | ↑ (Move read up) | ↓ (Move read down) | × (Remove read) | holds "no screens" (Baseline 4) | ↑ (Move no screens up) | ↓ (Move no screens down) off | × (Remove no screens) | holds "" (Add to Baseline) | Add | Categories | holds "Work" (Work: name) | ↑ (Move Work up) off | ↓ (Move Work down) | × (Delete Work) | (Work: pistachio) pressed | (Work: salmon) | (Work: violet) | (Work: sky blue) | (Work: coral red) | (Work: mustard) | (Work: mint) | holds "what goes under Work" (Work: description) | Fixed items | holds "" (Add to Work fixed items) | Add | holds "Personal" (Personal: name) | ↑ (Move Personal up) | ↓ (Move Personal down) | × (Delete Personal) | (Personal: pistachio) | (Personal: salmon) pressed | (Personal: violet) | (Personal: sky blue) | (Personal: coral red) | (Personal: mustard) | (Personal: mint) | holds "what goes under Personal" (Personal: description) | Fixed items | holds "plants" (Personal fixed items 1) | ↑ (Move plants up) off | ↓ (Move plants down) | × (Remove plants) | holds "post" (Personal fixed items 2) | ↑ (Move post up) | ↓ (Move post down) | × (Remove post) | holds "meals" (Personal fixed items 3) | ↑ (Move meals up) | ↓ (Move meals down) | × (Remove meals) | holds "house" (Personal fixed items 4) | ↑ (Move house up) | ↓ (Move house down) | × (Remove house) | holds "a very long label indeed" (Personal fixed items 5) | ↑ (Move a very long label indeed up) | ↓ (Move a very long label indeed down) off | × (Remove a very long label indeed) | holds "" (Add to Personal fixed items) | Add | holds "Family" (Family: name) | ↑ (Move Family up) | ↓ (Move Family down) | × (Delete Family) | (Family: pistachio) | (Family: salmon) | (Family: violet) pressed | (Family: sky blue) | (Family: coral red) | (Family: mustard) | (Family: mint) | holds "what goes under Family" (Family: description) | Fixed items | holds "parents" (Family fixed items 1) | ↑ (Move parents up) off | ↓ (Move parents down) | × (Remove parents) | holds "Leo" (Family fixed items 2) | ↑ (Move Leo up) | ↓ (Move Leo down) off | × (Remove Leo) | holds "" (Add to Family fixed items) | Add | holds "Sports" (Sports: name) | ↑ (Move Sports up) | ↓ (Move Sports down) | × (Delete Sports) | (Sports: pistachio) | (Sports: salmon) | (Sports: violet) | (Sports: sky blue) pressed | (Sports: coral red) | (Sports: mustard) | (Sports: mint) | holds "what goes under Sports" (Sports: description) | Fixed items | holds "" (Add to Sports fixed items) | Add | holds "Shōmen" (Shōmen: name) | ↑ (Move Shōmen up) | ↓ (Move Shōmen down) | × (Delete Shōmen) | (Shōmen: pistachio) | (Shōmen: salmon) | (Shōmen: violet) | (Shōmen: sky blue) | (Shōmen: coral red) pressed | (Shōmen: mustard) | (Shōmen: mint) | holds "what goes under Shōmen" (Shōmen: description) | Fixed items | holds "" (Add to Shōmen fixed items) | Add | holds "Coaching" (Coaching: name) | ↑ (Move Coaching up) | ↓ (Move Coaching down) | × (Delete Coaching) | (Coaching: pistachio) | (Coaching: salmon) | (Coaching: violet) | (Coaching: sky blue) | (Coaching: coral red) | (Coaching: mustard) pressed | (Coaching: mint) | holds "what goes under Coaching" (Coaching: description) | Fixed items | holds "" (Add to Coaching fixed items) | Add | holds "Apps" (Apps: name) | ↑ (Move Apps up) | ↓ (Move Apps down) | × (Delete Apps) | (Apps: pistachio) | (Apps: salmon) | (Apps: violet) | (Apps: sky blue) | (Apps: coral red) | (Apps: mustard) | (Apps: mint) pressed | holds "what goes under Apps" (Apps: description) | Fixed items | holds "" (Add to Apps fixed items) | Add | holds "Garden and balcony" (Garden and balcony: name) | ↑ (Move Garden and balcony up) | ↓ (Move Garden and balcony down) off | × (Delete Garden and balcony) | (Garden and balcony: pistachio) | (Garden and balcony: salmon) | (Garden and balcony: violet) | (Garden and balcony: sky blue) | (Garden and balcony: coral red) | (Garden and balcony: mustard) | (Garden and balcony: mint) pressed | holds "what goes under Garden and balcony" (Garden and balcony: description) | Fixed items | holds "water" (Garden and balcony fixed items 1) | ↑ (Move water up) off | ↓ (Move water down) | × (Remove water) | holds "weed" (Garden and balcony fixed items 2) | ↑ (Move weed up) | ↓ (Move weed down) off | × (Remove weed) | holds "" (Add to Garden and balcony fixed items) | Add | New category | holds "" (New category: name) | (New category: pistachio) pressed | (New category: salmon) | (New category: violet) | (New category: sky blue) | (New category: coral red) | (New category: mustard) | (New category: mint) | holds "" (New category: description) | Add category | Backup | Copy backup | Copy export | Paste backup | Version | ram 0.1.0 · web preview
     248 lines, fddcbaa0a7
