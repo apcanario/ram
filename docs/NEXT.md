@@ -7,7 +7,6 @@ This section stands above Pedro's prompt and does not replace it: the board's ne
 - **First, when RAM-4 is on `main`:** make both records again from that commit (`npm run front -- write <commit>`, `npm run data -- write <commit>`). BEFORE the write, empty `test/front/known.json` (also `names`, or an old name goes into the record), `test/front/record/meant.txt` and `test/data/known.json` (`[]`), and delete `test/data/meant/`.
 - **Next step of the restructure, in `apcanario/toolkit`:** bring in `docs/plans/ram-2/lib/` (how: `docs/plans/ram-2/parts.md`) and the engine `storage` (`docs/plans/ram-1/engines/storage/`, changed by RAM-4), then draw the five parts in each look. Place: cloud. Model: the builder's of `docs/PROCESS.md`.
 - **After that, in ram:** take both with `ui/take.py`; `www/parts/` and two tests go.
-- **Open for Pedro:** in `.agent/profile.toml`, `commands.full` leaves out `data`, `front` and `parts`. It must be: `npm run check && npm run smoke && npm run data && npm run front && npm run parts`.
 - **For Pedro, before the next APK goes on the phone:** make one "Copy backup". After it: open each sheet one time, type a word in a slot and tap Done, hold an item, delete one and tap Undo, and say if anything feels different.
 
 # Next prompt

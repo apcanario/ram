@@ -6,7 +6,7 @@ modules = []                     # none listed in docs/PROCESS.md; the portfolio
 [commands]
 check = "npm run check"          # package.json
 gate = "python3 .agent/gate.py run --base origin/main"   # `npm run gate` is the same
-full = "npm run check && npm run smoke"   # docs/PROCESS.md; GitHub Actions runs it nightly (full-nightly.yml)
+full = "npm run check && npm run smoke && npm run data && npm run front && npm run parts"   # docs/PROCESS.md; GitHub Actions runs it nightly (full-nightly.yml)
 
 [paths]
 spec = "docs/SPEC.md"
