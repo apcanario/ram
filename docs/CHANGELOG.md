@@ -6,6 +6,10 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed.
 
+## 24 Dec 2026 · The case may show again (restructure run)
+
+One line in `portfolio/facts-allow.txt`, on Pedro's yes: `AI I`. The check read "with AI I built the app" as one name, so the site kept the old text. The proposal file is gone.
+
 ## 24 Dec 2026 · RAM-2: ram runs on the behaviour library (restructure row, not a row of this backlog)
 
 Asked by the restructure run's conductor. One cloud worker chat, and one fresh reader agent that did not build it. Prompt: `docs/archive/2026-12-24-prompt-RAM-2.md`. The app looks as before, so `[Unreleased]` has no new line.
