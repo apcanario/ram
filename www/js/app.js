@@ -825,9 +825,10 @@ const noteWaits = () => unsaved === UNSAVED.note && !$("capture").hidden;
 
 /** It stays until it is put away (a swipe, a tap on it, or Escape), or until each change that was refused is stored after all. */
 function sayUnsaved(what) {
-  if (what === "own") { if (ownSaid) return; ownSaid = true; }
+  if (what === "own") { if (ownSaid) return false; ownSaid = true; }
   if (what === "note" || !noteWaits()) unsaved = what === "note" ? UNSAVED.note : UNSAVED.change;
   showToast({ kind: "unsaved", text: unsaved });
+  return true;
 }
 /** Each refused change is stored now: the sentence would be false. */
 function allSaved() {
@@ -1373,7 +1374,7 @@ async function pasteBackup() {
 async function start() {
   navigator.storage?.persist?.().catch(() => {}); // asked once; the answer is ignored (section 2)
   store = await openStore();
-  store.refused = (what) => { if (what === "change" || what === "own") sayUnsaved(what); }; // a note: wordsBack(), with its words. Its filing: the toast of a note that waits
+  store.refused = (what) => (what === "change" || what === "own") && sayUnsaved(what); // a note: wordsBack(), with its words. Its filing: the toast of a note that waits
   store.saved = allSaved;
   later.stored = (about) => store.stored(about);
   for (const b of (/** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll(".tabs [role=tab]")))) b.addEventListener("click", () => showTab(b.dataset.tab)); // also on the chosen one: back to today, or to tomorrow

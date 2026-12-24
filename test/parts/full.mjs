@@ -218,7 +218,7 @@ export const PLANTS = [
   { name: "any label counts for the one that is refused", see: "saved later: a label, a new one and one that goes; another label does not count", ...app("const about = [what, value, ", "const about = [") },
   { name: "a note that is stored takes the sentence of a change away", see: "saved later: the note", ...app("unsaved = store.missing.size ? UNSAVED.change : null;", "unsaved = null;") },
   { name: "the web preview files a note in a second write", see: sentence("in the web preview"), ...swap("js/filing.js", "store.capture(transcript, now(), result)", "store.capture(transcript, now())") },
-  { name: "a note that is stored is said to be a change that isn't saved", see: sentence("a note that waits"), ...app('if (what === "change" || what === "own") sayUnsaved(what);', 'if (what !== "note") sayUnsaved(what === "filing" ? "change" : what);') },
+  { name: "a note that is stored is said to be a change that isn't saved", see: sentence("a note that waits"), ...app('(what === "change" || what === "own") && sayUnsaved(what);', 'what !== "note" && sayUnsaved(what === "filing" ? "change" : what);') },
   { name: "an undone note with no place is nowhere", see: "undo: a note", ...swap("js/store.js", "back = releaseTask(back, back.day, (await this._cats(tx)).live);", "") },
   { name: "each error is a full phone", see: sentence("a code fault"), ...swap("js/store.js", 'if (err instanceof DOMException || err?.message === "transaction aborted") ', "") },
 ];

@@ -74,7 +74,7 @@ export class Store {
     this.closed = false;
     /** @type {Promise<void> | null} */
     this.opening = null;
-    /** @type {((what: "note" | "filing" | "change" | "own") => void) | null} called when the phone refuses a write (a full disk): app.js says it. "filing": the note itself is stored. "own": nobody asked for this write */
+    /** @type {((what: "note" | "filing" | "change" | "own") => boolean) | null} called when the phone refuses a write (a full disk): app.js says it. "filing": the note itself is stored. "own": nobody asked for this write. False: no sentence stands for it */
     this.refused = null;
     /** @type {(() => void) | null} called when each refused change is stored after all: app.js takes its sentence away */
     this.saved = null;
@@ -134,8 +134,7 @@ export class Store {
       // the browser's own errors, and the engine's word for an end without one; what a method of this file throws is no refusal
       if (err instanceof DOMException || err?.message === "transaction aborted") {
         Object.assign(err, { refused: true, about });
-        if (what === "change" || what === "own") this.missing.add(about ? JSON.stringify(about) : {});
-        this.refused?.(what);
+        if (this.refused?.(what) !== false) this.missing.add(about ? JSON.stringify(about) : {});
       }
       throw err;
     }
