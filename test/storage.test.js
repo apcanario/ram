@@ -29,7 +29,7 @@ test("each script and style of www/ is reached from a page, and each one that a 
     if (seen.has(f)) continue;
     seen.add(f);
     assert.ok(existsSync(f), `${relative(ROOT, f)} is named and not there`);
-    const text = readFileSync(f, "utf8"), found = f.endsWith(".html") ? [...text.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css))"/g)] : f.endsWith(".js") ? [...text.matchAll(/^(?:import|export)\b[^;]*?["'](\.{1,2}\/[^"']+)["'];/gm), ...text.matchAll(/\bimport\(\s*["']([^"']+)["']/g)] : [];
+    const text = readFileSync(f, "utf8"), found = f.endsWith(".html") ? [...text.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css))(?:\?v=\d+)?"/g)] : f.endsWith(".js") ? [...text.matchAll(/^(?:import|export)\b[^;]*?["'](\.{1,2}\/[^"']+)["'];/gm), ...text.matchAll(/\bimport\(\s*["']([^"']+)["']/g)] : [];
     for (const m of found) next.push(resolve(dirname(f), m[1]));
   }
   const left = all(WWW).filter((f) => /\.(js|css)$/.test(f) && !seen.has(f)).map((f) => relative(ROOT, f));

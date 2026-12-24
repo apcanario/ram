@@ -1,12 +1,12 @@
-# RAM-1 is done (2026-12-24): what the next session of the restructure takes
+# RAM-2 is done (2026-12-24): what the next session of the restructure takes
 
 This section stands above Pedro's prompt and does not replace it: the board's next item is still H3, below.
 
-- **State.** Branch `restructure/RAM-1`, one pull request to `main`. The app looks, acts and stores as before.
-- **Next step of the restructure:** the engine `storage` goes into `apcanario/toolkit` (`docs/plans/ram-1/engines/storage/`, green with its `engines/check.mjs`), then `python3 <toolkit>/ui/take.py --engines storage --into www/engines` in ram, and the test "the copy of the engine" in `test/storage.test.js` gives way to `gate/adopt/taken.mjs`. Place: cloud. Model: the builder's of `docs/PROCESS.md`.
-- **After that:** sheets, tabs and the list to edit come from the library. The map: `docs/plans/ram-1/map.md`. The proof: `npm run front`, `npm run data` (`docs/PROCESS.md`, "Checks and the phone").
-- **Faults of today, named and not repaired:** `FAULT` in `test/front/record/behaviour.txt` (eleven), `test/data/known.md` (six).
-- **For Pedro, after the next APK:** open ram on the phone, look at Today, Plan and Parked, and make one "Copy backup" before the update.
+- **State.** Branch `restructure/RAM-2`, one pull request to `main`. ram runs on the behaviour library (sheet, tabs, pager) and on five parts of its own. It looks as before; what is repaired is in `docs/CHANGELOG.md`.
+- **Next step of the restructure, in `apcanario/toolkit`:** bring in `docs/plans/ram-2/lib/` (how: `docs/plans/ram-2/parts.md`) and the engine `storage` (`docs/plans/ram-1/engines/storage/`), then draw the five parts in each look. Place: cloud. Model: the builder's of `docs/PROCESS.md`.
+- **After that, in ram:** take both with `ui/take.py`; `www/parts/` and two tests go. Make the record of `npm run front` again from the commit of `main` that has RAM-2, and empty `test/front/known.json` and `record/meant.txt`.
+- **Faults of today, named and not repaired:** `fault` in `test/front/cases.mjs` (three), `test/data/known.md` (six).
+- **For Pedro, before the next APK goes on the phone:** make one "Copy backup". After it: open each sheet one time, type a word in a slot and tap Done, hold an item, and say if anything feels different.
 
 # Next prompt
 

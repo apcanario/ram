@@ -1,3 +1,4 @@
+# Texts of row PF9b of apcanario/portfolio, 24 Dec 2026: Pedro approved `why`, `[role].me`, `[outcome].learned` and the lines named there word for word.
 # Row T3f of apcanario/portfolio (11 Dec 2026): the new shape of portfolio/docs/CONTRACT.md, to portfolio/docs/TONE.md.
 # `why` and `[outcome].use` are Pedro's own words, dictated 11 Dec 2026, cleaned of voice-to-text noise and shown to him: no chat rewords either.
 # The folder as it stood before is docs/archive/2026-12-11-portfolio-before-t3f/.
@@ -5,27 +6,27 @@ id = "ram"
 name = "ram"
 kind = "Planner"
 accent = "violet"
-line = "Up to four focus slots a day, three items each. Everything else is said into the mic and parked out of sight."
-why = "I built it because I wanted something that made me limit myself when I plan my days, so that I didn't overschedule and overextend my mental capacity. I was taking on more in a day than a day can hold."
+line = "A day planner for what I say yes to and what I say no to. The no's are captured for the days when they become a yes."
+why = "My system of managing my days was failing, and I was trying to tackle everything at once. Then I saw a video of somebody looking at life like the RAM slots in a computer, and every day you choose how you fill them, but they run out. For me right now, I think 4 is the number I'm working with."
 summary = "A planner for one day at a time: four slots, three items each, and a voice note for everything else."
 status = "building"
 started = 2026-12-06
-updated = 2026-12-22
+updated = 2026-12-24
 last_read = "665328e935784f7dcf17ca3687d0c3a832211a0b"
 
 [links]
 live = "https://apcanario.github.io/ram/"
 
 [role]
-me = "The system, the rules, every cut and every colour. The only test that counts: whether today feels smaller."
+me = "I took an idea from a video, and with AI I built the app that I needed, not the apps that were available to me."
 ai = "Claude in one design chat for critique, cost research, spec and mockups. Sonnet run chats and fresh Opus agents build each task."
 stack = "Plain HTML, CSS and JavaScript wrapped as a Capacitor Android APK, data on the phone in IndexedDB, Android's own speech service for voice notes, Claude Haiku 5.5 to file them. The same pages are a preview on GitHub Pages."
 
 [outcome]
-result = "Each evening I pick up to four slots for tomorrow, three items each. Everything else I say into the mic, and it's parked out of sight."
+result = "Each evening I pick up to four slots for tomorrow, three items each. Everything else I say or type, and it's parked out of sight."
 use = "It made me more intentional about how I plan my days, and more focused on what I chose for each one. It's easier to say no: if something isn't set for today it goes to the backlog, and at night I move it to the day I pick. Prioritizing got a lot more guilt-free. I'll get to it when I can, and when I do, it has my undivided attention."
-learned = "AI defaults to showing more: an overview, a count, a reminder. In a product meant to narrow attention, each one has to justify itself. And a rule said once in conversation reached every screen only after it was written down."
-next = "The Play Store. The icon and the listing are done; the signing is not."
+learned = "Dictation has been the way to match the speed of AI. Writing the planning just did not match the speed of my thoughts. With dictation, AI is able to capture it."
+next = "The Play Store. The icon and the listing are done. Signing the app and the closed test are still to do."
 
 [[stats]]
 value = "53 min"
@@ -39,7 +40,7 @@ source = "docs/SPEC.md, Hard cap"
 
 [[stats]]
 value = "0"
-label = "counts of parked tasks on any screen"
+label = "counts of parked tasks on the Today screen"
 source = "docs/SPEC.md, Out of sight, out of mind"
 
 [[stats]]
@@ -60,7 +61,7 @@ text = "Plan opens on tomorrow and steps forward one day at a time. History step
 [[decisions]]
 title = "Outside Claude, on purpose."
 key = true
-text = "The quickest capture would have been a chat. It was also the worst place: opening Claude pulls me into building something. So capture is its own app, and a small model files each voice note without asking me to confirm."
+text = "Capture is not a chat with Claude, because Claude pulls me into building things, and not everything needs to be AI. The dictation uses a very cheap AI model, but another person could just write the item. Ideally it works offline and is free."
 
 [[decisions]]
 title = "The pile is the point."
@@ -69,28 +70,28 @@ text = "Claude proposed expiring parked tasks after thirty days. I kept them. Th
 
 [[changes]]
 title = "The week view."
-text = "Claude added a week strip, to show history and let me plan ahead. I removed it on first sight: it reminded me of everything else I still had to do. The app shows one day and nothing more."
+text = "Claude added a week strip, to show history and let me plan ahead. I removed it two minutes later: it reminded me of everything else I still had to do. Plan now moves one day at a time."
 
 [[changes]]
-title = "Counts crept back in."
-text = "The mockups showed \"+3 parked\" on Today and counts in the slot picker. Each one undid the parking. All of them went, and parked tasks now open only when I go looking."
+title = "The counts came off Today."
+text = "The mockups were ready within the hour, with \"+3 parked\" on Today and counts in the slot picker. Each one undid the parking. All of them went, and parked tasks now open only when I go looking."
 
 [[changes]]
-title = "My first real voice note failed without a word."
-text = "The app set it aside and didn't say why. The same evening every note it can't file got to state its reason, and I got my own categories, with edit, delete and Undo."
+title = "Every note says why."
+text = "The app took my first real voice note on the day I started it. It set the note aside and didn't say why. The same evening every note it can't file got to state its reason, and I got my own categories, with edit, delete and Undo."
 
 [shows]
 strategy = "Defined the product by what it hides: the future, the backlog and every count."
 product = "Turned a generic habit list into a system with one rule for saying no."
 design = "Reused a poster style from another project and corrected it where it fought the product."
 ai = "Caught the AI adding overview, progress and reminders the product exists to remove."
-planning = "Scope, cost, build tasks and their tests fixed before the first line of code."
+planning = "Scope, cost and the first four build tasks, each with its test, set before the first line of code."
 delivery = "From a screenshot to a repo with spec, process and backlog in under an hour."
 
 [method]
 started_as = "A screenshot of someone else's habit list"
 first_working = "53 minutes to an approved spec; the first build that afternoon"
-biggest_cut = "The week view, and every count of parked tasks"
+biggest_cut = "The week view, and the counts of parked tasks on Today"
 memory = "Spec, backlog, changelog, portfolio notes"
 review = "A fresh reviewer on every build task"
 judge = "Each task's done-when, measured contrast"

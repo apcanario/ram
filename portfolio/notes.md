@@ -58,3 +58,7 @@ Dated lines from build chats: who said what, what was cut, what went wrong and w
 - 2026-12-24: reading the first record found six scenes that proved nothing (a "full disk" that was not full). A fresh reader then lost no data in 90,000 random calls, but planted 11 faults that the proofs did not see: no large database, no calls at the same time. Both were added.
 - 2026-12-24: the thin storage engine came out of `store.js` and ram runs on it. No name, no version and no upgrade step changed; old and new code read each other's databases.
 - 2026-12-24: the proofs hold seventeen faults of today by name. None is repaired in this row: a proof and a repair in one step would prove nothing.
+- 2026-12-24: ram runs on the shared behaviour library: five sheets, the tabs and the stepper. 318 pictures are equal to those of before (`npm run front`).
+- 2026-12-24: five parts went the other way, from ram to the library: list to edit, tick row, grouped list, long press, fitted words (`docs/plans/ram-2/lib/`).
+- 2026-12-24: eight named faults are repaired, one more in part. Most came from one cause: each change made the whole screen new, and the focus was lost (`test/front/known.json`).
+- 2026-12-24: when the disk refuses a tick, it goes back; when it refuses a note, the words are in the sheet again. Before, the note was gone (`npm run parts`).

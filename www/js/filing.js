@@ -36,7 +36,7 @@ export function makeFiler({ store, native, online, fetchFn = (...a) => /** @type
 
   /** A new transcript (spoken or typed). Saves it, files it, shows one toast. Returns the task as it ended. */
   async function capture(transcript) {
-    const task = await store.capture(transcript, now());
+    const task = await store.capture(transcript, now()).catch((err) => { throw Object.assign(err, { unsaved: true }); }); // the words are nowhere yet: app.js shows them again
     // 8.6: the web preview never calls the API; 8.4: no key set is "could not place".
     if (!native()) return unplace(task);
     const key = await store.apiKey();

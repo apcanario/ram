@@ -1,1 +1,89 @@
-{ "names": {}, "looks": [] }
+{
+  "names": {
+    "#app/2": ".tabs"
+  },
+  "looks": [
+    {
+      "states": ".*",
+      "where": "#(parked-body|slot-body|baseline-list|cat-list)/\\d+|#slot-(head|full)|#cat-new",
+      "what": "overflow-anchor",
+      "why": "RAM-2: rows that stay would hold the scroll of the page; rows that were made new each time did not. With this rule the scroll is as before"
+    },
+    {
+      "states": ".*",
+      "where": "#(slot|focus|picker|capture|settings)",
+      "what": "tag|text|overlay",
+      "why": "RAM-2: the five full sheets are native dialogs (www/lib/sheet.js). The names role=dialog and aria-modal go, for the browser says them itself; the attribute `open` comes. The words and the names of these sheets are in the tree, which is compared"
+    },
+    {
+      "states": ".*",
+      "where": "body",
+      "what": "text",
+      "why": "RAM-2: one more line of the page source between two elements: a space that nobody sees"
+    },
+    {
+      "states": ".*",
+      "where": "html",
+      "what": "overflow-(x|y|block|inline)",
+      "why": "RAM-2: the five full sheets are native dialogs (www/lib/sheet.js). The page under it is held still (lib.css). It never scrolled: it is as high as the screen"
+    },
+    {
+      "states": ".*",
+      "where": "#toast",
+      "what": "position",
+      "why": "RAM-2: the five full sheets are native dialogs (www/lib/sheet.js). The toast stands in the one on top, or it would lie under it and be dead. Its box and its picture are as before"
+    }
+  ],
+  "cases": [
+    {
+      "cases": ".*",
+      "lines": "focus: .*",
+      "why": "RAM-2: a control that a person used stays in the page when the view is drawn again, and an open sheet holds the focus and gives it back to the control that opened it. Before, the focus was lost"
+    },
+    {
+      "cases": "plan: type, edit and empty the fields",
+      "lines": "TODAY: FAULT: after an edit, .*",
+      "why": "RAM-2: repaired. The next field stays under the finger, and the first letters go into it"
+    },
+    {
+      "cases": "capture: Escape does not close it",
+      "lines": "TODAY: FAULT: Escape closes .*|over: capture -> -|(gone|come): .*|27 lines, .*",
+      "why": "RAM-2: repaired. Escape closes this sheet too, when no word is in it and it does not listen"
+    },
+    {
+      "cases": "keys: Tab over Plan and its sheet \\(desk\\)",
+      "lines": "TODAY: FAULT: Tab leaves an open sheet .*",
+      "why": "RAM-2: repaired. The sheet is a dialog and holds the focus"
+    },
+    {
+      "cases": "keys: the arrows on the tabs \\(desk\\)",
+      "lines": "TODAY: FAULT: the tabs say .*|tab: .*|at: .*|(gone|come): .*|\\d+ lines, .*",
+      "why": "RAM-2: repaired. An arrow, Home and End show the tab that they go to (www/lib/tabs.js)"
+    },
+    {
+      "cases": "keys: where the focus goes when a sheet closes \\(desk\\)",
+      "lines": "TODAY: FAULT: the focus is lost .*",
+      "why": "RAM-2: repaired. A dialog gives the focus back"
+    },
+    {
+      "cases": "names: Plan, its picker and a sheet",
+      "lines": "TODAY: FAULT: the page under an open sheet .*",
+      "why": "RAM-2: repaired. The tree of this proof does not know it; test/parts/parts.mjs asks the browser itself"
+    },
+    {
+      "cases": "settings: the baseline",
+      "lines": "TODAY: FAULT: each change of a list .*",
+      "why": "RAM-2: repaired. The rows stay, and the focus with them (www/parts/edit-list.js)"
+    },
+    {
+      "cases": "keys: Edit and Delete of an item \\(desk\\)",
+      "lines": "TODAY: FAULT: the sheet for Edit .*|over: (-|act) -> (-|act)|(gone|come): .*|\\d+ lines, .*|moves .*",
+      "why": "RAM-2: repaired. The key for a menu, and Shift+F10, open Edit and Delete (www/parts/long-press.js)"
+    },
+    {
+      "cases": "full: a tick, a note, an item, on a full disk",
+      "lines": "TODAY: FAULT: a write that the disk refuses .*|moves .*|over: .*|(gone|come): .*|\\d+ lines, .*|error nobody catches: .*",
+      "why": "RAM-2: repaired in two parts. A tick that the disk refuses goes back at once (www/parts/tick-row.js). A note that it refuses is in its sheet again, with its words. No word of the app says why: that is for Pedro"
+    }
+  ]
+}

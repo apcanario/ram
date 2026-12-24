@@ -40,6 +40,8 @@ body {
 }
 h1, h2, h3, p { margin: 0; }
 [hidden] { display: none !important; }
+/* what is drawn again in place holds no scroll, as it did not when it was made new each time */
+#parked-body > *, #slot-body > *, #baseline-list > *, #cat-list > * { overflow-anchor: none; }
 ::selection { background: var(--fill); color: var(--on-fill); }
 
 /* Text on chips, tiles and buttons never wraps or overflows: js/fit.js shrinks it to 12 px, then the ellipsis. */
@@ -132,7 +134,7 @@ h1, h2, h3, p { margin: 0; }
 .row .btn { flex: none; }
 .row .btn.fit { flex: 0 1 auto; max-width: 45%; } /* may shrink, so fit.js can act */
 .row .btn.grow { flex: 1 1 0; }
-.btn:disabled, .textbtn:disabled { opacity: var(--dim); cursor: default; }
+.btn:disabled, .btn[aria-disabled="true"], .textbtn:disabled { opacity: var(--dim); cursor: default; }
 .grow { flex: 1 1 0; }
 .textbtn {
   font: 400 var(--text-title)/1 var(--head);
@@ -180,6 +182,11 @@ button:focus-visible, .field:focus-visible { outline: var(--line-width) solid va
   padding-bottom: env(safe-area-inset-bottom);
   animation: slide-up var(--time-slide) ease-out;
 }
+/* a dialog of the browser brings a frame, a size and a veil of its own */
+dialog.sheet { width: auto; height: auto; max-width: none; max-height: none; margin: 0; border: 0; padding-left: 0; padding-right: 0; color: inherit; unicode-bidi: isolate; user-select: auto; }
+dialog.sheet:focus { outline: 0; }
+dialog.sheet::backdrop { display: none; }
+.sheet > .toast { position: fixed; }
 @keyframes slide-up { from { transform: translateY(100%); } to { transform: none; } }
 .sheet-head {
   position: sticky;

@@ -1,0 +1,224 @@
+// The own parts of ram for the library (www/parts/, source docs/plans/ram-2/lib/) on their bare markup, and the words that a person types in the app:
+// every way out of a sheet, the app put away, the shortcut of the phone, a full disk, an old page from a cache beside new files.
+//   node test/parts/parts.mjs [words of a name]      npm run parts
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { launch } from "../browser.mjs";
+import { serve } from "../../tools/serve.js";
+
+const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, "../.."), read = (f) => readFileSync(join(ROOT, f), "utf8"), only = process.argv[2];
+const b = await launch(), site = await serve(), at = `http://127.0.0.1:${site.address().port}/`;
+const cases = [], test = (name, run, how = {}) => { if (!only || name.includes(only)) cases.push({ name, run, ...how }); };
+
+// ---- a part on its bare markup ----
+const PARTS = ["edit-list", "tick-row", "grouped-list", "long-press", "fit"];
+async function part(name, html = read(`docs/plans/ram-2/lib/parts/${name}.html`), clock = false) {
+  const c = await b.newContext({ viewport: { width: 390, height: 700 } }), p = await c.newPage(), errors = [];
+  p.on("pageerror", (e) => errors.push(String(e)));
+  await p.route(`${at}part.html`, (r) => r.fulfill({ contentType: "text/html", body: `<!doctype html><html lang="en"><title>${name}</title><link rel="stylesheet" href="lib/lib.css"><main>${html}</main><script type="module">
+    ${PARTS.map((n) => `import "./parts/${n}.js";`).join(" ")} import { mount, sync } from "./lib/core.js"; import * as list from "./parts/edit-list.js"; import { fitAll } from "./parts/fit.js";
+    window.said = []; window.answer = {}; window.lib = { ...list, sync, fitAll };
+    document.addEventListener("partchange", (e) => { const { item, until, ...rest } = e.detail; said.push(rest); if (answer.no) e.preventDefault(); if (answer.until && rest.phase !== "back") e.detail.until = answer.until(); });
+    mount(document); window.ready = true;</script></html>` }));
+  if (clock) await p.clock.install();
+  await p.goto(`${at}part.html`); await p.waitForFunction(() => window.ready);
+  return { p, said: () => p.evaluate(() => said.splice(0)), here: () => p.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.textContent.trim()), close: async () => { assert.deepEqual(errors, []); await c.close(); } };
+}
+const names = (p) => p.locator('[data-el="name"]').evaluateAll((l) => l.map((e) => e.value));
+// each write waits until the test ends it
+const refuse = (p, how = "Promise.reject(new Error('full'))") => p.evaluate((h) => { window.ends = []; answer.until = () => new Promise((ok) => { ends.push(ok); }).then(() => eval(h)); }, how);
+const ended = (p) => p.evaluate(async () => { for (const end of ends.splice(0)) end(); await new Promise((ok) => setTimeout(ok)); });
+
+test("edit-list: rename, move, remove, undo, add; the focus stays with the hand", async () => {
+  const { p, said, here, close } = await part("edit-list");
+  const by = (n) => p.getByRole("button", { name: n }), field = (n) => p.getByRole("textbox", { name: n });
+  assert.deepEqual(await p.locator('[aria-disabled="true"]').evaluateAll((l) => l.map((e) => e.ariaLabel)), ["Move Stretch up", "Move Long run down"]);
+  await field("Habit 1").fill("Yoga"); await p.keyboard.press("Enter");
+  assert.equal(await here(), "Habit 1"); assert.deepEqual(await said(), [{ what: "rename", value: "a", text: "Yoga", was: "Stretch" }]);
+  await field("Habit 2").focus(); assert.deepEqual(await said(), [], "one time, and not again at the step away");
+  await by("Move Write up").focus(); await p.keyboard.press("Enter");
+  assert.deepEqual(await names(p), ["Write", "Yoga", "Long run"]); assert.equal(await here(), "Move Write up"); assert.deepEqual(await said(), [{ what: "move", value: "b", from: 1, to: 0 }]);
+  await p.keyboard.press("Enter"); assert.deepEqual(await said(), [], "the end is off, and has the focus");
+  await by("Move Write down").click(); await by("Move Write down").click(); assert.deepEqual(await names(p), ["Yoga", "Long run", "Write"]); assert.equal(await here(), "Move Write down");
+  assert.deepEqual(await p.evaluate(() => lib.read(document.querySelector("[data-part]"))), [{ value: "a", text: "Yoga" }, { value: "c", text: "Long run" }, { value: "b", text: "Write" }]); await said();
+  await by("Remove Long run").click(); assert.deepEqual(await names(p), ["Yoga", "Write"]); assert.equal(await here(), "Remove Write"); assert.deepEqual(await said(), [{ what: "remove", value: "c", from: 1, by: "tap" }]);
+  await p.evaluate(() => lib.undo(document.querySelector("[data-part]"))); assert.deepEqual(await names(p), ["Yoga", "Long run", "Write"]); assert.equal(await here(), "Habit 3");
+  await field("Habit 1").fill(" "); await p.keyboard.press("Enter"); assert.deepEqual(await names(p), ["Long run", "Write"]); assert.equal((await said())[0].by, "empty");
+  await p.evaluate(() => lib.undo(document.querySelector("[data-part]"))); assert.deepEqual(await names(p), ["Yoga", "Long run", "Write"], "with the words that it had");
+  await field("Add a habit").fill("  Swim "); await p.keyboard.press("Enter"); assert.deepEqual(await said(), [{ what: "add", text: "Swim" }]); assert.equal(await here(), "Add a habit"); assert.equal(await field("Add a habit").inputValue(), "");
+  await p.keyboard.press("Enter"); assert.deepEqual(await said(), []);
+  await close();
+});
+test("edit-list: a write that is refused goes back, and no word is lost", async () => {
+  for (const how of ["Promise.reject(new Error('full'))", "false"]) {
+    const { p, close } = await part("edit-list"), by = (n) => p.getByRole("button", { name: n }), field = (n) => p.getByRole("textbox", { name: n });
+    await refuse(p, how);
+    await by("Move Write up").click(); assert.deepEqual(await names(p), ["Write", "Stretch", "Long run"], "at once"); await ended(p); assert.deepEqual(await names(p), ["Stretch", "Write", "Long run"]);
+    await by("Remove Long run").click(); assert.equal((await names(p)).length, 2); await ended(p); assert.deepEqual(await names(p), ["Stretch", "Write", "Long run"]); assert.equal(await by("Move Long run down").getAttribute("aria-disabled"), "true");
+    await field("Habit 2").fill("Write a page"); await p.keyboard.press("Enter"); await ended(p); assert.equal(await field("Habit 2").inputValue(), "Write a page"); assert.equal(await p.evaluate(() => lib.unsent(document.querySelector("[data-part]")).length), 1);
+    await field("Add a habit").fill("Swim"); await p.keyboard.press("Enter"); await ended(p); assert.equal(await field("Add a habit").inputValue(), "Swim");
+    await p.evaluate(() => { answer.until = null; said.length = 0; lib.commit(document.querySelector("[data-part]")); }); assert.deepEqual(await p.evaluate(() => said.map((s) => s.text)), ["Write a page"], "commit() sends it again");
+    await close();
+  }
+});
+test("tick-row: at once, and back when the write is refused; the last tap decides", async () => {
+  const { p, said, close } = await part("tick-row"), row = p.getByRole("button", { name: "Water" }), on = () => row.getAttribute("aria-pressed");
+  await row.click(); assert.equal(await on(), "true"); assert.deepEqual(await said(), [{ on: true, phase: "turn" }]);
+  await refuse(p); await row.click(); assert.equal(await on(), "false"); await ended(p); assert.equal(await on(), "true"); assert.deepEqual(await said(), [{ on: false, phase: "turn" }, { on: true, phase: "back" }]);
+  await p.evaluate(() => { window.n = 0; }); await refuse(p, "n++ === 0");
+  await row.click(); await row.click(); await ended(p); assert.equal(await on(), "false", "the first was written, the second not");
+  await p.evaluate(() => { answer.until = null; answer.no = true; }); await row.click(); assert.equal(await on(), "false");
+  await close();
+});
+test("grouped-list: the rest of one group, with the focus on the first row that comes", async () => {
+  const { p, said, here, close } = await part("grouped-list");
+  assert.deepEqual(await p.locator("li:visible").allTextContents(), ["Fix the tap", "Paint the door", "Answer the letter"]); assert.equal(await p.locator('[data-el="more"]:visible').count(), 1);
+  await p.getByRole("button", { name: "+2 older" }).focus(); await p.keyboard.press("Enter");
+  assert.equal(await p.locator("li:visible").count(), 5); assert.equal(await here(), "Oil the hinge"); assert.deepEqual(await said(), [{ open: true, value: "house" }]);
+  await p.evaluate(() => { document.querySelector("[data-value=post] ul").insertAdjacentHTML("beforeend", "<li data-el=row>a</li><li data-el=row>b</li>"); }); assert.equal(await p.getByRole("button", { name: "+1 older" }).isVisible(), true, "rows that come later count");
+  await close();
+});
+test("long-press: a hold, a key, and what is no hold", async () => {
+  const { p, said, close } = await part("long-press", undefined, true), row = p.getByRole("button", { name: "Letter" });
+  await p.evaluate(() => { window.taps = 0; document.addEventListener("click", () => { taps++; }); });
+  const box = await row.boundingBox(), x = box.x + 10, y = box.y + 5, hold = async (ms, dx = 0) => { await p.mouse.move(x, y); await p.mouse.down(); if (dx) await p.mouse.move(x + dx, y); await p.clock.runFor(ms); await p.mouse.up(); };
+  await hold(620); assert.deepEqual(await said(), [{ hold: "press" }]); assert.equal(await p.evaluate(() => taps), 0, "the click at its end reaches nobody");
+  await row.click(); assert.equal(await p.evaluate(() => taps), 1, "the next tap is a tap");
+  await hold(100); await hold(620, 14); assert.deepEqual(await said(), []);
+  for (const k of ["ContextMenu", "Shift+F10"]) { await row.focus(); await p.keyboard.press(k); assert.deepEqual(await said(), [{ hold: "key" }], k); }
+  await p.evaluate(() => { taps = 0; answer.no = true; }); await hold(620); assert.equal(await p.evaluate(() => taps), 1, "refused: it was a tap");
+  await close();
+});
+test("fit: smaller until the words are in, never under the floor", async () => {
+  const { p, close } = await part("fit", '<style>b { display: block; font: 400 30px sans-serif; white-space: nowrap; overflow: hidden }</style><b id="a" data-fit style="width: 120px">Garden and</b><b id="b" data-fit="20" style="width: 60px">Garden and balcony</b><b id="c" data-fit style="width: 300px">Ok</b>');
+  const size = (id) => p.evaluate((i) => { const e = document.getElementById(i); return [parseFloat(getComputedStyle(e).fontSize), e.scrollWidth <= e.clientWidth]; }, id);
+  const [a, fits] = await size("a"); assert.ok(a < 30 && a > 12 && fits); assert.deepEqual(await size("b"), [20, false]); assert.equal((await size("c"))[0], 30);
+  await p.evaluate(() => { document.getElementById("a").textContent = "Ok"; lib.fitAll(); }); assert.equal((await size("a"))[0], 30);
+  await close();
+});
+
+test("each example of a guide mounts, with nothing but the library beside it", async () => {
+  for (const name of PARTS) for (const { markup } of JSON.parse(read(`docs/plans/ram-2/lib/parts/${name}.guide.json`)).examples) {
+    const c = await b.newContext(), p = await c.newPage(), bad = []; p.on("pageerror", (e) => bad.push(String(e)));
+    await p.route("http://copy.test/**", (r) => { const f = new URL(r.request().url()).pathname.slice(1);
+      if (f === "page.html") return r.fulfill({ contentType: "text/html", body: `<!doctype html><html lang="en"><title>${name}</title>\n${read(`docs/plans/ram-2/lib/parts/${markup}`)}</html>` });
+      if (f === "favicon.ico") return r.fulfill({ status: 404 });
+      return r.fulfill({ contentType: f.endsWith(".css") ? "text/css" : "text/javascript", body: read(/core\.js|lib\.css/.test(f) ? `www/${f}` : f.replace("lib/", "www/parts/")) }); });
+    await p.goto("http://copy.test/page.html", { waitUntil: "load" });
+    assert.deepEqual([bad, await p.evaluate((n) => [!!document.querySelector(`[data-part="${n}"]`), globalThis[Symbol.for("toolkit.lib.roots")]?.size], name)], [[], [true, 1]], markup); await c.close();
+  }
+});
+
+// ---- the app, and the words that a person types ----
+const OLD = read("test/parts/page-of-95a79eb.html");
+async function app({ old = false, native = false, ear = false } = {}) {
+  const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await c.newPage(), errors = [];
+  p.on("pageerror", (e) => errors.push(String(e)));
+  await p.addInitScript((n) => {
+    for (const k of ["webkitSpeechRecognition", "SpeechRecognition"]) Object.defineProperty(window, k, { value: undefined, configurable: true });
+    const put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function (...a) { const q = put.apply(this, a); if (window.__full) q.addEventListener("success", () => { try { this.transaction.abort(); } catch { /* it has ended */ } });
+      if (window.__slow) { const end = performance.now() + window.__slow, spin = () => { if (performance.now() < end) this.get("none").onsuccess = spin; }; spin(); } return q; };
+    if (n) { const on = {}; window.__app = on; window.Capacitor = { isNativePlatform: () => true, Plugins: { App: { addListener: (k, fn) => { (on[k] ??= []).push(fn); }, getLaunchUrl: async () => ({}) } } }; }
+  }, native);
+  if (ear) await p.addInitScript(() => { Object.defineProperty(window, "webkitSpeechRecognition", { configurable: true, value: class { start() {} abort() {} stop() { setTimeout(() => { this.onresult?.({ results: [Object.assign([{ transcript: "spoken note" }], { isFinal: true })] }); this.onend?.(); }, 150); } } }); });
+  if (old) await p.route((u) => u.pathname === "/", (r) => r.fulfill({ contentType: "text/html", body: OLD }));
+  await p.goto(at); await p.waitForSelector("body[data-ready='1']");
+  const calm = () => p.waitForFunction(() => !document.body.dataset.busy), rows = (store) => p.evaluate((s) => new Promise((ok, no) => { const o = indexedDB.open("ram"); o.onerror = no; o.onsuccess = () => { const q = o.result.transaction(s).objectStore(s).getAll(); q.onsuccess = () => { o.result.close(); ok(q.result); }; }; }), store);
+  return { p, errors, calm, rows, full: (v) => p.evaluate((x) => { window.__full = x; }, v), stored: async (words) => { await calm(); await p.waitForTimeout(60); return JSON.stringify([await rows("days"), await rows("tasks"), await rows("settings"), await rows("slotTypes")]).includes(words); },
+    front: (on) => p.evaluate((v) => { Object.defineProperty(document, "visibilityState", { value: v ? "visible" : "hidden", configurable: true }); document.dispatchEvent(new Event("visibilitychange")); }, on),
+    slot: async () => { await p.tap("#tab-plan"); await calm(); await p.tap("#save-day"); await calm(); await p.tap("#tab-plan"); await calm(); await p.tap("#plan-board [data-type=work] .tile-main, #plan-board .tile-main"); await calm(); await p.waitForTimeout(250); },
+    settings: async () => { await p.tap("#tab-parked"); await calm(); await p.tap("#open-settings"); await calm(); await p.waitForTimeout(250); }, shortcut: () => p.evaluate(() => { for (const fn of window.__app.appUrlOpen) fn({ url: "com.apcanario.ram://capture" }); }),
+    close: () => c.close() };
+}
+const NEW = "#slot-body [data-new]";
+/** Puts the letters in as a keyboard does, with no step away after them. */
+const type = async (a, where, words) => { const f = a.p.locator(where).first(); await f.focus(); await f.fill(words); };
+const openNew = async (a) => { await a.slot(); if (!await a.p.locator(NEW).count()) { await a.p.tap("#slot-body .add"); await a.p.waitForSelector(NEW); } };
+
+for (const old of [false, true]) for (const [way, out] of Object.entries({
+  "Done": (a) => a.p.tap("#slot-done"), "the way back": (a) => a.p.tap("#slot-back"), "Escape": (a) => a.p.keyboard.press("Escape"),
+  ...(old ? {} : { "the browser asks it to close": (a) => a.p.evaluate(() => { const s = document.getElementById("slot"); s.requestClose ? s.requestClose() : s.close(); }), "the browser closes it": (a) => a.p.evaluate(() => document.getElementById("slot").close()) }),
+})) test(`words: a slot sheet, out by ${way}${old ? ", an old page beside new files" : ""}`, async () => {
+  const a = await app({ old }); await openNew(a); await type(a, NEW, "Prune the fig"); await out(a);
+  await a.p.waitForSelector("#slot", { state: "hidden" }); assert.ok(await a.stored("Prune the fig")); assert.deepEqual(a.errors, []); await a.close();
+});
+test("words: the app is put away twice in the middle of one item, and the rest of the words come in", async () => {
+  const a = await app(); await openNew(a); await type(a, NEW, "Prune"); await a.front(false); assert.ok(await a.stored("Prune"));
+  await a.p.keyboard.type(" the fig"); await a.front(true); await a.calm(); await a.p.keyboard.type(" tree"); await a.front(false); assert.ok(await a.stored("Prune the fig tree"));
+  await a.front(true); await a.p.tap("#slot-done"); await a.p.waitForSelector("#slot", { state: "hidden" });
+  const days = await a.rows("days"); assert.equal(JSON.stringify(days).split("Prune").length, 2, "one item, not two"); await a.close();
+});
+test("words: the shortcut of the phone over an open sheet, over Settings and over Edit", async () => {
+  const a = await app({ native: true }); await openNew(a); await type(a, NEW, "Prune the fig"); await a.shortcut(); await a.p.waitForSelector("#capture:modal"); assert.ok(await a.stored("Prune the fig"));
+  await type(a, "#cap-input", "Order seeds"); await a.shortcut(); await a.p.keyboard.press("Escape"); assert.equal(await a.p.inputValue("#cap-input"), "Order seeds", "Escape does not take a note away");
+  await a.p.evaluate(() => document.getElementById("capture").close()); await a.p.waitForSelector("#capture:modal"); assert.equal(await a.p.inputValue("#cap-input"), "Order seeds", "nor the browser");
+  await a.p.tap("#cap-park"); await a.p.waitForSelector("#capture", { state: "hidden" }); assert.ok(await a.stored("Order seeds")); await a.p.waitForSelector("#slot:modal"); await a.p.tap("#slot-done"); await a.p.waitForSelector("#slot", { state: "hidden" });
+  await a.settings(); await type(a, "#baseline-list [data-el=name]", "tea"); await a.shortcut(); await a.p.waitForSelector("#capture:modal"); assert.ok(await a.stored('"tea"')); assert.ok(await a.p.locator("#settings").isHidden()); assert.deepEqual(a.errors, []); await a.close();
+});
+test("words: Settings, out by Done, by Escape, and put away", async () => {
+  const a = await app(); await a.settings(); await type(a, "#baseline-list [data-el=name]", "tea"); await a.p.tap("#close-settings"); await a.p.waitForSelector("#settings", { state: "hidden" }); assert.ok(await a.stored('"tea"'));
+  await a.settings(); await type(a, ".cat-name", "Studio"); await a.p.keyboard.press("Escape"); await a.p.waitForSelector("#settings", { state: "hidden" }); assert.ok(await a.stored("Studio"));
+  await a.settings(); await type(a, ".cat-desc", "the big desk"); await a.front(false); assert.ok(await a.stored("the big desk")); await a.front(true); await type(a, "#baseline-list [data-el=field]", "walk"); await a.p.tap("#close-settings"); await a.p.waitForSelector("#settings", { state: "hidden" });
+  await a.settings(); assert.equal(await a.p.inputValue("#baseline-list [data-el=field]"), "walk", "a label that is not added waits in its field"); await a.close();
+});
+test("words: a full disk", async () => {
+  const a = await app(); await openNew(a); await a.full(true); await type(a, NEW, "Prune the fig"); await a.p.tap("#slot-done"); await a.p.waitForTimeout(200); await a.calm();
+  assert.ok(await a.p.locator("#slot").isVisible(), "the sheet stays"); assert.deepEqual(await a.p.locator("#slot-body .item-field").evaluateAll((l) => l.map((e) => e.value).filter(Boolean)), ["Prune the fig"]);
+  await a.full(false); await a.p.tap("#slot-done"); await a.p.waitForSelector("#slot", { state: "hidden" }); assert.ok(await a.stored("Prune the fig"));
+  await a.p.tap("#tab-today"); await a.calm(); await a.full(true); await a.p.tap("#micbar"); await a.p.fill("#cap-input", "Order seeds"); await a.p.tap("#cap-park"); await a.p.waitForFunction(() => document.getElementById("cap-input").value === "Order seeds"); assert.ok(await a.p.locator("#capture").isVisible());
+  await a.full(false); await a.p.tap("#cap-park"); await a.p.waitForSelector("#capture", { state: "hidden" }); assert.ok(await a.stored("Order seeds")); assert.equal((await a.rows("tasks")).filter((t) => t.transcript === "Order seeds").length, 1);
+  await a.settings(); await a.full(true); await type(a, "#baseline-list [data-el=name]", "tea"); await a.p.tap("#close-settings"); await a.p.waitForTimeout(200); assert.ok(await a.p.locator("#settings").isVisible()); assert.equal(await a.p.locator("#baseline-list [data-el=name]").first().inputValue(), "tea");
+  await a.full(false); await a.p.tap("#close-settings"); await a.p.waitForSelector("#settings", { state: "hidden" }); assert.ok(await a.stored('"tea"'));
+  await a.p.tap("#tab-today"); await a.calm(); const row = a.p.locator("#today-baseline .chip").first(); await a.full(true); await row.tap(); await a.p.waitForTimeout(200); assert.equal(await row.getAttribute("aria-pressed"), "false", "the tick goes back"); await a.close();
+});
+// ---- what the fresh reader of RAM-2 found ----
+const label = (a, n) => a.p.locator("#baseline-list [data-el=name]").nth(n), press = (a, name, n = 0) => a.p.locator(`#baseline-list [data-el=${name}]`).nth(n);
+const labels = async (a) => { await a.calm(); await a.p.waitForTimeout(80); await a.calm(); const [s] = await a.rows("settings"), seen = await a.p.locator("#baseline-list [data-el=name]").evaluateAll((l) => l.map((e) => e.value)), kept = s.baseline.map((x) => x.label); assert.deepEqual(seen, kept, "the screen is what is stored"); return kept; };
+for (const slow of [0, 250]) test(`lists: a new name and at once a move or a removal in another row${slow ? ", on a slow disk" : ""}`, async () => {
+  const a = await app(); await a.settings(); const was = await labels(a); await a.p.evaluate((v) => { window.__slow = v; }, slow);
+  await label(a, 0).fill("tea"); await press(a, "up", 2).tap(); assert.deepEqual(await labels(a), ["tea", was[2], was[1], ...was.slice(3)]);
+  await label(a, 0).fill("mate"); await press(a, "remove", 1).tap(); assert.deepEqual(await labels(a), ["mate", was[1], ...was.slice(3)]);
+  await label(a, 0).fill("one"); await label(a, 1).fill("two"); await press(a, "down", 1).tap(); assert.deepEqual(await labels(a), ["one", was[3], "two", ...was.slice(4)]);
+  await label(a, 0).focus(); for (const w of ["walk", "swim"]) { await a.p.locator("#baseline-list [data-el=field]").fill(w); await press(a, "add").tap(); await press(a, "add").tap(); } await a.p.waitForTimeout(slow); await press(a, "add").tap();
+  assert.deepEqual((await labels(a)).slice(3), [...was.slice(4), "walk", "swim"]); assert.deepEqual(a.errors, []); await a.close();
+});
+test("words: a note on its way is not cancelled by Escape", async () => {
+  const a = await app({ ear: true }); await a.p.tap("#micbar"); await a.p.tap("#cap-stop"); await a.p.keyboard.press("Escape"); await a.p.waitForSelector("#capture", { state: "hidden" }); assert.ok(await a.stored("spoken note")); await a.close();
+});
+test("words: Edit by key over a sheet, and the field shows the edit", async () => {
+  const a = await app(); await openNew(a); await type(a, NEW, "AAA"); await a.p.keyboard.press("Enter"); await a.calm(); const f = a.p.locator("#slot-body [data-item]").first(); await f.focus(); await a.p.keyboard.press("Shift+F10"); await a.p.tap("#act-edit-btn"); await a.p.fill("#act-input", "EDITED"); await a.p.tap("#act-save"); await a.calm();
+  assert.equal(await f.inputValue(), "EDITED"); assert.ok(await f.evaluate((e) => e === document.activeElement)); await a.close();
+});
+test("words: let go on a full disk, they do not come back later; a fast second tap does not let go", async () => {
+  const a = await app(); await openNew(a); await a.p.evaluate(() => { window.__slow = 120; }); await type(a, NEW, "AAA"); await a.p.keyboard.press("Enter"); await a.calm(); await a.full(true); await type(a, "#slot-body [data-item]", "LETGO"); for (let i = 0; i < 2; i++) { await a.p.tap("#slot-done"); await a.p.waitForTimeout(60); } assert.ok(await a.p.locator("#slot").isVisible());
+  await a.p.waitForTimeout(1100); await a.p.tap("#slot-done"); await a.p.waitForSelector("#slot", { state: "hidden" }); await a.full(false); await a.front(false); assert.ok(!await a.stored("LETGO")); assert.ok(await a.stored("AAA")); await a.close();
+});
+test("words: two fields that a full disk refused, and room again", async () => {
+  const a = await app(); await a.slot(); const f = a.p.locator(NEW); await a.full(true); await f.nth(0).fill("Big one"); await f.nth(1).focus(); await a.p.waitForTimeout(100); await a.full(false); await a.p.keyboard.type("Big two"); await a.p.keyboard.press("Enter"); await a.calm(); await a.p.waitForTimeout(100);
+  assert.ok(await a.stored("Big two")); assert.ok(await a.stored("Big one")); await a.close();
+});
+test("words: a person, put away in the middle of the name", async () => {
+  const a = await app(); await a.p.evaluate(() => { window.__slow = 120; });
+  await a.p.tap("#tab-plan"); await a.calm(); if (!await a.p.locator("#plan-board [data-type=family]").count()) { await a.p.tap("#plan-board .open"); await a.calm(); await a.p.tap("#picker-grid [data-type=family]"); await a.calm(); }
+  await a.p.tap("#plan-board [data-type=family] .tile-main"); await a.calm(); await a.p.tap(".person-add"); await a.p.waitForSelector(".person"); await a.p.focus(".person"); await a.p.keyboard.type("Ann"); await a.front(false); await a.calm(); await a.p.keyboard.type("ab"); await a.front(true); await a.calm(); await a.p.keyboard.type("el"); await a.p.keyboard.press("Enter"); await a.calm(); await a.p.waitForTimeout(80); await a.calm();
+  const names = (await a.rows("slotTypes")).find((t) => t.id === "family").bakedIn.map((c) => c.label).filter((l) => l.startsWith("Ann")); assert.deepEqual(names, ["Annabel"]); assert.equal(JSON.stringify(await a.rows("days")).split('"text":"Ann').length, 2); assert.equal(await a.p.locator(".person").count(), 0); await a.close();
+});
+test("words: letters typed while the sheet is drawn again stay", async () => {
+  const a = await app(); await openNew(a); const f = a.p.locator(NEW).first(); await f.focus();
+  for (const l of "Prune the old fig tree") { await a.p.keyboard.type(l); await a.p.evaluate(() => { document.dispatchEvent(new Event("visibilitychange")); }); }
+  await a.calm(); await a.p.tap("#slot-done"); assert.ok(await a.stored("Prune the old fig tree")); await a.close();
+});
+test("sheets: the page under a sheet is silent, and the small sheet in it is not", async () => {
+  const a = await app(); await openNew(a); const cdp = await a.p.context().newCDPSession(a.p);
+  const told = async () => (await cdp.send("Accessibility.getFullAXTree")).nodes.filter((n) => !n.ignored).map((n) => (n.name?.value ?? "").toLowerCase());
+  let t = await told(); assert.ok(t.includes("done")); assert.ok(!t.some((n) => /^swap |save day|^parked$/.test(n)), "the board is not told");
+  await type(a, NEW, "Prune"); await a.p.keyboard.press("Enter"); await a.calm(); await a.p.locator("#slot-body [data-item]").first().focus(); await a.p.keyboard.press("Shift+F10"); await a.p.waitForSelector("#act:not([hidden])");
+  t = await told(); assert.ok(t.includes("edit") && t.includes("delete")); await a.p.tap("#act-delete"); await a.calm(); await a.p.tap("#toast .toast-undo"); assert.ok(await a.stored("Prune")); assert.deepEqual(a.errors, []); await a.close();
+});
+
+let bad = 0; const t0 = Date.now(); let i = 0;
+await Promise.all(Array.from({ length: 6 }, async () => { while (i < cases.length) { const c = cases[i++]; try { await c.run(); console.log(`ok   ${c.name}`); } catch (e) { bad++; console.log(`BAD  ${c.name}\n${e.stack.split("\n").slice(0, 14).join("\n")}`); } } }));
+console.log(`${bad ? `${bad} of ${cases.length} FAILED` : `all ${cases.length} passed`}; ${Math.round((Date.now() - t0) / 1000)} s`);
+await b.close(); site.close(); process.exit(bad || !cases.length ? 1 : 0);

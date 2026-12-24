@@ -1,5 +1,7 @@
 # The parts of ram: a map for the next sessions
 
+*Used by row RAM-2 (2026-12-24): what became of each part is in `docs/plans/ram-2/parts.md`. Below is the map as it was.*
+
 2026-12-24, row RAM-1. A map only: nothing here is moved. File and line are of the commit that brings this file. "Library" is `ui/lib/` of `apcanario/toolkit` at `960ff7c`. A place with no file name is in `www/js/app.js`.
 
 ## Parts that the library has

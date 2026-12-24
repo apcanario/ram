@@ -9,9 +9,11 @@
 <link rel="icon" href="data:,">
 <link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!-- v: another address for a script or a style that does not go with an older page. A cache can hold the old one for ten minutes. -->
+<link rel="stylesheet" href="lib/lib.css">
 <link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/app.css">
-<script type="module" src="js/app.js"></script>
+<link rel="stylesheet" href="css/app.css?v=2">
+<script type="module" src="js/app.js?v=2"></script>
 </head>
 <body>
 <div id="app">
@@ -67,42 +69,43 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <nav class="tabs" role="tablist" aria-label="ram">
-    <button class="fit" type="button" role="tab" id="tab-today" data-tab="today" aria-controls="view-today">Today</button>
-    <button class="fit" type="button" role="tab" id="tab-plan" data-tab="plan" aria-controls="view-plan">Plan</button>
-    <button class="fit" type="button" role="tab" id="tab-parked" data-tab="parked" aria-controls="view-parked">Parked</button>
+  <nav class="tabs" role="tablist" data-part="tabs" aria-label="ram">
+    <button class="fit" type="button" role="tab" data-el="tab" id="tab-today" data-tab="today" aria-controls="view-today">Today</button>
+    <button class="fit" type="button" role="tab" data-el="tab" id="tab-plan" data-tab="plan" aria-controls="view-plan">Plan</button>
+    <button class="fit" type="button" role="tab" data-el="tab" id="tab-parked" data-tab="parked" aria-controls="view-parked">Parked</button>
   </nav>
 </div>
 
+<!-- The five full sheets are native dialogs (www/lib/sheet.js). closedby="none": Escape is app.js's to hear, and the way back of the phone stays with the phone. -->
 <!-- S3: the slot sheet (6.3), full screen, its header band in the slot's hue. -->
-<section class="sheet slot" id="slot" role="dialog" aria-modal="true" aria-labelledby="slot-name" hidden>
+<dialog class="sheet slot" id="slot" data-part="sheet" closedby="none" aria-labelledby="slot-name" hidden>
   <header class="slot-band" id="slot-band">
     <button class="btn fit" type="button" id="slot-back"></button>
     <h1 class="slot-name fit" id="slot-name"></h1>
     <button class="btn fit" type="button" id="slot-done">Done</button>
   </header>
   <div class="slot-body" id="slot-body"></div>
-</section>
+</dialog>
 
 <!-- S4: the focus view (7.2): one slot full screen in its hue, the name huge, the items as large rows to tick. -->
-<section class="sheet focus" id="focus" role="dialog" aria-modal="true" aria-labelledby="focus-name" hidden>
+<dialog class="sheet focus" id="focus" data-part="sheet" closedby="none" aria-labelledby="focus-name" hidden>
   <header class="focus-head">
     <button class="btn fit" type="button" id="focus-back">‹ Today</button>
   </header>
   <h1 class="focus-name fit" id="focus-name"></h1>
   <div class="frows" id="focus-items"></div>
-</section>
+</dialog>
 
 <!-- S3: the slot picker (6.4): the seven hue tiles, names only. -->
-<section class="sheet picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="picker-head" hidden>
+<dialog class="sheet picker" id="picker" data-part="sheet" closedby="none" aria-labelledby="picker-head" hidden>
   <header class="sheet-head">
     <h1 class="date fit" id="picker-head">Pick a slot</h1>
   </header>
   <div class="picker-grid" id="picker-grid"></div>
   <div class="foot picker-foot" id="picker-foot"></div>
-</section>
+</dialog>
 
-<section class="sheet capture" id="capture" role="dialog" aria-modal="true" aria-labelledby="cap-head" hidden>
+<dialog class="sheet capture" id="capture" data-part="sheet" closedby="none" aria-labelledby="cap-head" hidden>
   <div class="cap-body">
     <h1 class="date fit" id="cap-head">Listening…</h1>
     <p class="cap-line" id="cap-line" role="alert"></p>
@@ -120,9 +123,9 @@
       <button class="btn grow fit" type="button" id="cap-type">Type instead</button>
     </div>
   </div>
-</section>
+</dialog>
 
-<section class="sheet" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+<dialog class="sheet" id="settings" data-part="sheet" closedby="none" aria-labelledby="settings-title" hidden>
   <header class="sheet-head">
     <h1 class="date fit" id="settings-title">Settings</h1>
     <button class="btn fit" type="button" id="close-settings">Done</button>
@@ -167,7 +170,7 @@
     <h2>Version</h2>
     <p id="version"></p>
   </div>
-</section>
+</dialog>
 
 <!-- S7: the Edit/Delete sheet a long-press opens (6.3, 7.2, 9). No confirm: a delete has Undo for 6 s. -->
 <section class="sheet small" id="act" role="dialog" aria-modal="true" aria-labelledby="act-head" hidden>
