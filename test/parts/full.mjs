@@ -108,6 +108,7 @@ export function cases({ app, test, source }) {
   });
   test("full disk: a new day does not call the refused note a change, and another note that is stored does not take its sentence away", async () => {
     const a = await app(); await day(a); await tomorrow(a); await says(a); await park(a); await says(a, NOTE); await a.p.waitForTimeout(200); await says(a, NOTE); await a.close();
+    const c = await app(); await day(c); await c.full(true); await park(c); await says(c, NOTE); await tomorrow(c); await c.p.waitForTimeout(200); await says(c, NOTE); await c.close();
     const b = await app({ native: true }); await settings(b); await b.p.fill("#api-key", key); await b.p.keyboard.press("Enter"); await b.calm(); await tap(b, "#close-settings"); await tap(b, "#tab-today");
     await b.p.evaluate(() => { window.__answers = []; window.fetch = () => new Promise((ok) => { window.__answers.push(() => ok(new Response("{}", { status: 529 }))); }); }); for (const [i, w] of ["Buy bread", "Buy milk"].entries()) { await tap(b, "#micbar"); await b.p.fill("#cap-input", w); await b.p.tap("#cap-park"); await b.p.waitForFunction((n) => window.__answers.length > n, i); }
     await b.full(true); await park(b); await says(b, NOTE); await b.p.evaluate(() => window.__answers.shift()()); await says(b, WAITS); await b.p.waitForTimeout(6300); await says(b, NOTE); await b.full(false); await b.p.evaluate(() => window.__answers.shift()()); await b.p.waitForFunction(() => /^Saved/.test(document.getElementById("toast").textContent)); await b.p.waitForTimeout(6300); await says(b, NOTE); assert.equal(await value(b, "#cap-input"), "Order seeds"); await b.close();
@@ -145,7 +146,7 @@ export function cases({ app, test, source }) {
   });
   test("saved later: a label, a new one and one that goes; another label does not count", async () => {
     const a = await app(); await settings(a); await a.full(true); await tap(a, "#baseline-list [data-el=remove]"); await says(a); await a.full(false);
-    await a.p.fill("#baseline-list [data-el=name] >> nth=1", "tea"); await a.p.keyboard.press("Enter"); await a.calm(); await says(a); await tap(a, "#baseline-list [data-el=remove]"); assert.match((await toast(a)).words, /^Deleted/); await a.p.waitForTimeout(6300); await quiet(a);
+    await tap(a, "#baseline-list [data-el=remove]", 1); await a.p.waitForTimeout(6300); await says(a); await tap(a, "#baseline-list [data-el=remove]"); assert.match((await toast(a)).words, /^Deleted/); await a.p.waitForTimeout(6300); await quiet(a);
     await a.full(true); await a.p.fill("#baseline-list [data-el=field]", "mail"); await a.p.keyboard.press("Enter"); await says(a); await a.full(false); await tap(a, "#baseline-list [data-el=add]"); await quiet(a); assert.ok(await a.stored('"mail"')); await a.close();
   });
   test("saved later: Edit, and a category", async () => {
@@ -209,16 +210,15 @@ export const PLANTS = [
   { name: "a key that is not cleared is gone from its field", see: sentence("setApiKey"), ...app('$("api-key").value = was; ', "") },
   { name: "the board shows one day and writes another", see: sentence("planDay"), ...app("plan.date = plan.drawn;", ";") },
   // RAM-4
-  { name: "a note that is stored is said to be a change that isn't saved", see: sentence("file"), ...app('if (what === "change" || what === "own") sayUnsaved(what);', 'if (what !== "note") sayUnsaved(what === "filing" ? "change" : what);') },
   { name: "nothing says that the note waits", see: sentence("file"), ...swap("js/filing.js", "if (waits(err)) toast(savedToast(task));", "waits(err);") },
   { name: "the sentence stays when the change is saved", see: "saved later: a tick", ...app("  store.saved = allSaved;\n", "") },
-  { name: "the newer words of a field do not count", see: "saved later: words in a field", ...app("  later.stored = (about) => store.stored(about);\n", "") },
+  { name: "the newer words of a field do not count", see: "saved later: words in a field, also when more are typed", ...app("  later.stored = (about) => store.stored(about);\n", "") },
   { name: "any change that is saved takes the sentence away", see: "saved later: a tick", ...swap("js/store.js", "if (about && this.missing.delete(JSON.stringify(about)) && !this.missing.size)", "if (about)") },
-  { name: "one of two refused changes is enough", see: "saved later: two changes", ...swap("js/store.js", " && !this.missing.size)", ")") },
-  { name: "any label counts for the one that is refused", see: "saved later: a label", ...app("const about = [what, value, ", "const about = [") },
+  { name: "one of two refused changes is enough", see: "saved later: two changes are refused, and the sentence waits for both", ...swap("js/store.js", " && !this.missing.size)", ")") },
+  { name: "any label counts for the one that is refused", see: "saved later: a label, a new one and one that goes; another label does not count", ...app("const about = [what, value, ", "const about = [") },
   { name: "a note that is stored takes the sentence of a change away", see: "saved later: the note", ...app("unsaved = store.missing.size ? UNSAVED.change : null;", "unsaved = null;") },
   { name: "the web preview files a note in a second write", see: sentence("in the web preview"), ...swap("js/filing.js", "store.capture(transcript, now(), result)", "store.capture(transcript, now())") },
-  { name: "a note at the start is said to be a change", see: sentence("a note that waits"), ...app('if (what === "change" || what === "own") sayUnsaved(what);', 'if (what !== "note") sayUnsaved(what === "filing" ? "change" : what);') },
+  { name: "a note that is stored is said to be a change that isn't saved", see: sentence("a note that waits"), ...app('if (what === "change" || what === "own") sayUnsaved(what);', 'if (what !== "note") sayUnsaved(what === "filing" ? "change" : what);') },
   { name: "an undone note with no place is nowhere", see: "undo: a note", ...swap("js/store.js", "back = releaseTask(back, back.day, (await this._cats(tx)).live);", "") },
   { name: "each error is a full phone", see: sentence("a code fault"), ...swap("js/store.js", 'if (err instanceof DOMException || err?.message === "transaction aborted") ', "") },
 ];
