@@ -58,18 +58,18 @@ function work(db) {
     db,
     run,
     exportAll: () => run(names(), 'readonly', async (tx) => {
-      /** @type {Copy} */
-      const copy = { version: db.version, stores: {} };
+      /** @type {[string, [IDBValidKey, any][]][]} */
+      const stores = [];
       for (const name of names()) {
         const store = tx.objectStore(name), keys = await done(store.getAllKeys()), values = await done(store.getAll());
-        copy.stores[name] = keys.map((key, i) => [key, values[i]]);
+        stores.push([name, keys.map((key, i) => [key, values[i]])]);
       }
-      return copy;
+      return { version: db.version, stores: Object.fromEntries(stores) };
     }),
     /** @param {Copy} copy */
     importAll: async (copy) => {
       if (copy?.version !== db.version) throw new Error(`a copy of version ${copy?.version}, and the database has ${db.version}`);
-      const there = Object.keys(copy.stores ?? {}).sort().join(), here = names().sort().join();
+      const [there, here] = [Object.keys(copy.stores ?? {}), names()].map((list) => JSON.stringify(list.sort()));
       if (there !== here) throw new Error(`a copy with the stores ${there}, and the database has ${here}`);
       await run(names(), 'readwrite', (tx) => {
         for (const name of names()) {

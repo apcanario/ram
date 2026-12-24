@@ -226,6 +226,38 @@ full("full: the disk has no room", v2, [async ({ was, b }) => {
 // the text of this AbortError is one of two, by chance: only its name is kept
 full("full: the disk has no room for the upgrade", v1, [async ({ was }) => `the open ${(await T.open()).replace(/(AbortError): .*/, "$1")}\nthe database is ${await T.text() === was ? "as it was, version 1" : "OTHER"}`]);
 
+// ---- much, and at the same time ----
+// 1,300 notes, 130 days, a note of 6,000 letters. The record holds counts and a sum of the whole, not each row.
+const MUCH = () => {
+  const d = v2(), rows = (n) => d.stores.find((s) => s.name === n).rows, day = (i) => new Date(Date.UTC(2026, 7, 1 + i)).toISOString().slice(0, 10), long = "a long note, ".repeat(500);
+  rows("tasks").length = 0; rows("days").length = 0; rows("meta")[1] = ["shown", { date: "2026-12-08" }];
+  for (let i = 0; i < 1300; i++) { const id = `t${String(i).padStart(4, "0")}`, pulled = i < 130; rows("tasks").push([id, { id, slot: ["work", "family", "sports"][i % 3], title: `Note ${i}`, who: null, why: null, due: null, transcript: i === 7 ? long : `note ${i}`, createdAt: `2026-0${1 + (i % 7)}-11T10:00:00.000Z`, status: pulled ? "pulled" : i % 50 ? "parked" : "pending", day: pulled ? day(i) : null, attempts: 0, error: null }]); }
+  for (let i = 0; i < 130; i++) { const id = `t${String(i).padStart(4, "0")}`, type = ["work", "family", "sports"][i % 3]; rows("days").push([day(i), { date: day(i), preset: "weekday", savedAt: null, slots: [{ type, items: [{ id: `i${i}`, text: `Note ${i}`, done: false, kind: "task", taskId: id }] }], stash: {}, baseline: [] }]); }
+  return d;
+};
+scene("much: each step on a large database", async ({ page }) => (await page()).evaluate(async ({ fx, long }) => {
+  await T.put(fx); const out = [], sum = async (x) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x)))].slice(0, 8).map((n) => n.toString(16).padStart(2, "0")).join("");
+  const tell = async (what, s) => { const d = await T.dump(indexedDB, "ram"), b = await s.exportJSON(T.NOON), e = await s.exportText(T.NOON); out.push(`${what}: ${d.stores.map((x) => `${x.rows.length} ${x.name}`).join(", ")}, ${await sum(T.tell(d))}; the backup ${b.length} letters, ${await sum(b)}; the export ${e.length} letters, ${await sum(e)}`); return b; };
+  let s = await T.writer.openStore(); const b = await tell("opened", s);
+  out.push(`the notes that wait: ${(await s.pending()).length}`, `the rollover sends back ${(await s.rollover("2026-12-09")).length}`); await tell("after it", s);
+  const c = await s.capture(long); out.push(`a note of ${long.length} letters: ${c.transcript.length} are kept, the title has ${c.title.length}`);
+  const gone = await s.deleteCategory("work", "2026-10-01"); await tell("a category is deleted", s); out.push(`the undo: ${JSON.stringify(await s.undo(gone.undo, Date.now()))}`); await tell("after it", s);
+  out.push(`the backup comes in: ${JSON.stringify(await s.importBackup(b))}`); await tell("after it", s); s.close(); s = await T.reader.openStore(); await tell("opened by the other", s); s.close();
+  return out.join("\n");
+}, { fx: MUCH(), long: "spoken words ".repeat(400) }), { hand: true });
+scene("much: calls at the same time on the same rows", async ({ page }) => (await page()).evaluate(async (fx) => {
+  await T.put(fx); const s = await T.writer.openStore(), r = await T.reader.openStore(), out = [], all = async (what, list) => { const got = await Promise.all(list.map(T.said)); out.push(`${what}: ${got.map((x) => x.replace(/"id":"[^"]{36}"/g, '"id":"…"')).sort().join(" | ")}`); }, d = "2026-12-21", text = (t) => ({ kind: "text", text: t });
+  await all("one day, planned four times", [s, r, s, r].map((x) => x.planDay(d)));
+  await all("five items for three places", ["a", "b", "c", "d", "e"].map((t) => s.addItem(d, "work", text(t)))); await all("planned again, with items in it", [s.planDay(d), r.planDay(d)]); const kept = (await s.day(d)).slots[0].items; out.push(`kept: ${kept.length}`);
+  await all("a tick of each", kept.map((i) => s.tickItem(d, "work", i.id, d))); out.push(`ticked: ${(await s.day(d)).slots[0].items.filter((i) => i.done).length}`);
+  await all("a slot, a default, a save", [s.addSlot(d, "sports"), s.addSlot(d, "family"), s.saveDay(d, T.NOON)]); out.push(`slots: ${(await s.day(d)).slots.map((x) => x.type).sort().join()}, saved ${(await s.day(d)).savedAt}`);
+  await s.putTask({ id: "n1", slot: "work", title: "one note", who: null, why: null, due: null, transcript: "", createdAt: "2026-12-06T09:00:00.000Z", status: "parked", day: null, attempts: 0 }); await s.planDay("2026-12-22"); await s.planDay("2026-12-23");
+  const both = await Promise.all(["2026-12-22", "2026-12-23"].map((x) => s.addItem(x, "work", { kind: "task", taskId: "n1" }))); out.push(`one note for two days: ${both.map((x) => x.ok).sort().join()}`);
+  await all("a person, two times", [s.addSlot("2026-12-22", "family"), s.addPerson("2026-12-22", "Noa"), s.addPerson("2026-12-22", "noa")]); out.push(`fixed items with that name: ${(await s.slotTypes()).find((t) => t.id === "family").bakedIn.filter((c) => /noa/i.test(c.label)).length}`);
+  await Promise.all([...Array(40)].map((_, i) => (i % 2 ? s : r).capture(`note ${i}`))); out.push(`forty notes at once: ${(await s.pending()).filter((t) => /^note \d+$/.test(t.transcript)).length}`);
+  s.close(); r.close(); return out.join("\n");
+}, v2()), { hand: true });
+
 // ---- the runs ----
 const ARGS = ["--disable-gpu"];
 async function run(list, { writer, reader }) {

@@ -117,9 +117,28 @@ each(import.meta.url, ({ test, load }) => {
     assert.deepEqual(back.stores.notes.map(r => r[0]), ['a', 'p']); assert.deepEqual(back.stores.meta, copy.stores.meta);
     assert.equal(await row.blob.text(), 'ink'); assert.equal(row.when.getTime(), 5);
   });
+  test('each row comes in, many and empty ones, and an empty store empties the one that is there', async t => {
+    const { s } = await open(t), many = Array.from({ length: 1500 }, (_, i) => [`k${String(i).padStart(4, '0')}`, { id: `k${String(i).padStart(4, '0')}`, i }]);
+    const plain = [['a', 0], ['b', null], ['c', ''], ['d', false], ['e', undefined]];
+    await s.importAll({ version: 2, stores: { meta: plain, notes: many } });
+    assert.deepEqual(await s.exportAll(), { version: 2, stores: { meta: plain, notes: many } });
+    await s.importAll({ version: 2, stores: { meta: [], notes: [] } });
+    assert.deepEqual(await s.exportAll(), { version: 2, stores: { meta: [], notes: [] } });
+  });
+  test('the browser ends the work while fn waits: the promise fails', async t => {
+    const { s, done } = await open(t);
+    await assert.rejects(s.run('notes', 'readwrite', async tx => { tx.objectStore('notes').put({ id: 'z' }); const q = done(tx.objectStore('notes').get('a')); tx.abort(); await q; }), { name: 'AbortError' });
+    assert.deepEqual(await all(s), START);
+  });
+  test('an open that fails touches nothing: open is the one call that the factory gets', async t => {
+    const { openDb } = await load(t, {}), calls = [];
+    const idb = new Proxy({}, { get: (_, what) => () => { calls.push(what); const q = { error: new DOMException('?', 'UnknownError') }; setTimeout(() => q.onerror(), 0); return q; } });
+    await assert.rejects(openDb('mine', 1, notes, /** @type {any} */ (idb)), { name: 'UnknownError' });
+    await new Promise(go => setTimeout(go, 10)); assert.deepEqual(calls, ['open']);
+  });
   test('a copy that does not fit changes nothing', async t => {
     const { s } = await open(t);
-    for (const bad of [null, {}, { ...START, version: 1 }, { version: 2 }, { version: 2, stores: { notes: [] } }, { version: 2, stores: { ...START.stores, more: [] } }]) await assert.rejects(s.importAll(/** @type {any} */ (bad)), /a copy/);
+    for (const bad of [null, {}, { ...START, version: 1 }, { version: 2 }, { version: 2, stores: { notes: [] } }, { version: 2, stores: { ...START.stores, more: [] } }, { version: 2, stores: { 'meta,notes': [] } }]) await assert.rejects(s.importAll(/** @type {any} */ (bad)), /a copy/);
     await assert.rejects(s.importAll({ version: 2, stores: { ...START.stores, notes: [['q', { id: 'q', f: () => 1 }]] } }), { name: 'DataCloneError' });
     assert.deepEqual(await all(s), START);
   });
