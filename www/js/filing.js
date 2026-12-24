@@ -2,7 +2,7 @@
 // retries of pending tasks. Every state move is a store.js call; every rule (validation, outcomes, attempts) is in
 // rules.js. This module decides only which move and which toast. No DOM: app.js draws the toasts it is handed.
 
-import { localDateKey, slotName } from "./rules.js";
+import { fallbackTitle, localDateKey, slotName } from "./rules.js";
 import { parseNote } from "./haiku.js";
 
 /**
@@ -23,12 +23,16 @@ export function makeFiler({ store, native, online, fetchFn = (...a) => /** @type
   const savedToast = (task) => ({ kind: "saved", task, text: "Saved · files when online" });
   const keyToast = () => ({ kind: "key", text: "API key rejected · check Settings" });
 
-  async function parseOnce(task, key, what = undefined) {
+  const UNPLACED = (title) => ({ outcome: "unplaced", fields: { title, slot: null, who: null, why: null, due: null } });
+  /** The disk has no room to file a note that is stored: it waits as one that has no network (8.5), and is sent again. */
+  const waits = (err) => { if (!err?.refused) throw err; return true; };
+
+  async function parseOnce(task, key) {
     busy.add(task.id);
     try {
       types = await store.slotTypes();
       const result = await parseNote({ key, transcript: task.transcript, today: localDateKey(now()), slotTypes: types, fetchFn });
-      return { result, next: await store.file(task.id, result, what) };
+      return { result, next: await store.file(task.id, result) };
     } finally {
       busy.delete(task.id);
     }
@@ -36,11 +40,21 @@ export function makeFiler({ store, native, online, fetchFn = (...a) => /** @type
 
   /** A new transcript (spoken or typed). Saves it, files it, shows one toast. Returns the task as it ended. */
   async function capture(transcript) {
-    const task = await store.capture(transcript, now()).catch((err) => { throw Object.assign(err, { unsaved: true }); }); // the words are nowhere yet: app.js shows them again
-    // 8.6: the web preview never calls the API; 8.4: no key set is "could not place".
-    if (!native()) return unplace(task);
+    // 8.6: the web preview never calls the API, and never sends a note again: there it is filed in the one write.
+    const web = !native(), result = web ? UNPLACED(fallbackTitle(transcript)) : null;
+    const task = await store.capture(transcript, now(), result).catch((err) => { throw Object.assign(err, { unsaved: true }); }); // the words are nowhere yet: app.js shows them again
+    if (web) return unplaced(task);
+    try {
+      return await send(task);
+    } catch (err) {
+      if (waits(err)) toast(savedToast(task));
+      return task;
+    }
+  }
+
+  async function send(task) {
     const key = await store.apiKey();
-    if (!key) return unplace(task);
+    if (!key) return unplaced(await store.file(task.id, UNPLACED(task.title))); // 8.4: no key set is "could not place"
     // Offline: saved as pending without spending an attempt; it is sent when the network is back (8.5).
     if (!online()) {
       toast(savedToast(task));
@@ -56,10 +70,9 @@ export function makeFiler({ store, native, online, fetchFn = (...a) => /** @type
     return next;
   }
 
-  async function unplace(task) {
-    const next = await store.file(task.id, { outcome: "unplaced", fields: { title: task.title, slot: null, who: null, why: null, due: null } });
-    toast(couldntToast(next));
-    return next;
+  function unplaced(task) {
+    if (task) toast(couldntToast(task)); // null: undone meanwhile
+    return task;
   }
 
   /**
@@ -71,14 +84,18 @@ export function makeFiler({ store, native, online, fetchFn = (...a) => /** @type
     const key = await store.apiKey();
     for (const task of await store.pending()) {
       if (busy.has(task.id)) continue;
-      if (!key) {
-        await store.file(task.id, { outcome: "unplaced", fields: { title: task.title, slot: null, who: null, why: null, due: null } }, "own");
-        continue;
-      }
-      const { result } = await parseOnce(task, key, "own");
-      if (result.outcome === "rejected") {
-        toast(keyToast());
-        return;
+      try {
+        if (!key) {
+          await store.file(task.id, UNPLACED(task.title));
+          continue;
+        }
+        const { result } = await parseOnce(task, key);
+        if (result.outcome === "rejected") {
+          toast(keyToast());
+          return;
+        }
+      } catch (err) {
+        if (waits(err)) return; // no room for this one is no room for the rest
       }
     }
   }

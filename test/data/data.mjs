@@ -2,12 +2,14 @@
 //   node test/data/data.mjs                    the check: the code of this folder against record/
 //   node test/data/data.mjs plant              planted faults of the store: each one must be found
 //   node test/data/data.mjs write <commit>     makes the record again, from a commit of main (never to make a red check green)
+//   node test/data/data.mjs meant              writes meant/: the scenes that a change of this row makes different, as they are now. Each line that differs from the
+//                                              record, and each new scene, needs a rule in known.json with its reason, or the command and the check fail
 //   node test/data/data.mjs fixtures           makes fixtures/ again: each old database is written by the code of its own time
 //   --only a,b   scenes whose name begins with a or b
 // The record is what the app of `record/commit.txt` does, also where that is not good: known.md names those faults.
 // Each scene runs in a Chromium of its own database. A scene of the group "hand" is written by one code and read by the other.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { extname, join, resolve } from "node:path";
@@ -192,6 +194,13 @@ scene("tabs: an older one is open during the upgrade", async ({ page }) => {
   out.push(`a connection is still open that nobody has: ${await a.evaluate(() => new Promise((ok) => { const q = indexedDB.open("ram", 9); q.onblocked = () => ok("yes, it blocks the next version"); q.onsuccess = () => { q.result.close(); ok("no"); }; q.onupgradeneeded = () => {}; }))}`);
   return out.join("\n");
 });
+scene("tabs: a third one waits behind the upgrade that an older one blocks", async ({ page }) => {
+  const a = await page(), b = await page(), c = await page(), out = [];
+  await a.evaluate(async (fx) => { await T.put(fx); const q = indexedDB.open("ram", 1); await new Promise((ok) => { q.onsuccess = ok; }); window.old = q.result; }, v1());
+  out.push(`the second tab: ${await b.evaluate(() => T.open())}`, `the third tab: ${await c.evaluate(() => T.open())}`);
+  await a.evaluate(() => old.close()); await a.evaluate(async () => { for (let i = 0; i < 200; i++) { if ((await indexedDB.databases()).some((d) => d.name === "ram" && d.version === 2)) return; await new Promise((ok) => setTimeout(ok, 20)); } });
+  out.push(`the old tab closes, and a fourth one: ${await a.evaluate(() => T.open())}`, await a.evaluate(() => T.text())); return out.join("\n");
+});
 scene("tabs: this one is open and a later version comes", async ({ page }) => {
   const a = await page(), b = await page();
   await a.evaluate(async (fx) => { await T.put(fx); window.s = await T.writer.openStore(); }, v2());
@@ -286,7 +295,14 @@ async function kill(context, dir) {
 }
 
 const STOPPED = /^the scene stopped: /; // never in the record: the scene itself is wrong
-const file = (name) => join(HERE, "record", `${name.replace(/: /g, "-").replace(/[^\w-]+/g, "-")}.txt`);
+const file = (name, dir = "record") => join(HERE, dir, `${name.replace(/: /g, "-").replace(/[^\w-]+/g, "-")}.txt`), meant = (name) => (existsSync(file(name, "meant")) ? file(name, "meant") : file(name));
+const RULES = JSON.parse(read("known.json")).map((r) => { if (Object.keys(r).sort().join() !== "lines,scenes,why" || Object.values(r).some((v) => typeof v !== "string" || !v)) throw new Error(`known.json: a rule needs scenes, lines and why: ${JSON.stringify(r)}`);
+  const [s, l] = [r.scenes, r.lines].map((v) => new RegExp(`^(?:${v})$`)); return (name, line) => s.test(name) && l.test(line); });
+/** The lines of a scene that have gone and come, and that no rule of known.json names. */
+function unnamed(name, text) {
+  const was = existsSync(file(name)) ? readFileSync(file(name), "utf8").split("\n") : [], now = text.split("\n");
+  return [...was.filter((l) => !now.includes(l)).map((l) => ["was", l]), ...now.filter((l) => !was.includes(l)).map((l) => ["now", l])].filter(([, l]) => l && !RULES.some((r) => r(name, l))).map(([w, l]) => `    ${name}: ${w} ${l.slice(0, 300)}`);
+}
 const wanted = SCENES.filter((s) => !only || only.some((o) => s.name.startsWith(o)));
 const COMMIT = () => read("record/commit.txt").trim();
 /** The first lines that differ. */
@@ -294,7 +310,8 @@ function lines(was, now) {
   const p = was.split("\n"), q = now.split("\n"), i = p.findIndex((l, n) => l !== q[n]), n = i < 0 ? p.length : i;
   return `    line ${n + 1}\n    was ${String(p[n]).slice(0, 300)}\n    now ${String(q[n]).slice(0, 300)}`;
 }
-function compare(got) { return Object.entries(got).filter(([name, text]) => !existsSync(file(name)) || readFileSync(file(name), "utf8") !== text).map(([name, text]) => `${name}\n${existsSync(file(name)) ? lines(readFileSync(file(name), "utf8"), text) : "    not in the record"}`); }
+/** of: where the text stands that must come: `meant` for the code of this folder, `file` for that of the record. */
+function compare(got, of = meant) { return Object.entries(got).filter(([name, text]) => !existsSync(of(name)) || readFileSync(of(name), "utf8") !== text).map(([name, text]) => `${name}\n${existsSync(of(name)) ? lines(readFileSync(of(name), "utf8"), text) : "    not in the record"}`); }
 
 const t0 = Date.now(), secs = () => ((Date.now() - t0) / 1000).toFixed(1);
 let bad = 0;
@@ -318,6 +335,13 @@ if (command === "fixtures") {
   const other = Object.keys(one).filter((k) => one[k] !== two[k]); if (other.length) throw new Error(`two runs differ: ${other.map((k) => `${k}\n${lines(one[k], two[k])}`).join("\n")}`);
   mkdirSync(join(HERE, "record"), { recursive: true }); for (const [name, text] of Object.entries(one)) writeFileSync(file(name), text); writeFileSync(join(HERE, "record/commit.txt"), `${commit}\n`);
   console.log(`the record: ${SCENES.length} scenes, equal two times, from ${commit}; ${secs()} s`);
+} else if (command === "meant") {
+  if (only) throw new Error("meant: all scenes");
+  const now = code("now"), got = await run(SCENES, { writer: now, reader: now }), other = Object.entries(got).filter(([name, text]) => !existsSync(file(name)) || readFileSync(file(name), "utf8") !== text), left = other.flatMap(([name, text]) => (STOPPED.test(text) ? [text] : unnamed(name, text)));
+  if (left.length) { bad++; console.log(`lines that no rule of known.json names\n${left.join("\n")}`); } else {
+    rmSync(join(HERE, "meant"), { recursive: true, force: true }); mkdirSync(join(HERE, "meant")); for (const [name, text] of other) writeFileSync(file(name, "meant"), text);
+    console.log(`meant/: ${other.length} scenes: ${other.map(([name]) => name).join(" | ")}; ${secs()} s`);
+  }
 } else if (command === "plant") {
   let n = 0;
   await Promise.all(PLANTS.map(async ({ name, files, see }) => {
@@ -329,8 +353,9 @@ if (command === "fixtures") {
 } else if (command === "check") {
   const now = code("now"), old = code(COMMIT()), hand = wanted.filter((s) => s.hand);
   const all = await Promise.all([run(wanted, { writer: now, reader: now }), run(hand, { writer: now, reader: old }), run(hand, { writer: old, reader: now })]);
-  for (const [i, who] of ["this code", "this code writes, the code of the record reads", "the code of the record writes, this code reads"].entries()) for (const d of compare(all[i])) { bad++; console.log(`DIFFERENT (${who}): ${d}`); }
-  if (!only) for (const f of readdirSync(join(HERE, "record"))) if (f !== "commit.txt" && !SCENES.some((s) => file(s.name).endsWith(`/${f}`))) { bad++; console.log(`DIFFERENT: record/${f} has no scene`); }
+  for (const [i, who] of ["this code", "this code writes, the code of the record reads", "the code of the record writes, this code reads"].entries()) for (const d of compare(all[i], i === 2 ? file : meant)) { bad++; console.log(`DIFFERENT (${who}): ${d}`); }
+  for (const s of wanted) if (existsSync(file(s.name, "meant"))) for (const l of unnamed(s.name, readFileSync(file(s.name, "meant"), "utf8"))) { bad++; console.log(`meant/ has a line that no rule of known.json names\n${l}`); }
+  if (!only) for (const f of [...readdirSync(join(HERE, "record")), ...(existsSync(join(HERE, "meant")) ? readdirSync(join(HERE, "meant")) : [])]) if (f !== "commit.txt" && !SCENES.some((s) => file(s.name).endsWith(`/${f}`))) { bad++; console.log(`DIFFERENT: ${f} has no scene`); }
   // the whole copy of the engine, which ram does not use: in the browser, with a blob, a date and a key that is a list
   if (!only) {
     const whole = async ({ page }) => (await page()).evaluate(async () => {

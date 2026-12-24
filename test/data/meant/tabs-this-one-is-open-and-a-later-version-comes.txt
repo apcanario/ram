@@ -1,0 +1,2 @@
+the later version: opens
+this tab: fails: InvalidStateError: Failed to execute 'transaction' on 'IDBDatabase': The database connection is closing.

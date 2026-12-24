@@ -20,7 +20,7 @@ import "../parts/long-press.js";
 import "../parts/tick-row.js";
 import "../parts/grouped-list.js";
 import { commit, read, unsent, wrote } from "../parts/edit-list.js";
-import { $, beginDrawing, el, field, on, put, putAll, settle } from "./dom.js";
+import { $, beginDrawing, el, field, later, on, put, putAll, settle } from "./dom.js";
 import { VERSION, BUILD } from "./version.js";
 
 /** True only inside the Capacitor APK. The API key field exists only there (section 8.6). */
@@ -823,16 +823,23 @@ let ownSaid = false; // a refused write that nobody asked for (a new day, a note
 /** A refused note is in its sheet: no other write, refused or stored, takes its sentence away. */
 const noteWaits = () => unsaved === UNSAVED.note && !$("capture").hidden;
 
-/** It stays until it is put away: a swipe, a tap on it, or Escape. */
+/** It stays until it is put away (a swipe, a tap on it, or Escape), or until each change that was refused is stored after all. */
 function sayUnsaved(what) {
   if (what === "own") { if (ownSaid) return; ownSaid = true; }
   if (what === "note" || !noteWaits()) unsaved = what === "note" ? UNSAVED.note : UNSAVED.change;
   showToast({ kind: "unsaved", text: unsaved });
 }
+/** Each refused change is stored now: the sentence would be false. */
+function allSaved() {
+  if (unsaved !== UNSAVED.change) return;
+  unsaved = null;
+  if (tellsUnsaved()) hideToast();
+}
 const tellsUnsaved = () => !$("toast").hidden && $("toast").dataset.kind === "unsaved";
 function putAway() {
   const t = undoAgain;
   unsaved = undoAgain = null;
+  store.missing.clear();
   hideToast();
   if (t) showToast(t);
 }
@@ -1027,7 +1034,7 @@ function wordsBack(text) {
 async function fileText(text) {
   try {
     await filer.capture(text);
-    if (unsaved === UNSAVED.note && !noteWaits()) { if (tellsUnsaved()) hideToast(); unsaved = null; } // its words are stored now
+    if (unsaved === UNSAVED.note && !noteWaits()) { if (tellsUnsaved()) hideToast(); unsaved = store.missing.size ? UNSAVED.change : null; } // its words are stored now
   } catch (err) {
     if (err?.unsaved) wordsBack(text);
     throw err;
@@ -1161,7 +1168,8 @@ function told(box) {
  * Writes the list as it stands on the screen when the person has changed it, one write after the other. It is drawn from
  * the store at the end of the last one: a drawing between two would take the later change off the screen.
  */
-function writeList(box, { what, text }) {
+function writeList(box, { what, text, value, from, to }) {
+  const about = [what, value, what === "move" ? to > from : null]; // which change it is: not the words, for the newest ones count
   const old = box._writing, fresh = what === "add" ? { id: newId(), label: text } : null;
   box._queue = (box._queue ?? 0) + 1;
   if (box._queue === 1) box._coming = []; // labels that are added and have no row yet
@@ -1173,7 +1181,7 @@ function writeList(box, { what, text }) {
     return [...there, ...box._coming.slice(0, fresh ? box._coming.indexOf(fresh) + 1 : undefined)];
   });
   const write = async () => {
-    const next = await asLeft, { list, save, undo } = box._my, stored = await save(next);
+    const next = await asLeft, { list, save, undo } = box._my, stored = await save(next, about);
     box._my = { ...box._my, list: stored };
     // Rule 5 (S7, review should-fix 1): a label removed (×, or a field emptied) has Undo for 6 s.
     if (stored.length < list.length) {
@@ -1200,7 +1208,7 @@ function writeList(box, { what, text }) {
 }
 
 async function renderBaseline() {
-  labelList($("baseline-list"), await store.baseline(), { save: (l) => store.setBaseline(l), name: "Baseline", undo: { kind: "baseline" } });
+  labelList($("baseline-list"), await store.baseline(), { save: (l, about) => store.setBaseline(l, about), name: "Baseline", undo: { kind: "baseline" } });
 }
 
 // ---- Categories (S7, B1 and B2; SPEC 10): add, rename, recolour, describe, reorder, delete; fixed items for each ----
@@ -1226,7 +1234,7 @@ async function renderCategories() {
     const desc = field({ class: "field cat-desc", maxlength: String(DESC_MAX), "aria-label": `${t.name}: description`, placeholder: "What goes here (for capture)" },
       t.description ?? "", (v) => store.editCategory(t.id, { description: v }), { changed });
     const fixed = el("div", { id: `chips-${t.id}`, class: "cat-fixed" });
-    labelList(fixed, t.bakedIn ?? [], { save: (l) => store.setFixedItems(t.id, l), name: `${t.name} fixed items`, undo: { kind: "fixed", id: t.id } });
+    labelList(fixed, t.bakedIn ?? [], { save: (l, about) => store.setFixedItems(t.id, l, about), name: `${t.name} fixed items`, undo: { kind: "fixed", id: t.id } });
     const moves = (way, by, end) => el("button", { key: way, class: "btn sq", type: "button", "aria-label": `Move ${t.name} ${way}`, "aria-disabled": String(end), text: by < 0 ? "↑" : "↓",
       onclick: busyly(async () => { if (end) return; await store.moveCategory(t.id, by); await redraw(); }) });
     return el("div", { key: t.id, class: "cat", style: `--c: ${t.hue}`, "data-cat": t.id },
@@ -1365,7 +1373,9 @@ async function pasteBackup() {
 async function start() {
   navigator.storage?.persist?.().catch(() => {}); // asked once; the answer is ignored (section 2)
   store = await openStore();
-  store.refused = (what) => { if (what !== "note") sayUnsaved(what); }; // a note: wordsBack(), with its words
+  store.refused = (what) => { if (what === "change" || what === "own") sayUnsaved(what); }; // a note: wordsBack(), with its words. Its filing: the toast of a note that waits
+  store.saved = allSaved;
+  later.stored = (about) => store.stored(about);
   for (const b of (/** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll(".tabs [role=tab]")))) b.addEventListener("click", () => showTab(b.dataset.tab)); // also on the chosen one: back to today, or to tomorrow
   $("tab-today").parentElement.addEventListener("partchange", (e) => showTab(e.detail.item.dataset.tab)); // the arrows
   $("open-settings").addEventListener("click", openSettings);

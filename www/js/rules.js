@@ -375,6 +375,7 @@ export function backupError(b) {
     if (e) return e;
   }
   if (new Set(m.days.map((d) => d.date)).size !== m.days.length) return "a date twice";
+  if (new Set(m.tasks.map((t) => t?.id)).size !== m.tasks.length) return "a task twice";
   for (const t of m.tasks) {
     if (!isObj(t) || !isStr(t.id) || !isStr(t.title) || !isStr(t.transcript) || !isStr(t.createdAt)) return "task";
     if (t.title.length > TEXT_MAX) return "task title over 80";
@@ -937,6 +938,24 @@ export function deleteItem(day, type, itemId) {
   const s = next.slots.find((x) => x.type === type);
   s.items = s.items.filter((i) => i.id !== itemId);
   return { ok: true, day: next, item, taskId: item.kind === "task" ? item.taskId : null };
+}
+
+/**
+ * Undo of a deleted item on a day that has changed since: `now` with the item that `before` has and `after` has not, at its
+ * place in its slot. Null when there is no place: the slot is full again (the cap, rule 1) or has left the day.
+ */
+export function itemBack(now, before, after) {
+  const next = structuredClone(now);
+  for (const was of before.slots) {
+    const left = after.slots.find((s) => s.type === was.type), slot = next.slots.find((s) => s.type === was.type);
+    if (!left) return null; // a deleted category took the whole slot (section 10: a changed day is left as it is)
+    for (const [at, item] of was.items.entries()) {
+      if (left.items.some((i) => i.id === item.id) || slot?.items.some((i) => i.id === item.id)) continue;
+      if (!slot || isFull(slot)) return null;
+      slot.items.splice(at, 0, structuredClone(item));
+    }
+  }
+  return sameRecord(next, now) ? null : next;
 }
 
 /** A task's item on its day (pulled or done), or null: {type, item}. */

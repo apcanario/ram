@@ -7,7 +7,7 @@ import {
   plannedDay, addSlot, swapSlot, removeSlot, applyPreset, removeItem, setItemText, saveDay, releaseTask, CHIP_MAX, newId,
   baselineSnapshot, previousDay, tickItem, tickBaseline, taskAfterTick, staleTasks, dropTaskItem, localDateKey,
   upgradeSlotType, upgradeTask, liveIds, liveCategories, hasChips, makeCategory, editCategory, moveCategory, canDeleteCategory,
-  dropCategory, editItem, deleteItem, taskItemOn, retitle, inUndoWindow, sameRecord, orphanToUnfiltered,
+  dropCategory, editItem, deleteItem, itemBack, taskItemOn, retitle, inUndoWindow, sameRecord, orphanToUnfiltered,
 } from "./rules.js";
 import { openDb, done } from "../engines/storage.js"; // a copy: change docs/plans/ram-1/engines/storage/
 
@@ -69,14 +69,28 @@ export async function openStore({ idb = globalThis.indexedDB, name = "ram", vers
 export class Store {
   /** @param {Awaited<ReturnType<typeof openDb>>} base @param {() => ReturnType<typeof openDb>} open opens it again */
   constructor(base, open) {
-    this.base = base;
-    this.db = base.db;
+    this._have(base);
     this.open = open;
     this.closed = false;
     /** @type {Promise<void> | null} */
     this.opening = null;
-    /** @type {((what: "note" | "change" | "own") => void) | null} called when the phone refuses a write (a full disk): app.js says it. "own": nobody asked for this write */
+    /** @type {((what: "note" | "filing" | "change" | "own") => void) | null} called when the phone refuses a write (a full disk): app.js says it. "filing": the note itself is stored. "own": nobody asked for this write */
     this.refused = null;
+    /** @type {(() => void) | null} called when each refused change is stored after all: app.js takes its sentence away */
+    this.saved = null;
+    this.missing = new Set(); // the refused changes that are not stored yet: which one it is (`about`), or an object when nothing says it
+  }
+
+  _have(base) {
+    this.base = base;
+    this.db = base.db;
+    // A later version of the app wants the database: this tab lets go, or that one is blocked. A delete is not for this tab to allow.
+    this.db.onversionchange = (e) => { if (e.newVersion !== null) base.close(); };
+  }
+
+  /** This change is stored now, perhaps with newer words. */
+  stored(about) {
+    if (about && this.missing.delete(JSON.stringify(about)) && !this.missing.size) this.saved?.();
   }
 
   close() {
@@ -98,7 +112,7 @@ export class Store {
     } catch (err) {
       if (begun || this.closed || err?.name !== "InvalidStateError") throw err;
       if (this.base === base) {
-        this.opening ??= this.open().then((again) => { this.base = again; this.db = again.db; }).finally(() => { this.opening = null; });
+        this.opening ??= this.open().then((again) => this._have(again)).finally(() => { this.opening = null; });
         await this.opening.catch(() => { throw err; });
       }
       return this.base.run(names, mode, work);
@@ -110,14 +124,17 @@ export class Store {
     return this._run(names, "readonly", fn);
   }
 
-  /** @template T @param {string[]} names @param {(tx: IDBTransaction) => T | Promise<T>} fn all that it writes, or nothing. @param {"note" | "change" | "own"} [what] */
-  async _write(names, fn, what = "change") {
+  /** @template T @param {string[]} names @param {(tx: IDBTransaction) => T | Promise<T>} fn all that it writes, or nothing. @param {"note" | "filing" | "change" | "own"} [what] @param {any[] | null} [about] which change it is: the same one, tried again, has the same */
+  async _write(names, fn, what = "change", about = null) {
     try {
-      return await this._run(names, "readwrite", fn);
+      const out = await this._run(names, "readwrite", fn);
+      if (/** @type {any} */ (out)?.ok !== false) this.stored(about);
+      return out;
     } catch (err) {
       // the browser's own errors, and the engine's word for an end without one; what a method of this file throws is no refusal
       if (err instanceof DOMException || err?.message === "transaction aborted") {
-        Object.assign(err, { refused: true });
+        Object.assign(err, { refused: true, about });
+        if (what === "change" || what === "own") this.missing.add(about ? JSON.stringify(about) : {});
         this.refused?.(what);
       }
       throw err;
@@ -138,7 +155,7 @@ export class Store {
    * S7, rule 5: a write that can be undone. `fn(tx, w)` writes through w.put(store, value) and w.del(store, key), which
    * keep each record's before and after; the token returned with the result lets Undo put back what this write changed.
    */
-  async _undoable(names, fn) {
+  async _undoable(names, fn, about) {
     return this._write(names, async (tx) => {
       const changes = [];
       const keyOf = { slotTypes: "id", days: "date", tasks: "id" };
@@ -159,24 +176,32 @@ export class Store {
       const out = await fn(tx, w);
       if (out?.ok) out.undo = { changes };
       return out;
-    });
+    }, "change", about);
   }
 
   /**
    * S7, rule 5: Undo within 6 s of the toast that offered it (opened at `shownAt`). Each record the delete changed goes
-   * back to what it was, unless something has changed it since (then it is left as it is). {ok, restored} or {ok: false}.
+   * back to what it was, unless something has changed it since (then it is left as it is). A deleted item also comes back
+   * to a day that has changed since, among what is there now (rules.itemBack); a task that finds no place on its day goes
+   * to parked, where it is seen. {ok, restored} or {ok: false}.
    */
   undo(token, shownAt, now = Date.now()) {
     if (!token?.changes || !inUndoWindow(shownAt, now)) return Promise.resolve({ ok: false, reason: "late" });
-    const names = [...new Set(token.changes.map((c) => c.store))];
+    const names = [...new Set([...token.changes.map((c) => c.store), "slotTypes"])];
     return this._write(names, async (tx) => {
       let restored = 0;
-      for (const c of [...token.changes].reverse()) {
+      const last = (c) => Number(c.store === "tasks"); // a task looks at its day
+      for (const c of [...token.changes].reverse().sort((a, b) => last(a) - last(b))) {
         const os = tx.objectStore(c.store);
         const cur = (await done(os.get(c.key))) ?? null;
-        if (!sameRecord(cur, c.after)) continue;
-        if (c.before === null) os.delete(c.key);
-        else os.put(c.before);
+        let back = c.before;
+        if (!sameRecord(cur, c.after)) back = c.store === "days" && cur ? itemBack(cur, c.before, c.after) : null;
+        else if (c.store === "tasks" && names.includes("days") && back?.status === "pulled" && !taskItemOn(await done(tx.objectStore("days").get(back.day)), back.id)) {
+          back = releaseTask(back, back.day, (await this._cats(tx)).live);
+        }
+        if (back) os.put(back);
+        else if (c.before === null && sameRecord(cur, c.after)) os.delete(c.key);
+        else continue;
         restored++;
       }
       return { ok: true, restored };
@@ -194,13 +219,14 @@ export class Store {
     return this._read([SETTINGS], async (tx) => (await this._settings(tx)).baseline);
   }
 
-  setBaseline(list) {
+  /** `about`: which change of the list this is, for the sentence of a refused one (app.js). */
+  setBaseline(list, about = null) {
     return this._write([SETTINGS], async (tx) => {
       const s = await this._settings(tx);
       s.baseline = cleanLabels(list);
       tx.objectStore(SETTINGS).put(s, SETTINGS);
       return s.baseline;
-    });
+    }, "change", about && ["setBaseline", ...about]);
   }
 
   apiKey() {
@@ -213,7 +239,7 @@ export class Store {
       const k = String(key ?? "").trim();
       s.apiKey = k || null;
       tx.objectStore(SETTINGS).put(s, SETTINGS);
-    });
+    }, "change", ["setApiKey"]);
   }
 
   // ---- Categories (S7, SPEC 3 and 10): the slot types ----
@@ -229,14 +255,14 @@ export class Store {
   }
 
   /** The fixed items (formerly baked-in chips) of any live category (section 10: add, rename, remove, reorder). */
-  setFixedItems(typeId, list) {
+  setFixedItems(typeId, list, about = null) {
     return this._write(["slotTypes"], async (tx) => {
       const t = await done(tx.objectStore("slotTypes").get(typeId));
       if (!t || t.deleted) throw new Error(`${typeId} is not a category`);
       t.bakedIn = cleanLabels(list);
       tx.objectStore("slotTypes").put(t);
       return t.bakedIn;
-    });
+    }, "change", about && ["setFixedItems", typeId, ...about]);
   }
 
   /**
@@ -274,7 +300,7 @@ export class Store {
       if (!r.ok) return r;
       tx.objectStore("slotTypes").put(r.category);
       return r;
-    });
+    }, "change", ["addCategory"]);
   }
 
   /** B1: rename, recolour or describe a live category. {ok, category} or {ok: false, reason}. */
@@ -283,7 +309,7 @@ export class Store {
       const r = editCategory(await done(tx.objectStore("slotTypes").get(id)), changes);
       if (r.ok) tx.objectStore("slotTypes").put(r.category);
       return r;
-    });
+    }, "change", ["editCategory", id, ...Object.keys(changes)]);
   }
 
   /** B1: reorder, one place up (-1) or down (+1) among the live categories. */
@@ -292,7 +318,7 @@ export class Store {
       const r = moveCategory(await done(tx.objectStore("slotTypes").getAll()), id, dir);
       if (r.ok) for (const t of r.changed) tx.objectStore("slotTypes").put(t);
       return { ok: r.ok, reason: r.reason };
-    });
+    }, "change", ["moveCategory", id, dir]);
   }
 
   /**
@@ -320,7 +346,7 @@ export class Store {
         if (out) await w.put("tasks", { ...t, slot: null, status: "unplaced", day: null });
       }
       return { ok: true, category: cat };
-    });
+    }, ["deleteCategory", id]);
   }
 
   // ---- Days ----
@@ -365,7 +391,7 @@ export class Store {
       tx.objectStore("days").put(r.day);
       if (task) tx.objectStore("tasks").put({ ...task, status: "pulled", day: date });
       return { ok: true, item: r.item };
-    });
+    }, "change", ["addItem", date, type, item?.kind, item?.chipId ?? item?.taskId ?? item?.text]);
   }
 
   // ---- Plan (sections 4 and 6): every move of a day, each in one transaction with the tasks it sends back ----
@@ -383,7 +409,7 @@ export class Store {
       const day = plannedDay(date, (await this._settings(tx)).baseline, (await this._cats(tx)).live);
       await done(os.put(day));
       return day;
-    });
+    }, "change", ["planDay", date]);
   }
 
   /**
@@ -391,7 +417,7 @@ export class Store {
    * cap holds for every whole-day write). The pulled tasks the rule lets go (`release`) go back to parked in the same
    * transaction. Returns {ok: true, day} or {ok: false, reason}.
    */
-  _dayMove(date, rule) {
+  _dayMove(date, rule, about) {
     return this._write(["days", "tasks", "slotTypes"], async (tx) => {
       const day = await done(tx.objectStore("days").get(date));
       if (!day) return { ok: false, reason: "no-day" };
@@ -406,42 +432,42 @@ export class Store {
         if (back) tx.objectStore("tasks").put(back);
       }
       return { ok: true, day: r.day };
-    });
+    }, "change", about);
   }
 
   /** Section 4: a chip re-applies its default; slots that leave are swaps (6.4). */
   setPreset(date, preset) {
-    return this._dayMove(date, (d, live) => applyPreset(d, preset, live));
+    return this._dayMove(date, (d, live) => applyPreset(d, preset, live), ["setPreset", date, preset]);
   }
 
   /** 6.4 "+ Slot". */
   addSlot(date, type) {
-    return this._dayMove(date, (d, live) => addSlot(d, type, live));
+    return this._dayMove(date, (d, live) => addSlot(d, type, live), ["addSlot", date, type]);
   }
 
   /** 6.4 "swap": pulled tasks back to parked, other items to the stash; a stashed type comes back with its items. */
   swapSlot(date, from, to) {
-    return this._dayMove(date, (d, live) => swapSlot(d, from, to, live));
+    return this._dayMove(date, (d, live) => swapSlot(d, from, to, live), ["swapSlot", date, from, to]);
   }
 
   /** 6.4 "Remove slot". */
   removeSlot(date, type) {
-    return this._dayMove(date, (d) => removeSlot(d, type));
+    return this._dayMove(date, (d) => removeSlot(d, type), ["removeSlot", date, type]);
   }
 
   /** 6.3: an item leaves its slot; a pulled task returns to parked. */
   removeItem(date, type, itemId) {
-    return this._dayMove(date, (d) => removeItem(d, type, itemId));
+    return this._dayMove(date, (d) => removeItem(d, type, itemId), ["removeItem", date, type, itemId]);
   }
 
   /** 6.3: a typed item is edited; emptied, it is removed. */
   setItemText(date, type, itemId, text) {
-    return this._dayMove(date, (d) => setItemText(d, type, itemId, text));
+    return this._dayMove(date, (d) => setItemText(d, type, itemId, text), ["setItemText", date, type, itemId]);
   }
 
   /** 6.2 "Save day": stamps savedAt. */
   saveDay(date, now = new Date()) {
-    return this._dayMove(date, (d) => saveDay(d, now));
+    return this._dayMove(date, (d) => saveDay(d, now), ["saveDay", date]);
   }
 
   /**
@@ -464,7 +490,7 @@ export class Store {
       if (fresh) tx.objectStore("slotTypes").put({ ...t, bakedIn: [...t.bakedIn, chip] });
       tx.objectStore("days").put(r.day);
       return { ok: true, item: r.item, chip };
-    });
+    }, "change", ["addPerson", date]);
   }
 
   // ---- Today and history (section 7) ----
@@ -484,7 +510,7 @@ export class Store {
    * transaction. Run on app open, when the app comes to the foreground and at local midnight. Returns the ids sent back.
    */
   rollover(today = localDateKey()) {
-    return this._write(["days", "tasks", "slotTypes"], (tx) => this._rollover(tx, today), "own");
+    return this._write(["days", "tasks", "slotTypes"], (tx) => this._rollover(tx, today), "own", ["rollover"]);
   }
 
   /** The rollover inside a transaction over days and tasks: each stale task to parked, its unticked item off its day. */
@@ -525,7 +551,7 @@ export class Store {
       }
       if (first) meta.put({ date: today }, SHOWN);
       return day;
-    }, "own");
+    }, "own", ["showToday"]).then((day) => { this.stored(["rollover"]); return day; }); // it was done here too
   }
 
   /**
@@ -548,7 +574,7 @@ export class Store {
       }
       tx.objectStore("days").put(next);
       return { ok: true, item: r.item, dropped: next !== r.day };
-    });
+    }, "change", ["tickItem", date, type, itemId]);
   }
 
   /** 7.2: a baseline chip of the day's snapshot is ticked or unticked (today or a past day). */
@@ -561,7 +587,7 @@ export class Store {
       if (!r.ok) return r;
       tx.objectStore("days").put(r.day);
       return { ok: true, chip: r.chip };
-    });
+    }, "change", ["tickBaseline", date, chipId]);
   }
 
   // ---- Tasks ----
@@ -580,10 +606,14 @@ export class Store {
 
   // ---- Capture (section 8): every state move of a captured task, each in one transaction ----
 
-  /** spoken → pending: the transcript is saved before anything else happens to it (8.5). Returns the task. */
-  capture(transcript, now = new Date()) {
-    const t = makePending(transcript, now);
+  /**
+   * spoken → pending: the transcript is saved before anything else happens to it (8.5). Returns the task. With `result`, an
+   * outcome that is known before (8.6: the web preview), it is filed in the same write (8.4: "saved at once").
+   */
+  capture(transcript, now = new Date(), result = null) {
+    let t = makePending(transcript, now);
     if (!t.transcript) return Promise.reject(new Error("nothing to capture"));
+    if (result) t = applyOutcome(t, result);
     return this._write(["tasks"], async (tx) => {
       await done(tx.objectStore("tasks").put(t));
       return t;
@@ -594,7 +624,7 @@ export class Store {
    * pending → parked, unplaced, or still pending, by the outcome of one parse (rules.applyOutcome). Returns the task
    * as stored, or null when it is no longer pending (undone, or filed by another trigger meanwhile).
    */
-  file(id, result, /** @type {"change" | "own"} */ what = "change") {
+  file(id, result) {
     return this._write(["tasks", "slotTypes"], async (tx) => {
       const t = await done(tx.objectStore("tasks").get(id));
       if (!t || t.status !== "pending") return null;
@@ -605,7 +635,7 @@ export class Store {
       const next = applyOutcome(t, result);
       await done(tx.objectStore("tasks").put({ ...next, title: clampText(next.title) }));
       return next;
-    }, what);
+    }, "filing");
   }
 
   /** The pending tasks, oldest first (8.5's retry order). */
@@ -622,7 +652,7 @@ export class Store {
       const next = moveTask(t, slot, (await this._cats(tx)).live);
       await done(tx.objectStore("tasks").put(next));
       return next;
-    });
+    }, "change", ["moveTo", id]);
   }
 
   /**
@@ -635,7 +665,7 @@ export class Store {
       if (!canUndo(t, shownAt, now)) return false;
       await done(tx.objectStore("tasks").delete(id));
       return true;
-    });
+    }, "change", ["undoCapture", id]);
   }
 
   // ---- Edit and delete any item or task (S7, B3, rule 5): each delete returns an Undo token ----
@@ -656,7 +686,7 @@ export class Store {
         if (t) tx.objectStore("tasks").put({ ...t, title: r.item.text });
       }
       return { ok: true, item: r.item };
-    });
+    }, "change", ["editItem", date, type, itemId]);
   }
 
   /** Delete an item from a day (any day, any kind). A task item's task is deleted too. {ok, undo} or {ok: false, reason}. */
@@ -669,7 +699,7 @@ export class Store {
       await w.put("days", r.day);
       if (r.taskId) await w.del("tasks", r.taskId);
       return { ok: true, item: r.item };
-    });
+    }, ["deleteItem", date, type, itemId]);
   }
 
   /** Edit a task's title (Parked, 9). A pulled or done task's item on its day takes the same words. {ok, task}. */
@@ -687,7 +717,7 @@ export class Store {
         }
       }
       return { ok: true, task: r.task };
-    });
+    }, "change", ["editTask", id]);
   }
 
   /** Delete a task (any state); a pulled or done one leaves its day too. {ok, undo} or {ok: false, reason}. */
@@ -702,7 +732,7 @@ export class Store {
       }
       await w.del("tasks", id);
       return { ok: true, task: t };
-    });
+    }, ["deleteTask", id]);
   }
 
   // ---- Backup (section 5): export without the key, import replaces everything but the key ----
@@ -760,7 +790,7 @@ export class Store {
       for (const t of data.slotTypes) tx.objectStore("slotTypes").put(t);
       for (const d of data.days) tx.objectStore("days").put(d);
       for (const t of data.tasks) tx.objectStore("tasks").put(t);
-    });
+    }, "change", ["importChecked"]);
   }
 
   async importBackup(textOrObject) {

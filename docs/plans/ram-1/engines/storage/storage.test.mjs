@@ -86,6 +86,14 @@ each(import.meta.url, ({ test, load }) => {
     const { openDb, s } = await open(t);
     let ran = 0; await assert.rejects(openDb('mine', 3, () => { ran++; }), /blocked/); assert.equal(ran, 0);
     s.close(); await new Promise(go => setTimeout(go, 20)); assert.equal(ran, 1);
+    const later = await openDb('mine', 4, () => {}); assert.equal(later.db.version, 4, 'nobody has the connection of the open that failed, so it is closed'); later.close();
+  });
+  test('an open behind the blocked upgrade of another tab fails too; one that is only slow does not', async t => {
+    t.mock.timers.enable({ apis: ['setInterval'] });
+    const never = version => new Proxy({}, { get: (_, what) => (what === 'databases' ? async () => [{ name: 'mine', version }] : () => ({ readyState: 'pending' })) });
+    const { openDb } = await load(t, {}), look = async () => { for (let i = 0; i < 5; i++) { t.mock.timers.tick(2000); await new Promise(go => setImmediate(go)); } };
+    let said = ''; openDb('mine', 3, notes, /** @type {any} */ (never(2))).catch(e => { said = e.message; }); await look(); assert.match(said, /blocked/);
+    said = ''; openDb('mine', 3, notes, /** @type {any} */ (never(3))).catch(e => { said = e.message; }); await look(); assert.equal(said, '');
   });
   test('run gives what fn gives, when it is written', async t => {
     const { s, done } = await open(t);
@@ -96,7 +104,8 @@ each(import.meta.url, ({ test, load }) => {
     const { s, done } = await open(t), put = tx => tx.objectStore('notes').put({ id: 'z' });
     await assert.rejects(s.run(['notes'], 'readwrite', async tx => { await done(put(tx)); throw new Error('a fault'); }), /a fault/);
     await assert.rejects(s.run(['notes'], 'readwrite', async tx => { put(tx); await done(tx.objectStore('notes').add({ id: 'a' })); }), { name: 'ConstraintError' });
-    await assert.rejects(s.run(['notes'], 'readwrite', tx => { put(tx); tx.objectStore('notes').add({ id: 'a' }); }));
+    await assert.rejects(s.run(['notes'], 'readwrite', tx => { put(tx); tx.objectStore('notes').add({ id: 'a' }); }), { name: 'ConstraintError' }, 'the reason of the browser, also when nobody waits for the request');
+    await assert.rejects(s.run(['notes'], 'readwrite', async tx => { tx.objectStore('notes').add({ id: 'a' }); const next = done(tx.objectStore('notes').get('a')); await next; }), { name: 'ConstraintError' }, 'and when fn waits for a later one, which is only stopped');
     await assert.rejects(s.run(['notes'], 'readwrite', tx => { put(tx); tx.abort(); }), /aborted/);
     await assert.rejects(s.run(['notes'], 'readwrite', tx => { put(tx); tx.objectStore('notes').put({ id: 'y', f: () => 1 }); }), { name: 'DataCloneError' });
     assert.deepEqual(await all(s), START);
