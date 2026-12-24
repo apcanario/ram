@@ -48,7 +48,7 @@
     {
       "cases": "capture: Escape does not close it",
       "lines": "TODAY: FAULT: Escape closes .*|over: capture -> -|(gone|come): .*|27 lines, .*",
-      "why": "RAM-2: repaired. Escape closes this sheet too, when no word is in it"
+      "why": "RAM-2: repaired. Escape closes this sheet too, when no word is in it and it does not listen"
     },
     {
       "cases": "keys: Tab over Plan and its sheet \\(desk\\)",

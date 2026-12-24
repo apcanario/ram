@@ -58,7 +58,8 @@ function remove(part, row, by) {
     if (name) name.value = wordsOf(name); // an emptied name has its words again when the row comes back
     row.remove();
     gone.set(part, place);
-    if (focus) ((next && named(next, focus)) ?? named(part, 'field'))?.focus({ preventScroll: true });
+    // the same button of the next row. With no row left the button that adds, and not a field: that would bring up the keyboard of a phone
+    if (focus) ((next && named(next, focus)) ?? named(part, 'add') ?? named(part, 'field'))?.focus({ preventScroll: true });
   }, back);
 }
 /** Puts back the row that went last, in its place, with the focus on its name. The app calls it for its Undo. Gives back the row, or null. */
@@ -78,7 +79,7 @@ function add(part) {
   if (!go && !isControlled(part)) return;
   // the words stay in the field until the app has them; what is typed meanwhile stays too
   adding.set(part, text);
-  const end = kept => { adding.delete(part); if (kept && field.value.trim() === text) field.value = ''; };
+  const end = kept => { if (adding.get(part) === text) adding.delete(part); if (kept && field.value.trim() === text) field.value = ''; };
   if (detail.until) Promise.resolve(detail.until).then(v => end(v !== false), () => end(false)); else end(true);
 }
 /** Sends each name that a person has changed and not left yet, for an app that is put away. An emptied one waits: it can be in the middle. */

@@ -14,10 +14,11 @@ Asked by the restructure run's conductor. One cloud worker chat, and one fresh r
 - **The library** (`www/lib/`, from `apcanario/toolkit` `10a9068`, with its lock and a test): `sheet` for slot, focus, picker, capture and Settings; `tabs`, with the second tap on the chosen tab as before; `pager` for Plan's stepper.
 - **Repaired, each a fault that the record of RAM-1 names:** Tab left an open sheet; the page under a sheet was told to a screen reader; the focus was lost when a sheet closed; Escape did not close capture; the arrows did nothing on the tabs; the step to the next field lost the first letters; a change of a list lost the focus; no key opened Edit and Delete. In part: a write that the disk refuses. The tick goes back and the words stay on the screen; no word says why yet (backlog item 30).
 - **Five parts of ram for the library** (`docs/plans/ram-2/lib/`, a plain copy in `www/parts/`): `edit-list`, `tick-row`, `grouped-list`, `long-press`, `fit`. What stays in ram, and why: `docs/plans/ram-2/parts.md`.
-- **Proofs.** `npm run front`: 318 states and pictures equal; what is different on purpose has its reason in `test/front/known.json`, and the changed cases are in `record/meant.txt`. `npm run data`: 30 scenes equal. `npm run parts` is new: 20 cases, of the parts and of words that are typed. 26 planted faults, all found.
+- **Proofs.** `npm run front`: 318 states and pictures equal; what is different on purpose has its reason in `test/front/known.json`, and the changed cases are in `record/meant.txt`. `npm run data`: 30 scenes equal. `npm run parts` is new: 28 cases, of the parts and of words that are typed. 26 planted faults, all found.
+- **Review** (a fresh agent that tried to lose a word): 11 findings, all repaired, and three older losses with them. The table: `docs/archive/2026-12-24-RAM-2-review.md`.
 - **Tests changed.** The page may have `lib.css` first and `?v=` in an address. The proof reads `aria-disabled` as off, leaves out the marks that join an element to the library, and compares a message in a sheet with one beside it. None removed.
-- **Ruling:** Escape closes capture only when no word is in it. Cost if wrong: one more tap on Cancel.
-- **Ruling:** a sheet whose words the disk refuses stays open one time; a second close with the same words lets them go. Cost if wrong: words lost at the second close.
+- **Ruling:** Escape closes capture only when no word is in it and it does not listen. Cost if wrong: one more tap on Cancel.
+- **Ruling:** a sheet whose words the disk refuses stays open one time; a second close with the same words, a second or more later, lets them go. Cost if wrong: words lost at the second close.
 - **Ruling:** `closedby="none"`: the way back of the phone does what it did. Cost if wrong: one attribute.
 - **Ruling:** the step back on Today is no pager: its button goes away at the end. Cost if wrong: a small part more.
 

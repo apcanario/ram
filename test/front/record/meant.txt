@@ -1182,12 +1182,12 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     238 lines, a7be8a8117
 - key Enter
     writes settings settings: baseline [{"id":"b1","label":"tea"},{"id":"b2","label":"stretch"},{"id":"b3","label":"read"},{"id":"b4","label":"no screens"},{"id":"new-901","label":"walk"}]
-    focus: #baseline-list/4/0 "Add to Baseline" (ring) -> #baseline-list/5/0 "Add to Baseline" (ring)
+    focus: #baseline-list/4/0 "Add to Baseline" (ring) -> nothing
     gone: ↓ (Move no screens down) off | holds "walk" (Add to Baseline)
     come: ↓ (Move no screens down) | holds "walk" (Baseline 5) | ↑ (Move walk up) | ↓ (Move walk down) off | × (Remove walk) | holds "" (Add to Baseline)
     242 lines, ad17558423
 - tap #baseline-list .btn|Add
-    focus: #baseline-list/5/0 "Add to Baseline" (ring) -> #baseline-list/5/1 "Add"
+    focus: nothing -> #baseline-list/5/1 "Add"
 - tap #close-settings
     over: settings -> -
     focus: #baseline-list/5/1 "Add" -> #open-settings "Settings"
@@ -1312,7 +1312,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     236 lines, 2659f039e3
 - key Enter
     writes slotTypes garden: bakedIn [{"id":"garden-c1","label":"water"},{"id":"new-901","label":"sow"}]
-    focus: #chips-garden/1/0 "Add to Balcony fixed items" (ring) -> #chips-garden/2/0 "Add to Balcony fixed items" (ring)
+    focus: #chips-garden/1/0 "Add to Balcony fixed items" (ring) -> nothing
     gone: ↓ (Move water down) off | holds "sow" (Add to Balcony fixed items)
     come: ↓ (Move water down) | holds "sow" (Balcony fixed items 2) | ↑ (Move sow up) | ↓ (Move sow down) off | × (Remove sow) | holds "" (Add to Balcony fixed items)
     240 lines, 73520735d4

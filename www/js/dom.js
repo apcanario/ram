@@ -36,7 +36,11 @@ export function settle(parent, ...kids) {
   const old = new Map();
   for (const n of parent.childNodes) old.set(nameOf(n), [...(old.get(nameOf(n)) ?? []), n]);
   const next = kids.map((kid) => { const was = old.get(nameOf(kid))?.shift(); if (was) take(was, kid); return was ?? kid; });
-  for (const left of old.values()) for (const n of left) n.remove();
+  for (const left of old.values()) for (const n of left) {
+    // a field that goes with words that are not stored writes them first: the disk can have room again
+    if (n.nodeType === 1) for (const f of [n, ...n.querySelectorAll("input")]) if (f._save && f.value.trim() && f.value !== f._saved) f._on.change?.({ currentTarget: f });
+    n.remove();
+  }
   let at = parent.firstChild;
   for (const n of next) {
     // the one with the focus never moves, for a move would take the focus: the others go round it
@@ -47,6 +51,7 @@ export function settle(parent, ...kids) {
 
 /** The element `e` stays and becomes what `now` says. */
 function take(e, now) {
+  if (e._queue) return; // a list with writes under way draws itself at their end
   if (e.nodeType !== 1) { if (e.data !== now.data) e.data = now.data; return; }
   for (const a of [...e.attributes]) if (!now.hasAttribute(a.name)) e.removeAttribute(a.name);
   for (const a of now.attributes) if (e.getAttribute(a.name) !== a.value) e.setAttribute(a.name, a.value);
@@ -56,10 +61,11 @@ function take(e, now) {
   settle(e, ...now.childNodes);
   if (e.localName === "select") e.value = now.value;
   else if (e.localName === "input") {
-    e._save = now._save;
+    if (now._saved || !e._saved) e._save = now._save; // an empty field that has written words by now goes on with them
     // a field in the hand of a person, one with words that are not stored, and one with words that came after this drawing was begun, keep their words
     const fresh = now._isNew?.(e) ?? (e._save && e.value !== e._saved);
-    if (e !== document.activeElement && !fresh && !((e._at ?? 0) > drawnAt)) { e.value = now.value; e._saved = now._saved; }
+    const held = e === document.activeElement && (!e._save || e.value.trim() === now.value);
+    if (!held && !fresh && !((e._at ?? 0) > drawnAt)) { e.value = now.value; e._saved = now._saved; }
   }
 }
 
@@ -73,9 +79,9 @@ export const beginDrawing = () => { drawnAt = clock; };
  * A line of text. save(words, field) writes them. It is called by put(): when the field changes (Enter, the step away), with `pause`
  * also that many ms after the last letter (words only: an empty field is no change until the step away), and by putAll().
  */
-export function field(attrs, value, save, { pause = 0, changed = (p) => p } = {}) {
+export function field(attrs, value, save, { pause = 0, changed = /** @type {(p: any, f?: any) => any} */ ((p) => p) } = {}) {
   const f = el("input", { type: "text", ...attrs,
-    onchange: (e) => changed(put(e.currentTarget)), onkeydown: (e) => { if (e.key === "Enter") e.currentTarget.blur(); },
+    onchange: (e) => changed(put(e.currentTarget), e.currentTarget), onkeydown: (e) => { if (e.key === "Enter") e.currentTarget.blur(); },
     ...(pause ? { oninput: (e) => { const g = e.currentTarget; clearTimeout(g._timer); g._timer = setTimeout(() => { if (g.value.trim()) put(g); }, pause); } } : {}) });
   f.value = f._saved = value;
   f._save = save;

@@ -67,16 +67,18 @@ function showSheet(id) {
 function hideSheet(id) {
   const sheet = $(id), at = /** @type {any} */ (document.activeElement);
   if (sheet.hidden) return;
-  if (sheet.contains(at)) at.blur(); // a field writes its words while its sheet is still there
+  const small = $("act").contains(at);
+  if (sheet.contains(at) && !small) at.blur(); // a field writes its words while its sheet is still there
   if (open.includes(sheet)) open.splice(open.indexOf(sheet), 1);
   carry();
   sheet.close?.();
   sheet.hidden = true;
+  if (small && document.activeElement !== at) at.focus(); // Edit goes on with no sheet under it
 }
 
 /** Each way to close goes through the function of the sheet: Escape, and a browser that closes a dialog by itself. */
 const CLOSE = {
-  capture: () => { if (!capturedWords()) closeCapture(); }, // words that were typed or heard go only with Cancel
+  capture: () => { if (!speech && !capturedWords()) closeCapture(); }, // what is typed, heard or still on its way goes only with Cancel
   settings: () => closeSettings(), focus: () => closeFocus(), picker: () => closePicker(), slot: () => closeSlot(),
 };
 
@@ -237,7 +239,8 @@ function ticks(e, write) {
   if (phase !== "turn") return;
   e.detail.until = busy(async () => {
     const r = await write();
-    if (!r?.ok || r.dropped) await render(); // refused, or a past day's task item left with its task (7.3)
+    // refused, a past day's task item left with its task (7.3), or a drawing is under way that read the day before this tick
+    if (!r?.ok || r.dropped || renders > 1) await render();
     return !!r?.ok;
   });
 }
@@ -465,15 +468,19 @@ async function closeSlot() {
 }
 
 /**
- * A disk that refuses the words: the sheet stays, with the words in it. A second close with the same words lets them go,
- * or a person could not leave the sheet.
+ * A disk that refuses the words: the sheet stays, with the words in it. A second close with the same words, a second or
+ * more after that, lets them go, or a person could not leave the sheet. They are then nowhere: not in a hidden field either.
  */
 const refused = {};
 function gaveUp(id) {
   const words = [...$(id).querySelectorAll("input")].map((f) => f.value).join("\n");
-  const again = refused[id] === words;
-  refused[id] = again ? null : words;
-  return again;
+  const was = refused[id], same = was?.words === words;
+  if (!same) refused[id] = { words, at: Date.now() };
+  if (!same || Date.now() - was.at < 1000) return false;
+  refused[id] = null;
+  for (const f of $(id).querySelectorAll("input")) if (f._save) f.value = f._saved;
+  for (const box of $(id).querySelectorAll('[data-part="edit-list"]')) for (const f of unsent(box)) f.value = read(box).find((r) => r.value === f.closest('[data-el="row"]').dataset.value).text;
+  return true;
 }
 
 /** Writes through the store, then redraws; a refused write simply leaves the sheet as it was. */
@@ -497,8 +504,24 @@ async function flushFields() {
   return fields && more && lists.every((box) => !unsent(box).length);
 }
 
-/** What writes a typed item of this day; an emptied field removes the item (6.3). */
-const itemText = (date, type, id) => (text) => store.setItemText(date, type, id, text);
+/** What writes a typed item of this day; an emptied field removes the item (6.3). Words that come after that are a new item. */
+const itemText = (date, type, id) => async (text, f) => {
+  const r = await store.setItemText(date, type, id, text);
+  return r.reason === "no-item" && text.trim() ? addText(date, type, text, f) : r;
+};
+
+/** A new item with these words. What is typed in the field from now on is of this item. */
+async function addText(date, type, text, f) {
+  const r = await store.addItem(date, type, { kind: "text", text });
+  if (r.ok) {
+    f._save = itemText(date, type, r.item.id);
+    delete f.dataset.new;
+    f.dataset.item = r.item.id;
+    const row = f.closest(".num") ?? f;
+    row._key = f._key = r.item.id;
+  }
+  return r;
+}
 
 /** A typed item: its field. */
 function textField(item, label) {
@@ -517,15 +540,8 @@ function newField(label, place, { focus = false } = {}) {
   const { date, slot: type } = plan;
   const f = field({ key: `new ${date} ${type} ${place}`, class: "field item-field", maxlength: "80", "aria-label": label, placeholder: label, "data-new": "1", "data-commit": "1" }, "", async (text, g) => {
     if (!text.trim()) return null;
-    const r = await store.addItem(date, type, { kind: "text", text });
+    const r = await addText(date, type, text, g);
     plan.draft = false;
-    if (r.ok) { // what is typed from now on is of this item
-      g._save = itemText(date, type, r.item.id);
-      delete g.dataset.new;
-      g.dataset.item = r.item.id;
-      const row = g.closest(".num") ?? g;
-      row._key = g._key = r.item.id;
-    }
     return r;
   }, { changed: act });
   if (focus) requestAnimationFrame(() => f.focus());
@@ -564,6 +580,19 @@ function freeItems(items, full, { numbered = false } = {}) {
   return box;
 }
 
+/** Writes the name of a new person. The app put away in the middle of a name writes the half: the whole one then takes its place. */
+const personName = (date, half = null) => async (name, f) => {
+  if (!name.trim()) return null;
+  const chips = async () => (await store.slotTypes()).find((t) => t.id === "family")?.bakedIn ?? [];
+  if (half) {
+    await store.removeItem(date, "family", half.item.id);
+    if (half.fresh) await store.setFixedItems("family", (await chips()).filter((c) => c.id !== half.chip.id));
+  }
+  const before = await chips(), r = await store.addPerson(date, name);
+  if (r.ok) f._save = personName(date, { item: r.item, chip: r.chip, fresh: !before.some((c) => c.id === r.chip.id) });
+  return r;
+};
+
 function chipRow(type, slot, bakedIn, full) {
   const included = new Map(slot.items.filter((i) => i.kind === "chip").map((i) => [i.chipId, i]));
   const chips = [...bakedIn];
@@ -577,14 +606,10 @@ function chipRow(type, slot, bakedIn, full) {
       ...(item ? held((back) => openAct({ kind: "item", date: plan.date, type, itemId: item.id, text: item.text }, { back })) : {}) });
   }));
   if (type === "family") {
-    if (plan.person && !full) {
+    if (plan.person && (!full || /** @type {any} */ ($("slot-body").querySelector(".person"))?._saved)) {
       const { date } = plan;
-      const f = field({ key: `person ${date}`, class: "field person", maxlength: String(CHIP_MAX), "aria-label": "Name", placeholder: "Name", "data-commit": "1" }, "", async (name) => {
-        if (!name.trim()) return null;
-        const r = await store.addPerson(date, name);
-        plan.person = false;
-        return r;
-      }, { changed: act });
+      const f = field({ key: `person ${date}`, class: "field person", maxlength: String(CHIP_MAX), "aria-label": "Name", placeholder: "Name", "data-commit": "1" }, "", personName(date), {
+        changed: (written, g) => act(Promise.resolve(written).then(() => { if (g._saved.trim()) plan.person = false; })) }); // it goes when a person has left it
       requestAnimationFrame(() => f.focus());
       row.append(f);
     } else {
@@ -1048,6 +1073,9 @@ function labelList(box, list, my) {
   box._my = { ...my, list };
   box.dataset.part = "edit-list";
   on(box, "partchange", (e) => { if (e.detail.what) e.detail.until = writeList(e.currentTarget, e.detail); });
+  // on a phone Enter puts the keyboard away, as in each other field of ram
+  on(box, "keydown", (e) => { if (e.key === "Enter" && !e.isComposing && e.target.matches("input") && matchMedia("(pointer: coarse)").matches) e.target.blur(); });
+  if (box._queue) return; // its own writes draw it at their end
   const end = (off) => String(off);
   settle(box, ...list.map((item, i) => {
     const name = el("input", { class: "field", type: "text", maxlength: String(CHIP_MAX), "aria-label": `${my.name} ${i + 1}`, "data-el": "name" });
@@ -1076,15 +1104,24 @@ function told(box) {
   }
 }
 
-/** Writes the list as it stands on the screen, one write after the other. */
+/**
+ * Writes the list as it stands on the screen when the person has changed it, one write after the other. It is drawn from
+ * the store at the end of the last one: a drawing between two would take the later change off the screen.
+ */
 function writeList(box, { what, text }) {
+  const old = box._writing, fresh = what === "add" ? { id: newId(), label: text } : null;
+  box._queue = (box._queue ?? 0) + 1;
+  if (box._queue === 1) box._coming = []; // labels that are added and have no row yet
+  if (fresh) box._coming.push(fresh);
+  // the library changes the rows when this function has ended: a step later they are as the person left them
+  const asLeft = Promise.resolve().then(() => {
+    const known = new Map([...box._my.list, ...box._coming].map((x) => [x.id, x])), rows = read(box);
+    const there = rows.filter((r) => known.has(r.value)).map((r) => ({ ...known.get(r.value), label: r.text }));
+    return [...there, ...box._coming.slice(0, fresh ? box._coming.indexOf(fresh) + 1 : undefined)];
+  });
   const write = async () => {
-    const { list, save, undo } = box._my, was = new Map(list.map((x) => [x.id, x]));
-    const next = read(box).filter((r) => was.has(r.value)).map((r) => ({ ...was.get(r.value), label: r.text }));
-    if (what === "add") next.push({ id: newId(), label: text });
-    const stored = await save(next);
-    labelList(box, stored, box._my);
-    requestAnimationFrame(() => fitAll(box));
+    const next = await asLeft, { list, save, undo } = box._my, stored = await save(next);
+    box._my = { ...box._my, list: stored };
     // Rule 5 (S7, review should-fix 1): a label removed (×, or a field emptied) has Undo for 6 s.
     if (stored.length < list.length) {
       showToast({ kind: "deleted", text: "Deleted · Undo", undo: async (shownAt) => {
@@ -1093,8 +1130,19 @@ function writeList(box, { what, text }) {
       } });
     }
   };
-  // the library changes the rows when this function has ended: the first step waits for that
-  box._writing = busy(() => Promise.allSettled([box._writing]).then(write));
+  const draw = () => { labelList(box, box._my.list, box._my); requestAnimationFrame(() => fitAll(box)); };
+  box._writing = busy(async () => {
+    await old?.catch(() => {});
+    try {
+      await write();
+      if (--box._queue === 0) draw();
+    } catch (err) {
+      if (fresh) box._coming = box._coming.filter((x) => x !== fresh);
+      // the library puts the row back first
+      if (--box._queue === 0) setTimeout(() => { if (!box._queue) draw(); });
+      throw err;
+    }
+  });
   return box._writing;
 }
 
