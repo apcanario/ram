@@ -16,10 +16,10 @@ import { mount } from "../lib/core.js";
 import "../lib/sheet.js";
 import "../lib/tabs.js";
 import "../lib/pager.js";
-import "../parts/long-press.js";
-import "../parts/tick-row.js";
-import "../parts/grouped-list.js";
-import { commit, read, unsent, wrote } from "../parts/edit-list.js";
+import "../lib/long-press.js";
+import "../lib/tick-row.js";
+import "../lib/grouped-list.js";
+import { commit, read, unsent, wrote } from "../lib/edit-list.js";
 import { $, beginDrawing, el, field, later, on, put, putAll, settle } from "./dom.js";
 import { VERSION, BUILD } from "./version.js";
 
@@ -166,7 +166,7 @@ async function draw() {
 
 // ---- Long-press (S7, B3): 500 ms on any item, or the key for a menu, opens Edit and Delete (6.3, 7.2, 9) ----
 
-/** The attributes of an element that can be held (www/parts/long-press.js). `open` gets the element when a key asked: the focus goes back there. */
+/** The attributes of an element that can be held (www/lib/long-press.js). `open` gets the element when a key asked: the focus goes back there. */
 const HOLD = { "data-hold": String(LONG_PRESS_MS), "data-longpress": "1" };
 const held = (open) => ({ ...HOLD, onpartchange: (e) => { if (e.detail.hold) open(byKey(e), e.currentTarget); } });
 const byKey = (e) => (e.detail.hold === "key" ? e.currentTarget : null);
@@ -239,7 +239,7 @@ const view = {
 };
 
 /**
- * 7.2: a tap ticks or unticks (www/parts/tick-row.js). The element changes in place, so the strikethrough draws (about
+ * 7.2: a tap ticks or unticks (www/lib/tick-row.js). The element changes in place, so the strikethrough draws (about
  * 250 ms, none with reduced motion); the store writes it, and a refused write takes the tick back. No confirm, sound or counter.
  */
 function ticks(e, write) {
@@ -761,7 +761,7 @@ async function pick(type) {
 let openRow = null; // the task id whose row is open in place
 const showAll = new Set(); // groups whose "+N older" was tapped
 
-/** Groups that show five rows and "+N older" (www/parts/grouped-list.js). ram draws the rows itself: what is not asked for is not in the page (rule 2). */
+/** Groups that show five rows and "+N older" (www/lib/grouped-list.js). ram draws the rows itself: what is not asked for is not in the page (rule 2). */
 const older = (all) => ({ "data-part": "grouped-list", "data-controlled": true, onpartchange: (e) => { if (e.detail.open) { all(e.detail.value); e.detail.until = render(); } } });
 
 /** "Move to": the slot names; the same control as the "Couldn't place this" toast (8.4). */
@@ -1149,7 +1149,7 @@ async function renderKey() {
 }
 
 /**
- * A list of labels (www/parts/edit-list.js): rename in place, remove, reorder, and an add row. `my.save` writes the whole
+ * A list of labels (www/lib/edit-list.js): rename in place, remove, reorder, and an add row. `my.save` writes the whole
  * list and returns what was stored.
  */
 function labelList(box, list, my) {

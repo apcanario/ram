@@ -205,7 +205,7 @@ export function cases({ app, test, source }) {
   });
   test("full disk: an Undo of a place is not offered when the note has moved since", async () => {
     const a = await app(); await park(a); await a.p.selectOption("#toast select", "work"); await a.calm(); await a.full(true); await tap(a, ".toast-undo"); await says(a); await a.full(false);
-    await tap(a, "#tab-parked"); await tap(a, ".prow-head"); await a.p.selectOption(".prow select", "personal"); await a.calm(); if (await toast(a)) await a.p.tap("#toast .toast-text"); assert.equal(await toast(a), null); assert.equal((await a.rows("tasks"))[0].slot, "personal");
+    await tap(a, "#tab-parked"); await tap(a, ".prow-head"); await a.p.selectOption(".prow select", "personal"); await a.p.waitForFunction(() => document.getElementById("toast").hidden, null, { timeout: 4000 }); await a.calm(); assert.equal(await toast(a), null, "the change is stored, so the sentence went by itself"); assert.equal((await a.rows("tasks"))[0].slot, "personal");
     await a.full(true); await tap(a, "[data-act=delete]"); await says(a); await a.p.tap("#toast .toast-text"); assert.equal(await toast(a), null, "nor after the next sentence"); await a.close();
   });
   test("undo: typed words with no place go to Unfiltered, and the toast says so", async () => {

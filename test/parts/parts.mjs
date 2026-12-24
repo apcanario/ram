@@ -1,4 +1,4 @@
-// The own parts of ram for the library (www/parts/, source docs/plans/ram-2/lib/) on their bare markup, and the words that a person types in the app:
+// The parts of the library that came from ram (www/lib/) on their bare markup (docs/plans/ram-2/lib/parts/), and the words that a person types in the app:
 // every way out of a sheet, the app put away, the shortcut of the phone, a full disk, an old page from a cache beside new files.
 //   node test/parts/parts.mjs [words of a name]      npm run parts
 //   node test/parts/parts.mjs plant [words]          planted faults (full.mjs): each one must be found
@@ -21,7 +21,7 @@ async function part(name, html = read(`docs/plans/ram-2/lib/parts/${name}.html`)
   const c = await b.newContext({ viewport: { width: 390, height: 700 } }), p = await c.newPage(), errors = [];
   p.on("pageerror", (e) => errors.push(String(e)));
   await p.route(`${at}part.html`, (r) => r.fulfill({ contentType: "text/html", body: `<!doctype html><html lang="en"><title>${name}</title><link rel="stylesheet" href="lib/lib.css"><main>${html}</main><script type="module">
-    ${PARTS.map((n) => `import "./parts/${n}.js";`).join(" ")} import { mount, sync } from "./lib/core.js"; import * as list from "./parts/edit-list.js"; import { fitAll } from "./parts/fit.js";
+    ${PARTS.map((n) => `import "./lib/${n}.js";`).join(" ")} import { mount, sync } from "./lib/core.js"; import * as list from "./lib/edit-list.js"; import { fitAll } from "./lib/fit.js";
     window.said = []; window.answer = {}; window.lib = { ...list, sync, fitAll };
     document.addEventListener("partchange", (e) => { const { item, until, ...rest } = e.detail; said.push(rest); if (answer.no) e.preventDefault(); if (answer.until && rest.phase !== "back") e.detail.until = answer.until(); });
     mount(document); window.ready = true;</script></html>` }));
@@ -108,7 +108,7 @@ test("each example of a guide mounts, with nothing but the library beside it", a
     await p.route("http://copy.test/**", (r) => { const f = new URL(r.request().url()).pathname.slice(1);
       if (f === "page.html") return r.fulfill({ contentType: "text/html", body: `<!doctype html><html lang="en"><title>${name}</title>\n${read(`docs/plans/ram-2/lib/parts/${markup}`)}</html>` });
       if (f === "favicon.ico") return r.fulfill({ status: 404 });
-      return r.fulfill({ contentType: f.endsWith(".css") ? "text/css" : "text/javascript", body: read(/core\.js|lib\.css/.test(f) ? `www/${f}` : f.replace("lib/", "www/parts/")) }); });
+      return r.fulfill({ contentType: f.endsWith(".css") ? "text/css" : "text/javascript", body: read(`www/${f}`) }); });
     await p.goto("http://copy.test/page.html", { waitUntil: "load" });
     assert.deepEqual([bad, await p.evaluate((n) => [!!document.querySelector(`[data-part="${n}"]`), globalThis[Symbol.for("toolkit.lib.roots")]?.size], name)], [[], [true, 1]], markup); await c.close();
   }

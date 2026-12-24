@@ -6,6 +6,13 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do.
 
+## 24 Dec 2026 · RAM-5: the parts come from the library with the lock (restructure row)
+
+- **Record of the front:** made again from `58906a9` (`main` with RAM-4 whole). `known.json` is empty and `meant.txt` is gone: the check reads an empty `meant.txt` as a difference, so the file goes away and is not only emptied (`docs/PROCESS.md`).
+- **Parts:** `edit-list`, `fit`, `grouped-list`, `long-press`, `pager`, `sheet`, `tabs` and `tick-row` are in `www/lib/`, from `apcanario/toolkit` at `81103dd`, with their contracts and guides (38 KB that the app never loads). `www/parts/` is gone, with the test that compared it.
+- **One meant change of behaviour:** words that were up to half a pixel too wide for their place were cut with three dots; they get 1 px smaller now (`fit.js`). No picture of the 318 states changes by it.
+- **A test that could fail by chance:** "an Undo of a place is not offered when the note has moved since" looked at the sentence while the write was still on its way. With a write of 4 to 50 ms it fails on the code of `main` too. It now waits until the sentence goes by itself, which is what ram promises.
+
 ## 24 Dec 2026 · RAM-4, third part: a failed open says what to do; a label comes back to a changed list (restructure row)
 
 Pedro's answers to questions 1 and 3 of `docs/archive/2026-12-24-RAM-4-review.md`, passed on by the restructure run's conductor. One cloud worker chat, no separate reviewer.
