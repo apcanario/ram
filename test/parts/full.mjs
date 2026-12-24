@@ -170,6 +170,20 @@ export function cases({ app, test, source }) {
     const a = await app(); await pulled(a); await tap(a, "#slot-done"); await tap(a, "#tab-plan"); await tap(a, "#plan-prev"); await tap(a, "[data-type=work] .tile-main"); await held(a, "#slot-body .task-item .btn"); await tap(a, "#act-delete"); assert.equal((await a.rows("tasks")).length, 0);
     for (const w of ["Second", "Third"]) { await a.p.fill("#slot-body [data-new] >> nth=0", w); await a.p.keyboard.press("Enter"); await a.calm(); } await tap(a, ".toast-undo"); const [t] = await a.rows("tasks"); assert.deepEqual([t.title, t.status, t.day], ["Order seeds", "parked", null]); assert.equal((await toast(a)).words, "The slot is full. It's in Parked."); await a.close();
   });
+  // ---- the data cannot be opened: one sentence for each reason, with what to do (the words of Pedro) ----
+  const cannot = (name, words, make, why) => test(`not opened: ${name}`, async () => {
+    const a = await app(), at = a.p.url(), blank = `${at}privacy.html`; await a.p.goto(blank); const p = await make(a.p, a.p.context()); await p.goto(at); await p.waitForSelector("body[data-ready=error]", { timeout: 9000 });
+    const said = p.locator("body > .status"); assert.equal(await said.textContent(), words); assert.equal(await said.getAttribute("role"), "alert"); assert.match(await said.getAttribute("data-why"), why); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await a.close();
+  });
+  cannot("another tab has it", "ram is open in another tab. Close that tab, then open ram again.", async (p, c) => {
+    const other = await c.newPage(); await other.goto(p.url()); await other.evaluate(() => new Promise((ok, no) => { const d = indexedDB.deleteDatabase("ram"); d.onerror = no; d.onsuccess = () => { const q = indexedDB.open("ram", 1); q.onupgradeneeded = () => q.result.createObjectStore("meta"); q.onsuccess = () => { window.held = q.result; ok(); }; }; })); return p;
+  }, /blocked by another tab/);
+  cannot("a later version was here", "This is an old page of ram. Load it again.", async (p) => { await p.evaluate(() => new Promise((ok, no) => { const q = indexedDB.open("ram", 3); q.onerror = no; q.onsuccess = () => { q.result.close(); ok(); }; })); return p; }, /version/);
+  cannot("any other reason", "ram could not open its data. Close ram and open it again.", async (p) => { await p.addInitScript(() => { IDBFactory.prototype.open = () => { throw new DOMException("The operation is insecure.", "SecurityError"); }; }); return p; }, /insecure/);
+  test("undo: a label comes back to a list that has changed since", async () => {
+    const a = await app(); await settings(a); const names = () => a.p.locator("#baseline-list [data-el=name]").evaluateAll((l) => l.map((e) => e.value)), was = await names(); await tap(a, "#baseline-list [data-el=remove]", 1); await a.p.fill("#baseline-list [data-el=name] >> nth=0", "tea"); await a.p.keyboard.press("Enter"); await a.calm();
+    await tap(a, ".toast-undo"); await a.p.waitForTimeout(80); await a.calm(); assert.deepEqual(await names(), ["tea", ...was.slice(1)]); assert.deepEqual((await a.rows("settings"))[0].baseline.map((c) => c.label), ["tea", ...was.slice(1)]); await a.close();
+  });
   // ---- what the fresh reader of RAM-4 found ----
   test("saved later: a tick on a new day", async () => {
     const a = await app(); await day(a); await tomorrow(a); await says(a); await a.p.waitForTimeout(100);
@@ -283,6 +297,10 @@ export const PLANTS = [
   { name: "words with no place are nowhere", see: "undo: typed words with no place", ...swap("js/store.js", 'if (r.item && r.item.kind !== "task")', "if (false)") },
   { name: "nothing says where the words are", see: "undo: typed words with no place", ...app("if (r.why) showToast(", "if (false) showToast(") },
   { name: "a slot that has gone is called a full one", see: "undo: typed words with no place", ...swap("js/rules.js", 'slot ? "full" : "gone"', '"full"') },
+  { name: "a label does not come back to a changed list", see: "undo: a label", ...swap("js/store.js", "labelsBack(now, token.before, token.after)", "now") },
+  { name: "another tab is not named", see: "not opened: another tab has it", ...app("/blocked by another tab/.test(err?.message)", "false") },
+  { name: "an old page is not named", see: "not opened: a later version was here", ...app('err?.name === "VersionError" ? "This', 'false ? "This') },
+  { name: "the words of the browser are shown", see: "not opened: any other reason", ...app("text: notOpen(err)", "text: `ram could not open its data: ${err?.message ?? err}`") },
   { name: "the Undo lies on Delete", see: "undo: the toast", ...app("small || bar", "stays && small ? small : bar") },
   { name: "words with no place left are gone", see: "words with no place: a slot that is full by now", ...app("if (f) box.append(leftField(f));", "") },
   { name: "no place counts as stored", see: "words with no place: a slot that is full by now", ...swap("js/dom.js", "f._saved === words) f._saved = was; // there is no place", "false) f._saved = was; // there is no place") },

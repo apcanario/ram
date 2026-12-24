@@ -960,6 +960,13 @@ export function itemBack(now, before, after) {
   return { day: null };
 }
 
+/** Undo of labels that were removed from a list which has changed since: `now` with them again, each in its place. One that was added again meanwhile does not come two times. */
+export function labelsBack(now, before, after) {
+  const next = [...now], same = (a, b) => a.id === b.id || a.label.toLowerCase() === b.label.toLowerCase();
+  for (const [at, c] of before.entries()) if (!after.some((x) => x.id === c.id) && !next.some((x) => same(x, c))) next.splice(at, 0, c);
+  return next;
+}
+
 /** A task's item on its day (pulled or done), or null: {type, item}. */
 export function taskItemOn(day, taskId) {
   for (const s of day?.slots ?? []) {

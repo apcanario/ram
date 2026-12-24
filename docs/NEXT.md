@@ -2,9 +2,8 @@
 
 This section stands above Pedro's prompt and does not replace it: the board's next item is still H3, below.
 
-- **State.** RAM-4 is on `main` (`a626958`), and its second part (an Undo with no place) is on the branch `restructure/RAM-4`, one pull request: the named faults of the data are repaired, Undo brings an item back to a changed day, and the sentence of a full phone goes when the change is saved. What is repaired: `docs/CHANGELOG.md`.
-- **For Pedro, two questions,** each with a recommended answer: 1 and 3 of `docs/archive/2026-12-24-RAM-4-review.md`. What ram says when it cannot open its data, and the Undo of a label when the list has changed.
-- **First, when the second part of RAM-4 is on `main`:** make both records again from that commit (`npm run front -- write <commit>`, `npm run data -- write <commit>`). BEFORE the write, empty `test/front/known.json` (also `names`, or an old name goes into the record), `test/front/record/meant.txt` and `test/data/known.json` (`[]`), and delete `test/data/meant/`.
+- **State.** RAM-4 is on `main` in two parts (`a626958`, `603567c`). Its third part (what ram says when it cannot open its data; the Undo of a label) is on the branch `restructure/RAM-4`, one pull request. All faults that the proofs named are repaired, and no question of RAM-4 is open: `docs/CHANGELOG.md`.
+- **First, when the third part is on `main`:** make the record of the front again from that commit (`npm run front -- write <commit>`). BEFORE the write, empty `test/front/known.json` (`names`, `looks`, `cases`) and `test/front/record/meant.txt`. The record of the data is up to date.
 - **Next step of the restructure, in `apcanario/toolkit`:** bring in `docs/plans/ram-2/lib/` (how: `docs/plans/ram-2/parts.md`) and the engine `storage` (`docs/plans/ram-1/engines/storage/`, changed by RAM-4), then draw the five parts in each look. Place: cloud. Model: the builder's of `docs/PROCESS.md`.
 - **After that, in ram:** take both with `ui/take.py`; `www/parts/` and two tests go.
 - **For Pedro, before the next APK goes on the phone:** make one "Copy backup". After it: open each sheet one time, type a word in a slot and tap Done, hold an item, delete one and tap Undo, and say if anything feels different.

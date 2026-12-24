@@ -4,7 +4,18 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 ## [Unreleased]
 
-First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so.
+First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do.
+
+## 24 Dec 2026 · RAM-4, third part: a failed open says what to do; a label comes back to a changed list (restructure row)
+
+Pedro's answers to questions 1 and 3 of `docs/archive/2026-12-24-RAM-4-review.md`, passed on by the restructure run's conductor. One cloud worker chat, no separate reviewer.
+
+- **Both records** are made again from `603567c` (`main` with the first two parts), and the lists of meant differences were emptied first.
+- **A failed open** has one sentence for each reason, word for word as Pedro chose them: another tab, an old page, any other (SPEC 5). The words of the browser are kept in the attribute `data-why`, not on the screen.
+- **Undo of a label** brings it back also when the list has changed since, in its place; the other change stays. The same label is not there two times. SPEC 10 said "unless it has changed since". No new words.
+- **Tests changed.** One line of `test/s7.test.js` held the old rule of the label, and holds the new one now.
+- **Proofs.** Four cases are new (one for each reason, one for the label) and four planted faults, all found. `npm run front`: the one state and the one case of the failed open are meant (`test/front/known.json`).
+- **All eight named faults are repaired.** No question of RAM-4 is open.
 
 ## 24 Dec 2026 · RAM-4, second part: an Undo with no place loses nothing (restructure row)
 

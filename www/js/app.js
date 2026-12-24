@@ -1451,7 +1451,11 @@ async function start() {
   filer.retry().then(render); // 8.5: on app open
 }
 
+/** Why ram cannot open its data, and what to do (Pedro, 24 Dec 2026: these words). */
+const notOpen = (err) => (/blocked by another tab/.test(err?.message) ? "ram is open in another tab. Close that tab, then open ram again."
+  : err?.name === "VersionError" ? "This is an old page of ram. Load it again." : "ram could not open its data. Close ram and open it again.");
+
 start().catch((err) => {
   document.body.dataset.ready = "error";
-  document.body.prepend(el("p", { class: "status", role: "alert", text: `ram could not open its data: ${err?.message ?? err}` }));
+  document.body.prepend(el("p", { class: "status", role: "alert", "data-why": String(err?.message ?? err), text: notOpen(err) }));
 });

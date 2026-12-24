@@ -7,7 +7,7 @@ import {
   plannedDay, addSlot, swapSlot, removeSlot, applyPreset, removeItem, setItemText, saveDay, releaseTask, CHIP_MAX, newId,
   baselineSnapshot, previousDay, tickItem, tickBaseline, taskAfterTick, staleTasks, dropTaskItem, localDateKey,
   upgradeSlotType, upgradeTask, liveIds, liveCategories, hasChips, makeCategory, editCategory, moveCategory, canDeleteCategory,
-  dropCategory, editItem, deleteItem, itemBack, taskItemOn, retitle, inUndoWindow, sameRecord, orphanToUnfiltered,
+  dropCategory, editItem, deleteItem, itemBack, labelsBack, taskItemOn, retitle, inUndoWindow, sameRecord, orphanToUnfiltered,
 } from "./rules.js";
 import { openDb, done } from "../engines/storage.js"; // a copy: change docs/plans/ram-1/engines/storage/
 
@@ -279,23 +279,24 @@ export class Store {
 
   /**
    * S7, rule 5 (review should-fix 1): Undo for a label removed in Settings, from the baseline list or a category's fixed
-   * items. `token`: {kind: "baseline" | "fixed", id, before, after}, the lists around the removal. Within 6 s, and only if
-   * the list is still as the removal left it, the list goes back to `before`. {ok} or {ok: false, reason}.
+   * items. `token`: {kind: "baseline" | "fixed", id, before, after}, the lists around the removal. Within 6 s
+   * the list goes back to `before`; when it has changed since, the label comes back among what is there now (rules.labelsBack).
+   * {ok} or {ok: false, reason}.
    */
   undoLabels(token, shownAt, now = Date.now()) {
     if (!token || !inUndoWindow(shownAt, now)) return Promise.resolve({ ok: false, reason: "late" });
+    const back = (now) => cleanLabels(sameRecord(now, token.after) ? token.before : labelsBack(now, token.before, token.after));
     if (token.kind === "baseline") {
       return this._write([SETTINGS], async (tx) => {
         const s = await this._settings(tx);
-        if (!sameRecord(s.baseline, token.after)) return { ok: false, reason: "changed" };
-        tx.objectStore(SETTINGS).put({ ...s, baseline: cleanLabels(token.before) }, SETTINGS);
+        tx.objectStore(SETTINGS).put({ ...s, baseline: back(s.baseline) }, SETTINGS);
         return { ok: true };
       });
     }
     return this._write(["slotTypes"], async (tx) => {
       const t = await done(tx.objectStore("slotTypes").get(token.id));
-      if (!t || t.deleted || !sameRecord(t.bakedIn, token.after)) return { ok: false, reason: "changed" };
-      tx.objectStore("slotTypes").put({ ...t, bakedIn: cleanLabels(token.before) });
+      if (!t || t.deleted) return { ok: false, reason: "changed" };
+      tx.objectStore("slotTypes").put({ ...t, bakedIn: back(t.bakedIn) });
       return { ok: true };
     });
   }

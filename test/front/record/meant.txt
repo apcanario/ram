@@ -1,31 +1,18 @@
-## today: an undo after another change of the same day
-begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
+## start: no way to the database
+begins: tab: , over: -, at: the top, focus: nothing; 6 lines, 28db264291
     asks to keep the data
-    says release: page ready
-- hold #today-board .item|Draft
-    moves #act slide-up 220ms linear
-    over: - -> act
-    focus: nothing -> #today-board/0/1/0 "Draft the plan"
-    gone: -
-    come: Item | Draft the plan | Edit | Delete | Cancel
-    32 lines, a0d13bdca0
-- tap #act-delete
-    writes days 2026-12-09: slots [{"type":"work","items":[{"id":"i11","text":"Ask Marta about the invoice","done":false,"kind":"task","taskId":"t21"},{"id":"i12","text":"Review the hiring loop,… 544 letters, 7f3add3da6bc
-    over: act -> -
-    focus: #today-board/0/1/0 "Draft the plan" -> nothing
-    gone: Draft the plan | button | Item | Draft the plan | Edit | Delete | Cancel
-    come: Deleted | Undo
-    27 lines, aa875c32dd
-- tap #today-board .item|Review
-    moves #today-board/0/1/1/0::after transform 250ms ease-out
-    writes days 2026-12-09: slots [{"type":"work","items":[{"id":"i11","text":"Ask Marta about the invoice","done":false,"kind":"task","taskId":"t21"},{"id":"i12","text":"Review the hiring loop,… 543 letters, bd7abb41c359
-    focus: nothing -> #today-board/0/1/1 "Review the hiring loop, then write to th"
-    gone: button
-    come: pressed crossed
-    27 lines, a75eddad51
-- tap #toast .toast-undo
-    writes days 2026-12-09: slots [{"type":"work","items":[{"id":"i10","text":"Draft the plan","done":false,"kind":"text"},{"id":"i11","text":"Ask Marta about the invoice","done":false,"kind":"t… 607 letters, 8886a5354c1b
-    focus: #today-board/0/1/1 "Review the hiring loop, then write to th" -> nothing
-    gone: Deleted | Undo
-    come: Draft the plan | button
-    27 lines, 66a752a4df
+    | ram could not open its data. Close ram and open it again.
+    | button
+    | Park something
+    | Today
+    | Plan
+    | Parked
+    - alert: ram could not open its data. Close ram and open it again.
+    - main:
+      - tabpanel "Today":
+        - heading [level=1]
+        - button "Park something"
+    - tablist "ram":
+      - tab "Today"
+      - tab "Plan"
+      - tab "Parked"
