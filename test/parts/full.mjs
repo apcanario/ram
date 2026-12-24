@@ -20,7 +20,7 @@ const pulled = async (a) => { await row(a); await work(a); await tap(a, "#slot-b
 const board = async (a) => { await day(a); await tap(a, "#tab-plan"); await tap(a, "#plan-prev"); };
 const settings = async (a) => { await a.settings(); };
 const held = async (a, where) => { await a.p.locator(where).first().focus(); await a.p.keyboard.press("Shift+F10"); await a.p.waitForSelector("#act:not([hidden])"); };
-const tomorrow = async (a) => { await a.p.clock.setFixedTime(new Date(Date.now() + 864e5)); await a.front(false); await a.p.evaluate(() => { window.__full = true; }); await a.front(true); };
+const tomorrow = async (a) => { await a.p.clock.setFixedTime(new Date(await a.p.evaluate(() => Date.now()) + 864e5)); await a.front(false); await a.p.evaluate(() => { window.__full = true; }); await a.front(true); };
 const value = (a, where) => a.p.locator(where).first().inputValue();
 const key = "invented-key-for-the-proof";
 
@@ -56,7 +56,7 @@ export const PLACES = {
   capture: [async (a) => { await tap(a, "#micbar"); await a.p.fill("#cap-input", "Order seeds"); }, (a) => tap(a, "#cap-park"), async (a) => { assert.equal(await value(a, "#cap-input"), "Order seeds"); await a.p.locator("#cap-input").tap({ trial: true }); await a.p.locator("#cap-cancel").tap({ trial: true }); }, { words: NOTE }],
   file: [async () => {}, (a) => park(a), async (a) => assert.ok(await a.p.locator("#capture").isHidden(), "the note is stored: its words are safe"), { skip: 1 }],
   undoCapture: [async (a) => { await settings(a); await a.p.fill("#api-key", key); await a.p.keyboard.press("Enter"); await a.calm(); await tap(a, "#close-settings"); await a.p.evaluate(() => Object.defineProperty(navigator, "onLine", { value: false, configurable: true })); await tap(a, "#tab-today"); await park(a); }, (a) => tap(a, ".toast-undo"), undefined, { native: true }],
-  rollover: [pulled, tomorrow],
+  rollover: [async (a) => { await pulled(a); await tap(a, "#slot-done"); await tap(a, "#tab-today"); }, tomorrow],
   showToday: [day, tomorrow],
 };
 
@@ -106,6 +106,28 @@ export function cases({ app, test, source }) {
     const a = await app(); await settings(a); await a.full(true); await tap(a, "[data-cat=work] .hue", 2); await says(a);
     assert.ok(await a.p.evaluate(() => { const s = document.getElementById("settings"); s.scrollTop = s.scrollHeight; return document.getElementById("version").getBoundingClientRect().bottom <= document.getElementById("toast").getBoundingClientRect().top; })); await a.close();
   });
+  test("full disk: a new day does not call the refused note a change, and another note that is stored does not take its sentence away", async () => {
+    const a = await app(); await day(a); await tomorrow(a); await says(a); await park(a); await says(a, NOTE); await a.p.waitForTimeout(200); await says(a, NOTE); await a.close();
+    const b = await app({ native: true }); await settings(b); await b.p.fill("#api-key", key); await b.p.keyboard.press("Enter"); await b.calm(); await tap(b, "#close-settings"); await tap(b, "#tab-today");
+    await b.p.evaluate(() => { window.__answers = []; window.fetch = () => new Promise((ok) => { window.__answers.push(() => ok(new Response("{}", { status: 529 }))); }); }); for (const [i, w] of ["Buy bread", "Buy milk"].entries()) { await tap(b, "#micbar"); await b.p.fill("#cap-input", w); await b.p.tap("#cap-park"); await b.p.waitForFunction((n) => window.__answers.length > n, i); }
+    await b.full(true); await park(b); await says(b, NOTE); await b.p.evaluate(() => window.__answers.shift()()); await b.p.waitForTimeout(200); await says(b, NOTE); await b.full(false); await b.p.evaluate(() => window.__answers.shift()()); await b.p.waitForFunction(() => /^Saved/.test(document.getElementById("toast").textContent)); await b.p.waitForTimeout(6300); await says(b, NOTE); assert.equal(await value(b, "#cap-input"), "Order seeds"); await b.close();
+  });
+  test("full disk: a tap on Undo does not put a waiting sentence away", async () => {
+    const a = await app(); await settings(a); await a.full(true); await tap(a, "[data-cat=work] .hue", 2); await says(a); await a.full(false); await tap(a, "#baseline-list [data-el=remove]"); await tap(a, ".toast-undo"); await says(a); await a.close();
+  });
+  test("full disk: an Undo that is refused is offered again", async () => {
+    const a = await app(); await row(a); const was = await db(a); await tap(a, "[data-act=delete]"); await a.full(true); await tap(a, ".toast-undo"); await says(a); await a.full(false); assert.equal((await a.rows("tasks")).length, 0);
+    await a.p.tap("#toast .toast-text"); await tap(a, ".toast-undo"); assert.equal(await db(a), was); assert.equal(await toast(a), null); await a.close();
+  });
+  test("full disk: the app starts on a new day, with the plan that is stored, and says it one time", async () => {
+    const a = await app(); await a.p.waitForTimeout(50); await tap(a, "#tab-plan"); if (await a.p.locator("[data-preset=weekday]").getAttribute("aria-pressed") !== "true") await tap(a, "[data-preset=weekday]"); await tap(a, "[data-type=work] .tile-main"); await a.p.fill("#slot-body [data-new]", "For the new day"); await a.p.keyboard.press("Enter"); await a.calm(); await tap(a, "#slot-done");
+    await a.p.clock.setFixedTime(new Date(Date.now() + 864e5)); await a.p.addInitScript(() => { window.__full = true; }); await a.p.reload(); await a.p.waitForSelector("body[data-ready='1']"); await says(a); assert.equal(await a.p.locator("body > .status").count(), 0);
+    assert.equal(await a.p.locator("#today-board .item").textContent(), "For the new day"); await a.p.tap("#toast .toast-text"); await tap(a, "#tab-parked"); await tap(a, "#tab-today"); assert.equal(await toast(a), null); await tap(a, "#today-board .item"); await says(a); await a.close();
+  });
+  test("full disk: a refused step after midnight does not lead Plan to the day before", async () => {
+    const a = await app(); await board(a); const was = (await a.rows("days")).find((d) => d.slots.some((s) => s.items.length)); await a.full(true); await a.p.clock.setFixedTime(new Date(Date.now() + 864e5 * 3)); await tap(a, "#plan-next"); await says(a); await a.full(false); await tap(a, "#save-day"); await a.calm();
+    assert.deepEqual((await a.rows("days")).find((d) => d.date === was.date), was); await a.close();
+  });
   test("full disk: a code fault is not called a full phone", async () => {
     const a = await app(); await settings(a); await a.p.evaluate(() => new Promise((ok) => { const o = indexedDB.open("ram"); o.onsuccess = () => { const s = o.result.transaction("slotTypes", "readwrite").objectStore("slotTypes"), q = s.get("work"); q.onsuccess = () => { s.put({ ...q.result, deleted: true }).onsuccess = () => { o.result.close(); ok(); }; }; }; }));
     await a.p.fill("#chips-work [data-el=field]", "mail"); await a.p.keyboard.press("Enter"); await a.calm(); await a.p.waitForTimeout(100); assert.equal(await toast(a), null); await a.close();
@@ -121,16 +143,24 @@ const silent = (method) => ({ file: "js/store.js", make: (text) => {
 } });
 const app = (from, to) => swap("js/app.js", from, to), sentence = (n) => `full disk: ${n}`;
 export const PLANTS = [
-  ...Object.keys(PLACES).filter((m) => m !== "capture").map((m) => ({ name: `${m} says nothing`, see: sentence(m), ...silent(m) })),
+  ...Object.keys(PLACES).filter((m) => m !== "capture" && m !== "rollover").map((m) => ({ name: `${m} says nothing`, see: sentence(m), ...silent(m) })),
+  { name: "a new day says nothing", see: sentence("rollover"), file: "js/store.js", make: (text) => silent("rollover").make(silent("showToday").make(text)) }, // showToday does the rollover too, and says it as well
   { name: "a refused note says nothing", see: sentence("capture"), ...app('  sayUnsaved("note");\n', "") },
   { name: "a refused note is not in its sheet again", see: sentence("capture"), ...app("if (err?.unsaved) wordsBack(text);", 'if (err?.unsaved) sayUnsaved("note");') },
   { name: "the sentence lies over the end of a sheet", see: sentence("the last control"), ...app("`${box.offsetHeight + bar}px`", '""') },
   { name: "it goes away by itself", see: sentence("the sentence stays"), ...app('if (t.kind !== "couldnt" && !stays) toastTimer = setTimeout(endToast, UNDO_MS);', 'if (t.kind !== "couldnt") toastTimer = setTimeout(stays ? putAway : endToast, UNDO_MS);') },
-  { name: "a tap does not put it away", see: sentence("the sentence stays"), ...app('box.addEventListener("click", () => { if (tellsUnsaved()) putAway(); });', "") },
+  { name: "a tap does not put it away", see: sentence("the sentence stays"), ...app('box.addEventListener("click", (e) => {', 'box.addEventListener("none", (e) => {') },
   { name: "Escape closes the sheet first", see: sentence("Escape"), ...app("if (tellsUnsaved()) putAway(); // first", "if (false) putAway(); // first") },
   { name: "another toast ends it", see: sentence("another toast"), ...app("if (unsaved) showToast({", "if (false) showToast({") },
-  { name: "the note is stored and still said to be unsaved", see: sentence("the note is parked again"), ...app("if (unsaved === UNSAVED.note)", "if (false)") },
+  { name: "the note is stored and still said to be unsaved", see: sentence("the note is parked again"), ...app("if (unsaved === UNSAVED.note && !noteWaits())", "if (false)") },
   { name: "the database stays closed", see: sentence("the browser closes"), ...swap("js/store.js", "if (begun || this.closed ||", "if (true ||") },
+  { name: "a change speaks over a refused note", see: sentence("a new day"), ...app('if (what === "note" || !noteWaits()) unsaved', "unsaved") },
+  { name: "another note takes the sentence away", see: sentence("a new day"), ...app("if (unsaved === UNSAVED.note && !noteWaits())", "if (unsaved === UNSAVED.note)") },
+  { name: "Undo puts the sentence away", see: sentence("a tap on Undo"), ...app('tellsUnsaved() && !e.target.closest("button")', "tellsUnsaved()") },
+  { name: "a refused Undo is gone", see: sentence("an Undo"), ...app("if (err?.refused) undoAgain = t;", "") },
+  { name: "the app does not start on a full disk", see: sentence("the app starts"), ...app(".catch((err) => ifRefused(err, () => store.day(today)))", "") },
+  { name: "it is said at each draw", see: sentence("the app starts"), ...app("if (ownSaid) return; ", "") },
+  { name: "Plan goes to a day that has passed", see: sentence("a refused step"), ...app("if (plan.drawn >= today &&", "if (plan.drawn &&") },
   { name: "it is not said again when the app is back", see: sentence("refused while"), ...app("if (tellsUnsaved()) endToast(); dateCheck();", "dateCheck();") },
   { name: "it is not spoken", see: sentence("tickItem"), ...app('stays ? "alert" : "status"', '"status"') },
   { name: "it lies over Edit", see: sentence("editItem"), ...app("stays && small ? small : bar", "bar") },

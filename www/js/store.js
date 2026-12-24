@@ -75,7 +75,7 @@ export class Store {
     this.closed = false;
     /** @type {Promise<void> | null} */
     this.opening = null;
-    /** @type {((what: "note" | "change") => void) | null} called when the phone refuses a write (a full disk). app.js says it */
+    /** @type {((what: "note" | "change" | "own") => void) | null} called when the phone refuses a write (a full disk): app.js says it. "own": nobody asked for this write */
     this.refused = null;
   }
 
@@ -110,13 +110,16 @@ export class Store {
     return this._run(names, "readonly", fn);
   }
 
-  /** @template T @param {string[]} names @param {(tx: IDBTransaction) => T | Promise<T>} fn all that it writes, or nothing. @param {"note" | "change"} [what] */
+  /** @template T @param {string[]} names @param {(tx: IDBTransaction) => T | Promise<T>} fn all that it writes, or nothing. @param {"note" | "change" | "own"} [what] */
   async _write(names, fn, what = "change") {
     try {
       return await this._run(names, "readwrite", fn);
     } catch (err) {
       // the browser's own errors, and the engine's word for an end without one; what a method of this file throws is no refusal
-      if (err instanceof DOMException || err?.message === "transaction aborted") this.refused?.(what);
+      if (err instanceof DOMException || err?.message === "transaction aborted") {
+        Object.assign(err, { refused: true });
+        this.refused?.(what);
+      }
       throw err;
     }
   }
@@ -481,7 +484,7 @@ export class Store {
    * transaction. Run on app open, when the app comes to the foreground and at local midnight. Returns the ids sent back.
    */
   rollover(today = localDateKey()) {
-    return this._write(["days", "tasks", "slotTypes"], (tx) => this._rollover(tx, today));
+    return this._write(["days", "tasks", "slotTypes"], (tx) => this._rollover(tx, today), "own");
   }
 
   /** The rollover inside a transaction over days and tasks: each stale task to parked, its unticked item off its day. */
@@ -522,7 +525,7 @@ export class Store {
       }
       if (first) meta.put({ date: today }, SHOWN);
       return day;
-    });
+    }, "own");
   }
 
   /**
@@ -591,7 +594,7 @@ export class Store {
    * pending → parked, unplaced, or still pending, by the outcome of one parse (rules.applyOutcome). Returns the task
    * as stored, or null when it is no longer pending (undone, or filed by another trigger meanwhile).
    */
-  file(id, result) {
+  file(id, result, /** @type {"change" | "own"} */ what = "change") {
     return this._write(["tasks", "slotTypes"], async (tx) => {
       const t = await done(tx.objectStore("tasks").get(id));
       if (!t || t.status !== "pending") return null;
@@ -602,7 +605,7 @@ export class Store {
       const next = applyOutcome(t, result);
       await done(tx.objectStore("tasks").put({ ...next, title: clampText(next.title) }));
       return next;
-    });
+    }, what);
   }
 
   /** The pending tasks, oldest first (8.5's retry order). */

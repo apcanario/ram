@@ -266,14 +266,19 @@ function baselineRow(day) {
     "data-chip": c.id, "data-part": "tick-row", text: c.label, onpartchange: (e) => ticks(e, () => store.tickBaseline(day.date, c.id)) }));
 }
 
+/** A refused write of the app's own: go on with `other`. Any other error goes on as it is. */
+const ifRefused = (err, other = () => {}) => { if (!err?.refused) throw err; return other(); };
+/** Today's day. On a full disk it is the one that is stored, if there is one. */
+const showToday = (today) => store.showToday(today).catch((err) => ifRefused(err, () => store.day(today)));
+
 async function renderToday() {
   const today = localDateKey();
   if (view.date && !isPast(view.date, today)) view.date = null;
-  let day = view.date ? await store.day(view.date) : await store.showToday(today);
+  let day = view.date ? await store.day(view.date) : await showToday(today);
   const live = liveIds(cats);
   if (view.date && !isPlanned(day, live)) {
     view.date = null;
-    day = await store.showToday(today);
+    day = await showToday(today);
   }
   const date = view.date ?? today;
   const past = !!view.date;
@@ -360,6 +365,7 @@ async function dateCheck() {
   const today = localDateKey();
   clearTimeout(midnight);
   if (shownDate && today !== shownDate) {
+    ownSaid = false;
     // Words that the disk refuses stay in their sheet, and so does the date; it is asked again in a minute.
     if (!$("slot").hidden && !(await flushFields())) {
       midnight = setTimeout(dateCheck, 60000);
@@ -375,7 +381,7 @@ async function dateCheck() {
     plan.date = null;
   }
   shownDate = today;
-  await store.rollover(today);
+  await store.rollover(today).catch(ifRefused); // it is done again at the next draw
   clearTimeout(midnight);
   midnight = setTimeout(dateCheck, msToMidnight(new Date()) + 50);
   await render();
@@ -402,7 +408,7 @@ async function planDay() {
   try {
     return { today, day: await store.planDay(date) };
   } catch (err) {
-    if (plan.drawn && plan.date === date) plan.date = plan.drawn; // a new day that the disk refuses: the board still shows the one before
+    if (plan.drawn >= today && plan.date === date) plan.date = plan.drawn; // a new day that the disk refuses: the board still shows the one before
     throw err;
   }
 }
@@ -812,16 +818,23 @@ let toastTimer = null;
 /** What the app says when the phone refuses a write (Pedro, 24 Dec 2026: these words). store.js knows it (Store.refused). */
 const UNSAVED = { note: "Your phone is full. This note isn't saved.", change: "Your phone is full. This change isn't saved." };
 let unsaved = null; // the sentence that nobody has put away yet: after another toast it comes back
+let undoAgain = null; // the toast whose Undo was refused: it is offered again when the sentence is put away
+let ownSaid = false; // a refused write that nobody asked for (a new day, a note that waits) is said one time for each day
+/** A refused note is in its sheet: no other write, refused or stored, takes its sentence away. */
+const noteWaits = () => unsaved === UNSAVED.note && !$("capture").hidden;
 
 /** It stays until it is put away: a swipe, a tap on it, or Escape. */
 function sayUnsaved(what) {
-  unsaved = UNSAVED[what];
+  if (what === "own") { if (ownSaid) return; ownSaid = true; }
+  if (what === "note" || !noteWaits()) unsaved = what === "note" ? UNSAVED.note : UNSAVED.change;
   showToast({ kind: "unsaved", text: unsaved });
 }
 const tellsUnsaved = () => !$("toast").hidden && $("toast").dataset.kind === "unsaved";
 function putAway() {
-  unsaved = null;
+  const t = undoAgain;
+  unsaved = undoAgain = null;
   hideToast();
+  if (t) showToast(t);
 }
 
 /**
@@ -863,7 +876,7 @@ function showToast(t) {
   if (t.undo) {
     line.append(el("button", { class: "btn toast-undo fit", type: "button", text: "Undo", onclick: () => busy(async () => {
       endToast();
-      await t.undo(shownAt);
+      await t.undo(shownAt).catch((err) => { if (err?.refused) undoAgain = t; throw err; }); // what was deleted is nowhere else
       await render();
     }) }));
   }
@@ -899,7 +912,7 @@ function toastFromFiler(t) {
 /** Swipe a toast sideways to put it away (8.4). The one that stays goes with a tap too: a screen reader has no swipe. */
 function swipeable(box) {
   let x0 = null;
-  box.addEventListener("click", () => { if (tellsUnsaved()) putAway(); });
+  box.addEventListener("click", (e) => { if (tellsUnsaved() && !e.target.closest("button")) putAway(); }); // the tap on an Undo that was here is not for it
   box.addEventListener("pointerdown", (e) => { if (!e.target.closest("button, select")) x0 = e.clientX; });
   box.addEventListener("pointermove", (e) => {
     if (x0 === null) return;
@@ -1014,7 +1027,7 @@ function wordsBack(text) {
 async function fileText(text) {
   try {
     await filer.capture(text);
-    if (unsaved === UNSAVED.note) { if (tellsUnsaved()) hideToast(); unsaved = null; } // its words are stored now
+    if (unsaved === UNSAVED.note && !noteWaits()) { if (tellsUnsaved()) hideToast(); unsaved = null; } // its words are stored now
   } catch (err) {
     if (err?.unsaved) wordsBack(text);
     throw err;
@@ -1320,6 +1333,7 @@ async function restore(text) {
     status.textContent = "Nothing changed.";
     return;
   }
+  status.textContent = "";
   await store.importChecked(r.data);
   $("paste-fallback").hidden = true;
   $("paste-area").value = "";
@@ -1351,7 +1365,7 @@ async function pasteBackup() {
 async function start() {
   navigator.storage?.persist?.().catch(() => {}); // asked once; the answer is ignored (section 2)
   store = await openStore();
-  store.refused = (what) => { if (what === "change") sayUnsaved(what); }; // a note: wordsBack(), with its words
+  store.refused = (what) => { if (what !== "note") sayUnsaved(what); }; // a note: wordsBack(), with its words
   for (const b of (/** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll(".tabs [role=tab]")))) b.addEventListener("click", () => showTab(b.dataset.tab)); // also on the chosen one: back to today, or to tomorrow
   $("tab-today").parentElement.addEventListener("partchange", (e) => showTab(e.detail.item.dataset.tab)); // the arrows
   $("open-settings").addEventListener("click", openSettings);
