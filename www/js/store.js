@@ -1,4 +1,4 @@
-// ram store: the one module that reads and writes IndexedDB (docs/SPEC.md section 5).
+// ram store: the one module that reads and writes IndexedDB (docs/SPEC.md section 5), through ../engines/storage.js.
 // Database `ram`, stores meta, settings, slotTypes, days, tasks. The rules live in rules.js; the cap is rules.addItem.
 
 import {
@@ -9,6 +9,7 @@ import {
   upgradeSlotType, upgradeTask, liveIds, liveCategories, hasChips, makeCategory, editCategory, moveCategory, canDeleteCategory,
   dropCategory, editItem, deleteItem, taskItemOn, retitle, inUndoWindow, sameRecord, orphanToUnfiltered,
 } from "./rules.js";
+import { openDb, done } from "../engines/storage.js"; // a copy: change docs/plans/ram-1/engines/storage/
 
 const META = "meta";
 const SHOWN = "shown"; // a second row of the meta store: {date}, the latest date shown as today (7.4's snapshot; SPEC 5)
@@ -50,70 +51,39 @@ export const UPGRADE_STEPS = {
   },
 };
 
-const done = (req) =>
-  new Promise((resolve, reject) => {
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-
-/** @returns {Promise<void>} */
-const finished = (tx) =>
-  new Promise((resolve, reject) => {
-    tx.oncomplete = () => resolve();
-    tx.onabort = tx.onerror = () => reject(tx.error ?? new Error("transaction aborted"));
-  });
-
 /**
  * Opens (and creates or upgrades) the database. Tests pass a fake `idb` factory, and may pass their own steps and
  * version to exercise the migration mechanism.
  */
-export function openStore({ idb = globalThis.indexedDB, name = "ram", version = SCHEMA_VERSION, steps = UPGRADE_STEPS } = {}) {
-  return new Promise((resolve, reject) => {
-    const req = idb.open(name, version);
-    req.onupgradeneeded = (e) => {
-      const db = req.result;
-      const tx = req.transaction;
-      for (let v = e.oldVersion + 1; v <= e.newVersion; v++) {
-        if (typeof steps[v] !== "function") throw new Error(`no upgrade step to version ${v}`);
-        steps[v](db, tx);
-        tx.objectStore(META).put({ schemaVersion: v }, META);
-      }
-    };
-    req.onsuccess = () => resolve(new Store(req.result));
-    req.onerror = () => reject(req.error);
-    req.onblocked = () => reject(new Error("database blocked by another tab"));
-  });
+export async function openStore({ idb = globalThis.indexedDB, name = "ram", version = SCHEMA_VERSION, steps = UPGRADE_STEPS } = {}) {
+  return new Store(await openDb(name, version, (db, from, tx) => {
+    for (let v = from + 1; v <= version; v++) {
+      if (typeof steps[v] !== "function") throw new Error(`no upgrade step to version ${v}`);
+      steps[v](db, tx);
+      tx.objectStore(META).put({ schemaVersion: v }, META);
+    }
+  }, idb));
 }
 
 export class Store {
-  constructor(db) {
-    this.db = db;
+  /** @param {Awaited<ReturnType<typeof openDb>>} base */
+  constructor(base) {
+    this.base = base;
+    this.db = base.db;
   }
 
   close() {
-    this.db.close();
+    this.base.close();
   }
 
-  async _read(names, fn) {
-    const tx = this.db.transaction(names, "readonly");
-    const out = await fn(tx);
-    await finished(tx);
-    return out;
+  /** @template T @param {string[]} names @param {(tx: IDBTransaction) => T | Promise<T>} fn */
+  _read(names, fn) {
+    return this.base.run(names, "readonly", fn);
   }
 
-  async _write(names, fn) {
-    const tx = this.db.transaction(names, "readwrite");
-    const fin = finished(tx);
-    let out;
-    try {
-      out = await fn(tx);
-    } catch (err) {
-      try { tx.abort(); } catch { /* already finished */ }
-      await fin.catch(() => {});
-      throw err;
-    }
-    await fin;
-    return out;
+  /** @template T @param {string[]} names @param {(tx: IDBTransaction) => T | Promise<T>} fn all that it writes, or nothing */
+  _write(names, fn) {
+    return this.base.run(names, "readwrite", fn);
   }
 
   meta() {

@@ -299,6 +299,19 @@ if (command === "fixtures") {
   const all = await Promise.all([run(wanted, { writer: now, reader: now }), run(hand, { writer: now, reader: old }), run(hand, { writer: old, reader: now })]);
   for (const [i, who] of ["this code", "this code writes, the code of the record reads", "the code of the record writes, this code reads"].entries()) for (const d of compare(all[i])) { bad++; console.log(`DIFFERENT (${who}): ${d}`); }
   if (!only) for (const f of readdirSync(join(HERE, "record"))) if (f !== "commit.txt" && !SCENES.some((s) => file(s.name).endsWith(`/${f}`))) { bad++; console.log(`DIFFERENT: record/${f} has no scene`); }
+  // the whole copy of the engine, which ram does not use: in the browser, with a blob, a date and a key that is a list
+  if (!only) {
+    const whole = async ({ page }) => (await page()).evaluate(async () => {
+      const { openDb } = await import("/W/engines/storage.js"), up = (db) => { db.createObjectStore("given"); db.createObjectStore("own", { keyPath: "id" }).createIndex("n", "n"); };
+      const one = await openDb("one", 1, up), two = await openDb("two", 1, up), blob = new Blob(["ink"], { type: "text/plain" });
+      await one.run(["given", "own"], "readwrite", (tx) => { tx.objectStore("given").put(blob, ["a", 1]); tx.objectStore("own").put({ id: "x", n: 2, when: new Date(5), blob }); });
+      await two.run("own", "readwrite", (tx) => { tx.objectStore("own").put({ id: "gone", n: 1 }); });
+      await two.importAll(await one.exportAll()); const { version, stores: { given: [[key, b]], own } } = await two.exportAll();
+      return [version, key.join(), await b.text(), b.type, own.length, own[0][1].when.getTime(), await own[0][1].blob.text()].join(" ");
+    });
+    const { whole: said } = await run([{ name: "whole", go: whole }], { writer: now, reader: now });
+    if (said !== "1 a,1 ink text/plain 1 5 ink\n") { bad++; console.log(`DIFFERENT: the whole copy of the engine gives ${said}`); }
+  }
   if (!wanted.length) { bad++; console.log("nothing was compared: no scene has this name"); }
   console.log(`${bad ? "DIFFERENT" : "EQUAL"}: ${wanted.length} scenes, ${hand.length} of them also with the two codes on one database, both ways; ${secs()} s; the record is from ${COMMIT().slice(0, 7)}`);
 } else throw new Error(`no command ${command}`);

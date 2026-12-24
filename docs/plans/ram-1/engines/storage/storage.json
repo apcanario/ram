@@ -3,7 +3,7 @@
   "what": "One database of the app in IndexedDB, with its versions, and work in whole transactions.",
   "interface": 1,
   "apps": {
-    "ram": "www/js/store.js:86",
+    "ram": "www/js/store.js:59",
     "typeface-generator": "needs it now"
   },
   "exports": {

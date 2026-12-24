@@ -1,7 +1,7 @@
 // Planted faults: a change of the app that a person could see or feel. `npm run front -- plant` puts each one into the app that the
 // test serves (never on the disk) and looks if the record finds it. see: states to look at; feel: cases of behaviour. A case that cannot go on is found too.
 const swap = (file) => (from, to) => ({ [file]: (text) => text.replace(from, to) });
-const app = swap("js/app.js"), store = swap("js/store.js"), rules = swap("js/rules.js"), page = swap("index.html"), css = swap("css/app.css"), token = swap("css/tokens.css"), fit = swap("js/fit.js"), engine = store;
+const app = swap("js/app.js"), store = swap("js/store.js"), rules = swap("js/rules.js"), page = swap("index.html"), css = swap("css/app.css"), token = swap("css/tokens.css"), fit = swap("js/fit.js"), engine = swap("engines/storage.js");
 const more = (rule) => ({ "css/app.css": (text) => `${text}\n${rule}\n` });
 export const PLANTS = [
   // ---- the look ----
@@ -26,6 +26,6 @@ export const PLANTS = [
   { name: "a restore asks nothing", files: app('if (!window.confirm("Replace everything on this phone?"))', "if (false)"), feel: ["settings: the backup"] },
   { name: "midnight comes a minute late", files: app("msToMidnight(new Date()) + 50", "msToMidnight(new Date()) + 60050"), feel: ["today: midnight comes"] },
   { name: "the note to the network names a day more", files: app("filer = makeFiler({", "filer = makeFiler({ now: () => new Date(Date.now() + 864e5),"), feel: ["capture: filed"] },
-  { name: "the last write of the engine is not waited for, and fails in silence", files: engine("    await fin;\n    return out;", "    fin.catch(() => {});\n    return out;"), feel: ["full:"] },
-  { name: "a file of the app is not in the page's folder", files: store('from "./rules.js"', 'from "./gone.js"'), see: ["p390 home"] },
+  { name: "the last write of the engine is not waited for, and fails in silence", files: engine("    await end; ", "    end.catch(() => {}); "), feel: ["full:"] },
+  { name: "a file of the app is not in the page's folder", files: store('from "../engines/storage.js"', 'from "../engines/gone.js"'), see: ["p390 home"] },
 ];
