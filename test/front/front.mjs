@@ -79,6 +79,12 @@ function unpack(gz) {
 }
 
 // ---- the comparison: [state, place, what, was, now] ----
+/** The tree of a screen reader with each sheet and message as a block of its own, in one order: a message in a sheet is told as one beside it. */
+function lift(tree) {
+  const out = []; let up = 0;
+  for (const l of tree.split('\n')) { const at = l.search(/\S/); if (at === 0) { out.push(l); up = 0; } else if (at === 2) { up = /^- (dialog|status)/.test(l.slice(2)) && out.at(-1).startsWith('- dialog') ? 2 : 0; if (up) { out.splice(-1, 0, l.slice(2)); up = 3; } else out[out.length - 1] += `\n${l}`; } else if (up) out[out.length - 2] += `\n${l.slice(2)}`; else out[out.length - 1] += `\n${l}`; }
+  return out.sort().join('\n');
+}
 function differ(was, now) {
   const out = [];
   for (const id of Object.keys(now)) {
@@ -86,6 +92,7 @@ function differ(was, now) {
     const a = was[id].looks, b = now[id].looks;
     for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
       if (!a[k] || !b[k]) { out.push([id, k, 'place', a[k] ? 'there' : 'none', b[k] ? 'there' : 'none']); continue; }
+      if (k === 'tree' && lift(a[k].text) === lift(b[k].text)) continue;
       for (const f of ['tag', 'box', 'text']) if (a[k][f] !== b[k][f]) out.push([id, k, f, a[k][f], b[k][f]]);
       if (a[k].style !== b[k].style) for (const p of new Set([...Object.keys(a[k].style), ...Object.keys(b[k].style)])) if (a[k].style[p] !== b[k].style[p]) out.push([id, k, p, a[k].style[p] ?? 'none', b[k].style[p] ?? 'none']);
     }
@@ -93,7 +100,7 @@ function differ(was, now) {
   return out.filter(([id, k, p]) => !RULES.some(r => r(id, k, p)));
 }
 const cut = v => (String(v).length > 60 ? String(v).slice(0, 57) + '...' : v);
-const tell = (d, n = 25) => { const by = new Map(); for (const [id, k, w, a, b] of d) { const key = `${k} ${w}: ${cut(a)} -> ${cut(b)}`; by.set(key, [...(by.get(key) ?? []), id]); }
+const tell = (d, n = +(process.env.TELL ?? 25)) => { const by = new Map(); for (const [id, k, w, a, b] of d) { const key = `${k} ${w}: ${cut(a)} -> ${cut(b)}`; by.set(key, [...(by.get(key) ?? []), id]); }
   return [...by].slice(0, n).map(([k, ids]) => `  ${k}   (${ids.length} states: ${ids.slice(0, 3).join(', ')}${ids.length > 3 ? ', ...' : ''})`).join('\n') + (by.size > n ? `\n  and ${by.size - n} more` : ''); };
 const blocks = t => Object.fromEntries(t.split(/\n(?=## )/).map(c => [c.split('\n')[0], c.trimEnd()]));
 /** The cases that differ, by name; then their lines, was and now, as far as they fit. */

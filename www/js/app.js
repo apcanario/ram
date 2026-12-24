@@ -12,6 +12,10 @@ import {
 import { makeFiler } from "./filing.js";
 import { createSpeech, ERROR_LINES } from "./speech.js";
 import { fitAll } from "./fit.js";
+import { mount } from "../lib/core.js";
+import "../lib/sheet.js";
+import "../lib/tabs.js";
+import "../lib/pager.js";
 import { $, beginDrawing, el, field, on, put, putAll, settle } from "./dom.js";
 import { VERSION, BUILD } from "./version.js";
 
@@ -27,7 +31,74 @@ async function loadCats() {
   return cats;
 }
 
-// ---- Tabs ----
+// ---- Sheets: a native dialog each (www/lib/sheet.js). It holds the focus and gives it back, and the page under it is silent ----
+
+/** The dialogs that are open, the one on top last. */
+const open = [];
+
+/**
+ * Edit and Delete, the confirm and the toast are no dialogs: what is beside them can still be tapped. Under a dialog they would be
+ * dead, so they stand in the one on top, and go home when none is open.
+ */
+function carry() {
+  for (const id of ["act", "confirm", "toast"]) {
+    const box = $(id), tabs = /** @type {any} */ (document.querySelector(".tabs"));
+    const [home, next] = open.length ? [open.at(-1), null] : id === "toast" ? [tabs.parentNode, tabs] : [document.body, null];
+    if (box.parentNode === home) continue;
+    if (home.moveBefore) home.moveBefore(box, next); // it keeps its motion and its focus
+    else home.insertBefore(box, next);
+  }
+}
+
+function showSheet(id) {
+  const sheet = $(id);
+  if (!sheet.hidden) return;
+  sheet.hidden = false;
+  if (!sheet.showModal) return; // the page of an older version, from a cache: there a sheet is a section, and it works as it did
+  sheet.showModal();
+  open.push(sheet);
+  carry();
+}
+
+function hideSheet(id) {
+  const sheet = $(id), at = /** @type {any} */ (document.activeElement);
+  if (sheet.hidden) return;
+  if (sheet.contains(at)) at.blur(); // a field writes its words while its sheet is still there
+  if (open.includes(sheet)) open.splice(open.indexOf(sheet), 1);
+  carry();
+  sheet.close?.();
+  sheet.hidden = true;
+}
+
+/** Each way to close goes through the function of the sheet: Escape, and a browser that closes a dialog by itself. */
+const CLOSE = {
+  capture: () => { if (!capturedWords()) closeCapture(); }, // words that were typed or heard go only with Cancel
+  settings: () => closeSettings(), focus: () => closeFocus(), picker: () => closePicker(), slot: () => closeSlot(),
+};
+
+function closings() {
+  for (const [id, close] of Object.entries(CLOSE)) {
+    const sheet = $(id);
+    sheet.addEventListener("cancel", (e) => { if (e.target === sheet) { e.preventDefault(); close(); } });
+    // The browser did not ask (a second Escape can do that): the sheet is there again, and then it is closed in our way.
+    sheet.addEventListener("close", () => {
+      if (sheet.hidden || sheet.open) return;
+      sheet.showModal();
+      close();
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || e.isComposing) return;
+    const top = open.at(-1)?.id ?? Object.keys(CLOSE).find((id) => !$(id).hidden);
+    if (!$("confirm").hidden) $("confirm").hidden = true;
+    else if (!$("act").hidden) closeAct();
+    else if (top) CLOSE[top]();
+    else return;
+    e.preventDefault(); // or the browser closes the next one with the same key
+  });
+}
+
+// ---- Tabs (www/lib/tabs.js has the arrows and the one stop) ----
 
 /** Plan opens on tomorrow from the tab bar (6.1); showTab("plan", {date}) opens it on a given date (S4's "Plan today"). */
 function showTab(name, { date = null } = {}) {
@@ -282,14 +353,14 @@ async function backToToday() {
 
 async function openFocus(type) {
   view.focus = type;
-  $("focus").hidden = false;
+  showSheet("focus");
   await render();
   $("focus-back").focus();
 }
 
 async function closeFocus() {
   view.focus = null;
-  $("focus").hidden = true;
+  hideSheet("focus");
   await render();
 }
 
@@ -297,7 +368,7 @@ async function renderFocus() {
   const date = view.date ?? localDateKey();
   const day = await store.day(date);
   const slot = day?.slots.find((s) => s.type === view.focus);
-  if (!slot) { view.focus = null; $("focus").hidden = true; return; }
+  if (!slot) { view.focus = null; hideSheet("focus"); return; }
   const t = slotLook(slot, cats);
   $("focus").style.setProperty("--c", t.hue);
   $("focus").dataset.type = slot.type;
@@ -323,11 +394,10 @@ async function dateCheck() {
     // Today shows the new date's day; Plan's "tomorrow" moves with it; yesterday becomes history. A slot sheet or the
     // picker left open across midnight writes what was typed, then closes, so nothing more is written to a past day.
     view.date = null;
-    if (!$("focus").hidden) { view.focus = null; $("focus").hidden = true; }
+    for (const id of ["focus", "slot", "picker"]) hideSheet(id);
+    view.focus = null;
     plan.slot = null;
     plan.picker = null;
-    $("slot").hidden = true;
-    $("picker").hidden = true;
     plan.date = null;
   }
   shownDate = today;
@@ -361,7 +431,7 @@ async function renderPlan() {
   const { today, day } = await planDay();
   $("plan-date").textContent = dayLabel(plan.date);
   $("plan-sub").textContent = planLabel(plan.date, today);
-  $("plan-prev").disabled = !canStepBack(plan.date, today);
+  $("plan-prev").parentElement.dataset.at = String(daysFrom(today, plan.date) + 1); // the pager: today is the first place, and there is no last one
   for (const b of (/** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll("#plan-presets [data-preset]")))) {
     b.setAttribute("aria-pressed", String(b.dataset.preset === day.preset));
     // A saved day keeps a slot (6.4): Trip, which would leave none, is dimmed on it.
@@ -382,9 +452,19 @@ async function renderPlan() {
   $("save-day").disabled = day.slots.length === 0;
 }
 
-async function stepDay(n) {
-  plan.date = stepPlan(plan.date, n, localDateKey());
-  await render();
+const daysFrom = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+
+/** The stepper is a pager of www/lib (its end keeps the focus). Dressed here, so that a page from a cache has it too. */
+function stepper() {
+  const head = $("plan-prev").parentElement;
+  Object.assign(head.dataset, { part: "pager", at: "2" });
+  head.setAttribute("role", "none"); // the two buttons say what they do: a group with no name would say nothing
+  $("plan-prev").dataset.step = "-1";
+  $("plan-next").dataset.step = "1";
+  on(head, "partchange", async (e) => {
+    plan.date = stepPlan(plan.date, e.detail.at - Number(head.dataset.at), localDateKey());
+    await render();
+  });
 }
 
 /** Section 4: tapping another chip re-applies its default; the chip the day carries does nothing. */
@@ -404,7 +484,7 @@ async function saveTheDay() {
 
 async function openSlot(type) {
   Object.assign(plan, { slot: type, lookOpen: false, lookAll: false, draft: false, person: false });
-  $("slot").hidden = false;
+  showSheet("slot");
   await render();
   $("slot-done").focus();
 }
@@ -412,8 +492,8 @@ async function openSlot(type) {
 /** What is typed is written first, always (6.2): the write begins in the tap, and the sheet goes when the store has it. */
 async function closeSlot() {
   if (!(await flushFields()) && !gaveUp("slot")) return;
+  hideSheet("slot");
   plan.slot = null;
-  $("slot").hidden = true;
   await render();
 }
 
@@ -571,7 +651,7 @@ async function renderSlot() {
   const today = localDateKey();
   const day = await store.day(plan.date);
   const slot = day?.slots.find((s) => s.type === plan.slot);
-  if (!slot) { plan.slot = null; $("slot").hidden = true; return; }
+  if (!slot) { hideSheet("slot"); plan.slot = null; return; }
   const type = plan.slot;
   const t = typeOf(type) ?? slotLook(slot, cats);
   const full = isFull(slot);
@@ -597,14 +677,20 @@ async function renderSlot() {
 
 async function openPicker(from) {
   plan.picker = { from };
-  $("picker").hidden = false;
+  showSheet("picker");
   await render();
+  $("picker-grid").querySelector("button:enabled")?.focus();
 }
 
 async function closePicker() {
   plan.picker = null;
-  $("picker").hidden = true;
+  hideSheet("picker");
   await render();
+}
+
+/** The tile that had the focus is another one now: the focus goes to the one in its place. */
+function toTile(where) {
+  if (document.activeElement === document.body) $("plan-board").querySelector(where)?.focus();
 }
 
 async function renderPicker() {
@@ -619,7 +705,7 @@ async function renderPicker() {
   const foot = [];
   if (from && canRemoveSlot(day)) {
     foot.push(el("button", { class: "btn grow fit", type: "button", id: "remove-slot", text: "Remove slot",
-      onclick: async () => { await store.removeSlot(plan.date, from); await closePicker(); } }));
+      onclick: async () => { await store.removeSlot(plan.date, from); await closePicker(); toTile(".tile.open"); } }));
   }
   foot.push(el("button", { class: "btn grow fit", type: "button", id: "picker-cancel", text: "Cancel", onclick: closePicker }));
   settle($("picker-foot"), el("div", { class: "row" }, ...foot));
@@ -632,6 +718,7 @@ async function pick(type) {
   if (from) await store.swapSlot(plan.date, from, type);
   else await store.addSlot(plan.date, type);
   await closePicker();
+  toTile(`[data-type="${CSS.escape(type)}"] ${from ? ".tag" : ".tile-main"}`);
 }
 
 // ---- Parked tab (section 9) ----
@@ -829,18 +916,18 @@ function typed(line = "") {
 /** Opens the capture sheet, listening (the mic bar and the Capture shortcut both land here). */
 async function openCapture() {
   if (!$("capture").hidden) return; // already open, listening or typing: the shortcut keeps what is there
-  hideSettingsIfOpen();
-  $("capture").hidden = false;
+  hideSheet("settings");
   $("cap-text").textContent = "";
   $("cap-input").value = "";
   const s = createSpeech();
+  capMode(s.kind ? "listening" : "typed"); // before the sheet opens: it gives the focus to the first control, and a text field would bring the keyboard
+  showSheet("capture");
   if (!s.kind) {
     // No recogniser: the web preview without one opens on the typed field; the APK says why.
     typed(isNative() ? ERROR_LINES.unavailable : "");
     return;
   }
   speech = s;
-  capMode("listening");
   s.onPartial((text) => { if (speech === s) $("cap-text").textContent = text; });
   s.onError((kind) => { if (speech === s) typed(ERROR_LINES[kind] ?? ERROR_LINES.failed); });
   s.onFinal((text) => {
@@ -864,10 +951,12 @@ function stopListening() {
 
 function closeCapture() {
   endSpeech()?.cancel();
-  $("capture").hidden = true;
+  hideSheet("capture");
   $("cap-input").value = "";
   $("cap-text").textContent = "";
 }
+
+const capturedWords = () => $("cap-input").value.trim() || $("cap-text").textContent.trim();
 
 function parkTyped() {
   const text = $("cap-input").value.trim();
@@ -882,10 +971,6 @@ async function fileText(text) {
   } finally {
     render();
   }
-}
-
-function hideSettingsIfOpen() {
-  if (!$("settings").hidden) $("settings").hidden = true;
 }
 
 // ---- The Capture shortcut (8.1): read through @capacitor/app, cold and warm ----
@@ -906,7 +991,7 @@ async function shortcuts() {
 // ---- Settings (section 10) ----
 
 function openSettings() {
-  $("settings").hidden = false;
+  showSheet("settings");
   $("backup-status").textContent = "";
   $("paste-fallback").hidden = true;
   $("export-fallback").hidden = true;
@@ -916,8 +1001,9 @@ function openSettings() {
 }
 
 function closeSettings() {
-  $("settings").hidden = true;
+  hideSheet("settings");
   render();
+  $("open-settings").blur(); // the dialog gave the focus back with no scroll: given again, the button comes into view
   $("open-settings").focus();
 }
 
@@ -1188,10 +1274,10 @@ async function pasteBackup() {
 async function start() {
   navigator.storage?.persist?.().catch(() => {}); // asked once; the answer is ignored (section 2)
   store = await openStore();
-  for (const b of (/** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll(".tabs [role=tab]")))) b.addEventListener("click", () => showTab(b.dataset.tab));
+  for (const b of (/** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll(".tabs [role=tab]")))) b.addEventListener("click", () => showTab(b.dataset.tab)); // also on the chosen one: back to today, or to tomorrow
+  $("tab-today").parentElement.addEventListener("partchange", (e) => showTab(e.detail.item.dataset.tab)); // the arrows
   $("open-settings").addEventListener("click", openSettings);
-  $("plan-prev").addEventListener("click", () => stepDay(-1));
-  $("plan-next").addEventListener("click", () => stepDay(1));
+  stepper();
   for (const b of (/** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll("#plan-presets [data-preset]")))) b.addEventListener("click", () => choosePreset(b.dataset.preset));
   $("save-day").addEventListener("click", saveTheDay);
   $("today-prev").addEventListener("click", () => busy(stepBack));
@@ -1210,15 +1296,7 @@ async function start() {
   $("act-input").addEventListener("keydown", (e) => { if (e.key === "Enter") busy(saveAct); });
   $("act-cancel").addEventListener("click", closeAct);
   $("confirm-no").addEventListener("click", () => { $("confirm").hidden = true; });
-  document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    if (!$("confirm").hidden) $("confirm").hidden = true;
-    else if (!$("act").hidden) closeAct();
-    else if (!$("settings").hidden) closeSettings();
-    else if (!$("focus").hidden) closeFocus();
-    else if (!$("picker").hidden) closePicker();
-    else if (!$("slot").hidden) closeSlot();
-  });
+  closings();
   window.addEventListener("resize", () => fitAll());
   // 6.2: words typed in a slot sheet are written when the app is put away, not only on Enter or blur.
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushFields(); else dateCheck(); });
@@ -1234,6 +1312,7 @@ async function start() {
   swipeable($("toast"));
   window.addEventListener("online", () => filer.retry().then(render));
 
+  mount(document);
   tab = "today";
   await dateCheck(); // 7.3: the rollover on app open, then Today
   showTab("today");

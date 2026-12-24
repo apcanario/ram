@@ -108,6 +108,8 @@
   // ---- what a page looks like: every computed value of every element, its box, its words ----
   const PSEUDO = ["::before", "::after", "::marker", "::placeholder"];
   const SKIP = /^(--.*|frame-sizing|margin-trim|position-visibility|text-decoration-inset|background-blend-mode)$/; // --c shows in the colour that it makes; the others another Chromium writes in other words
+  // What joins an element to the library (www/lib): no person meets it. A button that is off with aria-disabled is told as one with `disabled`: it is off for a person too.
+  const WIRES = /^(data-(part|el|at|step|value|controlled|show|hold)=.*|aria-disabled=false|role=none|closedby=none)$/;
   let list;
   function look() { // a style is a list of numbers in `values`; equal styles are one row of `styles`
     const values = new Map(), styles = new Map(), at = (map, v) => { if (!map.has(v)) map.set(v, map.size); return map.get(v); };
@@ -117,7 +119,7 @@
     for (const el of [document.documentElement, document.body, ...document.body.querySelectorAll("*:not(script)")]) {
       if (el.closest("[hidden]") && !el.hidden) continue; // inside a part that is not there: only the part itself is written down
       const s = getComputedStyle(el), r = el.getBoundingClientRect(), key = name(el);
-      const marks = [...el.attributes].filter((a) => !["style", "class", "id"].includes(a.name)).map((a) => `${a.name}=${a.value}`).sort().join(" ");
+      const marks = [...el.attributes].filter((a) => !["style", "class", "id"].includes(a.name) && !WIRES.test(`${a.name}=${a.value}`)).map((a) => (a.name === "aria-disabled" ? "disabled=" : `${a.name}=${a.value}`)).sort().join(" ");
       out[key] = { tag: el.localName, style: all(s), box: [r.x, r.y, r.width, r.height, el.scrollTop, el.scrollHeight].map((v) => +v.toFixed(3)).join(" "),
         text: [[...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data.trim()).join("|"), "value" in el && el.localName !== "button" ? `value "${el.value}"` : "", marks].join(" ; ") };
       for (const p of PSEUDO) {
@@ -138,16 +140,18 @@
     const out = {}, a = document.activeElement, lines = [];
     out.tab = [...document.querySelectorAll("[role=tab]")].filter((b) => b.getAttribute("aria-selected") === "true").map((b) => b.textContent).join(" + ");
     out.over = LAYERS.filter((id) => !document.getElementById(id)?.hidden).join(" + ") || "-";
-    for (const el of document.body.querySelectorAll("*:not(script):not(option):not(svg):not(path)")) {
+    // in the order of the page as it is written: the message, Edit and Delete, and the confirm can stand in the sheet on top
+    const turn = (el) => [["body > p, main", 0], ["#toast", 1], ["#act", 3], ["#confirm", 4]].find(([q]) => el.closest(q))?.[1] ?? 2;
+    for (const el of [...document.body.querySelectorAll("*:not(script):not(option):not(svg):not(path)")].sort((x, y) => turn(x) - turn(y))) {
       if (!visible(el)) continue;
       const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data.trim()).filter(Boolean).join(" ");
       const field = ["input", "textarea", "select"].includes(el.localName);
       if (!own && !field && el.localName !== "button") continue;
-      const is = [field ? `holds "${el.value}"` : "", el.getAttribute("aria-label") ? `(${el.getAttribute("aria-label")})` : "", el.getAttribute("aria-pressed") === "true" ? "pressed" : "", el.getAttribute("aria-expanded") === "true" ? "open" : "", el.disabled ? "off" : "", el.classList.contains("done") ? "crossed" : "", el.classList.contains("taken") ? "taken" : ""].filter(Boolean);
+      const is = [field ? `holds "${el.value}"` : "", el.getAttribute("aria-label") ? `(${el.getAttribute("aria-label")})` : "", el.getAttribute("aria-pressed") === "true" ? "pressed" : "", el.getAttribute("aria-expanded") === "true" ? "open" : "", el.disabled || el.getAttribute("aria-disabled") === "true" ? "off" : "", el.classList.contains("done") ? "crossed" : "", el.classList.contains("taken") ? "taken" : ""].filter(Boolean);
       lines.push([own, ...is].filter(Boolean).join(" ") || el.localName);
     }
     out.at = [...document.querySelectorAll(".view, .sheet, .day-tile")].filter((v) => visible(v) && v.scrollTop).map((v) => `${name(v)} ${Math.round(v.scrollTop)}`).join(", ") || "the top";
-    out.focus = a && a !== document.body ? `${name(a)} "${(a.getAttribute("aria-label") ?? a.textContent).trim().slice(0, 40)}"${a.matches(":focus-visible") ? " (ring)" : ""}` : "nothing";
+    out.focus = a && a !== document.body ? `${name(a)} "${(a.getAttribute("aria-label") ?? a.textContent).trim().replace(/\s+/g, " ").slice(0, 40)}"${a.matches(":focus-visible") ? " (ring)" : ""}` : "nothing";
     if (document.body.dataset.busy) out.busy = "yes";
     return { out, lines };
   }
