@@ -1,5 +1,18 @@
 {
   "names": {},
-  "looks": [],
-  "cases": []
+  "looks": [
+    {
+      "states": ".* no-database",
+      "where": ".*",
+      "what": ".*",
+      "why": "RAM-4: a failed open says why and what to do, in the words of Pedro (24 Dec 2026). Before, it showed the words of the browser"
+    }
+  ],
+  "cases": [
+    {
+      "cases": "start: no way to the database",
+      "lines": "TODAY: FAULT: .*|begins: .*|\\| ram could not .*|- alert: .*",
+      "why": "RAM-4: a failed open says why and what to do, in the words of Pedro (24 Dec 2026). Before, it showed the words of the browser"
+    }
+  ]
 }

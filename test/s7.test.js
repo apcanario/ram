@@ -629,10 +629,19 @@ test("S7 review should-fix 1: a baseline label or a fixed item removed in Settin
   assert.deepEqual(await s.undoLabels({ kind: "fixed", id: "family", before: fam, after: left }, at, at + UNDO_MS + 1000), { ok: false, reason: "late" });
   assert.deepEqual(await s.undoLabels({ kind: "fixed", id: "family", before: fam, after: left }, at, at + 100), { ok: true });
   assert.deepEqual((await s.categories()).find((t) => t.id === "family").bakedIn, fam);
-  // Changed since: left alone.
+  // Changed since: the labels come back among what is there now (RAM-4).
   const short = await s.setFixedItems("family", []);
   await s.setFixedItems("family", [{ id: "n", label: "new" }]);
   at = Date.now();
+  assert.deepEqual(await s.undoLabels({ kind: "fixed", id: "family", before: fam, after: short }, at, at + 100), { ok: true });
+  assert.deepEqual((await s.categories()).find((t) => t.id === "family").bakedIn, [...fam, { id: "n", label: "new" }]);
+  // the other change stays: a new name, a new label, a move. The same label is not there two times, and a deleted category stays as it is
+  const [a, b, c] = ["water", "read", "walk"].map((label) => ({ id: label, label })), list = async (to, undo) => { await s.setBaseline(to); assert.deepEqual(await s.undoLabels({ kind: "baseline", ...undo }, at, at + 100), { ok: true }); return (await s.baseline()).map((x) => x.label); };
+  const cut = { before: [a, b, c], after: [a, c] };
+  assert.deepEqual(await list([{ ...a, label: "tea" }, c], cut), ["tea", "read", "walk"]);
+  assert.deepEqual(await list([c, a, { id: "d", label: "sew" }], cut), ["walk", "read", "water", "sew"]);
+  assert.deepEqual(await list([a, c, { id: "x", label: "Read" }], cut), ["water", "walk", "Read"]);
+  await s.deleteCategory("family", TODAY);
   assert.deepEqual(await s.undoLabels({ kind: "fixed", id: "family", before: fam, after: short }, at, at + 100), { ok: false, reason: "changed" });
   s.close();
 });

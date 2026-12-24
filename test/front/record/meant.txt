@@ -1,0 +1,18 @@
+## start: no way to the database
+begins: tab: , over: -, at: the top, focus: nothing; 6 lines, 28db264291
+    asks to keep the data
+    | ram could not open its data. Close ram and open it again.
+    | button
+    | Park something
+    | Today
+    | Plan
+    | Parked
+    - alert: ram could not open its data. Close ram and open it again.
+    - main:
+      - tabpanel "Today":
+        - heading [level=1]
+        - button "Park something"
+    - tablist "ram":
+      - tab "Today"
+      - tab "Plan"
+      - tab "Parked"

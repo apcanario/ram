@@ -16,7 +16,7 @@ export const CASES = [
   // ---- the start ----
   { name: "start: no database yet", db: false, go: (r) => r.wait(0) },
   { name: "start: a day whose time has passed goes back", db: (d) => { d.shown = "2026-12-08"; const y = d.days.find((x) => x.date === "2026-12-08"); y.slots[0].items[2].done = false; d.tasks.find((t) => t.id === "t20").status = "pulled"; }, go: (r) => r.wait(0) },
-  { name: "start: no way to the database", db: false, set: { __broken: "no database" }, fault: "the words of the browser are shown as they come, and nothing says what to do", go: (r) => r.tree() },
+  { name: "start: no way to the database", db: false, set: { __broken: "no database" }, go: (r) => r.tree() },
   { name: "start: the web page asks to keep the data; notes that wait stay", db: (d) => { d.tasks.push({ ...d.tasks[0], id: "w1", status: "pending", slot: null, title: "wait" }); }, go: (r) => r.wait(1000) },
   { name: "start: the phone sends the notes that wait", ...phone, db: (d) => { keyed(d); for (const n of [1, 2]) d.tasks.push({ ...d.tasks[0], id: `w${n}`, status: "pending", slot: null, title: `wait ${n}`, transcript: `wait ${n}`, createdAt: `2026-12-08T0${n}:00:00.000Z` }); }, answers: [note("work", "One"), note(null, "Two")], go: (r) => r.wait(1000) },
   { name: "start: from the shortcut of the phone", native: true, set: { __launch: "com.apcanario.ram://capture" }, go: async (r) => { await r.tap("#cap-cancel"); await r.phone("appUrlOpen", { url: "com.apcanario.ram://other" }); await r.phone("appUrlOpen", { url: "com.apcanario.ram://capture?x=1" }); } },
