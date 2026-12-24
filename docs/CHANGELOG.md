@@ -8,7 +8,7 @@ First release. Plan each day in up to four slots of three things, cross things o
 
 ## 24 Dec 2026 · RAM-1: the proofs, the type check, the engine `storage` (restructure row, not a row of this backlog)
 
-Asked by the restructure run's conductor. One cloud worker chat (Claude Opus 5.6), and one fresh reviewer agent (Claude Opus 5.6) that did not build it. Prompt: `docs/archive/2026-12-24-prompt-RAM-1.md`. A user notices nothing, so `[Unreleased]` has no new line.
+Asked by the restructure run's conductor. One cloud worker chat, and one fresh reviewer agent that did not build it. Prompt: `docs/archive/2026-12-24-prompt-RAM-1.md`. A user notices nothing, so `[Unreleased]` has no new line.
 
 - **Proof of the data** (`test/data/`, `npm run data`), made from the code of `main` before any change: 30 scenes in Chromium. Six databases of version 1 and 2 (those of version 1 written by the code of S1 and S5), each opened, exported byte for byte and used; import; a write cut off by a fault, by the browser and by a kill of the process; two tabs; a full disk; a blocked open; a large database; calls at the same time. 17 scenes run also with old and new code on one database, both ways. 21 planted faults, all found.
 - **Proof of the app** (`test/front/`, `npm run front`): 318 states (390 px light and dark, 1280 px, a few at 360 px) with picture, words, boxes, computed styles and the tree of a screen reader; 64 cases of what a person does, with each write into the database. 21 planted faults, all found. Shape from `apcanario/esc` and `apcanario/rdr`.
