@@ -11,13 +11,14 @@ export function on(e, type, fn) {
   e._on[type] = fn;
 }
 
-/** attrs: class, text, on<event>, key (what this element is, among its neighbours), and attributes. */
+/** attrs: class, text, on<event>, key (what this element is, among its neighbours), my (what the app keeps with it), and attributes. */
 export const el = (tag, attrs = {}, ...kids) => {
   const e = /** @type {any} */ (document.createElement(tag));
   for (const [k, v] of Object.entries(attrs)) {
     if (k === "class") e.className = v;
     else if (k === "text") e.textContent = v;
     else if (k === "key") e._key = v;
+    else if (k === "my") e._my = v;
     else if (k.startsWith("on")) on(e, k.slice(2), v);
     else if (v === true) e.setAttribute(k, "");
     else if (v !== false && v != null) e.setAttribute(k, v);
@@ -49,14 +50,16 @@ function take(e, now) {
   if (e.nodeType !== 1) { if (e.data !== now.data) e.data = now.data; return; }
   for (const a of [...e.attributes]) if (!now.hasAttribute(a.name)) e.removeAttribute(a.name);
   for (const a of now.attributes) if (e.getAttribute(a.name) !== a.value) e.setAttribute(a.name, a.value);
+  if (now._my) e._my = now._my;
   for (const k of Object.keys(e._on ?? {})) if (!now._on?.[k]) delete e._on[k];
   for (const [k, fn] of Object.entries(now._on ?? {})) on(e, k, fn);
   settle(e, ...now.childNodes);
   if (e.localName === "select") e.value = now.value;
   else if (e.localName === "input") {
     e._save = now._save;
-    // a field in the hand of a person, or one with words that came after this drawing was begun, keeps its words
-    if (e !== document.activeElement && !((e._at ?? 0) > drawnAt)) { e.value = now.value; e._saved = now._saved; }
+    // a field in the hand of a person, one with words that are not stored, and one with words that came after this drawing was begun, keep their words
+    const fresh = now._isNew?.(e) ?? (e._save && e.value !== e._saved);
+    if (e !== document.activeElement && !fresh && !((e._at ?? 0) > drawnAt)) { e.value = now.value; e._saved = now._saved; }
   }
 }
 

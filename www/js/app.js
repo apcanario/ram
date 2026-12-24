@@ -16,6 +16,10 @@ import { mount } from "../lib/core.js";
 import "../lib/sheet.js";
 import "../lib/tabs.js";
 import "../lib/pager.js";
+import "../parts/long-press.js";
+import "../parts/tick-row.js";
+import "../parts/grouped-list.js";
+import { commit, read, unsent, wrote } from "../parts/edit-list.js";
 import { $, beginDrawing, el, field, on, put, putAll, settle } from "./dom.js";
 import { VERSION, BUILD } from "./version.js";
 
@@ -156,53 +160,18 @@ async function draw() {
   requestAnimationFrame(() => fitAll());
 }
 
-// ---- Long-press (S7, B3): 500 ms on any item opens Edit and Delete (6.3, 7.2, 9) ----
+// ---- Long-press (S7, B3): 500 ms on any item, or the key for a menu, opens Edit and Delete (6.3, 7.2, 9) ----
 
-/**
- * Calls `open` after a press of LONG_PRESS_MS that does not move; the click that ends it then does nothing (no tick, no
- * toggle). The WebView's own long-press menu is turned off on these elements. With no `open` the element is not held now.
- */
-function longPress(node, open) {
-  let timer = null;
-  let x0 = 0;
-  let y0 = 0;
-  let fired = false;
-  const clear = () => { clearTimeout(timer); timer = null; };
-  if (open) {
-    on(node, "hold", open);
-    node.dataset.longpress = "1";
-  }
-  node.addEventListener("pointerdown", (e) => {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
-    fired = false;
-    x0 = e.clientX;
-    y0 = e.clientY;
-    clear();
-    if (!node._on.hold) return;
-    timer = setTimeout(() => {
-      timer = null;
-      fired = true;
-      if (document.activeElement === node) node.blur();
-      node.dispatchEvent(new Event("hold"));
-    }, LONG_PRESS_MS);
-  });
-  node.addEventListener("pointermove", (e) => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) clear(); });
-  for (const ev of ["pointerup", "pointercancel", "pointerleave"]) node.addEventListener(ev, clear);
-  node.addEventListener("click", (e) => {
-    if (!fired) return;
-    fired = false;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-  }, true);
-  node.addEventListener("contextmenu", (e) => { if (node._on.hold) e.preventDefault(); });
-  return node;
-}
+/** The attributes of an element that can be held (www/parts/long-press.js). `open` gets the element when a key asked: the focus goes back there. */
+const HOLD = { "data-hold": String(LONG_PRESS_MS), "data-longpress": "1" };
+const held = (open) => ({ ...HOLD, onpartchange: (e) => { if (e.detail.hold) open(byKey(e), e.currentTarget); } });
+const byKey = (e) => (e.detail.hold === "key" ? e.currentTarget : null);
 
 /** The Edit/Delete sheet: what it acts on ({kind: "item", date, type, itemId, text} or {kind: "task", id, text}). */
 let acting = null;
 
-function openAct(target, { edit = false } = {}) {
-  acting = target;
+function openAct(target, { edit = false, back = null } = {}) {
+  acting = { back, ...target };
   $("act-text").textContent = target.text;
   $("act-input").value = target.text;
   $("act-edit").hidden = !edit;
@@ -214,9 +183,11 @@ function openAct(target, { edit = false } = {}) {
 }
 
 function closeAct() {
+  const back = acting?.back;
   acting = null;
   $("act").hidden = true;
   $("act-input").value = "";
+  back?.focus();
 }
 
 /** Edit: the words change in place (80 characters; a task's title). Empty words change nothing. */
@@ -254,42 +225,38 @@ const view = {
 };
 
 /**
- * 7.2: a tap ticks or unticks. The element changes in place, so the strikethrough draws (about 250 ms, none with
- * reduced motion); the store writes it, and a refused write redraws from the store. No confirm, sound or counter.
+ * 7.2: a tap ticks or unticks (www/parts/tick-row.js). The element changes in place, so the strikethrough draws (about
+ * 250 ms, none with reduced motion); the store writes it, and a refused write takes the tick back. No confirm, sound or counter.
  */
-function ticker(btn, write) {
-  on(btn, "click", (e) => {
-    const b = e.currentTarget;
-    return busy(async () => {
-      const done = !b.classList.contains("done");
-      b.classList.toggle("done", done);
-      b.setAttribute("aria-pressed", String(done));
-      b._key = tickKey(b.dataset.item ?? b.dataset.chip, done);
-      const box = b.querySelector(".box");
-      if (box) box.textContent = done ? "✓" : "";
-      const r = await write();
-      if (!r?.ok || r.dropped) await render(); // refused, or a past day's task item left with its task (7.3)
-    });
+function ticks(e, write) {
+  const b = e.currentTarget, { on: done, phase } = e.detail;
+  b.classList.toggle("done", done);
+  b._key = tickKey(b.dataset.item ?? b.dataset.chip, done);
+  const box = b.querySelector(".box");
+  if (box) box.textContent = done ? "✓" : "";
+  if (phase !== "turn") return;
+  e.detail.until = busy(async () => {
+    const r = await write();
+    if (!r?.ok || r.dropped) await render(); // refused, or a past day's task item left with its task (7.3)
+    return !!r?.ok;
   });
-  return btn;
 }
 
 /** A row whose tick the store has otherwise is a new row, so the line through its words does not draw itself again. */
 const tickKey = (id, done) => `${id} ${done}`;
 
 function itemButton(date, type, item, cls) {
-  const b = el("button", { key: tickKey(item.id, item.done), class: `${cls}${item.done ? " done" : ""}`, type: "button", "aria-pressed": String(item.done), "data-item": item.id },
-    ...(cls === "frow" ? [el("i", { class: "box", "aria-hidden": "true", text: item.done ? "✓" : "" })] : []),
-    el("span", { class: cls === "frow" ? "t" : "t fit", text: item.text }));
   // S7: a long-press opens Edit and Delete (today, the focus view and past days alike).
-  longPress(b, () => openAct({ kind: "item", date, type, itemId: item.id, text: item.text }));
-  return ticker(b, () => store.tickItem(date, type, item.id));
+  const open = (e) => openAct({ kind: "item", date, type, itemId: item.id, text: item.text }, { back: byKey(e) });
+  return el("button", { key: tickKey(item.id, item.done), class: `${cls}${item.done ? " done" : ""}`, type: "button", "aria-pressed": String(item.done), "data-item": item.id, "data-part": "tick-row",
+    ...HOLD, onpartchange: (e) => (e.detail.hold ? open(e) : ticks(e, () => store.tickItem(date, type, item.id))) },
+  ...(cls === "frow" ? [el("i", { class: "box", "aria-hidden": "true", text: item.done ? "✓" : "" })] : []),
+  el("span", { class: cls === "frow" ? "t" : "t fit", text: item.text }));
 }
 
 function baselineRow(day) {
-  return (day?.baseline ?? []).map((c) => ticker(
-    el("button", { key: tickKey(c.id, c.done), class: `chip base fit${c.done ? " done" : ""}`, type: "button", "aria-pressed": String(c.done), "data-chip": c.id, text: c.label }),
-    () => store.tickBaseline(day.date, c.id)));
+  return (day?.baseline ?? []).map((c) => el("button", { key: tickKey(c.id, c.done), class: `chip base fit${c.done ? " done" : ""}`, type: "button", "aria-pressed": String(c.done),
+    "data-chip": c.id, "data-part": "tick-row", text: c.label, onpartchange: (e) => ticks(e, () => store.tickBaseline(day.date, c.id)) }));
 }
 
 async function renderToday() {
@@ -521,8 +488,14 @@ async function act(promise) {
  */
 const TYPE_PAUSE_MS = 400;
 
-/** Writes every field of the open sheet that holds unwritten words (the app is put away, the sheet closes). */
-const flushFields = () => putAll($("slot"));
+/** Writes every field of the slot sheet and of Settings that holds unwritten words (the app is put away, a sheet closes). True when all is stored. */
+async function flushFields() {
+  const lists = [...$("settings").querySelectorAll('[data-part="edit-list"]')];
+  for (const box of lists) commit(box);
+  const fields = await putAll($("slot")), more = await putAll($("settings"));
+  await Promise.allSettled(lists.map((box) => box._writing));
+  return fields && more && lists.every((box) => !unsent(box).length);
+}
 
 /** What writes a typed item of this day; an emptied field removes the item (6.3). */
 const itemText = (date, type, id) => (text) => store.setItemText(date, type, id, text);
@@ -530,14 +503,13 @@ const itemText = (date, type, id) => (text) => store.setItemText(date, type, id,
 /** A typed item: its field. */
 function textField(item, label) {
   const { date, slot: type } = plan;
-  const f = field({ key: item.id, class: "field item-field", maxlength: "80", "aria-label": label, "data-item": item.id, "data-commit": "1" },
-    item.text, itemText(date, type, item.id), { pause: TYPE_PAUSE_MS, changed: act });
   // S7: a long-press opens Edit and Delete; what was typed is written first.
-  return longPress(f, async (e) => {
-    const g = e.currentTarget;
+  const hold = held(async (back, g) => {
     await put(g);
-    openAct({ kind: "item", date, type, itemId: g.dataset.item, text: g.value.trim() || item.text });
+    openAct({ kind: "item", date, type, itemId: g.dataset.item, text: g.value.trim() || item.text }, { back });
   });
+  return field({ key: item.id, class: "field item-field", maxlength: "80", "aria-label": label, "data-item": item.id, "data-commit": "1", ...hold },
+    item.text, itemText(date, type, item.id), { pause: TYPE_PAUSE_MS, changed: act });
 }
 
 /** An empty field: typing into it adds a typed item (the first of the cap's three entry points), and it is then that item's field. */
@@ -557,16 +529,16 @@ function newField(label, place, { focus = false } = {}) {
     return r;
   }, { changed: act });
   if (focus) requestAnimationFrame(() => f.focus());
-  return longPress(f, null); // held only when it is an item's field
+  return f;
 }
 
 /** A pulled task in the day: its title and a way back to parked. */
 function taskRow(item) {
-  return longPress(el("div", { key: item.id, class: "task-item", "data-item": item.id },
+  return el("div", { key: item.id, class: "task-item", "data-item": item.id,
+    ...held((back) => openAct({ kind: "item", date: plan.date, type: plan.slot, itemId: item.id, text: item.text }, { back: back && document.activeElement })) },
     el("span", { class: "fit", text: item.text }),
     el("button", { class: "btn sq", type: "button", "aria-label": `Back to parked: ${item.text}`, text: "×",
-      onclick: () => act(store.removeItem(plan.date, plan.slot, item.id)) })),
-  () => openAct({ kind: "item", date: plan.date, type: plan.slot, itemId: item.id, text: item.text }));
+      onclick: () => act(store.removeItem(plan.date, plan.slot, item.id)) }));
 }
 
 function itemRow(item, label) {
@@ -600,9 +572,9 @@ function chipRow(type, slot, bakedIn, full) {
     const item = included.get(c.id);
     const off = !item && full;
     // S7: an included chip shows the item's own words (Edit may have changed them) and takes a long-press.
-    const b = el("button", { key: c.id, class: "chip fit", type: "button", "aria-pressed": String(!!item), disabled: off, "data-chip": c.id, text: item ? item.text : c.label,
-      onclick: () => act(item ? store.removeItem(plan.date, type, item.id) : store.addItem(plan.date, type, { kind: "chip", chipId: c.id, text: c.label })) });
-    return longPress(b, item && (() => openAct({ kind: "item", date: plan.date, type, itemId: item.id, text: item.text })));
+    return el("button", { key: c.id, class: "chip fit", type: "button", "aria-pressed": String(!!item), disabled: off, "data-chip": c.id, text: item ? item.text : c.label,
+      onclick: () => act(item ? store.removeItem(plan.date, type, item.id) : store.addItem(plan.date, type, { kind: "chip", chipId: c.id, text: c.label })),
+      ...(item ? held((back) => openAct({ kind: "item", date: plan.date, type, itemId: item.id, text: item.text }, { back })) : {}) });
   }));
   if (type === "family") {
     if (plan.person && !full) {
@@ -624,7 +596,7 @@ function chipRow(type, slot, bakedIn, full) {
 
 /** "Look in parked ›": no count, no preview; collapsed each time the sheet opens; dimmed and shut at 3 of 3. */
 async function lookInParked(type, full, today) {
-  const box = el("div", { class: "look" });
+  const box = el("div", { class: "look", ...older(() => { plan.lookAll = true; }) });
   const open = plan.lookOpen;
   box.append(el("button", { class: "look-row fit", type: "button", "aria-expanded": String(open), disabled: full && !open,
     text: "Look in parked ›", onclick: () => { plan.lookOpen = !open; plan.lookAll = false; render(); } }));
@@ -635,14 +607,14 @@ async function lookInParked(type, full, today) {
     return box;
   }
   const shown = plan.lookAll ? tasks : tasks.slice(0, SHOWN);
-  box.append(el("ul", { class: "plist" }, ...shown.map((t) => el("li", { key: t.id, class: "prow look-task", "data-task": t.id },
+  box.append(el("ul", { class: "plist" }, ...shown.map((t) => el("li", { key: t.id, class: "prow look-task", "data-task": t.id, "data-el": "row" },
     el("div", { class: "look-text" },
       el("span", { class: "prow-title fit", text: t.title }),
       el("span", { class: "prow-meta fit", text: [ageLabel(t.createdAt, today), t.who].filter(Boolean).join(" · ") })),
     el("button", { class: "btn fit look-add", type: "button", disabled: full, text: full ? "full" : "+ add",
       onclick: () => act(store.addItem(plan.date, type, { kind: "task", taskId: t.id })) })))));
   if (tasks.length > SHOWN && !plan.lookAll) {
-    box.append(el("button", { class: "textbtn more fit", type: "button", text: `+${tasks.length - SHOWN} older`, onclick: () => { plan.lookAll = true; render(); } }));
+    box.append(el("button", { class: "textbtn more fit", type: "button", "data-el": "more", text: `+${tasks.length - SHOWN} older` }));
   }
   return box;
 }
@@ -726,6 +698,9 @@ async function pick(type) {
 let openRow = null; // the task id whose row is open in place
 const showAll = new Set(); // groups whose "+N older" was tapped
 
+/** Groups that show five rows and "+N older" (www/parts/grouped-list.js). ram draws the rows itself: what is not asked for is not in the page (rule 2). */
+const older = (all) => ({ "data-part": "grouped-list", "data-controlled": true, onpartchange: (e) => { if (e.detail.open) { all(e.detail.value); e.detail.until = render(); } } });
+
 /** "Move to": the slot names; the same control as the "Couldn't place this" toast (8.4). */
 function slotSelect(current, label, onPick) {
   const sel = el("select", { class: "field select", "aria-label": label });
@@ -738,11 +713,11 @@ function slotSelect(current, label, onPick) {
 function parkedRow(task, today) {
   const open = openRow === task.id;
   const meta = [ageLabel(task.createdAt, today), task.who].filter(Boolean).join(" · ");
-  const row = el("li", { key: task.id, class: `prow${open ? " open" : ""}`, "data-task": task.id });
+  const row = el("li", { key: task.id, class: `prow${open ? " open" : ""}`, "data-task": task.id, "data-el": "row" });
   const head = el("button", { class: "prow-head", type: "button", "aria-expanded": String(open),
+    ...held((back) => openAct({ kind: "task", id: task.id, text: task.title }, { back })), // S7
     onclick: () => { openRow = open ? null : task.id; render(); } },
   el("span", { class: "prow-title fit", text: task.title }), el("span", { class: "prow-meta fit", text: meta }));
-  longPress(head, () => openAct({ kind: "task", id: task.id, text: task.title })); // S7
   row.append(head);
   if (open) {
     const dl = el("dl", { class: "prow-more" });
@@ -774,16 +749,17 @@ function parkedGroup(key, name, hue, tasks, today) {
   const list = el("ul", { class: "plist" }, ...shown.map((t) => parkedRow(t, today)));
   const kids = [el("h2", { class: `ptile fit${hue ? "" : " unfiltered"}`, style: hue ? `--c: ${hue}` : null, text: name }), list];
   if (tasks.length > SHOWN && !all) {
-    kids.push(el("button", { class: "textbtn more fit", type: "button", text: `+${tasks.length - SHOWN} older`,
-      onclick: () => { showAll.add(key); render(); } }));
+    kids.push(el("button", { class: "textbtn more fit", type: "button", "data-el": "more", text: `+${tasks.length - SHOWN} older` }));
   }
-  return el("section", { key, class: "pgroup", "data-group": key }, ...kids);
+  return el("section", { key, class: "pgroup", "data-group": key, "data-el": "group", "data-value": key }, ...kids);
 }
 
 async function renderParked() {
   const today = localDateKey();
   const { groups, unfiltered } = parkedGroups(await store.tasks(), cats);
-  const body = $("parked-body");
+  const body = $("parked-body"), { onpartchange, ...marks } = older((key) => showAll.add(key));
+  for (const [k, v] of Object.entries(marks)) body.setAttribute(k, v === true ? "" : v);
+  on(body, "partchange", onpartchange);
   if (!groups.length && !unfiltered.length) {
     settle(body, el("p", { class: "empty", text: "Nothing parked." }));
     return;
@@ -965,9 +941,19 @@ function parkTyped() {
   fileText(text);
 }
 
+/** The disk refused the note: its words are in the sheet again, before those of a note that was begun since. */
+function wordsBack(text) {
+  if ($("capture").hidden) { capMode("typed"); $("cap-input").value = ""; showSheet("capture"); }
+  typed();
+  $("cap-input").value = [text, $("cap-input").value].filter(Boolean).join("\n");
+}
+
 async function fileText(text) {
   try {
     await filer.capture(text);
+  } catch (err) {
+    if (err?.unsaved) wordsBack(text);
+    throw err;
   } finally {
     render();
   }
@@ -1000,7 +986,9 @@ function openSettings() {
   $("close-settings").focus();
 }
 
-function closeSettings() {
+async function closeSettings() {
+  if ($("settings").contains(document.activeElement)) /** @type {any} */ (document.activeElement).blur(); // a field writes its words
+  if (!(await flushFields()) && !gaveUp("settings")) return;
   hideSheet("settings");
   render();
   $("open-settings").blur(); // the dialog gave the focus back with no scroll: given again, the button comes into view
@@ -1012,6 +1000,7 @@ function renderSettings() {
 }
 
 async function drawSettings() {
+  beginDrawing();
   await loadCats();
   await Promise.all([renderKey(), renderBaseline(), renderCategories()]);
   $("version").textContent = `ram ${VERSION} · ${isNative() ? `build ${BUILD}` : "web preview"}`;
@@ -1025,85 +1014,92 @@ async function renderKey() {
     return;
   }
   const key = await store.apiKey();
+  const say = (words) => { body.querySelector(".note").textContent = words; };
   const input = el("input", {
     class: "field", id: "api-key", type: "password", autocomplete: "off", spellcheck: "false",
-    "aria-label": "API key", placeholder: "Not set",
+    "aria-label": "API key", placeholder: "Not set", onchange: (e) => store.setApiKey(e.currentTarget.value),
   });
   input.value = key ?? "";
-  input.addEventListener("change", () => store.setApiKey(input.value));
-  const paste = el("button", { class: "btn fit", type: "button", text: "Paste" });
-  paste.addEventListener("click", async () => {
+  const paste = el("button", { class: "btn fit", type: "button", text: "Paste", onclick: async () => {
     try {
       const t = (await navigator.clipboard.readText()).trim();
       if (!t) throw new Error("empty");
-      input.value = t;
+      $("api-key").value = t;
       await store.setApiKey(t);
-      note.textContent = "Saved on this phone.";
+      say("Saved on this phone.");
     } catch {
-      input.focus();
-      note.textContent = "Long-press the field and paste there.";
+      $("api-key").focus();
+      say("Long-press the field and paste there.");
     }
-  });
-  const clear = el("button", { class: "btn fit", type: "button", text: "Clear" });
-  clear.addEventListener("click", async () => {
-    input.value = "";
+  } });
+  const clear = el("button", { class: "btn fit", type: "button", text: "Clear", onclick: async () => {
+    $("api-key").value = "";
     await store.setApiKey("");
-    note.textContent = "Cleared.";
-  });
-  const note = el("p", { class: "note", role: "status", text: "Kept on this phone only. Never in a backup." });
-  body.replaceChildren(el("div", { class: "row" }, input, paste, clear), note);
+    say("Cleared.");
+  } });
+  settle(body, el("div", { class: "row" }, input, paste, clear), el("p", { class: "note", role: "status", text: "Kept on this phone only. Never in a backup." }));
 }
 
 /**
- * A list of labels: rename in place, remove, optionally reorder, and an add row. `save` writes the whole list and
- * returns what was stored.
+ * A list of labels (www/parts/edit-list.js): rename in place, remove, reorder, and an add row. `my.save` writes the whole
+ * list and returns what was stored.
  */
-function labelList(container, list, save, { reorder = false, name, undo = null }) {
-  const write = (next) => busy(async () => {
+function labelList(box, list, my) {
+  box._my = { ...my, list };
+  box.dataset.part = "edit-list";
+  on(box, "partchange", (e) => { if (e.detail.what) e.detail.until = writeList(e.currentTarget, e.detail); });
+  const end = (off) => String(off);
+  settle(box, ...list.map((item, i) => {
+    const name = el("input", { class: "field", type: "text", maxlength: String(CHIP_MAX), "aria-label": `${my.name} ${i + 1}`, "data-el": "name" });
+    name.value = item.label;
+    name._isNew = (f) => unsent(f.closest('[data-part="edit-list"]')).includes(f);
+    return el("div", { key: item.id, class: "row", "data-el": "row", "data-value": item.id }, name,
+      el("button", { key: "up", class: "btn sq", type: "button", "aria-label": `Move ${item.label} up`, "aria-disabled": end(i === 0), "data-el": "up", text: "↑" }),
+      el("button", { key: "down", class: "btn sq", type: "button", "aria-label": `Move ${item.label} down`, "aria-disabled": end(i === list.length - 1), "data-el": "down", text: "↓" }),
+      el("button", { key: "remove", class: "btn sq", type: "button", "aria-label": `Remove ${item.label}`, "data-el": "remove", text: "×" }));
+  }), addRow(my.name));
+  told(box);
+}
+
+/** The words of a new label stay in the field until they are added: a new drawing leaves them. */
+function addRow(name) {
+  const add = el("input", { class: "field", type: "text", maxlength: String(CHIP_MAX), placeholder: "Add", "aria-label": `Add to ${name}`, "data-el": "field" });
+  add._isNew = () => true;
+  return el("div", { key: "add", class: "row" }, add, el("button", { class: "btn fit", type: "button", text: "Add", "data-el": "add" }));
+}
+
+/** The library learns which words are stored: the store cuts the spaces off. */
+function told(box) {
+  for (const row of box.querySelectorAll('[data-el="row"]')) {
+    const { label } = box._my.list.find((x) => x.id === row.dataset.value) ?? {};
+    if (row.querySelector("input").value === label) wrote(row, label);
+  }
+}
+
+/** Writes the list as it stands on the screen, one write after the other. */
+function writeList(box, { what, text }) {
+  const write = async () => {
+    const { list, save, undo } = box._my, was = new Map(list.map((x) => [x.id, x]));
+    const next = read(box).filter((r) => was.has(r.value)).map((r) => ({ ...was.get(r.value), label: r.text }));
+    if (what === "add") next.push({ id: newId(), label: text });
     const stored = await save(next);
-    labelList(container, stored, save, { reorder, name, undo });
-    requestAnimationFrame(() => fitAll(container));
+    labelList(box, stored, box._my);
+    requestAnimationFrame(() => fitAll(box));
     // Rule 5 (S7, review should-fix 1): a label removed (×, or a field emptied) has Undo for 6 s.
-    if (undo && stored.length < list.length) {
+    if (stored.length < list.length) {
       showToast({ kind: "deleted", text: "Deleted · Undo", undo: async (shownAt) => {
         await store.undoLabels({ ...undo, before: list, after: stored }, shownAt);
         if (!$("settings").hidden) await renderSettings();
       } });
     }
-  });
-  const rows = list.map((item, i) => {
-    const input = el("input", { class: "field", type: "text", maxlength: String(CHIP_MAX), "aria-label": `${name} ${i + 1}` });
-    input.value = item.label;
-    input.addEventListener("change", () => {
-      const next = list.map((c) => ({ ...c }));
-      next[i].label = input.value;
-      write(next);
-    });
-    const kids = [input];
-    if (reorder) {
-      kids.push(
-        el("button", { class: "btn sq", type: "button", "aria-label": `Move ${item.label} up`, disabled: i === 0, text: "↑",
-          onclick: () => { const n = [...list]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; write(n); } }),
-        el("button", { class: "btn sq", type: "button", "aria-label": `Move ${item.label} down`, disabled: i === list.length - 1, text: "↓",
-          onclick: () => { const n = [...list]; [n[i + 1], n[i]] = [n[i], n[i + 1]]; write(n); } }),
-      );
-    }
-    kids.push(el("button", { class: "btn sq", type: "button", "aria-label": `Remove ${item.label}`, text: "×",
-      onclick: () => write(list.filter((_, j) => j !== i)) }));
-    return el("div", { class: "row" }, ...kids);
-  });
-  const add = el("input", { class: "field", type: "text", maxlength: String(CHIP_MAX), placeholder: "Add", "aria-label": `Add to ${name}` });
-  const addIt = () => {
-    if (!add.value.trim()) return;
-    write([...list, { id: newId(), label: add.value }]);
   };
-  add.addEventListener("keydown", (e) => { if (e.key === "Enter") addIt(); });
-  const addBtn = el("button", { class: "btn fit", type: "button", text: "Add", onclick: addIt });
-  container.replaceChildren(...rows, el("div", { class: "row" }, add, addBtn));
+  // the library changes the rows when this function has ended: the first step waits for that
+  box._writing = busy(() => Promise.allSettled([box._writing]).then(write));
+  return box._writing;
 }
 
 async function renderBaseline() {
-  labelList($("baseline-list"), await store.baseline(), (l) => store.setBaseline(l), { reorder: true, name: "Baseline", undo: { kind: "baseline" } });
+  labelList($("baseline-list"), await store.baseline(), { save: (l) => store.setBaseline(l), name: "Baseline", undo: { kind: "baseline" } });
 }
 
 // ---- Categories (S7, B1 and B2; SPEC 10): add, rename, recolour, describe, reorder, delete; fixed items for each ----
@@ -1116,34 +1112,25 @@ function hueSwatches(current, name, pick) {
   })));
 }
 
-/** A one-line field that writes on change (Enter or blur). */
-function lineField(value, { max, label, placeholder = "", cls = "" }, write) {
-  const f = el("input", { class: `field ${cls}`.trim(), type: "text", maxlength: String(max), "aria-label": label, placeholder });
-  f.value = value ?? "";
-  f.addEventListener("change", () => write(f.value));
-  f.addEventListener("keydown", (e) => { if (e.key === "Enter") f.blur(); });
-  return f;
-}
-
 let newCat = { name: "", hue: HUES[0], description: "" }; // the "New category" block, kept across redraws
 
 async function renderCategories() {
   const box = $("cat-list");
   const live = liveCategories(cats);
-  const redraw = async () => { await loadCats(); await renderCategories(); requestAnimationFrame(() => fitAll($("settings"))); };
+  const redraw = async () => { beginDrawing(); await loadCats(); await renderCategories(); requestAnimationFrame(() => fitAll($("settings"))); };
   const busyly = (fn) => (...args) => busy(() => fn(...args)); // the smoke run waits on body[data-busy]
   const blocks = live.map((t, i) => {
-    const name = lineField(t.name, { max: CHIP_MAX, label: `${t.name}: name`, cls: "cat-name" }, busyly(async (v) => { await store.editCategory(t.id, { name: v }); await redraw(); }));
-    const desc = lineField(t.description, { max: DESC_MAX, label: `${t.name}: description`, placeholder: "What goes here (for capture)", cls: "cat-desc" },
-      busyly(async (v) => { await store.editCategory(t.id, { description: v }); await redraw(); }));
+    const changed = busyly(async (written) => { await written; await redraw(); });
+    const name = field({ class: "field cat-name", maxlength: String(CHIP_MAX), "aria-label": `${t.name}: name`, placeholder: "" }, t.name, (v) => store.editCategory(t.id, { name: v }), { changed });
+    const desc = field({ class: "field cat-desc", maxlength: String(DESC_MAX), "aria-label": `${t.name}: description`, placeholder: "What goes here (for capture)" },
+      t.description ?? "", (v) => store.editCategory(t.id, { description: v }), { changed });
     const fixed = el("div", { id: `chips-${t.id}`, class: "cat-fixed" });
-    labelList(fixed, t.bakedIn ?? [], (l) => store.setFixedItems(t.id, l), { reorder: true, name: `${t.name} fixed items`, undo: { kind: "fixed", id: t.id } });
-    return el("div", { class: "cat", style: `--c: ${t.hue}`, "data-cat": t.id },
+    labelList(fixed, t.bakedIn ?? [], { save: (l) => store.setFixedItems(t.id, l), name: `${t.name} fixed items`, undo: { kind: "fixed", id: t.id } });
+    const moves = (way, by, end) => el("button", { key: way, class: "btn sq", type: "button", "aria-label": `Move ${t.name} ${way}`, "aria-disabled": String(end), text: by < 0 ? "↑" : "↓",
+      onclick: busyly(async () => { if (end) return; await store.moveCategory(t.id, by); await redraw(); }) });
+    return el("div", { key: t.id, class: "cat", style: `--c: ${t.hue}`, "data-cat": t.id },
       el("div", { class: "row cat-head" }, name,
-        el("button", { class: "btn sq", type: "button", "aria-label": `Move ${t.name} up`, disabled: i === 0, text: "↑",
-          onclick: busyly(async () => { await store.moveCategory(t.id, -1); await redraw(); }) }),
-        el("button", { class: "btn sq", type: "button", "aria-label": `Move ${t.name} down`, disabled: i === live.length - 1, text: "↓",
-          onclick: busyly(async () => { await store.moveCategory(t.id, 1); await redraw(); }) }),
+        moves("up", -1, i === 0), moves("down", 1, i === live.length - 1),
         el("button", { class: "btn sq", type: "button", "aria-label": `Delete ${t.name}`, "data-delete": t.id, text: "×",
           disabled: !canDeleteCategory(cats, t.id), onclick: () => confirmDelete(t) })),
       hueSwatches(t.hue, t.name, busyly(async (hue) => { await store.editCategory(t.id, { hue }); await redraw(); })),
@@ -1152,25 +1139,25 @@ async function renderCategories() {
       fixed);
   });
   // The "New category" block: a name is needed; a description may stay empty (S7 default).
-  const nName = lineField(newCat.name, { max: CHIP_MAX, label: "New category: name", placeholder: "Name", cls: "cat-name" }, (v) => { newCat.name = v; });
-  const nDesc = lineField(newCat.description, { max: DESC_MAX, label: "New category: description", placeholder: "What goes here (for capture)", cls: "cat-desc" }, (v) => { newCat.description = v; });
-  nName.addEventListener("input", () => { newCat.name = nName.value; });
-  nDesc.addEventListener("input", () => { newCat.description = nDesc.value; });
+  const part = (key, attrs) => field({ ...attrs, "aria-label": `New category: ${key}`, oninput: (e) => { newCat[key] = e.currentTarget.value; } }, newCat[key], (v) => { newCat[key] = v; });
+  const nName = part("name", { class: "field cat-name", maxlength: String(CHIP_MAX), placeholder: "Name" });
+  const nDesc = part("description", { class: "field cat-desc", maxlength: String(DESC_MAX), placeholder: "What goes here (for capture)" });
   const status = el("p", { class: "status", id: "cat-status", role: "status" });
   const add = el("button", { class: "btn grow fit", type: "button", id: "cat-add", text: "Add category", onclick: busyly(async () => {
-    const r = await store.addCategory({ name: nName.value, hue: newCat.hue, description: nDesc.value });
-    if (!r.ok) { status.textContent = r.reason === "name" ? "A category needs a name." : `Not added (${r.reason}).`; nName.focus(); return; }
+    const r = await store.addCategory({ ...newCat });
+    if (!r.ok) { $("cat-status").textContent = r.reason === "name" ? "A category needs a name." : `Not added (${r.reason}).`; $("cat-new").querySelector(".cat-name").focus(); return; }
     newCat = { name: "", hue: HUES[0], description: "" };
     await redraw();
   }) });
   const fresh = el("div", { class: "cat cat-new", style: `--c: ${newCat.hue}`, id: "cat-new" },
     el("h3", { class: "cat-sub fit", text: "New category" }),
     nName,
-    hueSwatches(newCat.hue, "New category", busyly(async (hue) => { newCat = { name: nName.value, hue, description: nDesc.value }; await renderCategories(); })),
+    hueSwatches(newCat.hue, "New category", busyly(async (hue) => { newCat.hue = hue; await renderCategories(); })),
     nDesc,
     el("div", { class: "row" }, add),
     status);
-  box.replaceChildren(...blocks, fresh);
+  settle(box, ...blocks, fresh);
+  for (const list of box.querySelectorAll(".cat-fixed")) told(list);
 }
 
 /** Delete: a confirm sheet says what happens; then the toast "Deleted {name} · Undo" for 6 s (SPEC 10). */

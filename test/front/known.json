@@ -5,7 +5,7 @@
   "looks": [
     {
       "states": ".*",
-      "where": "#(parked-body|slot-body)/\\d+|#slot-(head|full)",
+      "where": "#(parked-body|slot-body|baseline-list|cat-list)/\\d+|#slot-(head|full)|#cat-new",
       "what": "overflow-anchor",
       "why": "RAM-2: rows that stay would hold the scroll of the page; rows that were made new each time did not. With this rule the scroll is as before"
     },
@@ -69,6 +69,21 @@
       "cases": "names: Plan, its picker and a sheet",
       "lines": "TODAY: FAULT: the page under an open sheet .*",
       "why": "RAM-2: repaired. The tree of this proof does not know it; test/parts/parts.mjs asks the browser itself"
+    },
+    {
+      "cases": "settings: the baseline",
+      "lines": "TODAY: FAULT: each change of a list .*",
+      "why": "RAM-2: repaired. The rows stay, and the focus with them (www/parts/edit-list.js)"
+    },
+    {
+      "cases": "keys: Edit and Delete of an item \\(desk\\)",
+      "lines": "TODAY: FAULT: the sheet for Edit .*|over: (-|act) -> (-|act)|(gone|come): .*|\\d+ lines, .*|moves .*",
+      "why": "RAM-2: repaired. The key for a menu, and Shift+F10, open Edit and Delete (www/parts/long-press.js)"
+    },
+    {
+      "cases": "full: a tick, a note, an item, on a full disk",
+      "lines": "TODAY: FAULT: a write that the disk refuses .*|moves .*|over: .*|(gone|come): .*|\\d+ lines, .*|error nobody catches: .*",
+      "why": "RAM-2: repaired in two parts. A tick that the disk refuses goes back at once (www/parts/tick-row.js). A note that it refuses is in its sheet again, with its words. No word of the app says why: that is for Pedro"
     }
   ]
 }

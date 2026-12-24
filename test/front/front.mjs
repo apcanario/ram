@@ -140,7 +140,7 @@ try {
     const d = differ(one, two), p = jobs.filter(j => one[j.id].picture !== two[j.id].picture); console.log(`${jobs.length} states and ${cases(x)} cases twice: ${d.length} differences of style, ${p.length} pictures; behaviour ${x === y ? 'equal' : 'DIFFERENT'}; ${secs()} s`);
     if (d.length) console.log(tell(d)); if (p.length) console.log(p.map(j => j.id).join(', ')); if (x !== y) console.log(lines(x, y).join('\n')); bad = d.length + p.length + (x === y ? 0 : 1);
   } else if (command === 'plant') {
-    const { was } = unpack(readFileSync(LOOKS)), words = readFileSync(WORDS, 'utf8'); let n = 0;
+    const { was } = unpack(readFileSync(LOOKS)), words = withMeant(readFileSync(WORDS, 'utf8')); let n = 0;
     await pool(PLANTS.filter(p => wanted(p.name)), 4, async ({ name, files, see, feel }) => {
       const s = await serve(ROOT, files), js = see ? JOBS.filter(j => see.includes(j.id)) : [], of = feel ? pick(words, feel) : ''; let found;
       if (see ? js.length !== see.length : !cases(of)) throw new Error(`${name}: no such state or case`);

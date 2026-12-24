@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F1E9DA">
+<title>ram</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div id="app">
+  <main id="views">
+    <section id="view-today" class="view" role="tabpanel" aria-labelledby="tab-today">
+      <!-- S4: Today (7.1): the date with "‹" (history) and "Today" (back from a past day), the baseline chips, and
+           equal tiles that fill the board for the day's slots, or the empty state with "Plan today". -->
+      <header class="head today-head">
+        <h1 class="date fit" id="today-date"></h1>
+        <button class="btn sq step" type="button" id="today-prev" aria-label="Earlier day" hidden>‹</button>
+        <button class="btn fit" type="button" id="today-back" hidden>Today</button>
+      </header>
+      <div class="baseline" id="today-baseline" role="group" aria-label="Baseline"></div>
+      <div class="board day-board" id="today-board"></div>
+      <!-- S2: the mic bar (8.1). Tap opens the capture sheet, listening. -->
+      <button class="micbar" type="button" id="micbar">
+        <span class="fit">Park something</span>
+        <i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12Z"/></svg></i>
+      </button>
+    </section>
+
+    <section id="view-plan" class="view" role="tabpanel" aria-labelledby="tab-plan" hidden>
+      <!-- S3: the Plan board (6.1). One day on screen, never before today; four equal positions. -->
+      <header class="head plan-head">
+        <div class="plan-when">
+          <h1 class="date fit" id="plan-date"></h1>
+          <p class="sub" id="plan-sub"></p>
+        </div>
+        <button class="btn sq step" type="button" id="plan-prev" aria-label="One day back">‹</button>
+        <button class="btn sq step" type="button" id="plan-next" aria-label="One day ahead">›</button>
+      </header>
+      <div class="presets" id="plan-presets" role="group" aria-label="Default">
+        <button class="chip fit" type="button" data-preset="weekday" aria-pressed="false">Weekday</button>
+        <button class="chip fit" type="button" data-preset="weekend" aria-pressed="false">Weekend</button>
+        <button class="chip fit" type="button" data-preset="trip" aria-pressed="false">Trip</button>
+      </div>
+      <div class="board plan-board" id="plan-board"></div>
+      <div class="foot">
+        <button class="btn primary wide fit" type="button" id="save-day" disabled>Save day</button>
+      </div>
+    </section>
+
+    <section id="view-parked" class="view" role="tabpanel" aria-labelledby="tab-parked" hidden>
+      <header class="head">
+        <h1 class="date fit">Parked</h1>
+      </header>
+      <div class="parked-body" id="parked-body"></div>
+      <div class="foot">
+        <button class="textbtn fit" type="button" id="open-settings">Settings</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <nav class="tabs" role="tablist" aria-label="ram">
+    <button class="fit" type="button" role="tab" id="tab-today" data-tab="today" aria-controls="view-today">Today</button>
+    <button class="fit" type="button" role="tab" id="tab-plan" data-tab="plan" aria-controls="view-plan">Plan</button>
+    <button class="fit" type="button" role="tab" id="tab-parked" data-tab="parked" aria-controls="view-parked">Parked</button>
+  </nav>
+</div>
+
+<!-- S3: the slot sheet (6.3), full screen, its header band in the slot's hue. -->
+<section class="sheet slot" id="slot" role="dialog" aria-modal="true" aria-labelledby="slot-name" hidden>
+  <header class="slot-band" id="slot-band">
+    <button class="btn fit" type="button" id="slot-back"></button>
+    <h1 class="slot-name fit" id="slot-name"></h1>
+    <button class="btn fit" type="button" id="slot-done">Done</button>
+  </header>
+  <div class="slot-body" id="slot-body"></div>
+</section>
+
+<!-- S4: the focus view (7.2): one slot full screen in its hue, the name huge, the items as large rows to tick. -->
+<section class="sheet focus" id="focus" role="dialog" aria-modal="true" aria-labelledby="focus-name" hidden>
+  <header class="focus-head">
+    <button class="btn fit" type="button" id="focus-back">‹ Today</button>
+  </header>
+  <h1 class="focus-name fit" id="focus-name"></h1>
+  <div class="frows" id="focus-items"></div>
+</section>
+
+<!-- S3: the slot picker (6.4): the seven hue tiles, names only. -->
+<section class="sheet picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="picker-head" hidden>
+  <header class="sheet-head">
+    <h1 class="date fit" id="picker-head">Pick a slot</h1>
+  </header>
+  <div class="picker-grid" id="picker-grid"></div>
+  <div class="foot picker-foot" id="picker-foot"></div>
+</section>
+
+<section class="sheet capture" id="capture" role="dialog" aria-modal="true" aria-labelledby="cap-head" hidden>
+  <div class="cap-body">
+    <h1 class="date fit" id="cap-head">Listening…</h1>
+    <p class="cap-line" id="cap-line" role="alert"></p>
+    <p class="cap-text" id="cap-text" aria-live="polite"></p>
+    <div id="cap-typed" hidden>
+      <label class="label" for="cap-input">Type it</label>
+      <textarea class="field area cap-input" id="cap-input" rows="4" autocomplete="off"></textarea>
+      <button class="btn primary wide fit" type="button" id="cap-park">Park</button>
+    </div>
+  </div>
+  <div class="cap-foot">
+    <button class="btn primary wide cap-stop fit" type="button" id="cap-stop">Stop</button>
+    <div class="row">
+      <button class="btn grow fit" type="button" id="cap-cancel">Cancel</button>
+      <button class="btn grow fit" type="button" id="cap-type">Type instead</button>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+  <header class="sheet-head">
+    <h1 class="date fit" id="settings-title">Settings</h1>
+    <button class="btn fit" type="button" id="close-settings">Done</button>
+  </header>
+
+  <div class="sec" id="sec-key">
+    <h2>API key</h2>
+    <div id="key-body"></div>
+  </div>
+
+  <div class="sec">
+    <h2>Baseline</h2>
+    <div id="baseline-list"></div>
+  </div>
+
+  <!-- S7: the categories (SPEC 3, 10): name, hue, description, order, delete, and each one's fixed items. -->
+  <div class="sec">
+    <h2>Categories</h2>
+    <div id="cat-list"></div>
+  </div>
+
+  <div class="sec">
+    <h2>Backup</h2>
+    <div class="row">
+      <button class="btn grow fit" type="button" id="copy-backup">Copy backup</button>
+      <button class="btn grow fit" type="button" id="copy-export">Copy export</button>
+      <button class="btn grow fit" type="button" id="paste-backup">Paste backup</button>
+    </div>
+    <div id="export-fallback" hidden>
+      <label class="label" for="export-area">Select all and copy the export</label>
+      <textarea class="field area" id="export-area" rows="4" readonly autocomplete="off" spellcheck="false"></textarea>
+    </div>
+    <div id="paste-fallback" hidden>
+      <label class="label" for="paste-area">Paste the backup here</label>
+      <textarea class="field area" id="paste-area" rows="4" autocomplete="off" spellcheck="false"></textarea>
+      <button class="btn fit" type="button" id="paste-restore">Restore</button>
+    </div>
+    <p class="status" id="backup-status" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="sec last">
+    <h2>Version</h2>
+    <p id="version"></p>
+  </div>
+</section>
+
+<!-- S7: the Edit/Delete sheet a long-press opens (6.3, 7.2, 9). No confirm: a delete has Undo for 6 s. -->
+<section class="sheet small" id="act" role="dialog" aria-modal="true" aria-labelledby="act-head" hidden>
+  <div class="small-in">
+    <h1 class="small-head fit" id="act-head">Item</h1>
+    <p class="act-text" id="act-text"></p>
+    <div id="act-edit" hidden>
+      <label class="label" for="act-input">The words</label>
+      <input class="field" id="act-input" type="text" maxlength="80" autocomplete="off">
+      <div class="row act-row">
+        <button class="btn primary grow fit" type="button" id="act-save">Save</button>
+      </div>
+    </div>
+    <div class="row act-row" id="act-buttons">
+      <button class="btn grow fit" type="button" id="act-edit-btn">Edit</button>
+      <button class="btn grow fit" type="button" id="act-delete">Delete</button>
+    </div>
+    <button class="btn wide fit" type="button" id="act-cancel">Cancel</button>
+  </div>
+</section>
+
+<!-- S7: deleting a category asks once what happens (SPEC 10). -->
+<section class="sheet small" id="confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-text" hidden>
+  <div class="small-in">
+    <p class="act-text" id="confirm-text"></p>
+    <div class="row act-row">
+      <button class="btn primary grow fit" type="button" id="confirm-yes">Delete</button>
+      <button class="btn grow fit" type="button" id="confirm-no">Cancel</button>
+    </div>
+  </div>
+</section>
+<script>new MutationObserver((_, o) => { if (document.body.dataset.ready === "1") { o.disconnect(); console.log("release: page ready"); } }).observe(document.body, { attributes: true, attributeFilter: ["data-ready"] });</script>
+</body>
+</html>
