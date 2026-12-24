@@ -951,7 +951,7 @@ export function itemBack(now, before, after) {
     if (!left) return null; // a deleted category took the whole slot (section 10: a changed day is left as it is)
     for (const [at, item] of was.items.entries()) {
       if (left.items.some((i) => i.id === item.id) || slot?.items.some((i) => i.id === item.id)) continue;
-      if (!slot || isFull(slot)) return null;
+      if (!slot || isFull(slot) || (item.chipId && slot.items.some((i) => i.chipId === item.chipId))) return null; // the same chip is there again
       slot.items.splice(at, 0, structuredClone(item));
     }
   }

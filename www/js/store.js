@@ -74,11 +74,11 @@ export class Store {
     this.closed = false;
     /** @type {Promise<void> | null} */
     this.opening = null;
-    /** @type {((what: "note" | "filing" | "change" | "own") => boolean) | null} called when the phone refuses a write (a full disk): app.js says it. "filing": the note itself is stored. "own": nobody asked for this write. False: no sentence stands for it */
+    /** @type {((what: "note" | "filing" | "change" | "day" | "own", err: any) => boolean) | null} called when the phone refuses a write (a full disk): app.js says it. "filing": the note itself is stored. "day": the default of a day that Plan shows. "own": nobody asked for this write. False: no sentence stands for it */
     this.refused = null;
     /** @type {(() => void) | null} called when each refused change is stored after all: app.js takes its sentence away */
     this.saved = null;
-    this.missing = new Set(); // the refused changes that are not stored yet: which one it is (`about`), or an object when nothing says it
+    this.missing = new Map(); // the refused changes that are not stored yet: which one it is (`about`, or an object when nothing says it), and `what`
   }
 
   _have(base) {
@@ -90,7 +90,12 @@ export class Store {
 
   /** This change is stored now, perhaps with newer words. */
   stored(about) {
-    if (about && this.missing.delete(JSON.stringify(about)) && !this.missing.size) this.saved?.();
+    if (about && this.missing.delete(JSON.stringify(about)) && !this.waits) this.saved?.();
+  }
+
+  /** A change that a person made is not stored yet. What the app writes by itself is written again at the next drawing. */
+  get waits() {
+    return [...this.missing.values()].includes("change");
   }
 
   close() {
@@ -113,7 +118,7 @@ export class Store {
       if (begun || this.closed || err?.name !== "InvalidStateError") throw err;
       if (this.base === base) {
         this.opening ??= this.open().then((again) => this._have(again)).finally(() => { this.opening = null; });
-        await this.opening.catch(() => { throw err; });
+        await this.opening.catch((e) => { throw e?.name === "VersionError" ? e : err; }); // a later version of ram has it: that is the reason
       }
       return this.base.run(names, mode, work);
     }
@@ -124,7 +129,7 @@ export class Store {
     return this._run(names, "readonly", fn);
   }
 
-  /** @template T @param {string[]} names @param {(tx: IDBTransaction) => T | Promise<T>} fn all that it writes, or nothing. @param {"note" | "filing" | "change" | "own"} [what] @param {any[] | null} [about] which change it is: the same one, tried again, has the same */
+  /** @template T @param {string[]} names @param {(tx: IDBTransaction) => T | Promise<T>} fn all that it writes, or nothing. @param {"note" | "filing" | "change" | "day" | "own"} [what] @param {any[] | null} [about] which change it is: the same one, tried again, has the same */
   async _write(names, fn, what = "change", about = null) {
     try {
       const out = await this._run(names, "readwrite", fn);
@@ -134,7 +139,7 @@ export class Store {
       // the browser's own errors, and the engine's word for an end without one; what a method of this file throws is no refusal
       if (err instanceof DOMException || err?.message === "transaction aborted") {
         Object.assign(err, { refused: true, about });
-        if (this.refused?.(what) !== false) this.missing.add(about ? JSON.stringify(about) : {});
+        if (this.refused?.(what, err) !== false) this.missing.set(about ? JSON.stringify(about) : {}, what);
       }
       throw err;
     }
@@ -408,7 +413,7 @@ export class Store {
       const day = plannedDay(date, (await this._settings(tx)).baseline, (await this._cats(tx)).live);
       await done(os.put(day));
       return day;
-    }, "change", ["planDay", date]);
+    }, "day", ["planDay", date]);
   }
 
   /**
@@ -489,7 +494,7 @@ export class Store {
       if (fresh) tx.objectStore("slotTypes").put({ ...t, bakedIn: [...t.bakedIn, chip] });
       tx.objectStore("days").put(r.day);
       return { ok: true, item: r.item, chip };
-    }, "change", ["addPerson", date]);
+    }, "change", ["addPerson", date, name]);
   }
 
   // ---- Today and history (section 7) ----

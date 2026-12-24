@@ -65,3 +65,5 @@ Dated lines from build chats: who said what, what was cut, what went wrong and w
 - 2026-12-24: when the phone is full, the app says it: "Your phone is full. This note isn't saved." The words of the note stay in the sheet, and the sentence stays until it is put away (`npm run parts`).
 - 2026-12-24: each of the 32 methods of the store that write has a case on a full disk. 54 faults were planted; all were found (`npm run parts -- plant`).
 - 2026-12-24: a test on a disk that was really full found what the simulated one did not: the browser closes the database, and nothing could be saved until a restart. The store now opens it again.
+- 2026-12-24: the faults that the proofs held by name are repaired, but for one that needs words of Pedro. Undo now brings an item back also when the day has changed since (`npm run front`, `npm run data`).
+- 2026-12-24: a fresh reader planned three days by touch, with a full disk, restarts and midnight, to lose a word. It found 16 faults, five of them made by the repairs of the same day. One old one: the Undo of a toast lay exactly on the button Delete, so a tap took the wrong note away (`docs/archive/2026-12-24-RAM-4-review.md`).

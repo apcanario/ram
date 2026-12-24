@@ -668,7 +668,6 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     25 lines, f8ee32297c
 
 ## today: an undo after another change of the same day
-TODAY: FAULT: the undo says nothing when it brings nothing back
 begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     asks to keep the data
     says release: page ready

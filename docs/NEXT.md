@@ -1,13 +1,14 @@
-# RAM-3 is done (2026-12-24): what the next session of the restructure takes
+# RAM-4 is done (2026-12-24): what the next session of the restructure takes
 
 This section stands above Pedro's prompt and does not replace it: the board's next item is still H3, below.
 
-- **State.** RAM-3 is on the branch `restructure/RAM-3`, one pull request to `main`: the app says when the phone is full, `data`, `front` and `parts` are parts of the gate, and the case names no app store. Before it, RAM-2: ram runs on the behaviour library (sheet, tabs, pager) and on five parts of its own. It looks as before; what is repaired is in `docs/CHANGELOG.md`.
-- **Next step of the restructure, in `apcanario/toolkit`:** bring in `docs/plans/ram-2/lib/` (how: `docs/plans/ram-2/parts.md`) and the engine `storage` (`docs/plans/ram-1/engines/storage/`), then draw the five parts in each look. Place: cloud. Model: the builder's of `docs/PROCESS.md`.
-- **Open from RAM-3, for Pedro:** in `.agent/profile.toml`, `commands.full` leaves out `data`, `front` and `parts`.
-- **After that, in ram:** take both with `ui/take.py`; `www/parts/` and two tests go. Make the record of `npm run front` again from the commit of `main` that has RAM-3, and empty `test/front/known.json` and `record/meant.txt`.
-- **Faults of today, named and not repaired:** `fault` in `test/front/cases.mjs` (two), `test/data/known.md` (six).
-- **For Pedro, before the next APK goes on the phone:** make one "Copy backup". After it: open each sheet one time, type a word in a slot and tap Done, hold an item, and say if anything feels different.
+- **State.** RAM-4 is on the branch `restructure/RAM-4`, one pull request to `main`: the named faults of the data are repaired, Undo brings an item back to a changed day, and the sentence of a full phone goes when the change is saved. What is repaired: `docs/CHANGELOG.md`.
+- **For Pedro, three questions,** each with a recommended answer: `docs/archive/2026-12-24-RAM-4-review.md`. They are about what ram says when it cannot open its data, and when an Undo brings nothing back.
+- **First, when RAM-4 is on `main`:** make both records again from that commit (`npm run front -- write <commit>`, `npm run data -- write <commit>`). BEFORE the write, empty `test/front/known.json` (also `names`, or an old name goes into the record), `test/front/record/meant.txt` and `test/data/known.json` (`[]`), and delete `test/data/meant/`.
+- **Next step of the restructure, in `apcanario/toolkit`:** bring in `docs/plans/ram-2/lib/` (how: `docs/plans/ram-2/parts.md`) and the engine `storage` (`docs/plans/ram-1/engines/storage/`, changed by RAM-4), then draw the five parts in each look. Place: cloud. Model: the builder's of `docs/PROCESS.md`.
+- **After that, in ram:** take both with `ui/take.py`; `www/parts/` and two tests go.
+- **Open for Pedro:** in `.agent/profile.toml`, `commands.full` leaves out `data`, `front` and `parts`. It must be: `npm run check && npm run smoke && npm run data && npm run front && npm run parts`.
+- **For Pedro, before the next APK goes on the phone:** make one "Copy backup". After it: open each sheet one time, type a word in a slot and tap Done, hold an item, delete one and tap Undo, and say if anything feels different.
 
 # Next prompt
 

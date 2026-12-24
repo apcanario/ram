@@ -170,6 +170,53 @@ export function cases({ app, test, source }) {
     const a = await app(); await pulled(a); await tap(a, "#slot-done"); await tap(a, "#tab-plan"); await tap(a, "#plan-prev"); await tap(a, "[data-type=work] .tile-main"); await held(a, "#slot-body .task-item .btn"); await tap(a, "#act-delete"); assert.equal((await a.rows("tasks")).length, 0);
     for (const w of ["Second", "Third"]) { await a.p.fill("#slot-body [data-new] >> nth=0", w); await a.p.keyboard.press("Enter"); await a.calm(); } await tap(a, ".toast-undo"); const [t] = await a.rows("tasks"); assert.deepEqual([t.title, t.status, t.day], ["Order seeds", "parked", null]); await a.close();
   });
+  // ---- what the fresh reader of RAM-4 found ----
+  test("saved later: a tick on a new day", async () => {
+    const a = await app(); await day(a); await tomorrow(a); await says(a); await a.p.waitForTimeout(100);
+    await tap(a, "#today-baseline .chip"); await says(a); await a.full(false); await tap(a, "#today-baseline .chip"); await quiet(a); await a.close();
+  });
+  test("saved later: another person or another new label does not count", async () => {
+    const a = await app(); await PLACES.addPerson[0](a); await a.full(true); await PLACES.addPerson[1](a); await says(a); await a.p.waitForTimeout(1100); await tap(a, "#slot-done"); if (await a.p.locator("#slot").isVisible()) { await a.p.waitForTimeout(1100); await tap(a, "#slot-done"); } await a.full(false);
+    await tap(a, "[data-type=family] .tile-main"); await tap(a, ".person-add"); await a.p.waitForSelector(".person"); await a.p.fill(".person", "Leo"); await a.p.keyboard.press("Enter"); await a.calm(); await a.p.waitForTimeout(80); assert.ok(await a.stored('"Leo"')); assert.ok(!await a.stored("Ines")); await says(a); await a.close();
+    const b = await app(); await settings(b); await b.full(true); await b.p.fill("#baseline-list [data-el=field]", "stretch"); await tap(b, "#baseline-list [data-el=add]"); await says(b); await b.full(false); await b.p.fill("#baseline-list [data-el=field]", "tea"); await tap(b, "#baseline-list [data-el=add]"); await b.p.waitForTimeout(80); assert.ok(await b.stored('"tea"')); await says(b); await b.close();
+  });
+  test("saved later: a note that is filed in silence", async () => {
+    const a = await app({ native: true }); await settings(a); await a.p.fill("#api-key", key); await a.p.keyboard.press("Enter"); await a.calm(); await tap(a, "#close-settings"); await day(a); await a.p.evaluate(() => { window.fetch = async () => new Response("{}", { status: 400 }); });
+    await a.full(true); await tap(a, "#today-board .item"); await says(a); await park(a); await says(a, NOTE); await a.full(false); await tap(a, "#cap-park"); await a.p.waitForSelector("#capture", { state: "hidden" }); await says(a); await a.close();
+  });
+  test("full disk: two refused Undos are offered one after the other", async () => {
+    const a = await app(); for (const w of ["Order seeds", "Fix the lamp"]) { await park(a, w); await a.p.waitForSelector("#toast select"); await a.p.selectOption("#toast select", "work"); await a.calm(); } await tap(a, "#tab-parked");
+    for (let i = 0; i < 2; i++) { await a.full(false); await tap(a, ".prow-head"); await tap(a, "[data-act=delete]"); await a.full(true); await tap(a, ".toast-undo"); await says(a); }
+    await a.full(false); assert.equal((await a.rows("tasks")).length, 0); await a.p.tap("#toast .toast-text"); await tap(a, ".toast-undo"); await tap(a, ".toast-undo"); assert.equal((await a.rows("tasks")).length, 2); assert.equal(await toast(a), null); await a.close();
+  });
+  test("full disk: an Undo of a place is not offered when the note has moved since", async () => {
+    const a = await app(); await park(a); await a.p.selectOption("#toast select", "work"); await a.calm(); await a.full(true); await tap(a, ".toast-undo"); await says(a); await a.full(false);
+    await tap(a, "#tab-parked"); await tap(a, ".prow-head"); await a.p.selectOption(".prow select", "personal"); await a.calm(); if (await toast(a)) await a.p.tap("#toast .toast-text"); assert.equal(await toast(a), null); assert.equal((await a.rows("tasks"))[0].slot, "personal");
+    await a.full(true); await tap(a, "[data-act=delete]"); await says(a); await a.p.tap("#toast .toast-text"); assert.equal(await toast(a), null, "nor after the next sentence"); await a.close();
+  });
+  test("undo: a chip that is there again does not come two times", async () => {
+    const a = await app(); await board(a); await tap(a, "[data-type=personal] .tile-main"); await tap(a, "#slot-body .chip"); await held(a, "#slot-body .chip"); await tap(a, "#act-delete"); await tap(a, "#slot-body .chip"); await tap(a, ".toast-undo");
+    assert.equal((await a.rows("days")).flatMap((d) => d.slots).filter((s) => s.type === "personal").flatMap((s) => s.items).length, 1); await a.close();
+  });
+  test("undo: the toast does not lie on Edit and Delete", async () => {
+    const a = await app(); await day(a); await park(a); await a.p.waitForSelector("#toast select"); await held(a, "#today-board .item"); for (const b of ["#act-edit-btn", "#act-delete", "#act-cancel"]) await a.p.locator(b).tap({ trial: true, timeout: 1500 }); await a.p.locator("#toast select").tap({ trial: true, timeout: 1500 }); await a.close();
+  });
+  test("words with no place: a slot that is full by now", async () => {
+    const a = await app(); await board(a); await tap(a, "[data-type=personal] .tile-main"); await tap(a, "#slot-body .add"); await a.full(true); await a.p.fill("#slot-body [data-new]", "Buy cat food"); await a.p.keyboard.press("Enter"); await says(a); await a.p.tap("#toast .toast-text"); await a.full(false);
+    for (const n of [0, 1, 2]) await tap(a, "#slot-body .chip", n); await a.p.waitForTimeout(100); await a.calm(); assert.equal(await value(a, "#slot-body [data-new]"), "Buy cat food"); assert.equal((await a.rows("days")).flatMap((d) => d.slots).filter((s) => s.type === "personal").flatMap((s) => s.items).length, 3, "the cap holds");
+    await tap(a, "#slot-done"); assert.ok(await a.p.locator("#slot").isVisible(), "the sheet stays with the words"); await tap(a, "#slot-body .chip"); await a.p.waitForTimeout(100); await a.calm(); await tap(a, "#slot-done"); await a.p.waitForSelector("#slot", { state: "hidden" }); assert.ok(await a.stored("Buy cat food")); assert.deepEqual(a.errors.filter((e) => !/aborted/.test(e)), []); await a.close();
+  });
+  test("words: Edit is open at midnight, and the note is in Parked again", async () => {
+    const a = await app(); await pulled(a); await tap(a, "#slot-done"); await tap(a, "#tab-today"); await held(a, "#today-board .item:has-text('Order')"); await tap(a, "#act-edit-btn"); await a.p.fill("#act-input", "Order seeds and pots"); await tomorrow(a); await a.full(false); await a.front(false); await a.front(true); await a.calm(); await a.p.waitForTimeout(100);
+    await tap(a, "#act-save"); const [t] = await a.rows("tasks"); assert.deepEqual([t.title, t.status], ["Order seeds and pots", "parked"]); await a.close();
+  });
+  test("words: a field that is empty when the app is put away keeps its item", async () => {
+    const a = await app(); await work(a); await a.p.fill("#slot-body [data-item]", ""); await a.front(false); assert.ok(await a.stored("Draft the plan")); await a.front(true); await a.p.locator("#slot-body [data-item]").first().focus(); await a.p.keyboard.type("Draft it"); await tap(a, "#slot-done"); assert.ok(await a.stored("Draft it")); await a.close();
+  });
+  test("a later version of ram has the database: that is said, and not a full phone", async () => {
+    const a = await app(); await day(a); await a.p.evaluate(() => new Promise((ok, no) => { const q = indexedDB.open("ram", 3); q.onblocked = no; q.onsuccess = () => { q.result.close(); ok(); }; })); const open = "ram could not open its data. ";
+    await tap(a, "#today-board .item"); await says(a, `${open}This change isn't saved.`); await park(a); await says(a, `${open}This note isn't saved.`); assert.equal(await value(a, "#cap-input"), "Order seeds"); await a.close();
+  });
   test("full disk: a code fault is not called a full phone", async () => {
     const a = await app(); await settings(a); await a.p.evaluate(() => new Promise((ok) => { const o = indexedDB.open("ram"); o.onsuccess = () => { const s = o.result.transaction("slotTypes", "readwrite").objectStore("slotTypes"), q = s.get("work"); q.onsuccess = () => { s.put({ ...q.result, deleted: true }).onsuccess = () => { o.result.close(); ok(); }; }; }; }));
     await a.p.fill("#chips-work [data-el=field]", "mail"); await a.p.keyboard.press("Enter"); await a.calm(); await a.p.waitForTimeout(100); assert.equal(await toast(a), null); await a.close();
@@ -199,26 +246,40 @@ export const PLANTS = [
   { name: "a change speaks over a refused note", see: sentence("a new day"), ...app('if (what === "note" || !noteWaits()) unsaved', "unsaved") },
   { name: "another note takes the sentence away", see: sentence("a new day"), ...app("if (unsaved === UNSAVED.note && !noteWaits())", "if (unsaved === UNSAVED.note)") },
   { name: "Undo puts the sentence away", see: sentence("a tap on Undo"), ...app('tellsUnsaved() && !e.target.closest("button")', "tellsUnsaved()") },
-  { name: "a refused Undo is gone", see: sentence("an Undo"), ...app("if (err?.refused) undoAgain = t;", "") },
+  { name: "a refused Undo is gone", see: sentence("an Undo"), ...app("if (err?.refused) undoAgain.push(t);", "") },
   { name: "the app does not start on a full disk", see: sentence("the app starts"), ...app(".catch((err) => ifRefused(err, () => store.day(today)))", "") },
-  { name: "it is said at each draw", see: sentence("the app starts"), ...app("if (ownSaid) return; ", "") },
+  { name: "it is said at each draw", see: sentence("the app starts"), ...app("if (ownSaid) return false; ", "") },
   { name: "Plan goes to a day that has passed", see: sentence("a refused step"), ...app("if (plan.drawn >= today &&", "if (plan.drawn &&") },
   { name: "it is not said again when the app is back", see: sentence("refused while"), ...app("if (tellsUnsaved()) endToast(); dateCheck();", "dateCheck();") },
   { name: "it is not spoken", see: sentence("tickItem"), ...app('stays ? "alert" : "status"', '"status"') },
-  { name: "it lies over Edit", see: sentence("editItem"), ...app("stays && small ? small : bar", "bar") },
-  { name: "a refused move stays on the screen", see: sentence("moveTo"), ...app("try { await store.moveTo(task.id, slot); } finally { await render(); }", "await store.moveTo(task.id, slot); await render();") },
+  { name: "it lies over Edit", see: sentence("editItem"), ...app("small || bar", "bar") },
+  { name: "a refused move stays on the screen", see: sentence("moveTo"), ...app("} finally { await render(); }", "await render(); } finally { /* nothing */ }") },
   { name: "a key that is not cleared is gone from its field", see: sentence("setApiKey"), ...app('$("api-key").value = was; ', "") },
   { name: "the board shows one day and writes another", see: sentence("planDay"), ...app("plan.date = plan.drawn;", ";") },
   // RAM-4
   { name: "nothing says that the note waits", see: sentence("file"), ...swap("js/filing.js", "if (waits(err)) toast(savedToast(task));", "waits(err);") },
   { name: "the sentence stays when the change is saved", see: "saved later: a tick", ...app("  store.saved = allSaved;\n", "") },
   { name: "the newer words of a field do not count", see: "saved later: words in a field, also when more are typed", ...app("  later.stored = (about) => store.stored(about);\n", "") },
-  { name: "any change that is saved takes the sentence away", see: "saved later: a tick", ...swap("js/store.js", "if (about && this.missing.delete(JSON.stringify(about)) && !this.missing.size)", "if (about)") },
-  { name: "one of two refused changes is enough", see: "saved later: two changes are refused, and the sentence waits for both", ...swap("js/store.js", " && !this.missing.size)", ")") },
-  { name: "any label counts for the one that is refused", see: "saved later: a label, a new one and one that goes; another label does not count", ...app("const about = [what, value, ", "const about = [") },
-  { name: "a note that is stored takes the sentence of a change away", see: "saved later: the note", ...app("unsaved = store.missing.size ? UNSAVED.change : null;", "unsaved = null;") },
+  { name: "any change that is saved takes the sentence away", see: "saved later: a tick", ...swap("js/store.js", "if (about && this.missing.delete(JSON.stringify(about)) && !this.waits)", "if (about)") },
+  { name: "one of two refused changes is enough", see: "saved later: two changes are refused, and the sentence waits for both", ...swap("js/store.js", " && !this.waits)", ")") },
+  { name: "any label counts for the one that is refused", see: "saved later: a label, a new one and one that goes; another label does not count", ...app("const about = [what, value ?? text,", "const about = [what,") },
+  { name: "a note that is stored takes the sentence of a change away", see: "saved later: the note", ...app("unsaved = store.waits ? UNSAVED.change : null;", "unsaved = null;") },
   { name: "the web preview files a note in a second write", see: sentence("in the web preview"), ...swap("js/filing.js", "store.capture(transcript, now(), result)", "store.capture(transcript, now())") },
-  { name: "a note that is stored is said to be a change that isn't saved", see: sentence("a note that waits"), ...app('(what === "change" || what === "own") && sayUnsaved(what);', 'what !== "note" && sayUnsaved(what === "filing" ? "change" : what);') },
+  { name: "a note that is stored is said to be a change that isn't saved", see: sentence("a note that waits"), ...app('what !== "note" && what !== "filing" && sayUnsaved(what);', 'what !== "note" && sayUnsaved(what);') },
+  // what the fresh reader of RAM-4 found
+  { name: "a write of the app keeps the sentence", see: "saved later: a tick on a new day", ...swap("js/store.js", '[...this.missing.values()].includes("change")', "this.missing.size > 0") },
+  { name: "another person counts for the one that is refused", see: "saved later: another person or another new label does not count", ...swap("js/store.js", '["addPerson", date, name]', '["addPerson", date]') },
+  { name: "another new label counts for the one that is refused", see: "saved later: another person or another new label does not count", ...app("value ?? text,", "value,") },
+  { name: "a chip comes back two times", see: "undo: a chip", ...swap("js/rules.js", " || (item.chipId && slot.items.some((i) => i.chipId === item.chipId))", "") },
+  { name: "the Undo lies on Delete", see: "undo: the toast", ...app("small || bar", "stays && small ? small : bar") },
+  { name: "words with no place left are gone", see: "words with no place: a slot that is full by now", ...app("if (f) box.append(leftField(f));", "") },
+  { name: "no place counts as stored", see: "words with no place: a slot that is full by now", ...swap("js/dom.js", "f._saved === words) f._saved = was; // there is no place", "false) f._saved = was; // there is no place") },
+  { name: "a note with no toast hides the sentence", see: "saved later: a note that is filed in silence", ...app('if ($("toast").hidden) endToast(); }', "}") },
+  { name: "only the last refused Undo is kept", see: sentence("two refused Undos"), ...app("undoAgain.push(t)", "undoAgain = [t]") },
+  { name: "an old Undo of a place comes back", see: sentence("an Undo of a place"), ...app('undoAgain = undoAgain.filter((t) => t.kind !== "picked" || t.task.id !== task.id);', "") },
+  { name: "an edit is lost at midnight", see: "words: Edit is open at midnight, and the note is in Parked again", ...app('if (r?.reason === "no-item" && a.taskId)', "if (false)") },
+  { name: "a field that is empty for a moment takes the item away", see: "words: a field that is empty", ...swap("js/dom.js", "!(away && !f.value.trim())", "true") },
+  { name: "a later version is called a full phone", see: "a later version of ram", ...app('if (err?.name === "VersionError")', "if (false)") },
   { name: "an undone note with no place is nowhere", see: "undo: a note", ...swap("js/store.js", "back = releaseTask(back, back.day, (await this._cats(tx)).live);", "") },
   { name: "each error is a full phone", see: sentence("a code fault"), ...swap("js/store.js", 'if (err instanceof DOMException || err?.message === "transaction aborted") ', "") },
 ];
