@@ -12,22 +12,8 @@ import {
 import { makeFiler } from "./filing.js";
 import { createSpeech, ERROR_LINES } from "./speech.js";
 import { fitAll } from "./fit.js";
+import { $, beginDrawing, el, field, on, put, putAll, settle } from "./dom.js";
 import { VERSION, BUILD } from "./version.js";
-
-/** @type {(id: string) => any} an element of index.html: which kind it is, only the page knows */
-const $ = (id) => document.getElementById(id);
-const el = (tag, attrs = {}, ...kids) => {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (k === "class") e.className = v;
-    else if (k === "text") e.textContent = v;
-    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-    else if (v === true) e.setAttribute(k, "");
-    else if (v !== false && v != null) e.setAttribute(k, v);
-  }
-  e.append(...kids);
-  return e;
-};
 
 /** True only inside the Capacitor APK. The API key field exists only there (section 8.6). */
 export const isNative = () => !!globalThis.Capacitor?.isNativePlatform?.();
@@ -69,11 +55,22 @@ async function busy(fn) {
   }
 }
 
-const render = () => busy(draw);
+// One drawing at a time, in the order of asking: an older one that ends late would show old words. A call while one waits takes that one.
+let drawing = Promise.resolve();
+/** @type {Promise<void> | null} */
+let waiting = null;
+const render = () => busy(() => {
+  if (!waiting) {
+    waiting = drawing.then(() => { waiting = null; return draw(); });
+    drawing = waiting.catch(() => {});
+  }
+  return waiting;
+});
 /** Resolves once no render is in flight. */
 const settledRender = () => /** @type {Promise<void>} */ (new Promise((resolve) => { const t = () => (renders ? setTimeout(t, 10) : resolve()); t(); }));
 
 async function draw() {
+  beginDrawing();
   await loadCats();
   if (tab === "today") {
     await renderToday();
@@ -92,7 +89,7 @@ async function draw() {
 
 /**
  * Calls `open` after a press of LONG_PRESS_MS that does not move; the click that ends it then does nothing (no tick, no
- * toggle). The WebView's own long-press menu is turned off on these elements.
+ * toggle). The WebView's own long-press menu is turned off on these elements. With no `open` the element is not held now.
  */
 function longPress(node, open) {
   let timer = null;
@@ -100,17 +97,22 @@ function longPress(node, open) {
   let y0 = 0;
   let fired = false;
   const clear = () => { clearTimeout(timer); timer = null; };
+  if (open) {
+    on(node, "hold", open);
+    node.dataset.longpress = "1";
+  }
   node.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     fired = false;
     x0 = e.clientX;
     y0 = e.clientY;
     clear();
+    if (!node._on.hold) return;
     timer = setTimeout(() => {
       timer = null;
       fired = true;
       if (document.activeElement === node) node.blur();
-      open();
+      node.dispatchEvent(new Event("hold"));
     }, LONG_PRESS_MS);
   });
   node.addEventListener("pointermove", (e) => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) clear(); });
@@ -121,8 +123,7 @@ function longPress(node, open) {
     e.preventDefault();
     e.stopImmediatePropagation();
   }, true);
-  node.addEventListener("contextmenu", (e) => e.preventDefault());
-  node.dataset.longpress = "1";
+  node.addEventListener("contextmenu", (e) => { if (node._on.hold) e.preventDefault(); });
   return node;
 }
 
@@ -186,20 +187,27 @@ const view = {
  * reduced motion); the store writes it, and a refused write redraws from the store. No confirm, sound or counter.
  */
 function ticker(btn, write) {
-  btn.addEventListener("click", () => busy(async () => {
-    const on = !btn.classList.contains("done");
-    btn.classList.toggle("done", on);
-    btn.setAttribute("aria-pressed", String(on));
-    const box = btn.querySelector(".box");
-    if (box) box.textContent = on ? "✓" : "";
-    const r = await write();
-    if (!r?.ok || r.dropped) await draw(); // refused, or a past day's task item left with its task (7.3)
-  }));
+  on(btn, "click", (e) => {
+    const b = e.currentTarget;
+    return busy(async () => {
+      const done = !b.classList.contains("done");
+      b.classList.toggle("done", done);
+      b.setAttribute("aria-pressed", String(done));
+      b._key = tickKey(b.dataset.item ?? b.dataset.chip, done);
+      const box = b.querySelector(".box");
+      if (box) box.textContent = done ? "✓" : "";
+      const r = await write();
+      if (!r?.ok || r.dropped) await render(); // refused, or a past day's task item left with its task (7.3)
+    });
+  });
   return btn;
 }
 
+/** A row whose tick the store has otherwise is a new row, so the line through its words does not draw itself again. */
+const tickKey = (id, done) => `${id} ${done}`;
+
 function itemButton(date, type, item, cls) {
-  const b = el("button", { class: `${cls}${item.done ? " done" : ""}`, type: "button", "aria-pressed": String(item.done), "data-item": item.id },
+  const b = el("button", { key: tickKey(item.id, item.done), class: `${cls}${item.done ? " done" : ""}`, type: "button", "aria-pressed": String(item.done), "data-item": item.id },
     ...(cls === "frow" ? [el("i", { class: "box", "aria-hidden": "true", text: item.done ? "✓" : "" })] : []),
     el("span", { class: cls === "frow" ? "t" : "t fit", text: item.text }));
   // S7: a long-press opens Edit and Delete (today, the focus view and past days alike).
@@ -209,7 +217,7 @@ function itemButton(date, type, item, cls) {
 
 function baselineRow(day) {
   return (day?.baseline ?? []).map((c) => ticker(
-    el("button", { class: `chip base fit${c.done ? " done" : ""}`, type: "button", "aria-pressed": String(c.done), "data-chip": c.id, text: c.label }),
+    el("button", { key: tickKey(c.id, c.done), class: `chip base fit${c.done ? " done" : ""}`, type: "button", "aria-pressed": String(c.done), "data-chip": c.id, text: c.label }),
     () => store.tickBaseline(day.date, c.id)));
 }
 
@@ -229,7 +237,7 @@ async function renderToday() {
   $("today-date").textContent = dayLabel(date);
   $("today-prev").hidden = !(await store.previousDay(date));
   $("today-back").hidden = !past;
-  $("today-baseline").replaceChildren(...baselineRow(day));
+  settle($("today-baseline"), ...baselineRow(day));
   const board = $("today-board");
   if (isPlanned(day, live)) {
     const g = boardGrid(day.slots.length);
@@ -237,9 +245,9 @@ async function renderToday() {
     board.style.gridTemplateColumns = `repeat(${g.cols}, minmax(0, 1fr))`;
     board.style.gridTemplateRows = `repeat(${g.rows}, minmax(0, 1fr))`;
     board.dataset.slots = String(day.slots.length);
-    board.replaceChildren(...day.slots.map((s) => {
+    settle(board, ...day.slots.map((s) => {
       const t = slotLook(s, cats); // S7: a deleted category's past slot keeps its snapshot name and hue
-      return el("div", { class: "tile day-tile", style: `--c: ${t.hue}`, "data-type": s.type },
+      return el("div", { key: `${date} ${s.type}`, class: "tile day-tile", style: `--c: ${t.hue}`, "data-type": s.type },
         el("button", { class: "tile-name fit", type: "button", text: `${t.name} ›`, onclick: () => openFocus(s.type) }),
         el("div", { class: "day-items" }, ...s.items.map((i) => itemButton(date, s.type, i, "item"))));
     }));
@@ -249,7 +257,7 @@ async function renderToday() {
     board.style.gridTemplateColumns = "";
     board.style.gridTemplateRows = "";
     board.dataset.slots = "0";
-    board.replaceChildren(el("div", { class: "empty-in" },
+    settle(board, el("div", { class: "empty-in" },
       el("p", { class: "empty-line", text: "Nothing planned for today." }),
       el("button", { class: "btn primary wide fit", type: "button", id: "plan-today", text: "Plan today",
         onclick: () => showTab("plan", { date: localDateKey() }) })));
@@ -294,7 +302,7 @@ async function renderFocus() {
   $("focus").style.setProperty("--c", t.hue);
   $("focus").dataset.type = slot.type;
   $("focus-name").textContent = t.name;
-  $("focus-items").replaceChildren(...slot.items.map((i) => itemButton(date, slot.type, i, "frow")));
+  settle($("focus-items"), ...slot.items.map((i) => itemButton(date, slot.type, i, "frow")));
   requestAnimationFrame(() => fitAll($("focus")));
 }
 
@@ -305,12 +313,17 @@ let midnight = null;
 
 async function dateCheck() {
   const today = localDateKey();
+  clearTimeout(midnight);
   if (shownDate && today !== shownDate) {
+    // Words that the disk refuses stay in their sheet, and so does the date; it is asked again in a minute.
+    if (!$("slot").hidden && !(await flushFields())) {
+      midnight = setTimeout(dateCheck, 60000);
+      return;
+    }
     // Today shows the new date's day; Plan's "tomorrow" moves with it; yesterday becomes history. A slot sheet or the
     // picker left open across midnight writes what was typed, then closes, so nothing more is written to a past day.
     view.date = null;
     if (!$("focus").hidden) { view.focus = null; $("focus").hidden = true; }
-    if (!$("slot").hidden) await flushFields();
     plan.slot = null;
     plan.picker = null;
     $("slot").hidden = true;
@@ -356,7 +369,7 @@ async function renderPlan() {
   }
   const tiles = day.slots.map((s) => {
     const t = slotLook(s, cats);
-    return el("div", { class: "tile set", style: `--c: ${t.hue}`, "data-type": s.type },
+    return el("div", { key: s.type, class: "tile set", style: `--c: ${t.hue}`, "data-type": s.type },
       el("button", { class: "tile-main", type: "button", "aria-label": `${t.name}, ${s.items.length} of ${MAX_ITEMS}`, onclick: () => openSlot(s.type) },
         el("b", { class: "fit", text: t.name }), el("span", { class: "fit", text: `${s.items.length} of ${MAX_ITEMS}` })),
       el("button", { class: "tag fit", type: "button", "aria-label": `Swap ${t.name}`, text: "swap", onclick: () => openPicker(s.type) }));
@@ -365,7 +378,7 @@ async function renderPlan() {
     tiles.push(el("button", { class: "tile open", type: "button", "aria-label": "Add a slot (optional)", onclick: () => openPicker(null) },
       el("b", { class: "fit", text: "+ Slot" }), el("span", { class: "fit", text: "optional" })));
   }
-  $("plan-board").replaceChildren(...tiles);
+  settle($("plan-board"), ...tiles);
   $("save-day").disabled = day.slots.length === 0;
 }
 
@@ -396,10 +409,24 @@ async function openSlot(type) {
   $("slot-done").focus();
 }
 
+/** What is typed is written first, always (6.2): the write begins in the tap, and the sheet goes when the store has it. */
 async function closeSlot() {
+  if (!(await flushFields()) && !gaveUp("slot")) return;
   plan.slot = null;
   $("slot").hidden = true;
   await render();
+}
+
+/**
+ * A disk that refuses the words: the sheet stays, with the words in it. A second close with the same words lets them go,
+ * or a person could not leave the sheet.
+ */
+const refused = {};
+function gaveUp(id) {
+  const words = [...$(id).querySelectorAll("input")].map((f) => f.value).join("\n");
+  const again = refused[id] === words;
+  refused[id] = again ? null : words;
+  return again;
 }
 
 /** Writes through the store, then redraws; a refused write simply leaves the sheet as it was. */
@@ -410,65 +437,52 @@ async function act(promise) {
 
 /**
  * 6.2: every change is written at once. A field's words are written while typing (after a short pause), on Enter or
- * blur, and when the app is put away (flushFields), so nothing typed is lost if the app is closed mid-word. Each field
- * carries its commit; a commit that has nothing new to write does nothing.
+ * blur, and when the app is put away (flushFields), so nothing typed is lost if the app is closed mid-word (dom.js, field).
  */
 const TYPE_PAUSE_MS = 400;
 
-function committing(f, commit) {
-  f.dataset.commit = "1";
-  f._commit = commit;
-  return f;
-}
+/** Writes every field of the open sheet that holds unwritten words (the app is put away, the sheet closes). */
+const flushFields = () => putAll($("slot"));
 
-/** Writes every field of the open sheet that holds unwritten words (the app is being put away). */
-async function flushFields() {
-  for (const f of (/** @type {NodeListOf<any>} */ (document.querySelectorAll("#slot [data-commit]")))) await f._commit?.();
-}
+/** What writes a typed item of this day; an emptied field removes the item (6.3). */
+const itemText = (date, type, id) => (text) => store.setItemText(date, type, id, text);
 
-/** A typed item: its field; an emptied field removes the item (6.3). */
+/** A typed item: its field. */
 function textField(item, label) {
-  const f = el("input", { class: "field item-field", type: "text", maxlength: "80", "aria-label": label, "data-item": item.id });
-  f.value = item.text;
-  let written = item.text;
-  let timer = null;
-  const write = (value) => {
-    clearTimeout(timer);
-    if (value === written) return null;
-    written = value;
-    return store.setItemText(plan.date, plan.slot, item.id, value);
-  };
-  // While typing, only words are written: an empty field is removed on Enter, blur or when the app is put away.
-  f.addEventListener("input", () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => { if (f.value.trim()) write(f.value); }, TYPE_PAUSE_MS);
-  });
-  f.addEventListener("change", () => act(write(f.value)));
-  f.addEventListener("keydown", (e) => { if (e.key === "Enter") f.blur(); });
+  const { date, slot: type } = plan;
+  const f = field({ key: item.id, class: "field item-field", maxlength: "80", "aria-label": label, "data-item": item.id, "data-commit": "1" },
+    item.text, itemText(date, type, item.id), { pause: TYPE_PAUSE_MS, changed: act });
   // S7: a long-press opens Edit and Delete; what was typed is written first.
-  longPress(f, async () => { await write(f.value); openAct({ kind: "item", date: plan.date, type: plan.slot, itemId: item.id, text: f.value.trim() || item.text }); });
-  return committing(f, () => write(f.value));
+  return longPress(f, async (e) => {
+    const g = e.currentTarget;
+    await put(g);
+    openAct({ kind: "item", date, type, itemId: g.dataset.item, text: g.value.trim() || item.text });
+  });
 }
 
-/** An empty field: typing into it adds a typed item (the first of the cap's three entry points). */
-function newField(label, { focus = false } = {}) {
-  const f = el("input", { class: "field item-field", type: "text", maxlength: "80", "aria-label": label, placeholder: label, "data-new": "1" });
-  let added = false;
-  const add = () => {
-    if (added || !f.value.trim()) return null;
-    added = true;
+/** An empty field: typing into it adds a typed item (the first of the cap's three entry points), and it is then that item's field. */
+function newField(label, place, { focus = false } = {}) {
+  const { date, slot: type } = plan;
+  const f = field({ key: `new ${date} ${type} ${place}`, class: "field item-field", maxlength: "80", "aria-label": label, placeholder: label, "data-new": "1", "data-commit": "1" }, "", async (text, g) => {
+    if (!text.trim()) return null;
+    const r = await store.addItem(date, type, { kind: "text", text });
     plan.draft = false;
-    return store.addItem(plan.date, plan.slot, { kind: "text", text: f.value });
-  };
-  f.addEventListener("change", () => act(add()));
-  f.addEventListener("keydown", (e) => { if (e.key === "Enter") f.blur(); });
+    if (r.ok) { // what is typed from now on is of this item
+      g._save = itemText(date, type, r.item.id);
+      delete g.dataset.new;
+      g.dataset.item = r.item.id;
+      const row = g.closest(".num") ?? g;
+      row._key = g._key = r.item.id;
+    }
+    return r;
+  }, { changed: act });
   if (focus) requestAnimationFrame(() => f.focus());
-  return committing(f, add);
+  return longPress(f, null); // held only when it is an item's field
 }
 
 /** A pulled task in the day: its title and a way back to parked. */
 function taskRow(item) {
-  return longPress(el("div", { class: "task-item", "data-item": item.id },
+  return longPress(el("div", { key: item.id, class: "task-item", "data-item": item.id },
     el("span", { class: "fit", text: item.text }),
     el("button", { class: "btn sq", type: "button", "aria-label": `Back to parked: ${item.text}`, text: "×",
       onclick: () => act(store.removeItem(plan.date, plan.slot, item.id)) })),
@@ -485,13 +499,14 @@ function freeItems(items, full, { numbered = false } = {}) {
     // Work: three numbered fields; a pulled task fills the first empty one (it is the next item).
     for (let i = 0; i < MAX_ITEMS; i++) {
       const it = items[i];
-      box.append(el("div", { class: "num" }, el("i", { text: String(i + 1) }), it ? itemRow(it, `Big ${i + 1}`) : newField(`Big ${i + 1}`)));
+      const row = it ? itemRow(it, `Big ${i + 1}`) : newField(`Big ${i + 1}`, i);
+      box.append(el("div", { key: row._key, class: "num" }, el("i", { text: String(i + 1) }), row));
     }
     return box;
   }
   items.forEach((it, i) => box.append(itemRow(it, `Item ${i + 1}`)));
   if (!full) {
-    if (plan.draft) box.append(newField("New item", { focus: true }));
+    if (plan.draft) box.append(newField("New item", "", { focus: true }));
     else box.append(el("button", { class: "textbtn add fit", type: "button", text: "+ add item", onclick: () => { plan.draft = true; render(); } }));
   }
   return box;
@@ -505,25 +520,21 @@ function chipRow(type, slot, bakedIn, full) {
     const item = included.get(c.id);
     const off = !item && full;
     // S7: an included chip shows the item's own words (Edit may have changed them) and takes a long-press.
-    const b = el("button", { class: "chip fit", type: "button", "aria-pressed": String(!!item), disabled: off, "data-chip": c.id, text: item ? item.text : c.label,
+    const b = el("button", { key: c.id, class: "chip fit", type: "button", "aria-pressed": String(!!item), disabled: off, "data-chip": c.id, text: item ? item.text : c.label,
       onclick: () => act(item ? store.removeItem(plan.date, type, item.id) : store.addItem(plan.date, type, { kind: "chip", chipId: c.id, text: c.label })) });
-    if (item) longPress(b, () => openAct({ kind: "item", date: plan.date, type, itemId: item.id, text: item.text }));
-    return b;
+    return longPress(b, item && (() => openAct({ kind: "item", date: plan.date, type, itemId: item.id, text: item.text })));
   }));
   if (type === "family") {
     if (plan.person && !full) {
-      const f = el("input", { class: "field person", type: "text", maxlength: String(CHIP_MAX), "aria-label": "Name", placeholder: "Name" });
-      let added = false;
-      const add = () => {
-        if (added || !f.value.trim()) return null;
-        added = true;
+      const { date } = plan;
+      const f = field({ key: `person ${date}`, class: "field person", maxlength: String(CHIP_MAX), "aria-label": "Name", placeholder: "Name", "data-commit": "1" }, "", async (name) => {
+        if (!name.trim()) return null;
+        const r = await store.addPerson(date, name);
         plan.person = false;
-        return store.addPerson(plan.date, f.value);
-      };
-      f.addEventListener("change", () => act(add()));
-      f.addEventListener("keydown", (e) => { if (e.key === "Enter") f.blur(); });
+        return r;
+      }, { changed: act });
       requestAnimationFrame(() => f.focus());
-      row.append(committing(f, add));
+      row.append(f);
     } else {
       row.append(el("button", { class: "chip person-add fit", type: "button", disabled: full, text: "+ person", onclick: () => { plan.person = true; render(); } }));
     }
@@ -544,7 +555,7 @@ async function lookInParked(type, full, today) {
     return box;
   }
   const shown = plan.lookAll ? tasks : tasks.slice(0, SHOWN);
-  box.append(el("ul", { class: "plist" }, ...shown.map((t) => el("li", { class: "prow look-task", "data-task": t.id },
+  box.append(el("ul", { class: "plist" }, ...shown.map((t) => el("li", { key: t.id, class: "prow look-task", "data-task": t.id },
     el("div", { class: "look-text" },
       el("span", { class: "prow-title fit", text: t.title }),
       el("span", { class: "prow-meta fit", text: [ageLabel(t.createdAt, today), t.who].filter(Boolean).join(" · ") })),
@@ -578,7 +589,7 @@ async function renderSlot() {
   }
   if (full) kids.push(el("p", { class: "full-line", id: "slot-full", text: fullLine(type, t) }));
   kids.push(await lookInParked(type, full, today));
-  $("slot-body").replaceChildren(...kids);
+  settle($("slot-body"), ...kids);
   requestAnimationFrame(() => fitAll($("slot")));
 }
 
@@ -600,7 +611,8 @@ async function renderPicker() {
   const day = await store.day(plan.date);
   const { from } = plan.picker ?? {};
   const tiles = pickerTiles(day, cats);
-  $("picker-grid").replaceChildren(...tiles.map((t) => el("button", {
+  settle($("picker-grid"), ...tiles.map((t) => el("button", {
+    key: t.id,
     class: `pick fit${t.taken ? " taken" : ""}`, type: "button", style: `--c: ${t.hue}`, "data-type": t.id, disabled: t.taken, text: t.name,
     onclick: () => pick(t.id),
   })), ...(tiles.length % 2 ? [el("div", { class: "pick-fill", "aria-hidden": "true" })] : []));
@@ -610,7 +622,7 @@ async function renderPicker() {
       onclick: async () => { await store.removeSlot(plan.date, from); await closePicker(); } }));
   }
   foot.push(el("button", { class: "btn grow fit", type: "button", id: "picker-cancel", text: "Cancel", onclick: closePicker }));
-  $("picker-foot").replaceChildren(el("div", { class: "row" }, ...foot));
+  settle($("picker-foot"), el("div", { class: "row" }, ...foot));
   requestAnimationFrame(() => fitAll($("picker")));
 }
 
@@ -639,7 +651,7 @@ function slotSelect(current, label, onPick) {
 function parkedRow(task, today) {
   const open = openRow === task.id;
   const meta = [ageLabel(task.createdAt, today), task.who].filter(Boolean).join(" · ");
-  const row = el("li", { class: `prow${open ? " open" : ""}`, "data-task": task.id });
+  const row = el("li", { key: task.id, class: `prow${open ? " open" : ""}`, "data-task": task.id });
   const head = el("button", { class: "prow-head", type: "button", "aria-expanded": String(open),
     onclick: () => { openRow = open ? null : task.id; render(); } },
   el("span", { class: "prow-title fit", text: task.title }), el("span", { class: "prow-meta fit", text: meta }));
@@ -678,7 +690,7 @@ function parkedGroup(key, name, hue, tasks, today) {
     kids.push(el("button", { class: "textbtn more fit", type: "button", text: `+${tasks.length - SHOWN} older`,
       onclick: () => { showAll.add(key); render(); } }));
   }
-  return el("section", { class: "pgroup", "data-group": key }, ...kids);
+  return el("section", { key, class: "pgroup", "data-group": key }, ...kids);
 }
 
 async function renderParked() {
@@ -686,12 +698,12 @@ async function renderParked() {
   const { groups, unfiltered } = parkedGroups(await store.tasks(), cats);
   const body = $("parked-body");
   if (!groups.length && !unfiltered.length) {
-    body.replaceChildren(el("p", { class: "empty", text: "Nothing parked." }));
+    settle(body, el("p", { class: "empty", text: "Nothing parked." }));
     return;
   }
   const out = groups.map((g) => parkedGroup(g.type, g.name, g.hue, g.tasks, today));
   if (unfiltered.length) out.push(parkedGroup("unfiltered", "Unfiltered", null, unfiltered, today));
-  body.replaceChildren(...out);
+  settle(body, ...out);
   requestAnimationFrame(() => fitAll(body));
 }
 

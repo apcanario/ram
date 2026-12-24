@@ -40,6 +40,8 @@ body {
 }
 h1, h2, h3, p { margin: 0; }
 [hidden] { display: none !important; }
+/* what is drawn again in place holds no scroll, as it did not when it was made new each time */
+#parked-body > *, #slot-body > * { overflow-anchor: none; }
 ::selection { background: var(--fill); color: var(--on-fill); }
 
 /* Text on chips, tiles and buttons never wraps or overflows: js/fit.js shrinks it to 12 px, then the ellipsis. */

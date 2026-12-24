@@ -1,1 +1,10 @@
-{ "names": {}, "looks": [] }
+{
+  "names": {},
+  "looks": [
+    { "states": ".*", "where": "#(parked-body|slot-body)/\\d+|#slot-(head|full)", "what": "overflow-anchor", "why": "RAM-2: rows that stay would hold the scroll of the page; rows that were made new each time did not. With this rule the scroll is as before" }
+  ],
+  "cases": [
+    { "cases": ".*", "lines": "focus: .*", "why": "RAM-2: a control that a person used stays in the page when the view is drawn again, so the focus stays on it. Before, the control was made new and the focus was lost" },
+    { "cases": "plan: type, edit and empty the fields", "lines": "TODAY: FAULT: after an edit, .*", "why": "RAM-2: repaired. The next field stays under the finger, and the first letters go into it" }
+  ]
+}

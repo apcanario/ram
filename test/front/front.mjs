@@ -3,6 +3,8 @@
 //   node test/front/front.mjs plant           planted faults: each one must be found
 //   node test/front/front.mjs twice           two runs of the same app: 0 differences
 //   node test/front/front.mjs write <commit>  make the record again, from a commit of main (never to make a red check green)
+//   node test/front/front.mjs meant           write record/meant.txt: the cases that a change of this row makes different, as they are now. Each line that
+//                                             differs from the record needs a rule in known.json (`cases`) with its reason, or the command and the check fail
 //   --only a,b  states or cases whose name begins with a or b    --screens p390,desk    --shots <dir>  keep every picture; those of the record in <dir>/record
 // From apcanario/rdr tests/front/front.mjs, commit db0bd61 (first in apcanario/esc), without the long runs of the sound, and with the tree of a screen reader.
 // The record was made with one version of Chromium. What another version draws or says differently is made again there from the commit of the record.
@@ -21,8 +23,12 @@ const args = process.argv.slice(2), opt = k => { const i = args.indexOf(k); retu
 const only = opt('--only')?.split(','), screens = opt('--screens')?.split(','), shots = opt('--shots'), [command = 'check', from] = args;
 const LOOKS = join(HERE, 'record/looks.json.gz'), WORDS = join(HERE, 'record/behaviour.txt'), WORKERS = 2 * availableParallelism();
 const known = JSON.parse(readFileSync(join(HERE, 'known.json'), 'utf8')); // { names: { old: selector }, looks: [{ states, where, what, why }] }, each a whole regular expression
+// cases: [{ cases, lines, why }]: in these cases a line of the record may go, or a new one come, when all of it fits `lines`. What the case is now is in record/meant.txt, letter for letter.
 const RULES = known.looks.map(r => { if (Object.keys(r).sort().join() !== 'states,what,where,why' || Object.values(r).some(v => typeof v !== 'string' || !v)) throw new Error(`known.json: a rule needs states, where, what and why: ${JSON.stringify(r)}`);
   const [s, w, x] = [r.states, r.where, r.what].map(v => new RegExp(`^(?:${v})$`)); return (id, k, p) => s.test(id) && w.test(k) && x.test(p); });
+const MEANT = join(HERE, 'record/meant.txt');
+const LINES = (known.cases ?? []).map(r => { if (Object.keys(r).sort().join() !== 'cases,lines,why' || Object.values(r).some(v => typeof v !== 'string' || !v)) throw new Error(`known.json: a rule of cases needs cases, lines and why: ${JSON.stringify(r)}`);
+  const [c, l] = [r.cases, r.lines].map(v => new RegExp(`^(?:${v})$`)); return (name, line) => c.test(name) && (line === undefined || l.test(line.trim())); });
 const NEAR = 2; // of 255: other rounding when a layer is put together in another order. Nobody sees it
 const sha = b => createHash('sha256').update(b).digest('hex').slice(0, 16), wanted = n => !only || only.some(o => n.startsWith(o));
 // The pixels of a PNG of the browser (8 bits, RGB or RGBA), without the alpha: the same picture can come as the one or the other.
@@ -98,6 +104,18 @@ function lines(was, now, room = 80) {
   return out.length > room ? [`  ${names.length} cases: ${names.map(k => k.slice(3)).join(' | ')}`, ...out.slice(0, room), `  and ${out.length - room} lines more`] : out;
 }
 
+/** The lines of a case that have gone and come, and that no rule of known.json names. */
+function unnamed(was, now) {
+  const p = blocks(was), q = blocks(now), out = [];
+  for (const k of Object.keys(q)) { if (p[k] === q[k]) continue;
+    const m = (p[k] ?? '').split('\n'), n = q[k].split('\n'), bad = [...m.filter(l => !n.includes(l)).map(l => ['was', l]), ...n.filter(l => !m.includes(l)).map(l => ['now', l])].filter(([, l]) => !LINES.some(r => r(k.slice(3), l)));
+    if (!bad.length && !LINES.some(r => r(k.slice(3)))) bad.push(['now', 'the same lines in another order']);
+    if (bad.length) out.push(`  ${k}`, ...bad.map(([w, l]) => `  ${w} ${l}`)); }
+  return out;
+}
+/** The record with the cases of meant.txt in the place of the old ones. */
+const withMeant = text => { const m = existsSync(MEANT) ? blocks(readFileSync(MEANT, 'utf8')) : {}, all = blocks(text); return Object.keys(all).map(k => m[k] ?? all[k]).join('\n\n'); };
+
 // ---- the commands ----
 const jobs = JOBS.filter(j => wanted(j.name) && (!screens || screens.includes(j.screen))), t0 = Date.now(), secs = () => Math.round((Date.now() - t0) / 1000);
 const cases = text => text.split(/^## /m).length - 1, said = async url => behaviour(b, url, WORKERS, known.names, only);
@@ -126,16 +144,24 @@ try {
       s.close(); if (found) { n++; console.log(`found: ${name}\n${found.replace(/^(.{200}).*$/gm, '$1...')}`); } else fail(`NOT FOUND: ${name}`);
     });
     console.log(`${n} found, ${bad} not found; ${secs()} s`);
+  } else if (command === 'meant') {
+    if (only || screens) throw new Error('meant: all cases');
+    const s = await serve(from), was = readFileSync(WORDS, 'utf8'), now = await said(s.url), p = blocks(was), q = blocks(now), k = Object.keys(q).filter(n => p[n] !== q[n]); s.close();
+    const left = unnamed(was, now); if (left.length) fail(`lines that no rule of known.json names\n${left.join('\n')}`);
+    else { writeFileSync(MEANT, `${k.map(n => q[n]).join('\n\n')}\n`); console.log(`record/meant.txt: ${k.length} cases\n${lines(was, now, 400).join('\n')}`); }
   } else if (command === 'check') {
     const s = await serve(from), { was, app } = unpack(readFileSync(LOOKS)), small = process.env.GATE_TIER === 'small', got = await looks(s.url, jobs, b, small, shots, was), t = secs();
     const lost = Object.keys(was).filter(id => !JOBS.some(j => j.id === id)); if (lost.length) fail(`${lost.length} states of the record are not in states.mjs: ${lost.join(', ')}`);
-    const w = pick(readFileSync(WORDS, 'utf8'), only), now = await said(s.url); s.close();
+    const record = readFileSync(WORDS, 'utf8'), left = existsSync(MEANT) ? unnamed(record, readFileSync(MEANT, 'utf8')) : []; if (left.length) fail(`meant.txt has lines that no rule of known.json names\n${left.join('\n')}`);
+    const w = pick(withMeant(record), only), now = await said(s.url); s.close();
     // Another machine can draw other edge pixels, and another Chromium can say a value in other words. Then the app of the record, from its commit, is opened here too, and the two are compared.
     const drawn = jobs.filter(j => got[j.id].picture), d = differ(was, got), off = new Set(d.map(x => x[0])), again = jobs.filter(j => off.has(j.id) || (got[j.id].picture && was[j.id]?.picture !== got[j.id].picture)), o = again.length || w.trim() !== now.trim() ? await serve(`git:${app}`) : null;
     if (again.length) { const old = await looks(o.url, again, b, small, shots && join(shots, 'record'), {}), e = differ(old, Object.fromEntries(again.map(j => [j.id, got[j.id]])));
       if (e.length) fail(`${new Set(e.map(x => x[0])).size} of ${jobs.length} states, ${e.length} values\n${tell(e)}`);
       const far = j => old[j.id].px.reduce((m, v, i) => Math.max(m, Math.abs(v - got[j.id].px[i])), 0), q = again.filter(j => got[j.id].picture && old[j.id].picture !== got[j.id].picture && (old[j.id].px.length !== got[j.id].px?.length || far(j) > NEAR) && !RULES.some(r => r(j.id, '-', 'picture'))); if (q.length) fail(`${q.length} pictures: ${q.slice(0, 12).map(j => j.id).join(', ')}`); }
-    if (w.trim() !== now.trim()) { const old = await said(o.url); if (old.trim() !== now.trim()) fail(`behaviour\n${lines(old, now).join('\n')}`); else if (b.version() === JSON.parse(gunzipSync(readFileSync(LOOKS))).chromium) fail(`behaviour: the app of the record gives another text than the record\n${lines(w, now).join('\n')}`); }
+    if (w.trim() !== now.trim()) { const old = await said(o.url), other = b.version() !== JSON.parse(gunzipSync(readFileSync(LOOKS))).chromium;
+      // the same browser: the text is that of the record, and of meant.txt. Another one: what differs from the app of the record, here, is named by a rule
+      const text = (other ? unnamed(old, now) : lines(w, now)).join('\n'); if (text) fail(`behaviour\n${text}`); }
     if (b.version() === JSON.parse(gunzipSync(readFileSync(LOOKS))).chromium && d.length && !bad) fail(`the app of the record gives other values than the record\n${tell(d)}`);
     o?.close();
     if (!jobs.length && !cases(now)) fail('nothing was compared: no state and no case has this name');

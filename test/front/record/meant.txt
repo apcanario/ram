@@ -1,0 +1,1033 @@
+## plan: add a slot, up to four
+begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
+    asks to keep the data
+    says release: page ready
+- tap #tab-plan
+    tab: Today -> Plan
+    focus: nothing -> #tab-plan "Plan"
+    gone: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | button | Draft the plan | button | Ask Marta about the invoice | button | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | button | Book the train | Family › | button | Leo | Garden and balcony › | button | Park something
+    come: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | Work | 2 of 3 | swap (Swap Work) | (Personal, 3 of 3) | Personal | 3 of 3 | swap (Swap Personal) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
+    25 lines, 6c28993ac9
+- tap #plan-board .open
+    moves #picker slide-up 220ms linear
+    over: - -> picker
+    focus: #tab-plan "Plan" -> #plan-board/2 "Add a slot (optional)"
+    gone: -
+    come: Pick a slot | Work off taken | Personal off taken | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Cancel
+    35 lines, bf7eda80c8
+- tap #picker-grid [data-type=sports]
+    writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]},{"typ… 448 letters, 1b012d10add5
+    over: picker -> -
+    focus: #plan-board/2 "Add a slot (optional)" -> nothing
+    gone: (Add a slot (optional)) | + Slot | optional | Pick a slot | Work off taken | Personal off taken | Family | Shōmen | Coaching | Apps | Garden and balcony | Cancel
+    come: (Sports, 0 of 3) | 0 of 3 | swap (Swap Sports)
+    26 lines, d24f45cbdf
+- tap #plan-board .open
+    moves #picker slide-up 220ms linear
+    over: - -> picker
+    focus: nothing -> #plan-board/3 "Add a slot (optional)"
+    gone: -
+    come: Pick a slot | Work off taken | Personal off taken | Family | Sports off taken | Shōmen | Coaching | Apps | Garden and balcony | Cancel
+    36 lines, cacbbdd04f
+- tap #picker-grid [data-type=garden]
+    writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]},{"typ… 477 letters, 925484015285
+    over: picker -> -
+    focus: #plan-board/3 "Add a slot (optional)" -> nothing
+    gone: (Add a slot (optional)) | + Slot | optional | Pick a slot | Work off taken | Personal off taken | Family | Sports off taken | Shōmen | Coaching | Apps | Cancel
+    come: (Garden and balcony, 0 of 3) | 0 of 3 | swap (Swap Garden and balcony)
+    27 lines, a3db968c8a
+- tap #plan-board [data-type=garden] .tag
+    moves #picker slide-up 220ms linear
+    over: - -> picker
+    focus: nothing -> #plan-board/3/1 "Swap Garden and balcony"
+    gone: -
+    come: Pick a slot | Work off taken | Personal off taken | Family | Sports off taken | Shōmen | Coaching | Apps | Garden and balcony off taken | Remove slot | Cancel
+    38 lines, 60ca50617c
+- tap #picker-cancel
+    over: picker -> -
+    focus: #plan-board/3/1 "Swap Garden and balcony" -> nothing
+    gone: Pick a slot | Work off taken | Personal off taken | Family | Sports off taken | Shōmen | Coaching | Apps | Garden and balcony off taken | Remove slot | Cancel
+    come: -
+    27 lines, a3db968c8a
+
+## plan: swap a slot and swap it back
+begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
+    asks to keep the data
+    says release: page ready
+- tap #tab-plan
+    tab: Today -> Plan
+    focus: nothing -> #tab-plan "Plan"
+    gone: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | button | Draft the plan | button | Ask Marta about the invoice | button | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | button | Book the train | Family › | button | Leo | Garden and balcony › | button | Park something
+    come: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | Work | 2 of 3 | swap (Swap Work) | (Personal, 3 of 3) | Personal | 3 of 3 | swap (Swap Personal) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
+    25 lines, 6c28993ac9
+- tap #plan-board [data-type=personal] .tag
+    moves #picker slide-up 220ms linear
+    over: - -> picker
+    focus: #tab-plan "Plan" -> #plan-board/1/1 "Swap Personal"
+    gone: -
+    come: Pick a slot | Work off taken | Personal off taken | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Remove slot | Cancel
+    36 lines, c01f987940
+- tap #picker-grid [data-type=apps]
+    writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]},{"type":"apps","items":[]}]; stash {"personal":[{"id":"i22","text":"plants","done":false,"kind":"chip","chipId":"personal-c1"},{"id":"i23","text":"post","done":false,"kind":"chip","chipId":"personal-c2"}]}
+    writes tasks t22: status "parked"; day null
+    over: picker -> -
+    focus: #plan-board/1/1 "Swap Personal" -> nothing
+    gone: (Personal, 3 of 3) | Personal | 3 of 3 | swap (Swap Personal) | Pick a slot | Work off taken | Personal off taken | Family | Sports | Shōmen | Coaching | Garden and balcony | Remove slot | Cancel
+    come: (Apps, 0 of 3) | 0 of 3 | swap (Swap Apps)
+    25 lines, e7162a34cf
+- tap #plan-board [data-type=apps] .tag
+    moves #picker slide-up 220ms linear
+    over: - -> picker
+    focus: nothing -> #plan-board/1/1 "Swap Apps"
+    gone: -
+    come: Pick a slot | Work off taken | Personal | Family | Sports | Shōmen | Coaching | Apps off taken | Garden and balcony | Remove slot | Cancel
+    36 lines, 3e13d93046
+- tap #picker-grid [data-type=personal]
+    writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]},{"typ… 341 letters, ca82f11cd4e1; stash {}
+    over: picker -> -
+    focus: #plan-board/1/1 "Swap Apps" -> nothing
+    gone: (Apps, 0 of 3) | Apps | 0 of 3 | swap (Swap Apps) | Pick a slot | Work off taken | Family | Sports | Shōmen | Coaching | Apps off taken | Garden and balcony | Remove slot | Cancel
+    come: (Personal, 2 of 3) | 2 of 3 | swap (Swap Personal)
+    25 lines, 001182c275
+
+## plan: remove slots, and save
+begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
+    asks to keep the data
+    says release: page ready
+- tap #tab-plan
+    tab: Today -> Plan
+    focus: nothing -> #tab-plan "Plan"
+    gone: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | button | Draft the plan | button | Ask Marta about the invoice | button | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | button | Book the train | Family › | button | Leo | Garden and balcony › | button | Park something
+    come: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | Work | 2 of 3 | swap (Swap Work) | (Personal, 3 of 3) | Personal | 3 of 3 | swap (Swap Personal) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
+    25 lines, 6c28993ac9
+- tap #plan-board [data-type=personal] .tag
+    moves #picker slide-up 220ms linear
+    over: - -> picker
+    focus: #tab-plan "Plan" -> #plan-board/1/1 "Swap Personal"
+    gone: -
+    come: Pick a slot | Work off taken | Personal off taken | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Remove slot | Cancel
+    36 lines, c01f987940
+- tap #remove-slot
+    writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]}]; stash {"personal":[{"id":"i22","text":"plants","done":false,"kind":"chip","chipId":"personal-c1"},{"id":"i23","text":"post","done":false,"kind":"chip","chipId":"personal-c2"}]}
+    writes tasks t22: status "parked"; day null
+    over: picker -> -
+    focus: #plan-board/1/1 "Swap Personal" -> nothing
+    gone: (Personal, 3 of 3) | Personal | 3 of 3 | swap (Swap Personal) | Pick a slot | Work off taken | Personal off taken | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Remove slot | Cancel
+    come: (Add a slot (optional)) | + Slot | optional
+    24 lines, 778f97da45
+- tap #save-day
+    writes days 2026-12-10: savedAt "2026-12-09T08:00:01.900Z"
+    tab: Plan -> Today
+    gone: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | Work | 2 of 3 | swap (Swap Work) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
+    come: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | button | Draft the plan | button | Ask Marta about the invoice | button | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | button | Book the train | Family › | button | Leo | Garden and balcony › | button | Park something
+    27 lines, 4390229e43
+- tap #tab-plan
+    tab: Today -> Plan
+    focus: nothing -> #tab-plan "Plan"
+    gone: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | button | Draft the plan | button | Ask Marta about the invoice | button | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | button | Book the train | Family › | button | Leo | Garden and balcony › | button | Park something
+    come: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip off | (Work, 2 of 3) | Work | 2 of 3 | swap (Swap Work) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
+    24 lines, 4381508b6c
+- tap #plan-board [data-type=work] .tag
+    moves #picker slide-up 220ms linear
+    over: - -> picker
+    focus: #tab-plan "Plan" -> #plan-board/0/1 "Swap Work"
+    gone: -
+    come: Pick a slot | Work off taken | Personal | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Cancel
+    34 lines, 213a1d651d
+- key Escape
+    over: picker -> -
+    focus: #plan-board/0/1 "Swap Work" -> #plan-board/0/1 "Swap Work" (ring)
+    gone: Pick a slot | Work off taken | Personal | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Cancel
+    come: -
+    24 lines, 4381508b6c
+
+## plan: type, edit and empty the fields
+begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
+    asks to keep the data
+    says release: page ready
+- tap #tab-plan
+    tab: Today -> Plan
+    focus: nothing -> #tab-plan "Plan"
+    gone: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | button | Draft the plan | button | Ask Marta about the invoice | button | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | button | Book the train | Family › | button | Leo | Garden and balcony › | button | Park something
+    come: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | Work | 2 of 3 | swap (Swap Work) | (Personal, 3 of 3) | Personal | 3 of 3 | swap (Swap Personal) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
+    25 lines, 6c28993ac9
+- tap #plan-board [data-type=work] .tile-main
+    moves #slot slide-up 220ms linear
+    over: - -> slot
+    focus: #tab-plan "Plan" -> #slot-done "Done"
+    gone: -
+    come: ‹ Thu 10 Dec | Work | Done | Big 3 · 2 of 3 | 1 | holds "Prepare the review" (Big 1) | 2 | holds "Send notes" (Big 2) | 3 | holds "" (Big 3) | Look in parked ›
+    36 lines, 9e076e80e2
+- type "Third thing" in #slot-body [data-new]
+    focus: #slot-done "Done" -> #slot-body/1/2/1 "Big 3" (ring)
+    gone: holds "" (Big 3)
+    come: holds "Third thing" (Big 3)
+    36 lines, 87cfb9f8cd
+- key Enter
+    writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"},{"id":"… 484 letters, 8f55078ccd75
+    focus: #slot-body/1/2/1 "Big 3" (ring) -> nothing
+    gone: (Work, 2 of 3) | 2 of 3 | Big 3 · 2 of 3 | Look in parked ›
+    come: (Work, 3 of 3) | 3 of 3 | Big 3 · 3 of 3 | Slot full | Look in parked › off
+    37 lines, fb59a96c14
+- type "Prepare it" in #slot-body [data-item=i20]
+    focus: nothing -> #slot-body/1/0/1 "Big 1" (ring)
+    gone: holds "Prepare the review" (Big 1)
+    come: holds "Prepare it" (Big 1)
+    37 lines, e0cdc1ef7d
+- wait 0.45 s
+    writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare it","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"},{"id":"new-901"… 476 letters, 42b1bba5be9c
+- type "" in #slot-body [data-item=i21]
+    focus: #slot-body/1/0/1 "Big 1" (ring) -> #slot-body/1/1/1 "Big 2" (ring)
+    gone: holds "Send notes" (Big 2)
+    come: holds "" (Big 2)
+    37 lines, 50e82d97cd
+- type "" in #slot-body [data-item=i21]
+- wait 1 s
+- key Enter
+    writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare it","done":false,"kind":"text"},{"id":"new-901","text":"Third thing","done":false,"kind":"text"}]},{"type":… 416 letters, 3c784d5f6696
+    focus: #slot-body/1/1/1 "Big 2" (ring) -> nothing
+    gone: (Work, 3 of 3) | 3 of 3 | Big 3 · 3 of 3 | holds "" (Big 2) | holds "Third thing" (Big 3) | Slot full | Look in parked › off
+    come: (Work, 2 of 3) | 2 of 3 | Big 3 · 2 of 3 | holds "Third thing" (Big 2) | holds "" (Big 3) | Look in parked ›
+    36 lines, 02966fd8fb
+- tap #slot-done
+    over: slot -> -
+    gone: ‹ Thu 10 Dec | Work | Done | Big 3 · 2 of 3 | 1 | holds "Prepare it" (Big 1) | 2 | holds "Third thing" (Big 2) | 3 | holds "" (Big 3) | Look in parked ›
+    come: -
+    25 lines, 6c28993ac9
+
+## plan: what is typed is kept when the app is put away
+begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
+    asks to keep the data
+    says release: page ready
+- tap #tab-plan
+    tab: Today -> Plan
+    focus: nothing -> #tab-plan "Plan"
+    gone: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | button | Draft the plan | button | Ask Marta about the invoice | button | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | button | Book the train | Family › | button | Leo | Garden and balcony › | button | Park something
+    come: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | Work | 2 of 3 | swap (Swap Work) | (Personal, 3 of 3) | Personal | 3 of 3 | swap (Swap Personal) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
+    25 lines, 6c28993ac9
+- tap #plan-board [data-type=work] .tile-main
+    moves #slot slide-up 220ms linear
+    over: - -> slot
+    focus: #tab-plan "Plan" -> #slot-done "Done"
+    gone: -
+    come: ‹ Thu 10 Dec | Work | Done | Big 3 · 2 of 3 | 1 | holds "Prepare the review" (Big 1) | 2 | holds "Send notes" (Big 2) | 3 | holds "" (Big 3) | Look in parked ›
+    36 lines, 9e076e80e2
+- type "Prepare the short review" in #slot-body [data-item=i20]
+    focus: #slot-done "Done" -> #slot-body/1/0/1 "Big 1" (ring)
+    gone: holds "Prepare the review" (Big 1)
+    come: holds "Prepare the short review" (Big 1)
+    36 lines, 4577a185fa
+- the app is put away
+    writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the short review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]}… 425 letters, 904cf4ad702a
+- the app is in front
+- type "and one more" in #slot-body [data-new]
+    focus: #slot-body/1/0/1 "Big 1" (ring) -> #slot-body/1/2/1 "Big 3" (ring)
+    gone: holds "" (Big 3)
+    come: holds "and one more" (Big 3)
+    36 lines, bd56f34169
+- the app is put away
+    writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the short review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"},{… 491 letters, f5d05e5ab0be
+
+## plan: the chips of a slot
+begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
+    asks to keep the data
+    says release: page ready
+- tap #tab-plan
+    tab: Today -> Plan
+    focus: nothing -> #tab-plan "Plan"
+    gone: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | button | Draft the plan | button | Ask Marta about the invoice | button | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | button | Book the train | Family › | button | Leo | Garden and balcony › | button | Park something
+    come: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | Work | 2 of 3 | swap (Swap Work) | (Personal, 3 of 3) | Personal | 3 of 3 | swap (Swap Personal) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
+    25 lines, 6c28993ac9
+- tap #plan-board [data-type=personal] .tile-main
+    moves #slot slide-up 220ms linear
+    over: - -> slot
+    focus: #tab-plan "Plan" -> #slot-done "Done"
+    gone: -
+    come: ‹ Thu 10 Dec | Personal | Done | Fixed items · 3 of 3 | plants pressed | post pressed | meals off | house off | a very long label indeed off | Also | Mend the lamp | × (Back to parked: Mend the lamp) | Slot full: untick a chip to add | Look in parked › off
+    39 lines, 6f7b4925cf
+- tap #slot-body .chip|meals
+    focus: #slot-done "Done" -> nothing
+- tap #slot-body .chip|post
+    writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]},{"typ… 342 letters, d64b644cde7c
+    focus: nothing -> #slot-body/1/1 "post"
+    gone: (Personal, 3 of 3) | 3 of 3 | Fixed items · 3 of 3 | post pressed | meals off | house off | a very long label indeed off | Slot full: untick a chip to add | Look in parked › off
+    come: (Personal, 2 of 3) | 2 of 3 | Fixed items · 2 of 3 | post | meals | house | a very long label indeed | + add item | Look in parked ›
+    39 lines, b843644e00
+- tap #slot-body .chip|meals
+    writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]},{"typ… 424 letters, 8853e486edaf
+    focus: #slot-body/1/1 "post" -> #slot-body/1/2 "meals"
+    gone: (Personal, 2 of 3) | 2 of 3 | Fixed items · 2 of 3 | post | meals | house | a very long label indeed | + add item | Look in parked ›
+    come: (Personal, 3 of 3) | 3 of 3 | Fixed items · 3 of 3 | post off | meals pressed | house off | a very long label indeed off | Slot full: untick a chip to add | Look in parked › off
+    39 lines, 4510969269
+- tap #slot-body .task-item .btn
+    writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]},{"typ… 346 letters, 2c0dee75b1aa
+    writes tasks t22: status "parked"; day null
+    focus: #slot-body/1/2 "meals" -> nothing
+    gone: (Personal, 3 of 3) | 3 of 3 | Fixed items · 3 of 3 | post off | house off | a very long label indeed off | Mend the lamp | × (Back to parked: Mend the lamp) | Slot full: untick a chip to add | Look in parked › off
+    come: (Personal, 2 of 3) | 2 of 3 | Fixed items · 2 of 3 | post | house | a very long label indeed | + add item | Look in parked ›
+    37 lines, 3f898fae58
+- tap #slot-body .add
+    focus: nothing -> #slot-body/3/0 "New item" (ring)
+    gone: + add item
+    come: holds "" (New item)
+    37 lines, 1da4d83508
+- type "Swim" in #slot-body [data-new]
+    gone: holds "" (New item)
+    come: holds "Swim" (New item)
+    37 lines, e499b05e88
+- key Enter
+    writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]},{"typ… 404 letters, 62a96f6f517a
+    focus: #slot-body/3/0 "New item" (ring) -> nothing
+    gone: (Personal, 2 of 3) | 2 of 3 | Fixed items · 2 of 3 | post | house | a very long label indeed | holds "Swim" (New item) | Look in parked ›
+    come: (Personal, 3 of 3) | 3 of 3 | Fixed items · 3 of 3 | post off | house off | a very long label indeed off | holds "Swim" (Item 1) | Slot full: untick a chip to add | Look in parked › off
+    38 lines, 2057fd1fe0
+
+## plan: look in parked, and take one
+begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
+    asks to keep the data
+    says release: page ready
+- tap #tab-plan
+    tab: Today -> Plan
+    focus: nothing -> #tab-plan "Plan"
+    gone: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | button | Draft the plan | button | Ask Marta about the invoice | button | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | button | Book the train | Family › | button | Leo | Garden and balcony › | button | Park something
+    come: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | Work | 2 of 3 | swap (Swap Work) | (Personal, 3 of 3) | Personal | 3 of 3 | swap (Swap Personal) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
+    25 lines, 6c28993ac9
+- tap #plan-board [data-type=work] .tile-main
+    moves #slot slide-up 220ms linear
+    over: - -> slot
+    focus: #tab-plan "Plan" -> #slot-done "Done"
+    gone: -
+    come: ‹ Thu 10 Dec | Work | Done | Big 3 · 2 of 3 | 1 | holds "Prepare the review" (Big 1) | 2 | holds "Send notes" (Big 2) | 3 | holds "" (Big 3) | Look in parked ›
+    36 lines, 9e076e80e2
+- tap #slot-body .look-row
+    focus: #slot-done "Done" -> #slot-body/2/0 "Look in parked ›"
+    gone: Look in parked ›
+    come: Look in parked › open | Answer the survey | 2 days ago · Ines | + add | Write to the bank | 3 days ago | + add | Clean the shared folder | 4 days ago | + add | Plan the offsite | 5 days ago | + add | Read the contract | 6 days ago | + add | +2 older
+    52 lines, a6907f2a27
+- tap #slot-body .more
+    focus: #slot-body/2/0 "Look in parked ›" -> nothing
+    gone: +2 older
+    come: Ask for the new badge | 7 days ago | + add | Order paper | 8 days ago | + add
+    57 lines, e1f03a3e3e
+- tap #slot-body .look-task .btn|+ add
+    writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"},{"id":"… 504 letters, 2c2664886a52
+    writes tasks t7: status "pulled"; day "2026-12-10"
+    gone: (Work, 2 of 3) | 2 of 3 | Big 3 · 2 of 3 | holds "" (Big 3) | 2 days ago · Ines | + add | + add | + add | + add | + add | + add | + add
+    come: (Work, 3 of 3) | 3 of 3 | Big 3 · 3 of 3 | × (Back to parked: Answer the survey) | Slot full | full off | full off | full off | full off | full off | full off
+    56 lines, a8fb0d15bb
+- tap #slot-body .look-task .btn
+- tap #slot-body .task-item .btn
+    writes days 2026-12-10: slots [{"type":"work","items":[{"id":"i20","text":"Prepare the review","done":false,"kind":"text"},{"id":"i21","text":"Send notes","done":false,"kind":"text"}]},{"typ… 419 letters, 7e9ff70ae021
+    writes tasks t7: status "parked"; day null
+    gone: (Work, 3 of 3) | 3 of 3 | Big 3 · 3 of 3 | × (Back to parked: Answer the survey) | Slot full | full off | full off | full off | full off | full off | full off
+    come: (Work, 2 of 3) | 2 of 3 | Big 3 · 2 of 3 | holds "" (Big 3) | 2 days ago · Ines | + add | + add | + add | + add | + add | + add | + add
+    57 lines, e1f03a3e3e
+- tap #slot-body .look-row
+    focus: nothing -> #slot-body/2/0 "Look in parked ›"
+    gone: Look in parked › open | Answer the survey | 2 days ago · Ines | + add | Write to the bank | 3 days ago | + add | Clean the shared folder | 4 days ago | + add | Plan the offsite | 5 days ago | + add | Read the contract | 6 days ago | + add | Ask for the new badge | 7 days ago | + add | Order paper | 8 days ago | + add
+    come: Look in parked ›
+    36 lines, 9e076e80e2
+- key Escape
+    over: slot -> -
+    focus: #slot-body/2/0 "Look in parked ›" -> nothing
+    gone: ‹ Thu 10 Dec | Work | Done | Big 3 · 2 of 3 | 1 | holds "Prepare the review" (Big 1) | 2 | holds "Send notes" (Big 2) | 3 | holds "" (Big 3) | Look in parked ›
+    come: -
+    25 lines, 6c28993ac9
+
+## parked: open a row, close it, open another
+begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
+    asks to keep the data
+    says release: page ready
+- tap #tab-parked
+    tab: Today -> Parked
+    focus: nothing -> #tab-parked "Parked"
+    gone: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | Draft the plan | Ask Marta about the invoice | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | Book the train | Family › | Leo | Garden and balcony › | Park something
+    come: Work | Answer the survey | 2 days ago · Ines | Write to the bank | 3 days ago | Clean the shared folder | 4 days ago | Plan the offsite | 5 days ago | Read the contract | 6 days ago | +2 older | Personal | Fix the kitchen tap that drips and wakes the whole house at night before spring | yesterday | Family | button | Find the old photos | 19 days ago · Leo | Garden and balcony | button | Buy seeds | 4 days ago | Unfiltered | button | Something about the blue one | 2 days ago | button | Look up the opening hours | 7 days ago | Settings | Parked
+    41 lines, 673949128e
+- tap [data-task=t7] .prow-head
+    focus: #tab-parked "Parked" -> #parked-body/0/1/0/0 "Answer the survey2 days ago · Ines"
+    gone: button
+    come: open | Why | they close the list on Friday | Due | Fri 18 Dec | Said | answer the survey | holds "work" (Move to) | ▾ | Edit | Delete
+    51 lines, 9dab1a7b1d
+- tap [data-task=t6] .prow-head
+    focus: #parked-body/0/1/0/0 "Answer the survey2 days ago · Ines" -> #parked-body/0/1/1/0 "Write to the bank3 days ago"
+    gone: Why | they close the list on Friday | Due | Fri 18 Dec | answer the survey
+    come: write to the bank
+    47 lines, 2c1309ec06
+- tap [data-task=t6] .prow-head
+    gone: open | Said | write to the bank | holds "work" (Move to) | ▾ | Edit | Delete
+    come: button
+    41 lines, 673949128e
+- tap [data-group=work] .more
+    focus: #parked-body/0/1/1/0 "Write to the bank3 days ago" -> nothing
+    gone: +2 older
+    come: Ask for the new badge | Order paper | 8 days ago | button | button | 7 days ago
+    46 lines, 1c9e1d5eb3
+
+## parked: move a note
+begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
+    asks to keep the data
+    says release: page ready
+- tap #tab-parked
+    tab: Today -> Parked
+    focus: nothing -> #tab-parked "Parked"
+    gone: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | Draft the plan | Ask Marta about the invoice | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | Book the train | Family › | Leo | Garden and balcony › | Park something
+    come: Work | Answer the survey | 2 days ago · Ines | Write to the bank | 3 days ago | Clean the shared folder | 4 days ago | Plan the offsite | 5 days ago | Read the contract | 6 days ago | +2 older | Personal | Fix the kitchen tap that drips and wakes the whole house at night before spring | yesterday | Family | button | Find the old photos | 19 days ago · Leo | Garden and balcony | button | Buy seeds | 4 days ago | Unfiltered | button | Something about the blue one | 2 days ago | button | Look up the opening hours | 7 days ago | Settings | Parked
+    41 lines, 673949128e
+- tap [data-task=t11] .prow-head
+    at: the top -> #view-parked 319
+    focus: #tab-parked "Parked" -> #parked-body/4/1/0/0 "Something about the blue one2 days ago"
+    gone: button
+    come: open | Said | something about the blue one | Not filed: 400 · invalid_request_error · no | holds "" (Move to) | ▾ | Edit | Delete
+    48 lines, 4f7a421d5e
+- choose garden in [data-task=t11] select
+    writes tasks t11: slot "garden"; status "parked"
+    focus: #parked-body/4/1/0/0 "Something about the blue one2 days ago" -> nothing
+    gone: holds "" (Move to)
+    come: holds "garden" (Move to)
+    48 lines, afc074702a
+- choose work in [data-task=t11] select
+    writes tasks t11: slot "work"
+    gone: Read the contract | 6 days ago | +2 older | holds "garden" (Move to) | button
+    come: holds "work" (Move to) | +3 older
+    45 lines, 7fbdde5c11
+
+## parked: edit and delete, by hold and by the row
+begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
+    asks to keep the data
+    says release: page ready
+- tap #tab-parked
+    tab: Today -> Parked
+    focus: nothing -> #tab-parked "Parked"
+    gone: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | Draft the plan | Ask Marta about the invoice | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | Book the train | Family › | Leo | Garden and balcony › | Park something
+    come: Work | Answer the survey | 2 days ago · Ines | Write to the bank | 3 days ago | Clean the shared folder | 4 days ago | Plan the offsite | 5 days ago | Read the contract | 6 days ago | +2 older | Personal | Fix the kitchen tap that drips and wakes the whole house at night before spring | yesterday | Family | button | Find the old photos | 19 days ago · Leo | Garden and balcony | button | Buy seeds | 4 days ago | Unfiltered | button | Something about the blue one | 2 days ago | button | Look up the opening hours | 7 days ago | Settings | Parked
+    41 lines, 673949128e
+- hold [data-task=t8] .prow-head
+    moves #act slide-up 220ms linear
+    over: - -> act
+    focus: #tab-parked "Parked" -> #parked-body/1/1/0/0 "Fix the kitchen tap that drips and wakes"
+    gone: -
+    come: Item | Fix the kitchen tap that drips and wakes the whole house at night before spring | Edit | Delete | Cancel
+    46 lines, aaa6d341cb
+- tap #act-edit-btn
+    focus: #parked-body/1/1/0/0 "Fix the kitchen tap that drips and wakes" -> #act-input "" (ring)
+    gone: Edit | Delete
+    come: The words | holds "Fix the kitchen tap that drips and wakes the whole house at night before spring" | Save
+    47 lines, 21aee2cff6
+- type "Fix the tap" in #act-input
+    gone: holds "Fix the kitchen tap that drips and wakes the whole house at night before spring"
+    come: holds "Fix the tap"
+    47 lines, 0fa23e08d3
+- key Enter
+    writes tasks t8: title "Fix the tap"
+    over: act -> -
+    focus: #act-input "" (ring) -> nothing
+    gone: Fix the kitchen tap that drips and wakes the whole house at night before spring | Item | Fix the kitchen tap that drips and wakes the whole house at night before spring | The words | holds "Fix the tap" | Save | Cancel
+    come: Fix the tap
+    41 lines, 8023230ccf
+- tap [data-task=t9] .prow-head
+    focus: nothing -> #parked-body/2/1/0/0 "Find the old photos19 days ago · Leo"
+    gone: button
+    come: open | Said | find the old photos | holds "family" (Move to) | ▾ | Edit | Delete
+    47 lines, d0829ba4ad
+- tap [data-act=delete]
+    gone tasks t9
+    at: the top -> #view-parked 261
+    focus: #parked-body/2/1/0/0 "Find the old photos19 days ago · Leo" -> nothing
+    gone: Family | open | Find the old photos | 19 days ago · Leo | Said | find the old photos | holds "family" (Move to) | ▾ | Edit | Delete
+    come: Deleted | Undo
+    39 lines, 509c9c97c2
+- tap #toast .toast-undo
+    new tasks t9: {"id":"t9","slot":"family","title":"Find the old photos","who":"Leo","why":null,"due":null,"transcript":"find the old photos","createdAt":"2026-11-20T10:00:00.000Z","status":"parked","day":null,"attempts":0,"error":null}
+    at: #view-parked 261 -> #view-parked 319
+    gone: Deleted | Undo
+    come: Family | Find the old photos | 19 days ago · Leo | button
+    41 lines, 8023230ccf
+- hold [data-task=t10] .prow-head
+    moves #act slide-up 220ms linear
+    over: - -> act
+    focus: nothing -> #parked-body/3/1/0/0 "Buy seeds4 days ago"
+    gone: -
+    come: Item | Buy seeds | Edit | Delete | Cancel
+    46 lines, 79470f8c43
+- tap #act-delete
+    gone tasks t10
+    over: act -> -
+    at: #view-parked 319 -> #view-parked 261
+    focus: #parked-body/3/1/0/0 "Buy seeds4 days ago" -> nothing
+    gone: Garden and balcony | Buy seeds | 4 days ago | button | Item | Buy seeds | Edit | Delete | Cancel
+    come: Deleted | Undo
+    39 lines, 6fd069c4f5
+
+## settings: a category, new
+begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
+    asks to keep the data
+    says release: page ready
+- tap #tab-parked
+    tab: Today -> Parked
+    focus: nothing -> #tab-parked "Parked"
+    gone: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | Draft the plan | Ask Marta about the invoice | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | Book the train | Family › | Leo | Garden and balcony › | Park something
+    come: Work | Answer the survey | 2 days ago · Ines | Write to the bank | 3 days ago | Clean the shared folder | 4 days ago | Plan the offsite | 5 days ago | Read the contract | 6 days ago | +2 older | Personal | Fix the kitchen tap that drips and wakes the whole house at night before spring | yesterday | Family | button | Find the old photos | 19 days ago · Leo | Garden and balcony | button | Buy seeds | 4 days ago | Unfiltered | button | Something about the blue one | 2 days ago | button | Look up the opening hours | 7 days ago | Settings | Parked
+    41 lines, 673949128e
+- tap #open-settings
+    moves #settings slide-up 220ms linear
+    over: - -> settings
+    at: the top -> #view-parked 319
+    focus: #tab-parked "Parked" -> #close-settings "Done"
+    gone: -
+    come: Settings | Done | API key | Capture files in the installed app. | Baseline | holds "water" (Baseline 1) | ↑ (Move water up) off | ↓ (Move water down) | × (Remove water) | holds "stretch" (Baseline 2) | ↑ (Move stretch up) | ↓ (Move stretch down) | × (Remove stretch) | holds "read" (Baseline 3) | ↑ (Move read up) | ↓ (Move read down) | × (Remove read) | holds "no screens" (Baseline 4) | ↑ (Move no screens up) | ↓ (Move no screens down) off | × (Remove no screens) | holds "" (Add to Baseline) | Add | Categories | holds "Work" (Work: name) | ↑ (Move Work up) off | ↓ (Move Work down) | × (Delete Work) | (Work: pistachio) pressed | (Work: salmon) | (Work: violet) | (Work: sky blue) | (Work: coral red) | (Work: mustard) | (Work: mint) | holds "what goes under Work" (Work: description) | Fixed items | holds "" (Add to Work fixed items) | Add | holds "Personal" (Personal: name) | ↑ (Move Personal up) | ↓ (Move Personal down) | × (Delete Personal) | (Personal: pistachio) | (Personal: salmon) pressed | (Personal: violet) | (Personal: sky blue) | (Personal: coral red) | (Personal: mustard) | (Personal: mint) | holds "what goes under Personal" (Personal: description) | Fixed items | holds "plants" (Personal fixed items 1) | ↑ (Move plants up) off | ↓ (Move plants down) | × (Remove plants) | holds "post" (Personal fixed items 2) | ↑ (Move post up) | ↓ (Move post down) | × (Remove post) | holds "meals" (Personal fixed items 3) | ↑ (Move meals up) | ↓ (Move meals down) | × (Remove meals) | holds "house" (Personal fixed items 4) | ↑ (Move house up) | ↓ (Move house down) | × (Remove house) | holds "a very long label indeed" (Personal fixed items 5) | ↑ (Move a very long label indeed up) | ↓ (Move a very long label indeed down) off | × (Remove a very long label indeed) | holds "" (Add to Personal fixed items) | Add | holds "Family" (Family: name) | ↑ (Move Family up) | ↓ (Move Family down) | × (Delete Family) | (Family: pistachio) | (Family: salmon) | (Family: violet) pressed | (Family: sky blue) | (Family: coral red) | (Family: mustard) | (Family: mint) | holds "what goes under Family" (Family: description) | Fixed items | holds "parents" (Family fixed items 1) | ↑ (Move parents up) off | ↓ (Move parents down) | × (Remove parents) | holds "Leo" (Family fixed items 2) | ↑ (Move Leo up) | ↓ (Move Leo down) off | × (Remove Leo) | holds "" (Add to Family fixed items) | Add | holds "Sports" (Sports: name) | ↑ (Move Sports up) | ↓ (Move Sports down) | × (Delete Sports) | (Sports: pistachio) | (Sports: salmon) | (Sports: violet) | (Sports: sky blue) pressed | (Sports: coral red) | (Sports: mustard) | (Sports: mint) | holds "what goes under Sports" (Sports: description) | Fixed items | holds "" (Add to Sports fixed items) | Add | holds "Shōmen" (Shōmen: name) | ↑ (Move Shōmen up) | ↓ (Move Shōmen down) | × (Delete Shōmen) | (Shōmen: pistachio) | (Shōmen: salmon) | (Shōmen: violet) | (Shōmen: sky blue) | (Shōmen: coral red) pressed | (Shōmen: mustard) | (Shōmen: mint) | holds "what goes under Shōmen" (Shōmen: description) | Fixed items | holds "" (Add to Shōmen fixed items) | Add | holds "Coaching" (Coaching: name) | ↑ (Move Coaching up) | ↓ (Move Coaching down) | × (Delete Coaching) | (Coaching: pistachio) | (Coaching: salmon) | (Coaching: violet) | (Coaching: sky blue) | (Coaching: coral red) | (Coaching: mustard) pressed | (Coaching: mint) | holds "what goes under Coaching" (Coaching: description) | Fixed items | holds "" (Add to Coaching fixed items) | Add | holds "Apps" (Apps: name) | ↑ (Move Apps up) | ↓ (Move Apps down) | × (Delete Apps) | (Apps: pistachio) | (Apps: salmon) | (Apps: violet) | (Apps: sky blue) | (Apps: coral red) | (Apps: mustard) | (Apps: mint) pressed | holds "what goes under Apps" (Apps: description) | Fixed items | holds "" (Add to Apps fixed items) | Add | holds "Garden and balcony" (Garden and balcony: name) | ↑ (Move Garden and balcony up) | ↓ (Move Garden and balcony down) off | × (Delete Garden and balcony) | (Garden and balcony: pistachio) | (Garden and balcony: salmon) | (Garden and balcony: violet) | (Garden and balcony: sky blue) | (Garden and balcony: coral red) | (Garden and balcony: mustard) | (Garden and balcony: mint) pressed | holds "what goes under Garden and balcony" (Garden and balcony: description) | Fixed items | holds "water" (Garden and balcony fixed items 1) | ↑ (Move water up) off | ↓ (Move water down) | × (Remove water) | holds "weed" (Garden and balcony fixed items 2) | ↑ (Move weed up) | ↓ (Move weed down) off | × (Remove weed) | holds "" (Add to Garden and balcony fixed items) | Add | New category | holds "" (New category: name) | (New category: pistachio) pressed | (New category: salmon) | (New category: violet) | (New category: sky blue) | (New category: coral red) | (New category: mustard) | (New category: mint) | holds "" (New category: description) | Add category | Backup | Copy backup | Copy export | Paste backup | Version | ram 0.1.0 · web preview
+    238 lines, f3920ff6d5
+- tap #cat-add
+    at: #view-parked 319 -> #view-parked 319, #settings 2473
+    focus: #close-settings "Done" -> #cat-new/1 "New category: name" (ring)
+    gone: -
+    come: A category needs a name.
+    239 lines, f97020bcbf
+- type "Music" in #cat-new .cat-name
+    gone: holds "" (New category: name)
+    come: holds "Music" (New category: name)
+    239 lines, 6d4e11dd06
+- tap #cat-new .hue:nth-child(3)
+    focus: #cat-new/1 "New category: name" (ring) -> nothing
+    gone: (New category: pistachio) pressed | (New category: violet) | A category needs a name.
+    come: (New category: pistachio) | (New category: violet) pressed
+    238 lines, 6bdfa191e5
+- type "the piano" in #cat-new .cat-desc
+    focus: nothing -> #cat-new/3 "New category: description" (ring)
+    gone: holds "" (New category: description)
+    come: holds "the piano" (New category: description)
+    238 lines, e015c3c488
+- tap #cat-add
+    new slotTypes new-901: {"id":"new-901","name":"Music","hue":"#A98BF0","bakedIn":[],"description":"the piano","order":9,"deleted":false}
+    focus: #cat-new/3 "New category: description" (ring) -> nothing
+    gone: ↓ (Move Garden and balcony down) off | holds "Music" (New category: name) | (New category: pistachio) | (New category: violet) pressed | holds "the piano" (New category: description)
+    come: ↓ (Move Garden and balcony down) | holds "Music" (Music: name) | ↑ (Move Music up) | ↓ (Move Music down) off | × (Delete Music) | (Music: pistachio) | (Music: salmon) | (Music: violet) pressed | (Music: sky blue) | (Music: coral red) | (Music: mustard) | (Music: mint) | holds "the piano" (Music: description) | Fixed items | holds "" (Add to Music fixed items) | Add | holds "" (New category: name) | (New category: pistachio) pressed | (New category: violet) | holds "" (New category: description)
+    253 lines, 02d6c4ab50
+- tap #close-settings
+    over: settings -> -
+    at: #view-parked 319, #settings 2473 -> #view-parked 319
+    focus: nothing -> #open-settings "Settings"
+    gone: Settings | Done | API key | Capture files in the installed app. | Baseline | holds "water" (Baseline 1) | ↑ (Move water up) off | ↓ (Move water down) | × (Remove water) | holds "stretch" (Baseline 2) | ↑ (Move stretch up) | ↓ (Move stretch down) | × (Remove stretch) | holds "read" (Baseline 3) | ↑ (Move read up) | ↓ (Move read down) | × (Remove read) | holds "no screens" (Baseline 4) | ↑ (Move no screens up) | ↓ (Move no screens down) off | × (Remove no screens) | holds "" (Add to Baseline) | Add | Categories | holds "Work" (Work: name) | ↑ (Move Work up) off | ↓ (Move Work down) | × (Delete Work) | (Work: pistachio) pressed | (Work: salmon) | (Work: violet) | (Work: sky blue) | (Work: coral red) | (Work: mustard) | (Work: mint) | holds "what goes under Work" (Work: description) | Fixed items | holds "" (Add to Work fixed items) | Add | holds "Personal" (Personal: name) | ↑ (Move Personal up) | ↓ (Move Personal down) | × (Delete Personal) | (Personal: pistachio) | (Personal: salmon) pressed | (Personal: violet) | (Personal: sky blue) | (Personal: coral red) | (Personal: mustard) | (Personal: mint) | holds "what goes under Personal" (Personal: description) | Fixed items | holds "plants" (Personal fixed items 1) | ↑ (Move plants up) off | ↓ (Move plants down) | × (Remove plants) | holds "post" (Personal fixed items 2) | ↑ (Move post up) | ↓ (Move post down) | × (Remove post) | holds "meals" (Personal fixed items 3) | ↑ (Move meals up) | ↓ (Move meals down) | × (Remove meals) | holds "house" (Personal fixed items 4) | ↑ (Move house up) | ↓ (Move house down) | × (Remove house) | holds "a very long label indeed" (Personal fixed items 5) | ↑ (Move a very long label indeed up) | ↓ (Move a very long label indeed down) off | × (Remove a very long label indeed) | holds "" (Add to Personal fixed items) | Add | holds "Family" (Family: name) | ↑ (Move Family up) | ↓ (Move Family down) | × (Delete Family) | (Family: pistachio) | (Family: salmon) | (Family: violet) pressed | (Family: sky blue) | (Family: coral red) | (Family: mustard) | (Family: mint) | holds "what goes under Family" (Family: description) | Fixed items | holds "parents" (Family fixed items 1) | ↑ (Move parents up) off | ↓ (Move parents down) | × (Remove parents) | holds "Leo" (Family fixed items 2) | ↑ (Move Leo up) | ↓ (Move Leo down) off | × (Remove Leo) | holds "" (Add to Family fixed items) | Add | holds "Sports" (Sports: name) | ↑ (Move Sports up) | ↓ (Move Sports down) | × (Delete Sports) | (Sports: pistachio) | (Sports: salmon) | (Sports: violet) | (Sports: sky blue) pressed | (Sports: coral red) | (Sports: mustard) | (Sports: mint) | holds "what goes under Sports" (Sports: description) | Fixed items | holds "" (Add to Sports fixed items) | Add | holds "Shōmen" (Shōmen: name) | ↑ (Move Shōmen up) | ↓ (Move Shōmen down) | × (Delete Shōmen) | (Shōmen: pistachio) | (Shōmen: salmon) | (Shōmen: violet) | (Shōmen: sky blue) | (Shōmen: coral red) pressed | (Shōmen: mustard) | (Shōmen: mint) | holds "what goes under Shōmen" (Shōmen: description) | Fixed items | holds "" (Add to Shōmen fixed items) | Add | holds "Coaching" (Coaching: name) | ↑ (Move Coaching up) | ↓ (Move Coaching down) | × (Delete Coaching) | (Coaching: pistachio) | (Coaching: salmon) | (Coaching: violet) | (Coaching: sky blue) | (Coaching: coral red) | (Coaching: mustard) pressed | (Coaching: mint) | holds "what goes under Coaching" (Coaching: description) | Fixed items | holds "" (Add to Coaching fixed items) | Add | holds "Apps" (Apps: name) | ↑ (Move Apps up) | ↓ (Move Apps down) | × (Delete Apps) | (Apps: pistachio) | (Apps: salmon) | (Apps: violet) | (Apps: sky blue) | (Apps: coral red) | (Apps: mustard) | (Apps: mint) pressed | holds "what goes under Apps" (Apps: description) | Fixed items | holds "" (Add to Apps fixed items) | Add | holds "Garden and balcony" (Garden and balcony: name) | ↑ (Move Garden and balcony up) | ↓ (Move Garden and balcony down) | × (Delete Garden and balcony) | (Garden and balcony: pistachio) | (Garden and balcony: salmon) | (Garden and balcony: violet) | (Garden and balcony: sky blue) | (Garden and balcony: coral red) | (Garden and balcony: mustard) | (Garden and balcony: mint) pressed | holds "what goes under Garden and balcony" (Garden and balcony: description) | Fixed items | holds "water" (Garden and balcony fixed items 1) | ↑ (Move water up) off | ↓ (Move water down) | × (Remove water) | holds "weed" (Garden and balcony fixed items 2) | ↑ (Move weed up) | ↓ (Move weed down) off | × (Remove weed) | holds "" (Add to Garden and balcony fixed items) | Add | holds "Music" (Music: name) | ↑ (Move Music up) | ↓ (Move Music down) off | × (Delete Music) | (Music: pistachio) | (Music: salmon) | (Music: violet) pressed | (Music: sky blue) | (Music: coral red) | (Music: mustard) | (Music: mint) | holds "the piano" (Music: description) | Fixed items | holds "" (Add to Music fixed items) | Add | New category | holds "" (New category: name) | (New category: pistachio) pressed | (New category: salmon) | (New category: violet) | (New category: sky blue) | (New category: coral red) | (New category: mustard) | (New category: mint) | holds "" (New category: description) | Add category | Backup | Copy backup | Copy export | Paste backup | Version | ram 0.1.0 · web preview
+    come: -
+    41 lines, 673949128e
+- tap #tab-plan
+    tab: Parked -> Plan
+    at: #view-parked 319 -> the top
+    focus: #open-settings "Settings" -> #tab-plan "Plan"
+    gone: button | Answer the survey | 2 days ago · Ines | button | Write to the bank | 3 days ago | button | Clean the shared folder | 4 days ago | button | Plan the offsite | 5 days ago | button | Read the contract | 6 days ago | +2 older | button | Fix the kitchen tap that drips and wakes the whole house at night before spring | yesterday | Family | button | Find the old photos | 19 days ago · Leo | Garden and balcony | button | Buy seeds | 4 days ago | Unfiltered | button | Something about the blue one | 2 days ago | button | Look up the opening hours | 7 days ago | Settings | Parked
+    come: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | 2 of 3 | swap (Swap Work) | (Personal, 3 of 3) | 3 of 3 | swap (Swap Personal) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
+    25 lines, 6c28993ac9
+- tap #plan-board .open
+    moves #picker slide-up 220ms linear
+    over: - -> picker
+    focus: #tab-plan "Plan" -> #plan-board/2 "Add a slot (optional)"
+    gone: -
+    come: Pick a slot | Work off taken | Personal off taken | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Music | Cancel
+    36 lines, a5b83bd73b
+
+## keys: where the focus goes when a sheet closes (desk)
+TODAY: FAULT: the focus is lost when a sheet closes: it does not go back to the control that opened it (Settings alone gives it back)
+begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
+    asks to keep the data
+    says release: page ready
+- tap #today-board .tile-name|Work
+    moves #focus slide-up 220ms linear
+    over: - -> focus
+    focus: nothing -> #focus-back "‹ Today"
+    gone: -
+    come: ‹ Today | Work | button | Draft the plan | button | Ask Marta about the invoice | button | Review the hiring loop, then write to the three who wait since last week
+    35 lines, 9877246bf5
+- key Escape
+    over: focus -> -
+    focus: #focus-back "‹ Today" -> nothing
+    gone: ‹ Today | Work | button | Draft the plan | button | Ask Marta about the invoice | button | Review the hiring loop, then write to the three who wait since last week
+    come: -
+    27 lines, 4390229e43
+- tap #tab-plan
+    tab: Today -> Plan
+    focus: nothing -> #tab-plan "Plan"
+    gone: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | button | Draft the plan | button | Ask Marta about the invoice | button | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | button | Book the train | Family › | button | Leo | Garden and balcony › | button | Park something
+    come: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | Work | 2 of 3 | swap (Swap Work) | (Personal, 3 of 3) | Personal | 3 of 3 | swap (Swap Personal) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
+    25 lines, 6c28993ac9
+- tap #plan-board [data-type=work] .tile-main
+    moves #slot slide-up 220ms linear
+    over: - -> slot
+    focus: #tab-plan "Plan" -> #slot-done "Done"
+    gone: -
+    come: ‹ Thu 10 Dec | Work | Done | Big 3 · 2 of 3 | 1 | holds "Prepare the review" (Big 1) | 2 | holds "Send notes" (Big 2) | 3 | holds "" (Big 3) | Look in parked ›
+    36 lines, 9e076e80e2
+- key Escape
+    over: slot -> -
+    focus: #slot-done "Done" -> nothing
+    gone: ‹ Thu 10 Dec | Work | Done | Big 3 · 2 of 3 | 1 | holds "Prepare the review" (Big 1) | 2 | holds "Send notes" (Big 2) | 3 | holds "" (Big 3) | Look in parked ›
+    come: -
+    25 lines, 6c28993ac9
+- tap #plan-board .open
+    moves #picker slide-up 220ms linear
+    over: - -> picker
+    focus: nothing -> #plan-board/2 "Add a slot (optional)"
+    gone: -
+    come: Pick a slot | Work off taken | Personal off taken | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Cancel
+    35 lines, bf7eda80c8
+- key Escape
+    over: picker -> -
+    focus: #plan-board/2 "Add a slot (optional)" -> #plan-board/2 "Add a slot (optional)" (ring)
+    gone: Pick a slot | Work off taken | Personal off taken | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Cancel
+    come: -
+    25 lines, 6c28993ac9
+- tap #tab-parked
+    tab: Plan -> Parked
+    focus: #plan-board/2 "Add a slot (optional)" (ring) -> #tab-parked "Parked"
+    gone: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | 2 of 3 | swap (Swap Work) | (Personal, 3 of 3) | 3 of 3 | swap (Swap Personal) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
+    come: button | Answer the survey | 2 days ago · Ines | button | Write to the bank | 3 days ago | button | Clean the shared folder | 4 days ago | button | Plan the offsite | 5 days ago | button | Read the contract | 6 days ago | +2 older | button | Fix the kitchen tap that drips and wakes the whole house at night before spring | yesterday | Family | button | Find the old photos | 19 days ago · Leo | Garden and balcony | button | Buy seeds | 4 days ago | Unfiltered | button | Something about the blue one | 2 days ago | button | Look up the opening hours | 7 days ago | Settings | Parked
+    41 lines, 673949128e
+- tap #open-settings
+    moves #settings slide-up 220ms linear
+    over: - -> settings
+    at: the top -> #view-parked 363
+    focus: #tab-parked "Parked" -> #close-settings "Done"
+    gone: -
+    come: Settings | Done | API key | Capture files in the installed app. | Baseline | holds "water" (Baseline 1) | ↑ (Move water up) off | ↓ (Move water down) | × (Remove water) | holds "stretch" (Baseline 2) | ↑ (Move stretch up) | ↓ (Move stretch down) | × (Remove stretch) | holds "read" (Baseline 3) | ↑ (Move read up) | ↓ (Move read down) | × (Remove read) | holds "no screens" (Baseline 4) | ↑ (Move no screens up) | ↓ (Move no screens down) off | × (Remove no screens) | holds "" (Add to Baseline) | Add | Categories | holds "Work" (Work: name) | ↑ (Move Work up) off | ↓ (Move Work down) | × (Delete Work) | (Work: pistachio) pressed | (Work: salmon) | (Work: violet) | (Work: sky blue) | (Work: coral red) | (Work: mustard) | (Work: mint) | holds "what goes under Work" (Work: description) | Fixed items | holds "" (Add to Work fixed items) | Add | holds "Personal" (Personal: name) | ↑ (Move Personal up) | ↓ (Move Personal down) | × (Delete Personal) | (Personal: pistachio) | (Personal: salmon) pressed | (Personal: violet) | (Personal: sky blue) | (Personal: coral red) | (Personal: mustard) | (Personal: mint) | holds "what goes under Personal" (Personal: description) | Fixed items | holds "plants" (Personal fixed items 1) | ↑ (Move plants up) off | ↓ (Move plants down) | × (Remove plants) | holds "post" (Personal fixed items 2) | ↑ (Move post up) | ↓ (Move post down) | × (Remove post) | holds "meals" (Personal fixed items 3) | ↑ (Move meals up) | ↓ (Move meals down) | × (Remove meals) | holds "house" (Personal fixed items 4) | ↑ (Move house up) | ↓ (Move house down) | × (Remove house) | holds "a very long label indeed" (Personal fixed items 5) | ↑ (Move a very long label indeed up) | ↓ (Move a very long label indeed down) off | × (Remove a very long label indeed) | holds "" (Add to Personal fixed items) | Add | holds "Family" (Family: name) | ↑ (Move Family up) | ↓ (Move Family down) | × (Delete Family) | (Family: pistachio) | (Family: salmon) | (Family: violet) pressed | (Family: sky blue) | (Family: coral red) | (Family: mustard) | (Family: mint) | holds "what goes under Family" (Family: description) | Fixed items | holds "parents" (Family fixed items 1) | ↑ (Move parents up) off | ↓ (Move parents down) | × (Remove parents) | holds "Leo" (Family fixed items 2) | ↑ (Move Leo up) | ↓ (Move Leo down) off | × (Remove Leo) | holds "" (Add to Family fixed items) | Add | holds "Sports" (Sports: name) | ↑ (Move Sports up) | ↓ (Move Sports down) | × (Delete Sports) | (Sports: pistachio) | (Sports: salmon) | (Sports: violet) | (Sports: sky blue) pressed | (Sports: coral red) | (Sports: mustard) | (Sports: mint) | holds "what goes under Sports" (Sports: description) | Fixed items | holds "" (Add to Sports fixed items) | Add | holds "Shōmen" (Shōmen: name) | ↑ (Move Shōmen up) | ↓ (Move Shōmen down) | × (Delete Shōmen) | (Shōmen: pistachio) | (Shōmen: salmon) | (Shōmen: violet) | (Shōmen: sky blue) | (Shōmen: coral red) pressed | (Shōmen: mustard) | (Shōmen: mint) | holds "what goes under Shōmen" (Shōmen: description) | Fixed items | holds "" (Add to Shōmen fixed items) | Add | holds "Coaching" (Coaching: name) | ↑ (Move Coaching up) | ↓ (Move Coaching down) | × (Delete Coaching) | (Coaching: pistachio) | (Coaching: salmon) | (Coaching: violet) | (Coaching: sky blue) | (Coaching: coral red) | (Coaching: mustard) pressed | (Coaching: mint) | holds "what goes under Coaching" (Coaching: description) | Fixed items | holds "" (Add to Coaching fixed items) | Add | holds "Apps" (Apps: name) | ↑ (Move Apps up) | ↓ (Move Apps down) | × (Delete Apps) | (Apps: pistachio) | (Apps: salmon) | (Apps: violet) | (Apps: sky blue) | (Apps: coral red) | (Apps: mustard) | (Apps: mint) pressed | holds "what goes under Apps" (Apps: description) | Fixed items | holds "" (Add to Apps fixed items) | Add | holds "Garden and balcony" (Garden and balcony: name) | ↑ (Move Garden and balcony up) | ↓ (Move Garden and balcony down) off | × (Delete Garden and balcony) | (Garden and balcony: pistachio) | (Garden and balcony: salmon) | (Garden and balcony: violet) | (Garden and balcony: sky blue) | (Garden and balcony: coral red) | (Garden and balcony: mustard) | (Garden and balcony: mint) pressed | holds "what goes under Garden and balcony" (Garden and balcony: description) | Fixed items | holds "water" (Garden and balcony fixed items 1) | ↑ (Move water up) off | ↓ (Move water down) | × (Remove water) | holds "weed" (Garden and balcony fixed items 2) | ↑ (Move weed up) | ↓ (Move weed down) off | × (Remove weed) | holds "" (Add to Garden and balcony fixed items) | Add | New category | holds "" (New category: name) | (New category: pistachio) pressed | (New category: salmon) | (New category: violet) | (New category: sky blue) | (New category: coral red) | (New category: mustard) | (New category: mint) | holds "" (New category: description) | Add category | Backup | Copy backup | Copy export | Paste backup | Version | ram 0.1.0 · web preview
+    238 lines, f3920ff6d5
+- key Escape
+    over: settings -> -
+    focus: #close-settings "Done" -> #open-settings "Settings" (ring)
+    gone: Settings | Done | API key | Capture files in the installed app. | Baseline | holds "water" (Baseline 1) | ↑ (Move water up) off | ↓ (Move water down) | × (Remove water) | holds "stretch" (Baseline 2) | ↑ (Move stretch up) | ↓ (Move stretch down) | × (Remove stretch) | holds "read" (Baseline 3) | ↑ (Move read up) | ↓ (Move read down) | × (Remove read) | holds "no screens" (Baseline 4) | ↑ (Move no screens up) | ↓ (Move no screens down) off | × (Remove no screens) | holds "" (Add to Baseline) | Add | Categories | holds "Work" (Work: name) | ↑ (Move Work up) off | ↓ (Move Work down) | × (Delete Work) | (Work: pistachio) pressed | (Work: salmon) | (Work: violet) | (Work: sky blue) | (Work: coral red) | (Work: mustard) | (Work: mint) | holds "what goes under Work" (Work: description) | Fixed items | holds "" (Add to Work fixed items) | Add | holds "Personal" (Personal: name) | ↑ (Move Personal up) | ↓ (Move Personal down) | × (Delete Personal) | (Personal: pistachio) | (Personal: salmon) pressed | (Personal: violet) | (Personal: sky blue) | (Personal: coral red) | (Personal: mustard) | (Personal: mint) | holds "what goes under Personal" (Personal: description) | Fixed items | holds "plants" (Personal fixed items 1) | ↑ (Move plants up) off | ↓ (Move plants down) | × (Remove plants) | holds "post" (Personal fixed items 2) | ↑ (Move post up) | ↓ (Move post down) | × (Remove post) | holds "meals" (Personal fixed items 3) | ↑ (Move meals up) | ↓ (Move meals down) | × (Remove meals) | holds "house" (Personal fixed items 4) | ↑ (Move house up) | ↓ (Move house down) | × (Remove house) | holds "a very long label indeed" (Personal fixed items 5) | ↑ (Move a very long label indeed up) | ↓ (Move a very long label indeed down) off | × (Remove a very long label indeed) | holds "" (Add to Personal fixed items) | Add | holds "Family" (Family: name) | ↑ (Move Family up) | ↓ (Move Family down) | × (Delete Family) | (Family: pistachio) | (Family: salmon) | (Family: violet) pressed | (Family: sky blue) | (Family: coral red) | (Family: mustard) | (Family: mint) | holds "what goes under Family" (Family: description) | Fixed items | holds "parents" (Family fixed items 1) | ↑ (Move parents up) off | ↓ (Move parents down) | × (Remove parents) | holds "Leo" (Family fixed items 2) | ↑ (Move Leo up) | ↓ (Move Leo down) off | × (Remove Leo) | holds "" (Add to Family fixed items) | Add | holds "Sports" (Sports: name) | ↑ (Move Sports up) | ↓ (Move Sports down) | × (Delete Sports) | (Sports: pistachio) | (Sports: salmon) | (Sports: violet) | (Sports: sky blue) pressed | (Sports: coral red) | (Sports: mustard) | (Sports: mint) | holds "what goes under Sports" (Sports: description) | Fixed items | holds "" (Add to Sports fixed items) | Add | holds "Shōmen" (Shōmen: name) | ↑ (Move Shōmen up) | ↓ (Move Shōmen down) | × (Delete Shōmen) | (Shōmen: pistachio) | (Shōmen: salmon) | (Shōmen: violet) | (Shōmen: sky blue) | (Shōmen: coral red) pressed | (Shōmen: mustard) | (Shōmen: mint) | holds "what goes under Shōmen" (Shōmen: description) | Fixed items | holds "" (Add to Shōmen fixed items) | Add | holds "Coaching" (Coaching: name) | ↑ (Move Coaching up) | ↓ (Move Coaching down) | × (Delete Coaching) | (Coaching: pistachio) | (Coaching: salmon) | (Coaching: violet) | (Coaching: sky blue) | (Coaching: coral red) | (Coaching: mustard) pressed | (Coaching: mint) | holds "what goes under Coaching" (Coaching: description) | Fixed items | holds "" (Add to Coaching fixed items) | Add | holds "Apps" (Apps: name) | ↑ (Move Apps up) | ↓ (Move Apps down) | × (Delete Apps) | (Apps: pistachio) | (Apps: salmon) | (Apps: violet) | (Apps: sky blue) | (Apps: coral red) | (Apps: mustard) | (Apps: mint) pressed | holds "what goes under Apps" (Apps: description) | Fixed items | holds "" (Add to Apps fixed items) | Add | holds "Garden and balcony" (Garden and balcony: name) | ↑ (Move Garden and balcony up) | ↓ (Move Garden and balcony down) off | × (Delete Garden and balcony) | (Garden and balcony: pistachio) | (Garden and balcony: salmon) | (Garden and balcony: violet) | (Garden and balcony: sky blue) | (Garden and balcony: coral red) | (Garden and balcony: mustard) | (Garden and balcony: mint) pressed | holds "what goes under Garden and balcony" (Garden and balcony: description) | Fixed items | holds "water" (Garden and balcony fixed items 1) | ↑ (Move water up) off | ↓ (Move water down) | × (Remove water) | holds "weed" (Garden and balcony fixed items 2) | ↑ (Move weed up) | ↓ (Move weed down) off | × (Remove weed) | holds "" (Add to Garden and balcony fixed items) | Add | New category | holds "" (New category: name) | (New category: pistachio) pressed | (New category: salmon) | (New category: violet) | (New category: sky blue) | (New category: coral red) | (New category: mustard) | (New category: mint) | holds "" (New category: description) | Add category | Backup | Copy backup | Copy export | Paste backup | Version | ram 0.1.0 · web preview
+    come: -
+    41 lines, 673949128e
+
+## names: Plan, its picker and a sheet
+TODAY: FAULT: the page under an open sheet is still told to a screen reader
+begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
+    asks to keep the data
+    says release: page ready
+- tap #tab-plan
+    tab: Today -> Plan
+    focus: nothing -> #tab-plan "Plan"
+    gone: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | button | Draft the plan | button | Ask Marta about the invoice | button | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | button | Book the train | Family › | button | Leo | Garden and balcony › | button | Park something
+    come: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | Work | 2 of 3 | swap (Swap Work) | (Personal, 3 of 3) | Personal | 3 of 3 | swap (Swap Personal) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
+    25 lines, 6c28993ac9
+    - main:
+      - tabpanel "Plan":
+        - heading "Thu 10 Dec" [level=1]
+        - paragraph: tomorrow
+        - button "One day back": ‹
+        - button "One day ahead": ›
+        - group "Default":
+          - button "Weekday" [pressed]
+          - button "Weekend"
+          - button "Trip"
+        - button "Work, 2 of 3": Work 2 of 3
+        - button "Swap Work": swap
+        - button "Personal, 3 of 3": Personal 3 of 3
+        - button "Swap Personal": swap
+        - button "Add a slot (optional)": + Slot optional
+        - button "Add a slot (optional)": + Slot optional
+        - button "Save day"
+    - tablist "ram":
+      - tab "Today"
+      - tab "Plan" [selected]
+      - tab "Parked"
+- tap #plan-board .open
+    moves #picker slide-up 220ms linear
+    over: - -> picker
+    focus: #tab-plan "Plan" -> #plan-board/2 "Add a slot (optional)"
+    gone: -
+    come: Pick a slot | Work off taken | Personal off taken | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Cancel
+    35 lines, bf7eda80c8
+    - dialog "Pick a slot":
+      - banner:
+        - heading "Pick a slot" [level=1]
+      - button "Work" [disabled]
+      - button "Personal" [disabled]
+      - button "Family"
+      - button "Sports"
+      - button "Shōmen"
+      - button "Coaching"
+      - button "Apps"
+      - button "Garden and balcony"
+      - button "Cancel"
+- key Escape
+    over: picker -> -
+    focus: #plan-board/2 "Add a slot (optional)" -> #plan-board/2 "Add a slot (optional)" (ring)
+    gone: Pick a slot | Work off taken | Personal off taken | Family | Sports | Shōmen | Coaching | Apps | Garden and balcony | Cancel
+    come: -
+    25 lines, 6c28993ac9
+- tap #plan-board [data-type=personal] .tile-main
+    moves #slot slide-up 220ms linear
+    over: - -> slot
+    focus: #plan-board/2 "Add a slot (optional)" (ring) -> #slot-done "Done"
+    gone: -
+    come: ‹ Thu 10 Dec | Personal | Done | Fixed items · 3 of 3 | plants pressed | post pressed | meals off | house off | a very long label indeed off | Also | Mend the lamp | × (Back to parked: Mend the lamp) | Slot full: untick a chip to add | Look in parked › off
+    39 lines, 6f7b4925cf
+    - main:
+      - tabpanel "Plan":
+        - heading "Thu 10 Dec" [level=1]
+        - paragraph: tomorrow
+        - button "One day back": ‹
+        - button "One day ahead": ›
+        - group "Default":
+          - button "Weekday" [pressed]
+          - button "Weekend"
+          - button "Trip"
+        - button "Work, 2 of 3": Work 2 of 3
+        - button "Swap Work": swap
+        - button "Personal, 3 of 3": Personal 3 of 3
+        - button "Swap Personal": swap
+        - button "Add a slot (optional)": + Slot optional
+        - button "Add a slot (optional)": + Slot optional
+        - button "Save day"
+    - tablist "ram":
+      - tab "Today"
+      - tab "Plan" [selected]
+      - tab "Parked"
+    - dialog "Personal":
+      - banner:
+        - button "‹ Thu 10 Dec"
+        - heading "Personal" [level=1]
+        - button "Done"
+      - heading "Fixed items · 3 of 3" [level=2]
+      - button "plants" [pressed]
+      - button "post" [pressed]
+      - button "meals" [disabled]
+      - button "house" [disabled]
+      - button "a very long label indeed" [disabled]
+      - heading "Also" [level=3]
+      - text: Mend the lamp
+      - 'button "Back to parked: Mend the lamp"': ×
+      - paragraph: "Slot full: untick a chip to add"
+      - button "Look in parked ›" [disabled]
+
+## names: Parked and Settings
+begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
+    asks to keep the data
+    says release: page ready
+- tap #tab-parked
+    tab: Today -> Parked
+    focus: nothing -> #tab-parked "Parked"
+    gone: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | Draft the plan | Ask Marta about the invoice | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | Book the train | Family › | Leo | Garden and balcony › | Park something
+    come: Work | Answer the survey | 2 days ago · Ines | Write to the bank | 3 days ago | Clean the shared folder | 4 days ago | Plan the offsite | 5 days ago | Read the contract | 6 days ago | +2 older | Personal | Fix the kitchen tap that drips and wakes the whole house at night before spring | yesterday | Family | button | Find the old photos | 19 days ago · Leo | Garden and balcony | button | Buy seeds | 4 days ago | Unfiltered | button | Something about the blue one | 2 days ago | button | Look up the opening hours | 7 days ago | Settings | Parked
+    41 lines, 673949128e
+- tap [data-task=t7] .prow-head
+    focus: #tab-parked "Parked" -> #parked-body/0/1/0/0 "Answer the survey2 days ago · Ines"
+    gone: button
+    come: open | Why | they close the list on Friday | Due | Fri 18 Dec | Said | answer the survey | holds "work" (Move to) | ▾ | Edit | Delete
+    51 lines, 9dab1a7b1d
+    - main:
+      - tabpanel "Parked":
+        - heading "Parked" [level=1]
+        - heading "Work" [level=2]
+        - list:
+          - listitem:
+            - button "Answer the survey 2 days ago · Ines" [expanded]
+            - term: Why
+            - definition: they close the list on Friday
+            - term: Due
+            - definition: Fri 18 Dec
+            - term: Said
+            - definition: answer the survey
+            - combobox "Move to":
+              - option "Move to" [disabled]
+              - option "Work" [selected]
+              - option "Personal"
+              - option "Family"
+              - option "Sports"
+              - option "Shōmen"
+              - option "Coaching"
+              - option "Apps"
+              - option "Garden and balcony"
+            - button "Edit"
+            - button "Delete"
+          - listitem:
+            - button "Write to the bank 3 days ago"
+          - listitem:
+            - button "Clean the shared folder 4 days ago"
+          - listitem:
+            - button "Plan the offsite 5 days ago"
+          - listitem:
+            - button "Read the contract 6 days ago"
+        - button "+2 older"
+        - heading "Personal" [level=2]
+        - list:
+          - listitem:
+            - button "Fix the kitchen tap that drips and wakes the whole house at night before spring yesterday"
+        - heading "Family" [level=2]
+        - list:
+          - listitem:
+            - button "Find the old photos 19 days ago · Leo"
+        - heading "Garden and balcony" [level=2]
+        - list:
+          - listitem:
+            - button "Buy seeds 4 days ago"
+        - heading "Unfiltered" [level=2]
+        - list:
+          - listitem:
+            - button "Something about the blue one 2 days ago"
+          - listitem:
+            - button "Look up the opening hours 7 days ago"
+        - button "Settings"
+    - tablist "ram":
+      - tab "Today"
+      - tab "Plan"
+      - tab "Parked" [selected]
+- tap #open-settings
+    moves #settings slide-up 220ms linear
+    over: - -> settings
+    at: the top -> #view-parked 572
+    focus: #parked-body/0/1/0/0 "Answer the survey2 days ago · Ines" -> #close-settings "Done"
+    gone: -
+    come: Settings | Done | API key | Capture files in the installed app. | Baseline | holds "water" (Baseline 1) | ↑ (Move water up) off | ↓ (Move water down) | × (Remove water) | holds "stretch" (Baseline 2) | ↑ (Move stretch up) | ↓ (Move stretch down) | × (Remove stretch) | holds "read" (Baseline 3) | ↑ (Move read up) | ↓ (Move read down) | × (Remove read) | holds "no screens" (Baseline 4) | ↑ (Move no screens up) | ↓ (Move no screens down) off | × (Remove no screens) | holds "" (Add to Baseline) | Add | Categories | holds "Work" (Work: name) | ↑ (Move Work up) off | ↓ (Move Work down) | × (Delete Work) | (Work: pistachio) pressed | (Work: salmon) | (Work: violet) | (Work: sky blue) | (Work: coral red) | (Work: mustard) | (Work: mint) | holds "what goes under Work" (Work: description) | Fixed items | holds "" (Add to Work fixed items) | Add | holds "Personal" (Personal: name) | ↑ (Move Personal up) | ↓ (Move Personal down) | × (Delete Personal) | (Personal: pistachio) | (Personal: salmon) pressed | (Personal: violet) | (Personal: sky blue) | (Personal: coral red) | (Personal: mustard) | (Personal: mint) | holds "what goes under Personal" (Personal: description) | Fixed items | holds "plants" (Personal fixed items 1) | ↑ (Move plants up) off | ↓ (Move plants down) | × (Remove plants) | holds "post" (Personal fixed items 2) | ↑ (Move post up) | ↓ (Move post down) | × (Remove post) | holds "meals" (Personal fixed items 3) | ↑ (Move meals up) | ↓ (Move meals down) | × (Remove meals) | holds "house" (Personal fixed items 4) | ↑ (Move house up) | ↓ (Move house down) | × (Remove house) | holds "a very long label indeed" (Personal fixed items 5) | ↑ (Move a very long label indeed up) | ↓ (Move a very long label indeed down) off | × (Remove a very long label indeed) | holds "" (Add to Personal fixed items) | Add | holds "Family" (Family: name) | ↑ (Move Family up) | ↓ (Move Family down) | × (Delete Family) | (Family: pistachio) | (Family: salmon) | (Family: violet) pressed | (Family: sky blue) | (Family: coral red) | (Family: mustard) | (Family: mint) | holds "what goes under Family" (Family: description) | Fixed items | holds "parents" (Family fixed items 1) | ↑ (Move parents up) off | ↓ (Move parents down) | × (Remove parents) | holds "Leo" (Family fixed items 2) | ↑ (Move Leo up) | ↓ (Move Leo down) off | × (Remove Leo) | holds "" (Add to Family fixed items) | Add | holds "Sports" (Sports: name) | ↑ (Move Sports up) | ↓ (Move Sports down) | × (Delete Sports) | (Sports: pistachio) | (Sports: salmon) | (Sports: violet) | (Sports: sky blue) pressed | (Sports: coral red) | (Sports: mustard) | (Sports: mint) | holds "what goes under Sports" (Sports: description) | Fixed items | holds "" (Add to Sports fixed items) | Add | holds "Shōmen" (Shōmen: name) | ↑ (Move Shōmen up) | ↓ (Move Shōmen down) | × (Delete Shōmen) | (Shōmen: pistachio) | (Shōmen: salmon) | (Shōmen: violet) | (Shōmen: sky blue) | (Shōmen: coral red) pressed | (Shōmen: mustard) | (Shōmen: mint) | holds "what goes under Shōmen" (Shōmen: description) | Fixed items | holds "" (Add to Shōmen fixed items) | Add | holds "Coaching" (Coaching: name) | ↑ (Move Coaching up) | ↓ (Move Coaching down) | × (Delete Coaching) | (Coaching: pistachio) | (Coaching: salmon) | (Coaching: violet) | (Coaching: sky blue) | (Coaching: coral red) | (Coaching: mustard) pressed | (Coaching: mint) | holds "what goes under Coaching" (Coaching: description) | Fixed items | holds "" (Add to Coaching fixed items) | Add | holds "Apps" (Apps: name) | ↑ (Move Apps up) | ↓ (Move Apps down) | × (Delete Apps) | (Apps: pistachio) | (Apps: salmon) | (Apps: violet) | (Apps: sky blue) | (Apps: coral red) | (Apps: mustard) | (Apps: mint) pressed | holds "what goes under Apps" (Apps: description) | Fixed items | holds "" (Add to Apps fixed items) | Add | holds "Garden and balcony" (Garden and balcony: name) | ↑ (Move Garden and balcony up) | ↓ (Move Garden and balcony down) off | × (Delete Garden and balcony) | (Garden and balcony: pistachio) | (Garden and balcony: salmon) | (Garden and balcony: violet) | (Garden and balcony: sky blue) | (Garden and balcony: coral red) | (Garden and balcony: mustard) | (Garden and balcony: mint) pressed | holds "what goes under Garden and balcony" (Garden and balcony: description) | Fixed items | holds "water" (Garden and balcony fixed items 1) | ↑ (Move water up) off | ↓ (Move water down) | × (Remove water) | holds "weed" (Garden and balcony fixed items 2) | ↑ (Move weed up) | ↓ (Move weed down) off | × (Remove weed) | holds "" (Add to Garden and balcony fixed items) | Add | New category | holds "" (New category: name) | (New category: pistachio) pressed | (New category: salmon) | (New category: violet) | (New category: sky blue) | (New category: coral red) | (New category: mustard) | (New category: mint) | holds "" (New category: description) | Add category | Backup | Copy backup | Copy export | Paste backup | Version | ram 0.1.0 · web preview
+    248 lines, fddcbaa0a7
+    - dialog "Settings":
+      - banner:
+        - heading "Settings" [level=1]
+        - button "Done"
+      - heading "API key" [level=2]
+      - paragraph: Capture files in the installed app.
+      - heading "Baseline" [level=2]
+      - textbox "Baseline 1": water
+      - button "Move water up" [disabled]: ↑
+      - button "Move water down": ↓
+      - button "Remove water": ×
+      - textbox "Baseline 2": stretch
+      - button "Move stretch up": ↑
+      - button "Move stretch down": ↓
+      - button "Remove stretch": ×
+      - textbox "Baseline 3": read
+      - button "Move read up": ↑
+      - button "Move read down": ↓
+      - button "Remove read": ×
+      - textbox "Baseline 4": no screens
+      - button "Move no screens up": ↑
+      - button "Move no screens down" [disabled]: ↓
+      - button "Remove no screens": ×
+      - textbox "Add to Baseline":
+        - /placeholder: Add
+      - button "Add"
+      - heading "Categories" [level=2]
+      - 'textbox "Work: name"':
+        - /placeholder: ""
+        - text: Work
+      - button "Move Work up" [disabled]: ↑
+      - button "Move Work down": ↓
+      - button "Delete Work": ×
+      - group "Work colour":
+        - 'button "Work: pistachio" [pressed]'
+        - 'button "Work: salmon"'
+        - 'button "Work: violet"'
+        - 'button "Work: sky blue"'
+        - 'button "Work: coral red"'
+        - 'button "Work: mustard"'
+        - 'button "Work: mint"'
+      - 'textbox "Work: description"':
+        - /placeholder: What goes here (for capture)
+        - text: what goes under Work
+      - heading "Fixed items" [level=3]
+      - textbox "Add to Work fixed items":
+        - /placeholder: Add
+      - button "Add"
+      - 'textbox "Personal: name"':
+        - /placeholder: ""
+        - text: Personal
+      - button "Move Personal up": ↑
+      - button "Move Personal down": ↓
+      - button "Delete Personal": ×
+      - group "Personal colour":
+        - 'button "Personal: pistachio"'
+        - 'button "Personal: salmon" [pressed]'
+        - 'button "Personal: violet"'
+        - 'button "Personal: sky blue"'
+        - 'button "Personal: coral red"'
+        - 'button "Personal: mustard"'
+        - 'button "Personal: mint"'
+      - 'textbox "Personal: description"':
+        - /placeholder: What goes here (for capture)
+        - text: what goes under Personal
+      - heading "Fixed items" [level=3]
+      - textbox "Personal fixed items 1": plants
+      - button "Move plants up" [disabled]: ↑
+      - button "Move plants down": ↓
+      - button "Remove plants": ×
+      - textbox "Personal fixed items 2": post
+      - button "Move post up": ↑
+      - button "Move post down": ↓
+      - button "Remove post": ×
+      - textbox "Personal fixed items 3": meals
+      - button "Move meals up": ↑
+      - button "Move meals down": ↓
+      - button "Remove meals": ×
+      - textbox "Personal fixed items 4": house
+      - button "Move house up": ↑
+      - button "Move house down": ↓
+      - button "Remove house": ×
+      - textbox "Personal fixed items 5": a very long label indeed
+      - button "Move a very long label indeed up": ↑
+      - button "Move a very long label indeed down" [disabled]: ↓
+      - button "Remove a very long label indeed": ×
+      - textbox "Add to Personal fixed items":
+        - /placeholder: Add
+      - button "Add"
+      - 'textbox "Family: name"':
+        - /placeholder: ""
+        - text: Family
+      - button "Move Family up": ↑
+      - button "Move Family down": ↓
+      - button "Delete Family": ×
+      - group "Family colour":
+        - 'button "Family: pistachio"'
+        - 'button "Family: salmon"'
+        - 'button "Family: violet" [pressed]'
+        - 'button "Family: sky blue"'
+        - 'button "Family: coral red"'
+        - 'button "Family: mustard"'
+        - 'button "Family: mint"'
+      - 'textbox "Family: description"':
+        - /placeholder: What goes here (for capture)
+        - text: what goes under Family
+      - heading "Fixed items" [level=3]
+      - textbox "Family fixed items 1": parents
+      - button "Move parents up" [disabled]: ↑
+      - button "Move parents down": ↓
+      - button "Remove parents": ×
+      - textbox "Family fixed items 2": Leo
+      - button "Move Leo up": ↑
+      - button "Move Leo down" [disabled]: ↓
+      - button "Remove Leo": ×
+      - textbox "Add to Family fixed items":
+        - /placeholder: Add
+      - button "Add"
+      - 'textbox "Sports: name"':
+        - /placeholder: ""
+        - text: Sports
+      - button "Move Sports up": ↑
+      - button "Move Sports down": ↓
+      - button "Delete Sports": ×
+      - group "Sports colour":
+        - 'button "Sports: pistachio"'
+        - 'button "Sports: salmon"'
+        - 'button "Sports: violet"'
+        - 'button "Sports: sky blue" [pressed]'
+        - 'button "Sports: coral red"'
+        - 'button "Sports: mustard"'
+        - 'button "Sports: mint"'
+      - 'textbox "Sports: description"':
+        - /placeholder: What goes here (for capture)
+        - text: what goes under Sports
+      - heading "Fixed items" [level=3]
+      - textbox "Add to Sports fixed items":
+        - /placeholder: Add
+      - button "Add"
+      - 'textbox "Shōmen: name"':
+        - /placeholder: ""
+        - text: Shōmen
+      - button "Move Shōmen up": ↑
+      - button "Move Shōmen down": ↓
+      - button "Delete Shōmen": ×
+      - group "Shōmen colour":
+        - 'button "Shōmen: pistachio"'
+        - 'button "Shōmen: salmon"'
+        - 'button "Shōmen: violet"'
+        - 'button "Shōmen: sky blue"'
+        - 'button "Shōmen: coral red" [pressed]'
+        - 'button "Shōmen: mustard"'
+        - 'button "Shōmen: mint"'
+      - 'textbox "Shōmen: description"':
+        - /placeholder: What goes here (for capture)
+        - text: what goes under Shōmen
+      - heading "Fixed items" [level=3]
+      - textbox "Add to Shōmen fixed items":
+        - /placeholder: Add
+      - button "Add"
+      - 'textbox "Coaching: name"':
+        - /placeholder: ""
+        - text: Coaching
+      - button "Move Coaching up": ↑
+      - button "Move Coaching down": ↓
+      - button "Delete Coaching": ×
+      - group "Coaching colour":
+        - 'button "Coaching: pistachio"'
+        - 'button "Coaching: salmon"'
+        - 'button "Coaching: violet"'
+        - 'button "Coaching: sky blue"'
+        - 'button "Coaching: coral red"'
+        - 'button "Coaching: mustard" [pressed]'
+        - 'button "Coaching: mint"'
+      - 'textbox "Coaching: description"':
+        - /placeholder: What goes here (for capture)
+        - text: what goes under Coaching
+      - heading "Fixed items" [level=3]
+      - textbox "Add to Coaching fixed items":
+        - /placeholder: Add
+      - button "Add"
+      - 'textbox "Apps: name"':
+        - /placeholder: ""
+        - text: Apps
+      - button "Move Apps up": ↑
+      - button "Move Apps down": ↓
+      - button "Delete Apps": ×
+      - group "Apps colour":
+        - 'button "Apps: pistachio"'
+        - 'button "Apps: salmon"'
+        - 'button "Apps: violet"'
+        - 'button "Apps: sky blue"'
+        - 'button "Apps: coral red"'
+        - 'button "Apps: mustard"'
+        - 'button "Apps: mint" [pressed]'
+      - 'textbox "Apps: description"':
+        - /placeholder: What goes here (for capture)
+        - text: what goes under Apps
+      - heading "Fixed items" [level=3]
+      - textbox "Add to Apps fixed items":
+        - /placeholder: Add
+      - button "Add"
+      - 'textbox "Garden and balcony: name"':
+        - /placeholder: ""
+        - text: Garden and balcony
+      - button "Move Garden and balcony up": ↑
+      - button "Move Garden and balcony down" [disabled]: ↓
+      - button "Delete Garden and balcony": ×
+      - group "Garden and balcony colour":
+        - 'button "Garden and balcony: pistachio"'
+        - 'button "Garden and balcony: salmon"'
+        - 'button "Garden and balcony: violet"'
+        - 'button "Garden and balcony: sky blue"'
+        - 'button "Garden and balcony: coral red"'
+        - 'button "Garden and balcony: mustard"'
+        - 'button "Garden and balcony: mint" [pressed]'
+      - 'textbox "Garden and balcony: description"':
+        - /placeholder: What goes here (for capture)
+        - text: what goes under Garden and balcony
+      - heading "Fixed items" [level=3]
+      - textbox "Garden and balcony fixed items 1": water
+      - button "Move water up" [disabled]: ↑
+      - button "Move water down": ↓
+      - button "Remove water": ×
+      - textbox "Garden and balcony fixed items 2": weed
+      - button "Move weed up": ↑
+      - button "Move weed down" [disabled]: ↓
+      - button "Remove weed": ×
+      - textbox "Add to Garden and balcony fixed items":
+        - /placeholder: Add
+      - button "Add"
+      - heading "New category" [level=3]
+      - 'textbox "New category: name"':
+        - /placeholder: Name
+      - group "New category colour":
+        - 'button "New category: pistachio" [pressed]'
+        - 'button "New category: salmon"'
+        - 'button "New category: violet"'
+        - 'button "New category: sky blue"'
+        - 'button "New category: coral red"'
+        - 'button "New category: mustard"'
+        - 'button "New category: mint"'
+      - 'textbox "New category: description"':
+        - /placeholder: What goes here (for capture)
+      - button "Add category"
+      - status
+      - heading "Backup" [level=2]
+      - button "Copy backup"
+      - button "Copy export"
+      - button "Paste backup"
+      - status
+      - heading "Version" [level=2]
+      - paragraph: ram 0.1.0 · web preview
