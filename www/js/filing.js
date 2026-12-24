@@ -12,8 +12,9 @@ import { parseNote } from "./haiku.js";
  *   {kind: "couldnt", task, text}   "Couldn't place this", the title and a slot dropdown, stays (8.4)
  *   {kind: "saved", task, text}     "Saved · files when online", 6 s, Undo deletes (8.5)
  *   {kind: "key", text}             "API key rejected · check Settings", 6 s (8.5)
+ * @param {any} deps
  */
-export function makeFiler({ store, native, online, fetchFn = (...a) => globalThis.fetch(...a), toast = () => {}, now = () => new Date() }) {
+export function makeFiler({ store, native, online, fetchFn = (...a) => /** @type {any} */ (globalThis).fetch(...a), toast = () => {}, now = () => new Date() }) {
   const busy = new Set(); // task ids with a parse in flight, so a retry trigger never sends the same note twice
 
   let types = null; // the categories as the last parse saw them, for the toast's name

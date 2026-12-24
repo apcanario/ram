@@ -230,6 +230,8 @@ export function addItem(day, type, item, makeId = newId) {
  * store.putDay refuses a day this rejects, so no write of a whole day can pass the cap (section 1, rule 1).
  * `ids` (S7): the ids of every category in the store, deleted ones included; a slot names one of them or carries the
  * snapshot {name, hue} a deleted category left on a past day. Without `ids`, the seeded seven.
+ * @param {any} d
+ * @param {Iterable<string>} ids
  */
 export function dayError(d, ids = SLOT_IDS) {
   const known = ids instanceof Set ? ids : new Set(ids);
@@ -698,7 +700,7 @@ export function parkedGroups(tasks, slotTypes = SLOT_TYPES) {
 /** A task's age on the day `today`: "today", "yesterday", "N days ago" (by local calendar day). */
 export function ageLabel(createdAt, today) {
   const made = localDateKey(new Date(createdAt));
-  const days = Math.round((dateFromKey(today) - dateFromKey(made)) / 86400000);
+  const days = Math.round((dateFromKey(today).getTime() - dateFromKey(made).getTime()) / 86400000);
   if (days <= 0) return "today";
   if (days === 1) return "yesterday";
   return `${days} days ago`;
@@ -1091,7 +1093,7 @@ export function staleTasks(tasks, today) {
 /** 7.3: milliseconds from `now` to the next local midnight (by calendar day, so a DST change is no trouble). */
 export function msToMidnight(now = new Date()) {
   const next = dateFromKey(addDays(localDateKey(now), 1));
-  return Math.max(0, next - now);
+  return Math.max(0, next.getTime() - now.getTime());
 }
 
 // ---- Full export (section 10, "Copy export", row S5): a readable text of the store, for reading and keeping ----
@@ -1196,7 +1198,7 @@ export function exportText({ baseline = [], slotTypes = SLOT_TYPES, days = [], t
   out.push("", "## Categories", "");
   for (const t of liveCategories(slotTypes)) {
     out.push(`- **${t.name}**: ${t.description || "no description"}`);
-    out.push(`  fixed items: ${(t.bakedIn ?? []).length ? t.bakedIn.map((c) => c.label).join(", ") : "none"}`);
+    out.push(`  fixed items: ${(t.bakedIn ?? []).length ? t.bakedIn.map((/** @type {any} */ c) => c.label).join(", ") : "none"}`);
   }
   for (const t of slotTypes.filter((x) => x.deleted).sort(byOrder)) out.push(`- ${t.name} (deleted)`);
   // The fence is one backtick longer than any run of backticks in the CSV, so an item cannot close it (review minor 2).

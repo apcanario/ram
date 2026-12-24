@@ -24,7 +24,7 @@
     "@capacitor/core": "8.6.3",
     "fake-indexeddb": "^6.2.9",
     "playwright": "^1.65.2",
-    "typescript": "^7.0.2"
+    "typescript": "7.1.2"
   },
   "description": "ram: Don't overfill your RAM slots. A one-day planner for Android (Capacitor APK) and its web preview."
 }

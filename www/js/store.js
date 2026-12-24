@@ -56,6 +56,7 @@ const done = (req) =>
     req.onerror = () => reject(req.error);
   });
 
+/** @returns {Promise<void>} */
 const finished = (tx) =>
   new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve();

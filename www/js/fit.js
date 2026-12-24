@@ -13,6 +13,7 @@ export function fit(el) {
   }
 }
 
+/** @param {ParentNode} root */
 export function fitAll(root = document) {
   for (const el of root.querySelectorAll(".fit")) fit(el);
 }
