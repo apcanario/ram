@@ -61,7 +61,7 @@ The chips Weekday / Weekend / Trip show which default the day carries (`day.pres
 
 ## 5. Data
 
-IndexedDB database `ram`, `schemaVersion` 2 (S7; 1 until S6). One module (`www/js/store.js`) owns every read and write; one pure module (`www/js/rules.js`, no DOM, no IndexedDB) owns the rules of sections 1, 6 and 7 so they can be unit-tested.
+IndexedDB database `ram`, `schemaVersion` 2 (S7; 1 until S6). One module (`www/js/store.js`) owns every read and write, through the engine `www/engines/storage.js` (RAM-1); one pure module (`www/js/rules.js`, no DOM, no IndexedDB) owns the rules of sections 1, 6 and 7 so they can be unit-tested.
 
 ```
 meta      {schemaVersion}; and a second row "shown": {date}  // the latest date shown as today (7.4); not in a backup
@@ -266,6 +266,7 @@ Run by the builder before handing over and by the reviewer before anything else.
 
 - `npm run check`: unit tests (`node --test`) of `rules.js` and of the store with a fake IndexedDB: the cap (a fourth item is refused from each entry point), task state moves, date keys, swap and stash, backup and the readable export (S5) without the key, import round trip, migration; from S2 the parse validation and the error table of 8.5 against recorded fixture responses (never a live call, never a key). Plus a scan that fails on anything shaped like an Anthropic key (`sk-ant-`) or a keystore other than the debug one.
 - `npm run smoke`: Playwright against `www/` at 360×740 with a demo seed (`tools/seed-demo.json`, invented names, including parked tasks in every slot type): no horizontal overflow on any screen; every screen built so far opens; **no parked title and no number next to the word "parked" on Today, the Plan board, the picker or a collapsed slot sheet**; the cap cannot be passed through the UI; the bundled fonts are the ones rendered. It also writes the 720 px screenshots the portfolio needs.
+- After it, `npm run data` and `npm run front` (RAM-1): what each old database becomes, and each screen and act, equal to the record of `main` (`docs/PROCESS.md`).
 - S7 adds: the request pinned to the documented shape, the recorded replies' outcomes, the error kept and shown, the seeded prompt, the v1 → v2 migration, categories, fixed items, edit and delete with Undo, and the Play screenshot fixture's content.
 - Each row adds its own cases; none is removed.
 
