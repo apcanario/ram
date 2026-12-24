@@ -94,16 +94,15 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - wait 0 s
 
 ## start: no way to the database
-TODAY: FAULT: the words of the browser are shown as they come, and nothing says what to do
-begins: tab: , over: -, at: the top, focus: nothing; 6 lines, b404d3a442
+begins: tab: , over: -, at: the top, focus: nothing; 6 lines, 28db264291
     asks to keep the data
-    | ram could not open its data: The operation is insecure.
+    | ram could not open its data. Close ram and open it again.
     | button
     | Park something
     | Today
     | Plan
     | Parked
-    - alert: "ram could not open its data: The operation is insecure."
+    - alert: ram could not open its data. Close ram and open it again.
     - main:
       - tabpanel "Today":
         - heading [level=1]
