@@ -196,3 +196,21 @@ test("baseline and fixed items: limits; fixed items for any live category (S7: u
   await assert.rejects(s.setBakedIn("garden", []), "not a category");
   s.close();
 });
+
+test("the browser closed the connection (a full disk does that): the next calls open it again, once; a closed store stays closed", async () => {
+  const s = await fresh();
+  s.db.close();
+  const [a, b] = await Promise.all([s.capture("one"), s.capture("two")]);
+  assert.deepEqual((await s.tasks()).map((t) => t.id).sort(), [a.id, b.id].sort());
+  s.db.close();
+  assert.equal((await s.tasks()).length, 2);
+  s.open = () => Promise.reject(new Error("no room"));
+  let said = 0;
+  s.refused = () => { said++; };
+  s.db.close();
+  await assert.rejects(s.setBaseline([]), { name: "InvalidStateError" });
+  assert.equal(said, 1);
+  const t = await fresh();
+  t.close();
+  await assert.rejects(t.tasks(), { name: "InvalidStateError" });
+});

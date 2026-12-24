@@ -1496,39 +1496,44 @@ For reading and keeping; it cannot be pasted back (use Copy backup for… 5069 l
     242 lines, 4b2f322f84
 
 ## full: a tick, a note, an item, on a full disk
-TODAY: FAULT: a write that the disk refuses is not said to the person: the tick goes back, the note is in its sheet again, and no word says why
 begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     asks to keep the data
 - tap #today-board .item|Draft
     says release: page ready
     focus: nothing -> #today-board/0/1/0 "Draft the plan"
+    gone: -
+    come: Your phone is full. This change isn't saved.
+    28 lines, 1ec018709a
 - tap #tab-parked
     tab: Today -> Parked
     focus: #today-board/0/1/0 "Draft the plan" -> #tab-parked "Parked"
     gone: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | Draft the plan | Ask Marta about the invoice | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | Book the train | Family › | Leo | Garden and balcony › | Park something
     come: Work | Answer the survey | 2 days ago · Ines | Write to the bank | 3 days ago | Clean the shared folder | 4 days ago | Plan the offsite | 5 days ago | Read the contract | 6 days ago | +2 older | Personal | Fix the kitchen tap that drips and wakes the whole house at night before spring | yesterday | Family | button | Find the old photos | 19 days ago · Leo | Garden and balcony | button | Buy seeds | 4 days ago | Unfiltered | button | Something about the blue one | 2 days ago | button | Look up the opening hours | 7 days ago | Settings | Parked
-    41 lines, 673949128e
+    42 lines, 6d8916def0
 - tap #tab-today
     tab: Parked -> Today
     focus: #tab-parked "Parked" -> #tab-today "Today"
     gone: Work | Answer the survey | 2 days ago · Ines | Write to the bank | 3 days ago | Clean the shared folder | 4 days ago | Plan the offsite | 5 days ago | Read the contract | 6 days ago | +2 older | Personal | Fix the kitchen tap that drips and wakes the whole house at night before spring | yesterday | Family | button | Find the old photos | 19 days ago · Leo | Garden and balcony | button | Buy seeds | 4 days ago | Unfiltered | button | Something about the blue one | 2 days ago | button | Look up the opening hours | 7 days ago | Settings | Parked
     come: Wed 9 Dec | ‹ (Earlier day) | water | stretch pressed crossed | read | no screens | Work › | Draft the plan | Ask Marta about the invoice | Review the hiring loop, then write to the three who wait since last week | Personal › | pressed crossed | plants | Book the train | Family › | Leo | Garden and balcony › | Park something
-    27 lines, 4390229e43
+    28 lines, 1ec018709a
 - tap #micbar
     moves #capture slide-up 220ms linear
     over: - -> capture
     focus: #tab-today "Today" -> #cap-input "" (ring)
     gone: -
     come: Park something | Type it | holds "" | Park | Cancel
-    32 lines, 1a0fd90a06
+    33 lines, 1e0b83eb96
 - type "this note is lost" in #cap-input
     gone: holds ""
     come: holds "this note is lost"
-    32 lines, 084f81b440
+    33 lines, 2db0128844
 - tap #cap-park
     error nobody catches: Error: transaction aborted
     error Error: transaction aborted
     moves #capture slide-up 220ms linear
+    gone: Your phone is full. This change isn't saved.
+    come: Your phone is full. This note isn't saved.
+    33 lines, 139d8cc9c6
 - wait 1 s
 
 ## keys: Tab over Plan and its sheet (desk)

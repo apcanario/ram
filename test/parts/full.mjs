@@ -1,0 +1,141 @@
+// A full disk: each method of the store that writes, reached as a person reaches it. The phone refuses the write; the app says so and the database is as it
+// was. PLANTS has a fault for each one: `npm run parts -- plant` puts it into the app that the test serves (never on the disk), and the case must find it.
+import assert from "node:assert/strict";
+
+const NOTE = "Your phone is full. This note isn't saved.", CHANGE = "Your phone is full. This change isn't saved.";
+const toast = (a) => a.p.evaluate(() => { const t = document.getElementById("toast"), r = t.getBoundingClientRect(), top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+  return t.hidden ? null : { words: t.textContent, role: t.getAttribute("role"), live: t.getAttribute("aria-live"), seen: t.contains(top) }; });
+const says = async (a, words = CHANGE) => { await a.p.waitForFunction((w) => { const t = document.getElementById("toast"); return t.textContent === w && !t.closest("dialog")?.getAnimations().length; }, words, { timeout: 4000 }); await a.calm(); assert.deepEqual(await toast(a), { words, role: "alert", live: "assertive", seen: true }); };
+const db = async (a) => JSON.stringify(await Promise.all(["days", "tasks", "settings", "slotTypes"].map(a.rows)));
+const tap = async (a, where, n = 0) => { await a.p.locator(where).nth(n).tap(); await a.calm(); };
+
+// ---- the way to each place ----
+/** Today with a plan: one typed item in Work. */
+const day = async (a) => { await tap(a, "#tab-plan"); await tap(a, "#plan-prev"); await tap(a, "[data-preset=weekday]"); await tap(a, "[data-type=work] .tile-main"); await a.p.fill("#slot-body [data-new]", "Draft the plan"); await a.p.keyboard.press("Enter"); await a.calm(); await tap(a, "#slot-done"); await tap(a, "#tab-today"); };
+const work = async (a) => { await day(a); await tap(a, "#tab-plan"); await tap(a, "#plan-prev"); await tap(a, "[data-type=work] .tile-main"); await a.p.waitForTimeout(250); };
+const park = async (a, words = "Order seeds") => { await tap(a, "#micbar"); await a.p.fill("#cap-input", words); await tap(a, "#cap-park"); };
+/** A note under Work, and its row open in Parked. */
+const row = async (a) => { await park(a); await a.p.selectOption("#toast select", "work"); await a.calm(); await tap(a, "#tab-parked"); await tap(a, ".prow-head"); };
+const pulled = async (a) => { await row(a); await work(a); await tap(a, "#slot-body .look-row"); await tap(a, "#slot-body .look-add"); };
+const board = async (a) => { await day(a); await tap(a, "#tab-plan"); await tap(a, "#plan-prev"); };
+const settings = async (a) => { await a.settings(); };
+const held = async (a, where) => { await a.p.locator(where).first().focus(); await a.p.keyboard.press("Shift+F10"); await a.p.waitForSelector("#act:not([hidden])"); };
+const tomorrow = async (a) => { await a.p.clock.setFixedTime(new Date(Date.now() + 864e5)); await a.front(false); await a.p.evaluate(() => { window.__full = true; }); await a.front(true); };
+const value = (a, where) => a.p.locator(where).first().inputValue();
+const key = "invented-key-for-the-proof";
+
+/** method of the store: [the way there, what a person does on the full disk, what must hold on the screen after it, more: how the app opens]. skip: writes that still pass. */
+export const PLACES = {
+  setBaseline: [settings, async (a) => { await a.p.fill("#baseline-list [data-el=name] >> nth=0", "tea"); await a.p.keyboard.press("Enter"); }, async (a) => assert.equal(await value(a, "#baseline-list [data-el=name]"), "tea")],
+  setFixedItems: [settings, async (a) => { await a.p.fill("#chips-work [data-el=field]", "mail"); await a.p.keyboard.press("Enter"); }, async (a) => assert.equal(await value(a, "#chips-work [data-el=field]"), "mail")],
+  undoLabels: [async (a) => { await settings(a); await tap(a, "#baseline-list [data-el=remove]"); }, (a) => tap(a, ".toast-undo")],
+  setApiKey: [async (a) => { await settings(a); await a.p.fill("#api-key", key); await a.p.keyboard.press("Enter"); await a.calm(); }, (a) => tap(a, "#key-body .btn:has-text('Clear')"), async (a) => { assert.equal(await value(a, "#api-key"), key); assert.doesNotMatch(await a.p.textContent("#key-body .note"), /Cleared/); }, { native: true }],
+  addCategory: [settings, async (a) => { await a.p.fill("#cat-new .cat-name", "Music"); await tap(a, "#cat-add"); }, async (a) => assert.equal(await value(a, "#cat-new .cat-name"), "Music")],
+  editCategory: [settings, async (a) => { await a.p.fill("[data-cat=work] .cat-desc", "the big desk"); await a.p.keyboard.press("Enter"); }, async (a) => assert.equal(await value(a, "[data-cat=work] .cat-desc"), "the big desk")],
+  moveCategory: [settings, (a) => tap(a, "[data-cat=work] .cat-head .btn", 1), async (a) => assert.equal(await a.p.locator("[data-cat]").first().getAttribute("data-cat"), "work")],
+  deleteCategory: [async (a) => { await settings(a); await tap(a, "[data-delete=work]"); }, (a) => tap(a, "#confirm-yes"), async (a) => assert.equal(await a.p.locator("[data-cat=work]").count(), 1)],
+  importChecked: [async (a) => { await settings(a); await a.p.evaluate(() => { let kept = ""; Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t) => { kept = t; }, readText: async () => kept } }); window.confirm = () => true; }); await tap(a, "#copy-backup"); }, (a) => tap(a, "#paste-backup"), async (a) => assert.doesNotMatch(await a.p.textContent("#backup-status"), /restored/)],
+  addItem: [async (a) => { await board(a); await tap(a, "[data-type=personal] .tile-main"); }, (a) => tap(a, "#slot-body .chip"), async (a) => assert.equal(await a.p.locator("#slot-body .chip").first().getAttribute("aria-pressed"), "false")],
+  setItemText: [work, async (a) => { await a.p.fill("#slot-body [data-item]", "Draft it"); await a.p.keyboard.press("Enter"); }, async (a) => assert.equal(await value(a, "#slot-body [data-item]"), "Draft it")],
+  removeItem: [pulled, (a) => tap(a, "#slot-body .task-item .btn"), async (a) => assert.equal(await a.p.locator("#slot-body .task-item").count(), 1)],
+  addPerson: [async (a) => { await board(a); await tap(a, "#plan-board .open"); await tap(a, "#picker-grid [data-type=family]"); await tap(a, "[data-type=family] .tile-main"); await tap(a, ".person-add"); await a.p.waitForSelector(".person"); }, async (a) => { await a.p.fill(".person", "Ines"); await a.p.keyboard.press("Enter"); }, async (a) => assert.equal(await value(a, ".person"), "Ines")],
+  planDay: [async (a) => { await board(a); await tap(a, "#plan-next"); }, (a) => tap(a, "#plan-next"), async (a) => { assert.equal(await a.p.textContent("#plan-sub"), "tomorrow"); await a.full(false); await tap(a, "#plan-board .tile-main"); assert.equal(await a.p.textContent("#slot-back"), `‹ ${await a.p.textContent("#plan-date")}`, "the board and its sheets are of one day"); }],
+  setPreset: [board, (a) => tap(a, "[data-preset=weekend]"), async (a) => assert.equal(await a.p.locator("[data-preset=weekday]").getAttribute("aria-pressed"), "true")],
+  saveDay: [board, (a) => tap(a, "#save-day"), async (a) => assert.ok(await a.p.locator("#view-plan").isVisible())],
+  addSlot: [async (a) => { await board(a); await tap(a, "#plan-board .open"); }, (a) => tap(a, "#picker-grid [data-type=sports]"), async (a) => assert.ok(await a.p.locator("#picker").isVisible())],
+  swapSlot: [async (a) => { await board(a); await tap(a, "[data-type=work] .tag"); }, (a) => tap(a, "#picker-grid [data-type=sports]"), async (a) => assert.ok(await a.p.locator("#picker").isVisible())],
+  removeSlot: [async (a) => { await board(a); await tap(a, "[data-type=work] .tag"); }, (a) => tap(a, "#remove-slot"), async (a) => assert.ok(await a.p.locator("#picker").isVisible())],
+  tickItem: [day, (a) => tap(a, "#today-board .item"), async (a) => assert.equal(await a.p.locator("#today-board .item").getAttribute("aria-pressed"), "false")],
+  tickBaseline: [day, (a) => tap(a, "#today-baseline .chip"), async (a) => assert.equal(await a.p.locator("#today-baseline .chip").first().getAttribute("aria-pressed"), "false")],
+  editItem: [async (a) => { await day(a); await held(a, "#today-board .item"); await tap(a, "#act-edit-btn"); }, async (a) => { await a.p.fill("#act-input", "Draft it"); await tap(a, "#act-save"); }, async (a) => { assert.ok(await a.p.locator("#act-save").isVisible()); assert.equal(await value(a, "#act-input"), "Draft it"); await a.p.locator("#act-save").tap({ trial: true }); }],
+  deleteItem: [async (a) => { await day(a); await held(a, "#today-board .item"); }, (a) => tap(a, "#act-delete"), async (a) => assert.equal(await a.p.locator("#today-board .item").count(), 1)],
+  undo: [async (a) => { await day(a); await held(a, "#today-board .item"); await tap(a, "#act-delete"); }, (a) => tap(a, ".toast-undo")],
+  moveTo: [row, async (a) => { await a.p.selectOption(".prow select", "personal"); await a.calm(); }, async (a) => assert.equal(await value(a, ".prow select"), "work", "the control goes back")],
+  editTask: [async (a) => { await row(a); await tap(a, "[data-act=edit]"); }, async (a) => { await a.p.fill("#act-input", "Order pots"); await a.p.keyboard.press("Enter"); }, async (a) => assert.equal(await value(a, "#act-input"), "Order pots")],
+  deleteTask: [row, (a) => tap(a, "[data-act=delete]"), async (a) => assert.equal(await a.p.locator(".prow").count(), 1)],
+  capture: [async (a) => { await tap(a, "#micbar"); await a.p.fill("#cap-input", "Order seeds"); }, (a) => tap(a, "#cap-park"), async (a) => { assert.equal(await value(a, "#cap-input"), "Order seeds"); await a.p.locator("#cap-input").tap({ trial: true }); await a.p.locator("#cap-cancel").tap({ trial: true }); }, { words: NOTE }],
+  file: [async () => {}, (a) => park(a), async (a) => assert.ok(await a.p.locator("#capture").isHidden(), "the note is stored: its words are safe"), { skip: 1 }],
+  undoCapture: [async (a) => { await settings(a); await a.p.fill("#api-key", key); await a.p.keyboard.press("Enter"); await a.calm(); await tap(a, "#close-settings"); await a.p.evaluate(() => Object.defineProperty(navigator, "onLine", { value: false, configurable: true })); await tap(a, "#tab-today"); await park(a); }, (a) => tap(a, ".toast-undo"), undefined, { native: true }],
+  rollover: [pulled, tomorrow],
+  showToday: [day, tomorrow],
+};
+
+/** app and type are those of parts.mjs. */
+export function cases({ app, test, source }) {
+  test("full disk: each method of the store that writes has a case here", () => {
+    const found = new Set(); let name = "";
+    for (const line of source.slice(source.indexOf("export class Store")).split("\n")) { name = /^ {2}(?:async )?(\w+)\(.*\{$/.exec(line)?.[1] ?? name; if (/this\.(_write|_undoable|_dayMove)\(/.test(line)) found.add(name); }
+    for (const inner of ["_undoable", "_dayMove", "putDay", "putTask"]) assert.ok(found.delete(inner), inner); // the first two are used by the others, the last two by tests only
+    assert.deepEqual([...found].sort(), Object.keys(PLACES).sort());
+  });
+  for (const [method, [go, act, holds, { words, skip = 0, ...how } = {}]] of Object.entries(PLACES)) test(`full disk: ${method}`, async () => {
+    const a = await app(how); await go(a); await a.calm(); const was = await db(a);
+    await a.p.evaluate((n) => { window.__skip = n; window.__full = true; }, skip); await act(a); await says(a, words);
+    if (!skip) assert.equal(await db(a), was, "the database is as it was"); else assert.ok(await a.stored("Order seeds"));
+    if (holds) await holds(a); await a.close();
+  });
+  test("full disk: the sentence stays until it is put away: by a tap, a swipe, Escape", async () => {
+    const a = await app(); await day(a); await a.full(true); const again = async () => { await tap(a, "#today-board .item"); await says(a); };
+    await again(); await a.p.waitForTimeout(6600); await says(a);
+    await tap(a, "#tab-plan"); await tap(a, "#plan-board .tile-main"); await says(a); await tap(a, "#slot-done"); await tap(a, "#tab-today"); await says(a); // it goes with the sheet on top
+    await a.p.tap("#toast .toast-text"); assert.equal(await toast(a), null); assert.equal(await a.p.evaluate(() => document.getElementById("views").style.paddingBottom), "");
+    await again(); const box = await a.p.locator("#toast").boundingBox(), y = box.y + box.height / 2; await a.p.mouse.move(40, y); await a.p.mouse.down(); await a.p.mouse.move(100, y); await a.p.mouse.move(180, y); await a.p.mouse.up(); assert.equal(await toast(a), null);
+    await again(); await a.p.keyboard.press("Escape"); assert.equal(await toast(a), null); await a.close();
+  });
+  test("full disk: Escape puts the sentence away before the sheet with the words", async () => {
+    const a = await app(); await work(a); await a.full(true); await a.p.fill("#slot-body [data-item]", "Draft it"); await a.p.keyboard.press("Enter"); await says(a);
+    await a.p.keyboard.press("Escape"); assert.equal(await toast(a), null); assert.ok(await a.p.locator("#slot").isVisible()); assert.equal(await value(a, "#slot-body [data-item]"), "Draft it"); await a.close();
+  });
+  test("full disk: another toast does not take the sentence away for good", async () => {
+    const a = await app(); await settings(a); await a.full(true); await tap(a, "[data-cat=work] .hue", 2); await says(a);
+    await a.full(false); await tap(a, "#baseline-list [data-el=remove]"); assert.match((await toast(a)).words, /^Deleted/); assert.equal((await toast(a)).role, "status"); await a.p.waitForTimeout(6300); await says(a);
+    await a.p.tap("#toast"); assert.equal(await toast(a), null); await a.close();
+  });
+  test("full disk: the note is parked again when there is room, and nothing says that it isn't saved", async () => {
+    const a = await app(); await a.full(true); await park(a); await says(a, NOTE); await a.full(false); await tap(a, "#cap-park"); await a.p.waitForSelector("#capture", { state: "hidden" }); assert.ok(await a.stored("Order seeds"));
+    await a.p.selectOption("#toast select", "work"); await a.calm(); await a.p.waitForTimeout(6300); assert.equal(await toast(a), null); await a.close();
+  });
+  test("full disk: the browser closes the database with the write, and there is room again", async () => {
+    const a = await app(); await a.p.evaluate(() => { window.__cut = true; }); await park(a); await says(a, NOTE); await tap(a, "#cap-park"); await a.p.waitForSelector("#capture", { state: "hidden" }); assert.ok(await a.stored("Order seeds")); assert.equal((await a.rows("tasks")).length, 1); await a.close();
+  });
+  test("full disk: refused while the app is put away, and spoken when it is back", async () => {
+    const a = await app(); await work(a); await a.full(true); await a.p.fill("#slot-body [data-item]", "Draft it"); await a.front(false); await says(a); await a.p.evaluate(() => { window.__was = document.querySelector("#toast .toast-text"); });
+    await a.full(false); await a.front(true); await says(a); assert.ok(await a.p.evaluate(() => document.querySelector("#toast .toast-text") !== window.__was), "new words for the screen reader"); await a.close();
+  });
+  test("full disk: the last control of a sheet is not under the sentence", async () => {
+    const a = await app(); await settings(a); await a.full(true); await tap(a, "[data-cat=work] .hue", 2); await says(a);
+    assert.ok(await a.p.evaluate(() => { const s = document.getElementById("settings"); s.scrollTop = s.scrollHeight; return document.getElementById("version").getBoundingClientRect().bottom <= document.getElementById("toast").getBoundingClientRect().top; })); await a.close();
+  });
+  test("full disk: a code fault is not called a full phone", async () => {
+    const a = await app(); await settings(a); await a.p.evaluate(() => new Promise((ok) => { const o = indexedDB.open("ram"); o.onsuccess = () => { const s = o.result.transaction("slotTypes", "readwrite").objectStore("slotTypes"), q = s.get("work"); q.onsuccess = () => { s.put({ ...q.result, deleted: true }).onsuccess = () => { o.result.close(); ok(); }; }; }; }));
+    await a.p.fill("#chips-work [data-el=field]", "mail"); await a.p.keyboard.press("Enter"); await a.calm(); await a.p.waitForTimeout(100); assert.equal(await toast(a), null); await a.close();
+  });
+}
+
+// ---- planted faults ----
+const swap = (file, from, to) => ({ file, make: (text) => { assert.equal(text.split(from).length, 2, `the plant is not one place: ${from}`); return text.replace(from, () => to); } });
+/** This method alone tells nobody that its write is refused. */
+const silent = (method) => ({ file: "js/store.js", make: (text) => {
+  const at = text.search(new RegExp(`\\n {2}${method}\\(.*\\{\\n`)); assert.ok(at > 0, method);
+  return text.slice(0, at) + text.slice(at).replace(/this\.(_write|_undoable|_dayMove)\(/, "Object.assign(Object.create(this), { refused: null }).$1(");
+} });
+const app = (from, to) => swap("js/app.js", from, to), sentence = (n) => `full disk: ${n}`;
+export const PLANTS = [
+  ...Object.keys(PLACES).filter((m) => m !== "capture").map((m) => ({ name: `${m} says nothing`, see: sentence(m), ...silent(m) })),
+  { name: "a refused note says nothing", see: sentence("capture"), ...app('  sayUnsaved("note");\n', "") },
+  { name: "a refused note is not in its sheet again", see: sentence("capture"), ...app("if (err?.unsaved) wordsBack(text);", 'if (err?.unsaved) sayUnsaved("note");') },
+  { name: "the sentence lies over the end of a sheet", see: sentence("the last control"), ...app("`${box.offsetHeight + bar}px`", '""') },
+  { name: "it goes away by itself", see: sentence("the sentence stays"), ...app('if (t.kind !== "couldnt" && !stays) toastTimer = setTimeout(endToast, UNDO_MS);', 'if (t.kind !== "couldnt") toastTimer = setTimeout(stays ? putAway : endToast, UNDO_MS);') },
+  { name: "a tap does not put it away", see: sentence("the sentence stays"), ...app('box.addEventListener("click", () => { if (tellsUnsaved()) putAway(); });', "") },
+  { name: "Escape closes the sheet first", see: sentence("Escape"), ...app("if (tellsUnsaved()) putAway(); // first", "if (false) putAway(); // first") },
+  { name: "another toast ends it", see: sentence("another toast"), ...app("if (unsaved) showToast({", "if (false) showToast({") },
+  { name: "the note is stored and still said to be unsaved", see: sentence("the note is parked again"), ...app("if (unsaved === UNSAVED.note)", "if (false)") },
+  { name: "the database stays closed", see: sentence("the browser closes"), ...swap("js/store.js", "if (begun || this.closed ||", "if (true ||") },
+  { name: "it is not said again when the app is back", see: sentence("refused while"), ...app("if (tellsUnsaved()) endToast(); dateCheck();", "dateCheck();") },
+  { name: "it is not spoken", see: sentence("tickItem"), ...app('stays ? "alert" : "status"', '"status"') },
+  { name: "it lies over Edit", see: sentence("editItem"), ...app("stays && small ? small : bar", "bar") },
+  { name: "a refused move stays on the screen", see: sentence("moveTo"), ...app("try { await store.moveTo(task.id, slot); } finally { await render(); }", "await store.moveTo(task.id, slot); await render();") },
+  { name: "a key that is not cleared is gone from its field", see: sentence("setApiKey"), ...app('$("api-key").value = was; ', "") },
+  { name: "the board shows one day and writes another", see: sentence("planDay"), ...app("plan.date = plan.drawn;", ";") },
+  { name: "each error is a full phone", see: sentence("a code fault"), ...swap("js/store.js", 'if (err instanceof DOMException || err?.message === "transaction aborted") ', "") },
+];

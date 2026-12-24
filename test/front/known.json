@@ -83,7 +83,7 @@
     {
       "cases": "full: a tick, a note, an item, on a full disk",
       "lines": "TODAY: FAULT: a write that the disk refuses .*|moves .*|over: .*|(gone|come): .*|\\d+ lines, .*|error nobody catches: .*",
-      "why": "RAM-2: repaired in two parts. A tick that the disk refuses goes back at once (www/parts/tick-row.js). A note that it refuses is in its sheet again, with its words. No word of the app says why: that is for Pedro"
+      "why": "RAM-2: a tick that the disk refuses goes back at once (www/parts/tick-row.js); a note that it refuses is in its sheet again, with its words. RAM-3: the new sentence. The toast says 'Your phone is full. This change isn't saved.' for the tick and 'Your phone is full. This note isn't saved.' for the note (the words of Pedro, 24 Dec 2026), as an alert, and stays until it is put away"
     }
   ]
 }

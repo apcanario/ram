@@ -73,7 +73,7 @@ export const CASES = [
   { name: "settings: the backup, told no", set: { __no: true }, go: async (r) => { await settings(r); await r.tap("#copy-backup"); await r.tap("#paste-backup"); } },
   { name: "settings: no clipboard", set: { __broken: "clipboard" }, go: async (r) => { await settings(r); await r.tap("#copy-backup"); await r.tap("#copy-export"); await r.tap("#paste-backup"); await r.type("#paste-area", "{}"); await r.tap("#paste-restore"); } },
   // ---- the disk ----
-  { name: "full: a tick, a note, an item, on a full disk", set: { __broken: "full" }, fault: "a write that the disk refuses is not said to the person: the tick goes back, the note is in its sheet again, and no word says why", start: false, go: async (r) => { await r.tap("#today-board .item|Draft"); await r.tap("#tab-parked"); await r.tap("#tab-today"); await park(r, "this note is lost"); await r.wait(1000); } },
+  { name: "full: a tick, a note, an item, on a full disk", set: { __broken: "full" }, start: false, go: async (r) => { await r.tap("#today-board .item|Draft"); await r.tap("#tab-parked"); await r.tap("#tab-today"); await park(r, "this note is lost"); await r.wait(1000); } },
   // ---- the keys ----
   { name: "keys: Tab over Today", screen: "desk", go: async (r) => { for (let i = 0; i < 24; i++) await r.key("Tab"); } },
   { name: "keys: Tab over Plan and its sheet", screen: "desk", go: async (r) => { await plan(r); for (let i = 0; i < 14; i++) await r.key("Tab"); await r.tap("#plan-board [data-type=work] .tile-main"); for (let i = 0; i < 10; i++) await r.key("Tab"); } },
