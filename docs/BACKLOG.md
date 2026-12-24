@@ -172,15 +172,19 @@ Old scripts (`js/app.js`, `js/fit.js`) import from `../parts/`. GitHub Pages let
 
 `noThrow` of `www/lib/core.js` measures each move from where the finger came down. A stroke that ends within 5 px of its start is not held in its last move, and the next tap is lost. The case is "finger: nor one that comes back to where it began" in `test/parts/parts.mjs`: it must stay green when the line is gone.
 
+**Waits for the toolkit (tried 24 Dec 2026, in a copy).** The branch `restructure/LIB-SWIPE` of `apcanario/toolkit` has the repair: `noThrow(part, what, side)`. When it is on `main`: take the parts again, then write `core.noThrow?.(box, ".toast", true)` in `swipeable()`, and take out the `touchmove` line, `down`, `data-sideways` and the lines that measure the first 5 px. The planted faults of the toast in `test/parts/full.mjs` name these lines, so they change too. In the copy all the cases "finger: …" were green.
+
 ### 36-a-message-that-times-out-in-the-middle-of-a-stro · A message that times out in the middle of a stroke: the next tap is lost (there before RAM-5; a second tap works)
 
 Also when another message takes its place. The element that the finger is on leaves the page, so its `touchmove` does not reach the toast. With a finger that lies still, the browser gives the click to the button that is there now, for example the mic bar. Nothing is lost (`docs/archive/2026-12-24-RAM-5-review.md`, 5).
 
-### 37-with-a-mouse-a-message-that-is-dragged-and-let-g · With a mouse, a message that is dragged and let go outside of itself follows the mouse, and the first click on its Undo misses (web preview, there before RAM-5)
-
-
+**It comes with item 35 (tried 24 Dec 2026, in a copy).** With the library's new `noThrow` the next tap counts, also when the message times out before or in the middle of the stroke. ram needs no code of its own; it needs a case for it in `test/parts/parts.mjs`.
 
 ## Done
+
+### 37-with-a-mouse-a-message-that-is-dragged-and-let-g · With a mouse, a message that is dragged and let go outside of itself follows the mouse, and the first click on its Undo misses (web preview, there before RAM-5) (S · closed 2026-12-24)
+
+Done 24 Dec 2026: a mouse that is let go anywhere lets the message go too. It stands in its place again and stays. The case is "mouse: a message that is let go outside of itself" in `test/parts/parts.mjs`; it was red before.
 
 ### 30-say-in-words-when-the-phone-refuses-a-write-a-fu · Say in words when the phone refuses a write (a full disk): today a tick goes back and a note stays in its sheet, with no reason (S · closed 2026-12-24)
 

@@ -969,6 +969,7 @@ function swipeable(box) {
   };
   box.addEventListener("pointerup", end);
   box.addEventListener("pointercancel", () => { x0 = null; box.style.transform = ""; });
+  addEventListener("pointerup", (e) => { if (e.pointerType === "mouse") letGo(); }); // a mouse can be let go outside of the toast
 }
 
 // ---- Capture sheet (8.1) ----
