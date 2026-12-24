@@ -1,0 +1,11 @@
+opened: 130 days, 2 meta, 1 settings, 9 slotTypes, 1300 tasks, fb393dc254464d1c; the backup 398475 letters, 615c3373ace443c7; the export 119816 letters, e98dbab0fd02e5bb
+the notes that wait: 23
+the rollover sends back 130
+after it: 130 days, 2 meta, 1 settings, 9 slotTypes, 1300 tasks, 50a98f636e713cd3; the backup 379455 letters, 818f6c1ad81f1c2b; the export 108213 letters, 721cfdcfa079e8bb
+a note of 5200 letters: 5199 are kept, the title has 80
+a category is deleted: 130 days, 2 meta, 1 settings, 9 slotTypes, 1301 tasks, e964212151434410; the backup 384694 letters, 82ba3532a0b5a026; the export 113692 letters, 5b0d0ba84ec22029
+the undo: {"ok":true,"restored":471}
+after it: 130 days, 2 meta, 1 settings, 9 slotTypes, 1301 tasks, fd0c828f3adcdd6f; the backup 385013 letters, 00b80962b0ccce68; the export 113547 letters, 6b8a001d1405a41f
+the backup comes in: {"ok":true}
+after it: 130 days, 2 meta, 1 settings, 9 slotTypes, 1300 tasks, fb393dc254464d1c; the backup 398475 letters, 615c3373ace443c7; the export 119816 letters, e98dbab0fd02e5bb
+opened by the other: 130 days, 2 meta, 1 settings, 9 slotTypes, 1300 tasks, fb393dc254464d1c; the backup 398475 letters, 615c3373ace443c7; the export 119816 letters, e98dbab0fd02e5bb

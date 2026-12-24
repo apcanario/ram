@@ -1,0 +1,542 @@
+before
+version 2
+store days, key date, 4 rows
+  "2026-12-07" {"date":"2026-12-07","preset":"weekday","savedAt":"2026-12-06T20:00:00.000Z","slots":[{"type":"work","items":[{"id":"00000000-0000-4000-8000-000000000022","text":"Write it","done":true,"kind":"text"},{"id":"00000000-0000-4000-8000-000000000023","text":"Ask Marta about the invoice","done":true,"kind":"task","taskId":"00000000-0000-4000-8000-000000000014"},{"id":"00000000-0000-4000-8000-000000000024","text":"Third","done":false,"kind":"text"}]},{"type":"personal","items":[{"id":"00000000-0000-4000-8000-000000000025","text":"plants","done":true,"kind":"chip","chipId":"p1"}],"name":"Personal","hue":"#FF8F80"},{"type":"apps","items":[]},{"type":"family","items":[{"id":"00000000-0000-4000-8000-000000000028","text":"Leo","done":true,"kind":"chip","chipId":"00000000-0000-4000-8000-000000000027"},{"id":"00000000-0000-4000-8000-000000000031","text":"Ines","done":true,"kind":"chip","chipId":"00000000-0000-4000-8000-000000000030"}]}],"stash":{},"baseline":[{"id":"b1","label":"water","done":true},{"id":"b2","label":"stretch, and a label tha","done":false},{"id":"b4","label":"lê ñ 日本 🌱","done":false}]}
+  "2026-12-08" {"date":"2026-12-08","preset":"weekend","savedAt":null,"slots":[],"stash":{},"baseline":[{"id":"b1","label":"water","done":false},{"id":"b2","label":"stretch, and a label tha","done":false},{"id":"b4","label":"lê ñ 日本 🌱","done":false}]}
+  "2026-12-09" {"date":"2026-12-09","preset":"weekday","savedAt":null,"slots":[{"type":"work","items":[]}],"stash":{"personal":[{"id":"00000000-0000-4000-8000-000000000033","text":"Swim","done":false,"kind":"text"}]},"baseline":[{"id":"b1","label":"water","done":false},{"id":"b9","label":"read","done":false}]}
+  "2026-12-11" {"date":"2026-12-11","preset":"trip","savedAt":null,"slots":[],"stash":{},"baseline":[]}
+store meta, key given, 2 rows
+  "meta" {"schemaVersion":2}
+  "shown" {"date":"2026-12-09"}
+store settings, key given, 1 rows
+  "settings" {"apiKey":"invented-key","baseline":[{"id":"b1","label":"water"}]}
+store slotTypes, key id, 9 rows
+  "00000000-0000-4000-8000-000000000012" {"id":"00000000-0000-4000-8000-000000000012","name":"Garden","hue":"#3FD0AC","bakedIn":[],"description":"plants and tools","order":8,"deleted":false}
+  "apps" {"id":"apps","name":"Apps","hue":"#3FD0AC","bakedIn":[],"description":"building apps and side projects with AI","order":6,"deleted":false}
+  "attic" {"id":"attic","name":"Attic 2","hue":"#F2503F","bakedIn":[],"description":"boxes","order":7,"deleted":false}
+  "coaching" {"id":"coaching","name":"Coaching","hue":"#FFC233","bakedIn":[],"description":"coaching athletes and the karate team: rosters, federation, trips","order":5,"deleted":false}
+  "family" {"id":"family","name":"Family","hue":"#A98BF0","bakedIn":[{"id":"00000000-0000-4000-8000-000000000010","label":"parents"},{"id":"00000000-0000-4000-8000-000000000011","label":"best friends"},{"id":"00000000-0000-4000-8000-000000000027","label":"Leo"},{"id":"00000000-0000-4000-8000-000000000030","label":"Ines"}],"description":"parents, relatives, friends","order":2,"deleted":false}
+  "personal" {"id":"personal","name":"Personal","hue":"#FF8F80","bakedIn":[{"id":"p1","label":"plants"},{"id":"p2","label":"post"},{"id":"p3","label":"piano"},{"id":"p4","label":"pool"}],"description":"partner, home, pets, shopping, errands, meals, chores, admin, inbox","order":1,"deleted":true}
+  "shomen" {"id":"shomen","name":"Shōmen","hue":"#F2503F","bakedIn":[],"description":"the Shōmen apparel brand: products, sponsors, orders, suppliers","order":4,"deleted":false}
+  "sports" {"id":"sports","name":"Sports","hue":"#5AA7F2","bakedIn":[],"description":"own training: karate, running, gym, swimming, cycling","order":3,"deleted":false}
+  "work" {"id":"work","name":"Work","hue":"#B6DB3F","bakedIn":[],"description":"the job, colleagues, meetings, hiring, roadmaps","order":0,"deleted":false}
+store tasks, key id, 6 rows
+  index status on status: ["00000000-0000-4000-8000-000000000014","00000000-0000-4000-8000-000000000019","00000000-0000-4000-8000-000000000018","00000000-0000-4000-8000-000000000013","00000000-0000-4000-8000-000000000016","00000000-0000-4000-8000-000000000017"]
+  "00000000-0000-4000-8000-000000000013" {"id":"00000000-0000-4000-8000-000000000013","slot":null,"title":"Buy seeds","who":null,"why":"spring","due":"2027-03-01","transcript":"buy seeds for the balcony","createdAt":"2026-12-06T08:00:00.000Z","status":"unplaced","day":null,"attempts":0,"error":null}
+  "00000000-0000-4000-8000-000000000014" {"id":"00000000-0000-4000-8000-000000000014","slot":"work","title":"Ask Marta about the invoice","who":"Marta","why":null,"due":null,"transcript":"ask Marta about the invoice","createdAt":"2026-12-06T09:00:00.000Z","status":"done","day":"2026-12-07","attempts":0,"error":null}
+  "00000000-0000-4000-8000-000000000016" {"id":"00000000-0000-4000-8000-000000000016","slot":null,"title":"Book the train","who":null,"why":null,"due":null,"transcript":"book the train","createdAt":"2026-12-06T11:00:00.000Z","status":"unplaced","day":null,"attempts":0,"error":null}
+  "00000000-0000-4000-8000-000000000017" {"id":"00000000-0000-4000-8000-000000000017","slot":null,"title":"Sort the drawer","who":null,"why":null,"due":null,"transcript":"sort the drawer","createdAt":"2026-12-06T12:00:00.000Z","status":"unplaced","day":null,"attempts":0,"error":{"kind":"http","status":400,"type":"invalid_request_error","message":"no"}}
+  "00000000-0000-4000-8000-000000000018" {"id":"00000000-0000-4000-8000-000000000018","slot":null,"title":"mend the lamp","who":null,"why":null,"due":null,"transcript":"mend the lamp","createdAt":"2026-12-06T13:00:00.000Z","status":"pending","day":null,"attempts":1,"error":null}
+  "00000000-0000-4000-8000-000000000019" {"id":"00000000-0000-4000-8000-000000000019","slot":"family","title":"Paint the fence","who":null,"why":null,"due":null,"transcript":"paint the fence","createdAt":"2026-12-06T14:00:00.000Z","status":"parked","day":null,"attempts":0,"error":null}
+
+after the first open
+version 2
+store days, key date, 4 rows
+  "2026-12-07" {"date":"2026-12-07","preset":"weekday","savedAt":"2026-12-06T20:00:00.000Z","slots":[{"type":"work","items":[{"id":"00000000-0000-4000-8000-000000000022","text":"Write it","done":true,"kind":"text"},{"id":"00000000-0000-4000-8000-000000000023","text":"Ask Marta about the invoice","done":true,"kind":"task","taskId":"00000000-0000-4000-8000-000000000014"},{"id":"00000000-0000-4000-8000-000000000024","text":"Third","done":false,"kind":"text"}]},{"type":"personal","items":[{"id":"00000000-0000-4000-8000-000000000025","text":"plants","done":true,"kind":"chip","chipId":"p1"}],"name":"Personal","hue":"#FF8F80"},{"type":"apps","items":[]},{"type":"family","items":[{"id":"00000000-0000-4000-8000-000000000028","text":"Leo","done":true,"kind":"chip","chipId":"00000000-0000-4000-8000-000000000027"},{"id":"00000000-0000-4000-8000-000000000031","text":"Ines","done":true,"kind":"chip","chipId":"00000000-0000-4000-8000-000000000030"}]}],"stash":{},"baseline":[{"id":"b1","label":"water","done":true},{"id":"b2","label":"stretch, and a label tha","done":false},{"id":"b4","label":"lê ñ 日本 🌱","done":false}]}
+  "2026-12-08" {"date":"2026-12-08","preset":"weekend","savedAt":null,"slots":[],"stash":{},"baseline":[{"id":"b1","label":"water","done":false},{"id":"b2","label":"stretch, and a label tha","done":false},{"id":"b4","label":"lê ñ 日本 🌱","done":false}]}
+  "2026-12-09" {"date":"2026-12-09","preset":"weekday","savedAt":null,"slots":[{"type":"work","items":[]}],"stash":{"personal":[{"id":"00000000-0000-4000-8000-000000000033","text":"Swim","done":false,"kind":"text"}]},"baseline":[{"id":"b1","label":"water","done":false},{"id":"b9","label":"read","done":false}]}
+  "2026-12-11" {"date":"2026-12-11","preset":"trip","savedAt":null,"slots":[],"stash":{},"baseline":[]}
+store meta, key given, 2 rows
+  "meta" {"schemaVersion":2}
+  "shown" {"date":"2026-12-09"}
+store settings, key given, 1 rows
+  "settings" {"apiKey":"invented-key","baseline":[{"id":"b1","label":"water"}]}
+store slotTypes, key id, 9 rows
+  "00000000-0000-4000-8000-000000000012" {"id":"00000000-0000-4000-8000-000000000012","name":"Garden","hue":"#3FD0AC","bakedIn":[],"description":"plants and tools","order":8,"deleted":false}
+  "apps" {"id":"apps","name":"Apps","hue":"#3FD0AC","bakedIn":[],"description":"building apps and side projects with AI","order":6,"deleted":false}
+  "attic" {"id":"attic","name":"Attic 2","hue":"#F2503F","bakedIn":[],"description":"boxes","order":7,"deleted":false}
+  "coaching" {"id":"coaching","name":"Coaching","hue":"#FFC233","bakedIn":[],"description":"coaching athletes and the karate team: rosters, federation, trips","order":5,"deleted":false}
+  "family" {"id":"family","name":"Family","hue":"#A98BF0","bakedIn":[{"id":"00000000-0000-4000-8000-000000000010","label":"parents"},{"id":"00000000-0000-4000-8000-000000000011","label":"best friends"},{"id":"00000000-0000-4000-8000-000000000027","label":"Leo"},{"id":"00000000-0000-4000-8000-000000000030","label":"Ines"}],"description":"parents, relatives, friends","order":2,"deleted":false}
+  "personal" {"id":"personal","name":"Personal","hue":"#FF8F80","bakedIn":[{"id":"p1","label":"plants"},{"id":"p2","label":"post"},{"id":"p3","label":"piano"},{"id":"p4","label":"pool"}],"description":"partner, home, pets, shopping, errands, meals, chores, admin, inbox","order":1,"deleted":true}
+  "shomen" {"id":"shomen","name":"Shōmen","hue":"#F2503F","bakedIn":[],"description":"the Shōmen apparel brand: products, sponsors, orders, suppliers","order":4,"deleted":false}
+  "sports" {"id":"sports","name":"Sports","hue":"#5AA7F2","bakedIn":[],"description":"own training: karate, running, gym, swimming, cycling","order":3,"deleted":false}
+  "work" {"id":"work","name":"Work","hue":"#B6DB3F","bakedIn":[],"description":"the job, colleagues, meetings, hiring, roadmaps","order":0,"deleted":false}
+store tasks, key id, 6 rows
+  index status on status: ["00000000-0000-4000-8000-000000000014","00000000-0000-4000-8000-000000000019","00000000-0000-4000-8000-000000000018","00000000-0000-4000-8000-000000000013","00000000-0000-4000-8000-000000000016","00000000-0000-4000-8000-000000000017"]
+  "00000000-0000-4000-8000-000000000013" {"id":"00000000-0000-4000-8000-000000000013","slot":null,"title":"Buy seeds","who":null,"why":"spring","due":"2027-03-01","transcript":"buy seeds for the balcony","createdAt":"2026-12-06T08:00:00.000Z","status":"unplaced","day":null,"attempts":0,"error":null}
+  "00000000-0000-4000-8000-000000000014" {"id":"00000000-0000-4000-8000-000000000014","slot":"work","title":"Ask Marta about the invoice","who":"Marta","why":null,"due":null,"transcript":"ask Marta about the invoice","createdAt":"2026-12-06T09:00:00.000Z","status":"done","day":"2026-12-07","attempts":0,"error":null}
+  "00000000-0000-4000-8000-000000000016" {"id":"00000000-0000-4000-8000-000000000016","slot":null,"title":"Book the train","who":null,"why":null,"due":null,"transcript":"book the train","createdAt":"2026-12-06T11:00:00.000Z","status":"unplaced","day":null,"attempts":0,"error":null}
+  "00000000-0000-4000-8000-000000000017" {"id":"00000000-0000-4000-8000-000000000017","slot":null,"title":"Sort the drawer","who":null,"why":null,"due":null,"transcript":"sort the drawer","createdAt":"2026-12-06T12:00:00.000Z","status":"unplaced","day":null,"attempts":0,"error":{"kind":"http","status":400,"type":"invalid_request_error","message":"no"}}
+  "00000000-0000-4000-8000-000000000018" {"id":"00000000-0000-4000-8000-000000000018","slot":null,"title":"mend the lamp","who":null,"why":null,"due":null,"transcript":"mend the lamp","createdAt":"2026-12-06T13:00:00.000Z","status":"pending","day":null,"attempts":1,"error":null}
+  "00000000-0000-4000-8000-000000000019" {"id":"00000000-0000-4000-8000-000000000019","slot":"family","title":"Paint the fence","who":null,"why":null,"due":null,"transcript":"paint the fence","createdAt":"2026-12-06T14:00:00.000Z","status":"parked","day":null,"attempts":0,"error":null}
+
+after the second open, and an export: the same
+
+the backup
+{
+ "app": "ram",
+ "schemaVersion": 2,
+ "exportedAt": "2026-12-09T12:00:00.000Z",
+ "settings": {
+  "baseline": [
+   {
+    "id": "b1",
+    "label": "water"
+   }
+  ]
+ },
+ "slotTypes": [
+  {
+   "id": "00000000-0000-4000-8000-000000000012",
+   "name": "Garden",
+   "hue": "#3FD0AC",
+   "bakedIn": [],
+   "description": "plants and tools",
+   "order": 8,
+   "deleted": false
+  },
+  {
+   "id": "apps",
+   "name": "Apps",
+   "hue": "#3FD0AC",
+   "bakedIn": [],
+   "description": "building apps and side projects with AI",
+   "order": 6,
+   "deleted": false
+  },
+  {
+   "id": "attic",
+   "name": "Attic 2",
+   "hue": "#F2503F",
+   "bakedIn": [],
+   "description": "boxes",
+   "order": 7,
+   "deleted": false
+  },
+  {
+   "id": "coaching",
+   "name": "Coaching",
+   "hue": "#FFC233",
+   "bakedIn": [],
+   "description": "coaching athletes and the karate team: rosters, federation, trips",
+   "order": 5,
+   "deleted": false
+  },
+  {
+   "id": "family",
+   "name": "Family",
+   "hue": "#A98BF0",
+   "bakedIn": [
+    {
+     "id": "00000000-0000-4000-8000-000000000010",
+     "label": "parents"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000011",
+     "label": "best friends"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000027",
+     "label": "Leo"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000030",
+     "label": "Ines"
+    }
+   ],
+   "description": "parents, relatives, friends",
+   "order": 2,
+   "deleted": false
+  },
+  {
+   "id": "personal",
+   "name": "Personal",
+   "hue": "#FF8F80",
+   "bakedIn": [
+    {
+     "id": "p1",
+     "label": "plants"
+    },
+    {
+     "id": "p2",
+     "label": "post"
+    },
+    {
+     "id": "p3",
+     "label": "piano"
+    },
+    {
+     "id": "p4",
+     "label": "pool"
+    }
+   ],
+   "description": "partner, home, pets, shopping, errands, meals, chores, admin, inbox",
+   "order": 1,
+   "deleted": true
+  },
+  {
+   "id": "shomen",
+   "name": "Shōmen",
+   "hue": "#F2503F",
+   "bakedIn": [],
+   "description": "the Shōmen apparel brand: products, sponsors, orders, suppliers",
+   "order": 4,
+   "deleted": false
+  },
+  {
+   "id": "sports",
+   "name": "Sports",
+   "hue": "#5AA7F2",
+   "bakedIn": [],
+   "description": "own training: karate, running, gym, swimming, cycling",
+   "order": 3,
+   "deleted": false
+  },
+  {
+   "id": "work",
+   "name": "Work",
+   "hue": "#B6DB3F",
+   "bakedIn": [],
+   "description": "the job, colleagues, meetings, hiring, roadmaps",
+   "order": 0,
+   "deleted": false
+  }
+ ],
+ "days": [
+  {
+   "date": "2026-12-07",
+   "preset": "weekday",
+   "savedAt": "2026-12-06T20:00:00.000Z",
+   "slots": [
+    {
+     "type": "work",
+     "items": [
+      {
+       "id": "00000000-0000-4000-8000-000000000022",
+       "text": "Write it",
+       "done": true,
+       "kind": "text"
+      },
+      {
+       "id": "00000000-0000-4000-8000-000000000023",
+       "text": "Ask Marta about the invoice",
+       "done": true,
+       "kind": "task",
+       "taskId": "00000000-0000-4000-8000-000000000014"
+      },
+      {
+       "id": "00000000-0000-4000-8000-000000000024",
+       "text": "Third",
+       "done": false,
+       "kind": "text"
+      }
+     ]
+    },
+    {
+     "type": "personal",
+     "items": [
+      {
+       "id": "00000000-0000-4000-8000-000000000025",
+       "text": "plants",
+       "done": true,
+       "kind": "chip",
+       "chipId": "p1"
+      }
+     ],
+     "name": "Personal",
+     "hue": "#FF8F80"
+    },
+    {
+     "type": "apps",
+     "items": []
+    },
+    {
+     "type": "family",
+     "items": [
+      {
+       "id": "00000000-0000-4000-8000-000000000028",
+       "text": "Leo",
+       "done": true,
+       "kind": "chip",
+       "chipId": "00000000-0000-4000-8000-000000000027"
+      },
+      {
+       "id": "00000000-0000-4000-8000-000000000031",
+       "text": "Ines",
+       "done": true,
+       "kind": "chip",
+       "chipId": "00000000-0000-4000-8000-000000000030"
+      }
+     ]
+    }
+   ],
+   "stash": {},
+   "baseline": [
+    {
+     "id": "b1",
+     "label": "water",
+     "done": true
+    },
+    {
+     "id": "b2",
+     "label": "stretch, and a label tha",
+     "done": false
+    },
+    {
+     "id": "b4",
+     "label": "lê ñ 日本 🌱",
+     "done": false
+    }
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "preset": "weekend",
+   "savedAt": null,
+   "slots": [],
+   "stash": {},
+   "baseline": [
+    {
+     "id": "b1",
+     "label": "water",
+     "done": false
+    },
+    {
+     "id": "b2",
+     "label": "stretch, and a label tha",
+     "done": false
+    },
+    {
+     "id": "b4",
+     "label": "lê ñ 日本 🌱",
+     "done": false
+    }
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "preset": "weekday",
+   "savedAt": null,
+   "slots": [
+    {
+     "type": "work",
+     "items": []
+    }
+   ],
+   "stash": {
+    "personal": [
+     {
+      "id": "00000000-0000-4000-8000-000000000033",
+      "text": "Swim",
+      "done": false,
+      "kind": "text"
+     }
+    ]
+   },
+   "baseline": [
+    {
+     "id": "b1",
+     "label": "water",
+     "done": false
+    },
+    {
+     "id": "b9",
+     "label": "read",
+     "done": false
+    }
+   ]
+  },
+  {
+   "date": "2026-12-11",
+   "preset": "trip",
+   "savedAt": null,
+   "slots": [],
+   "stash": {},
+   "baseline": []
+  }
+ ],
+ "tasks": [
+  {
+   "id": "00000000-0000-4000-8000-000000000013",
+   "slot": null,
+   "title": "Buy seeds",
+   "who": null,
+   "why": "spring",
+   "due": "2027-03-01",
+   "transcript": "buy seeds for the balcony",
+   "createdAt": "2026-12-06T08:00:00.000Z",
+   "status": "unplaced",
+   "day": null,
+   "attempts": 0,
+   "error": null
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000014",
+   "slot": "work",
+   "title": "Ask Marta about the invoice",
+   "who": "Marta",
+   "why": null,
+   "due": null,
+   "transcript": "ask Marta about the invoice",
+   "createdAt": "2026-12-06T09:00:00.000Z",
+   "status": "done",
+   "day": "2026-12-07",
+   "attempts": 0,
+   "error": null
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000016",
+   "slot": null,
+   "title": "Book the train",
+   "who": null,
+   "why": null,
+   "due": null,
+   "transcript": "book the train",
+   "createdAt": "2026-12-06T11:00:00.000Z",
+   "status": "unplaced",
+   "day": null,
+   "attempts": 0,
+   "error": null
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000017",
+   "slot": null,
+   "title": "Sort the drawer",
+   "who": null,
+   "why": null,
+   "due": null,
+   "transcript": "sort the drawer",
+   "createdAt": "2026-12-06T12:00:00.000Z",
+   "status": "unplaced",
+   "day": null,
+   "attempts": 0,
+   "error": {
+    "kind": "http",
+    "status": 400,
+    "type": "invalid_request_error",
+    "message": "no"
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000018",
+   "slot": null,
+   "title": "mend the lamp",
+   "who": null,
+   "why": null,
+   "due": null,
+   "transcript": "mend the lamp",
+   "createdAt": "2026-12-06T13:00:00.000Z",
+   "status": "pending",
+   "day": null,
+   "attempts": 1,
+   "error": null
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000019",
+   "slot": "family",
+   "title": "Paint the fence",
+   "who": null,
+   "why": null,
+   "due": null,
+   "transcript": "paint the fence",
+   "createdAt": "2026-12-06T14:00:00.000Z",
+   "status": "parked",
+   "day": null,
+   "attempts": 0,
+   "error": null
+  }
+ ]
+}
+the export
+# ram export
+
+Exported 2026-12-09 12:00. Newest day first. [x] done, [ ] not done.
+For reading and keeping; it cannot be pasted back (use Copy backup for that). No API key in it; your names are: keep it private.
+
+## Days
+
+### Wed 9 Dec 2026 · 2026-12-09
+
+Weekday · not saved
+
+**Work**
+- nothing
+
+Baseline: [ ] water · [ ] read
+
+Stash (swapped out of the day):
+- Personal: [ ] Swim
+
+### Mon 7 Dec 2026 · 2026-12-07
+
+Weekday · saved 2026-12-06 20:00
+
+**Work**
+- [x] Write it
+- [x] Ask Marta about the invoice · parked task
+- [ ] Third
+
+**Personal**
+- [x] plants · chip
+
+**Apps**
+- nothing
+
+**Family**
+- [x] Leo · chip
+- [x] Ines · chip
+
+Baseline: [x] water · [ ] stretch, and a label tha · [ ] lê ñ 日本 🌱
+
+## Parked
+
+Every task with a slot, newest first: parked, pulled onto a day, or done.
+
+**Work**
+- [x] Ask Marta about the invoice (done · created 2026-12-06 09:00 · on 2026-12-07 · who: Marta)
+  said: "ask Marta about the invoice"
+
+**Family**
+- [ ] Paint the fence (parked · created 2026-12-06 14:00)
+  said: "paint the fence"
+
+## Unplaced captures
+
+Unfiltered (no slot yet), and notes not filed yet (pending).
+
+- [ ] mend the lamp (pending · created 2026-12-06 13:00)
+  said: "mend the lamp"
+- [ ] Sort the drawer (unplaced · created 2026-12-06 12:00 · not filed: 400 · invalid_request_error · no)
+  said: "sort the drawer"
+- [ ] Book the train (unplaced · created 2026-12-06 11:00)
+  said: "book the train"
+- [ ] Buy seeds (unplaced · created 2026-12-06 08:00 · due 2027-03-01 · why: spring)
+  said: "buy seeds for the balcony"
+
+## Baseline list
+
+- water
+
+## Categories
+
+- **Work**: the job, colleagues, meetings, hiring, roadmaps
+  fixed items: none
+- **Family**: parents, relatives, friends
+  fixed items: parents, best friends, Leo, Ines
+- **Sports**: own training: karate, running, gym, swimming, cycling
+  fixed items: none
+- **Shōmen**: the Shōmen apparel brand: products, sponsors, orders, suppliers
+  fixed items: none
+- **Coaching**: coaching athletes and the karate team: rosters, federation, trips
+  fixed items: none
+- **Apps**: building apps and side projects with AI
+  fixed items: none
+- **Attic 2**: boxes
+  fixed items: none
+- **Garden**: plants and tools
+  fixed items: none
+- Personal (deleted)
+
+## Every item (CSV)
+
+```csv
+date,slot,text,kind,done
+2026-12-09,Personal (stash),Swim,text,no
+2026-12-07,Work,Write it,text,yes
+2026-12-07,Work,Ask Marta about the invoice,task,yes
+2026-12-07,Work,Third,text,no
+2026-12-07,Personal,plants,chip,yes
+2026-12-07,Family,Leo,chip,yes
+2026-12-07,Family,Ines,chip,yes
+```
+

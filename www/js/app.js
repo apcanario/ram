@@ -14,6 +14,7 @@ import { createSpeech, ERROR_LINES } from "./speech.js";
 import { fitAll } from "./fit.js";
 import { VERSION, BUILD } from "./version.js";
 
+/** @type {(id: string) => any} an element of index.html: which kind it is, only the page knows */
 const $ = (id) => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -47,7 +48,7 @@ function showTab(name, { date = null } = {}) {
   if (name === "plan") plan.date = date ?? addDays(localDateKey(), 1);
   if (name === "today") view.date = null; // the Today tab always opens on today (7.4: "Today" returns)
   tab = name;
-  for (const b of document.querySelectorAll(".tabs [role=tab]")) {
+  for (const b of (/** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll(".tabs [role=tab]")))) {
     const on = b.dataset.tab === name;
     b.setAttribute("aria-selected", String(on));
     b.tabIndex = on ? 0 : -1;
@@ -70,7 +71,7 @@ async function busy(fn) {
 
 const render = () => busy(draw);
 /** Resolves once no render is in flight. */
-const settledRender = () => new Promise((resolve) => { const t = () => (renders ? setTimeout(t, 10) : resolve()); t(); });
+const settledRender = () => /** @type {Promise<void>} */ (new Promise((resolve) => { const t = () => (renders ? setTimeout(t, 10) : resolve()); t(); }));
 
 async function draw() {
   await loadCats();
@@ -348,7 +349,7 @@ async function renderPlan() {
   $("plan-date").textContent = dayLabel(plan.date);
   $("plan-sub").textContent = planLabel(plan.date, today);
   $("plan-prev").disabled = !canStepBack(plan.date, today);
-  for (const b of document.querySelectorAll("#plan-presets [data-preset]")) {
+  for (const b of (/** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll("#plan-presets [data-preset]")))) {
     b.setAttribute("aria-pressed", String(b.dataset.preset === day.preset));
     // A saved day keeps a slot (6.4): Trip, which would leave none, is dimmed on it.
     b.disabled = b.dataset.preset !== day.preset && !canApplyPreset(day, b.dataset.preset, liveIds(cats));
@@ -422,7 +423,7 @@ function committing(f, commit) {
 
 /** Writes every field of the open sheet that holds unwritten words (the app is being put away). */
 async function flushFields() {
-  for (const f of document.querySelectorAll("#slot [data-commit]")) await f._commit?.();
+  for (const f of (/** @type {NodeListOf<any>} */ (document.querySelectorAll("#slot [data-commit]")))) await f._commit?.();
 }
 
 /** A typed item: its field; an emptied field removes the item (6.3). */
@@ -739,7 +740,7 @@ function showToast(t) {
     }));
   }
   box.replaceChildren(...kids);
-  box.style.bottom = `${document.querySelector(".tabs").offsetHeight}px`;
+  box.style.bottom = `${/** @type {HTMLElement} */ (document.querySelector(".tabs")).offsetHeight}px`;
   box.hidden = false;
   makeRoom();
   requestAnimationFrame(() => { fitAll(box); makeRoom(); });
@@ -1175,11 +1176,11 @@ async function pasteBackup() {
 async function start() {
   navigator.storage?.persist?.().catch(() => {}); // asked once; the answer is ignored (section 2)
   store = await openStore();
-  for (const b of document.querySelectorAll(".tabs [role=tab]")) b.addEventListener("click", () => showTab(b.dataset.tab));
+  for (const b of (/** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll(".tabs [role=tab]")))) b.addEventListener("click", () => showTab(b.dataset.tab));
   $("open-settings").addEventListener("click", openSettings);
   $("plan-prev").addEventListener("click", () => stepDay(-1));
   $("plan-next").addEventListener("click", () => stepDay(1));
-  for (const b of document.querySelectorAll("#plan-presets [data-preset]")) b.addEventListener("click", () => choosePreset(b.dataset.preset));
+  for (const b of (/** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll("#plan-presets [data-preset]")))) b.addEventListener("click", () => choosePreset(b.dataset.preset));
   $("save-day").addEventListener("click", saveTheDay);
   $("today-prev").addEventListener("click", () => busy(stepBack));
   $("today-back").addEventListener("click", () => busy(backToToday));

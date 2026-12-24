@@ -1,0 +1,4 @@
+fails: VersionError: The requested version (2) is less than the existing version (3).
+version 3
+store meta, key given, 1 rows
+  "meta" {"schemaVersion":3}

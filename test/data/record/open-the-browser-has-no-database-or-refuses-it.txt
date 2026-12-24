@@ -1,0 +1,2 @@
+none: fails: TypeError: Cannot read properties of null (reading 'open')
+refused: fails: SecurityError: not allowed here

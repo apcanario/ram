@@ -1,0 +1,17 @@
+fails: AbortError: Version change transaction was aborted in upgradeneeded event handler.
+version 2
+store days, key date, 0 rows
+store meta, key given, 1 rows
+  "meta" {"schemaVersion":2}
+store settings, key given, 1 rows
+  "settings" {"apiKey":null,"baseline":[{"id":"00000000-0000-4000-8000-000000000501","label":"no takeout"},{"id":"00000000-0000-4000-8000-000000000502","label":"meds"},{"id":"00000000-0000-4000-8000-000000000503","label":"ataraxia"},{"id":"00000000-0000-4000-8000-000000000504","label":"water"}]}
+store slotTypes, key id, 7 rows
+  "apps" {"id":"apps","name":"Apps","hue":"#3FD0AC","bakedIn":[],"description":"building apps and side projects with AI","order":6,"deleted":false}
+  "coaching" {"id":"coaching","name":"Coaching","hue":"#FFC233","bakedIn":[],"description":"coaching athletes and the karate team: rosters, federation, trips","order":5,"deleted":false}
+  "family" {"id":"family","name":"Family","hue":"#A98BF0","bakedIn":[{"id":"00000000-0000-4000-8000-000000000510","label":"parents"},{"id":"00000000-0000-4000-8000-000000000511","label":"best friends"}],"description":"parents, relatives, friends","order":2,"deleted":false}
+  "personal" {"id":"personal","name":"Personal","hue":"#FF8F80","bakedIn":[{"id":"00000000-0000-4000-8000-000000000505","label":"partner"},{"id":"00000000-0000-4000-8000-000000000506","label":"house"},{"id":"00000000-0000-4000-8000-000000000507","label":"meals"},{"id":"00000000-0000-4000-8000-000000000508","label":"chores"},{"id":"00000000-0000-4000-8000-000000000509","label":"inbox"}],"description":"partner, home, pets, shopping, errands, meals, chores, admin, inbox","order":1,"deleted":false}
+  "shomen" {"id":"shomen","name":"Shōmen","hue":"#F2503F","bakedIn":[],"description":"the Shōmen apparel brand: products, sponsors, orders, suppliers","order":4,"deleted":false}
+  "sports" {"id":"sports","name":"Sports","hue":"#5AA7F2","bakedIn":[],"description":"own training: karate, running, gym, swimming, cycling","order":3,"deleted":false}
+  "work" {"id":"work","name":"Work","hue":"#B6DB3F","bakedIn":[],"description":"the job, colleagues, meetings, hiring, roadmaps","order":0,"deleted":false}
+store tasks, key id, 0 rows
+  index status on status: []

@@ -6,6 +6,24 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed.
 
+## 24 Dec 2026 · RAM-1: the proofs, the type check, the engine `storage` (restructure row, not a row of this backlog)
+
+Asked by the restructure run's conductor. One cloud worker chat, and one fresh reviewer agent that did not build it. Prompt: `docs/archive/2026-12-24-prompt-RAM-1.md`. A user notices nothing, so `[Unreleased]` has no new line.
+
+- **Proof of the data** (`test/data/`, `npm run data`), made from the code of `main` before any change: 30 scenes in Chromium. Six databases of version 1 and 2 (those of version 1 written by the code of S1 and S5), each opened, exported byte for byte and used; import; a write cut off by a fault, by the browser and by a kill of the process; two tabs; a full disk; a blocked open; a large database; calls at the same time. 17 scenes run also with old and new code on one database, both ways. 21 planted faults, all found.
+- **Proof of the app** (`test/front/`, `npm run front`): 318 states (390 px light and dark, 1280 px, a few at 360 px) with picture, words, boxes, computed styles and the tree of a screen reader; 64 cases of what a person does, with each write into the database. 21 planted faults, all found. Shape from `apcanario/esc` and `apcanario/rdr`.
+- **Type check** (`tsconfig.check.json`, TypeScript 7.1.2): 63 errors, now 0, none ignored. As code only two date subtractions changed (`getTime()`); the rest is comments for the check.
+- **Engine.** `docs/plans/ram-1/engines/storage/`, green with the toolkit's `engines/check.mjs`; the copy is `www/engines/storage.js`. `www/js/store.js` keeps its database, stores, index, versions and steps. Against the plan: `upgrade` also gets the transaction (step 2 rewrites rows), `idb` can be given (tests), the result also has `db` and `close`, and `done(req)` is exported.
+- **Tests.** `test/storage.test.js` (the copy equals its source; no file of `www/` is left out; the shapes of groovebox and rstr), `test/types.test.js`, `test/data.test.js`. None removed or loosened.
+- **Review** (a fresh agent that tried to lose data): none lost and no difference in the results of 90,000 random calls on old and new code, 14 chains of old and new on one database, 36 openings by two tabs, 92 reloads in the middle of an import or an upgrade. What it found, and what was done:
+  - Hole in the proofs: they had no large database and no calls at the same time, so 11 faults that it planted were not found. Two scenes, three tests of the engine and six planted faults were added.
+  - Three promises of the engine were not exact: the counter of an autoIncrement store does not come with a copy; what is written before a wait for something else stays; the names of the stores were compared as one joined text. The first two are now in `storage.json`, the third is repaired.
+  - Not repaired: a page that gets the new `store.js` and no `engines/storage.js` does not start and says nothing. A deploy brings both, and the APK holds both; a test finds a file that is left out.
+- **Map** of the parts for the next sessions: `docs/plans/ram-1/map.md`.
+- **Ruling:** both proofs run at the end of `npm run smoke`, because the gate has no part for them yet. Cost if wrong: about 80 s for each gate.
+- **Ruling:** faults of today are named in the records and not repaired. Cost if wrong: they stay one session longer.
+- **Ruling:** `exportAll` and `importAll` are in the engine though ram does not use them: its backup leaves out the key and keeps it at a restore. Cost if wrong: 25 lines.
+
 ## 23 Dec 2026 · Guard updates and project template (not rows of this backlog)
 
 Pull requests 19, 21, 22 and 23, merged 23 Dec 2026, made by the toolkit's scripts. No change of the app.

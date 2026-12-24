@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "check": "node --test test/*.test.js",
-    "smoke": "node tools/smoke.js",
+    "smoke": "node tools/smoke.js && npm run data && npm run front",
+    "data": "node test/data/data.mjs",
+    "front": "node test/front/front.mjs",
     "gate": "python3 .agent/gate.py run --base origin/main",
     "serve": "node tools/serve.js",
     "icon": "python3 tools/make_icon.py",
@@ -22,7 +24,7 @@
     "@capacitor/core": "8.6.3",
     "fake-indexeddb": "^6.2.9",
     "playwright": "^1.65.2",
-    "typescript": "^7.0.2"
+    "typescript": "7.1.2"
   },
   "description": "ram: Don't overfill your RAM slots. A one-day planner for Android (Capacitor APK) and its web preview."
 }

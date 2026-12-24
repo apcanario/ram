@@ -50,8 +50,11 @@ export function speechBackend(scope = globalThis) {
 
 export function createSpeech({ scope = globalThis, timers = globalThis } = {}) {
   const kind = speechBackend(scope);
+  /** @type {(text: string) => void} */
   let partialFn = () => {};
+  /** @type {(text: string) => void} */
   let finalFn = () => {};
+  /** @type {(kind: string) => void} */
   let errorFn = () => {};
   const api = {
     kind,
