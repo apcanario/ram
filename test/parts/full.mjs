@@ -318,6 +318,7 @@ export const PLANTS = [
   { name: "a stroke that comes back takes the next tap away", see: "finger: nor one that comes back", ...app('if (e.cancelable && box.matches("[data-sideways]")) e.preventDefault();', "") },
   { name: "a finger on a message that has gone still holds it: the next Undo does nothing", see: "finger: still on", file: "js/app.js", make: (text) => app("  letGo();\n", "").make(app("? null : e.clientX", "? x0 : e.clientX").make(text)) },
   { name: "the next message stands beside its place", see: "finger: that moves on", ...app("  letGo();\n", "") },
+  { name: "the toast follows a mouse that let go outside", see: "mouse: a message", ...app('if (e.pointerType === "mouse") letGo();', "") },
   { name: "www/parts/ is not there for an old script", see: "old files: js/fit.js", file: "parts/fit.js", make: () => "" },
   { name: "an old core.js stops the app", see: "old files: a core.js", ...app('import * as core from "../lib/core.js";', 'import { noThrow } from "../lib/core.js"; const core = { noThrow };') },
 ];

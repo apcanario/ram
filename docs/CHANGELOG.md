@@ -6,6 +6,12 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away.
 
+## 24 Dec 2026 · RAM-5, after the merge: a message that a mouse lets go (restructure row, item 37)
+
+- **Web preview, with a mouse:** a message that was dragged and let go outside of itself followed the mouse, and the first click on its Undo missed. It stands in its place now, and the first click counts. One case, red before, and one planted fault. No word and no look changes.
+- **Items 35 and 36 wait for the library.** Its next `noThrow` does both; tried in a copy of ram, all cases green. ram takes files only from `main` of the toolkit, and to write the same here now would be work for the bin. What to do then stands in the two items.
+- No separate reviewer: one line of code.
+
 ## 24 Dec 2026 · RAM-5: the parts come from the library with the lock (restructure row)
 
 - **Record of the front:** made again from `58906a9` (`main` with RAM-4 whole). `known.json` is empty and `meant.txt` is gone: the check reads an empty `meant.txt` as a difference, so the file goes away and is not only emptied (`docs/PROCESS.md`).

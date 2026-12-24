@@ -272,6 +272,12 @@ for (const [how, ...by] of [["still"], ["that moves", [30, 1]]]) test(`finger: $
 test("finger: one that only trembles still taps", async () => {
   const a = await app(); await refusedInSettings(a); const g = await glass(a); await g.stroke(await g.at("#toast .toast-text"), [3, 1], [6, 2], [4, 1]); await a.p.waitForSelector("#toast", { state: "hidden" }); await a.close();
 });
+test("mouse: a message that is let go outside of itself stands in its place again, and the first click on Undo brings the note back", async () => {
+  const a = await app(); await unplaced(a); await a.p.selectOption("#toast select", "work"); await a.calm(); await a.p.tap("#tab-parked"); await a.calm(); await a.p.tap(".prow-head"); await a.calm(); await a.p.tap("[data-act=delete]"); await a.calm(); assert.equal((await a.rows("tasks")).length, 0);
+  const r = await a.p.locator("#toast .toast-text").boundingBox(), u = await a.p.locator("#toast .toast-undo").boundingBox(), m = a.p.mouse, place = () => a.p.evaluate(() => document.getElementById("toast").style.transform);
+  await m.move(r.x + 20, r.y + 10); await m.down(); await m.move(r.x + 60, r.y + 10); assert.match(await place(), /translateX/); await m.move(r.x + 130, r.y - 200); await m.up(); assert.equal(await place(), "", "let go"); await m.move(r.x + 40, r.y + 10); assert.equal(await place(), "", "and it does not follow");
+  await m.click(u.x + u.width / 2, u.y + u.height / 2); await a.calm(); assert.equal((await a.rows("tasks")).length, 1, "the first click"); assert.deepEqual(a.errors, []); await a.close();
+});
 for (const files of [["js/app.js", "js/fit.js"], ["js/fit.js"]]) test(`old files: ${files.join(" and ")} from a cache still find www/parts/`, async () => {
   const names = ["edit-list", "fit", "grouped-list", "long-press", "tick-row"], a = await app({ cache: Object.fromEntries(files.map((f) => [f, names.reduce((t, n) => t.replaceAll(`"../lib/${n}.js"`, `"../parts/${n}.js"`), read(`www/${f}`))])) });
   await unplaced(a); assert.ok(await a.stored("Order seeds")); assert.deepEqual(a.errors, []); await a.close();
