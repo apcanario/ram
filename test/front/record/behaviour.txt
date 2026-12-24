@@ -693,10 +693,11 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     come: pressed crossed
     27 lines, a75eddad51
 - tap #toast .toast-undo
+    writes days 2026-12-09: slots [{"type":"work","items":[{"id":"i10","text":"Draft the plan","done":false,"kind":"text"},{"id":"i11","text":"Ask Marta about the invoice","done":false,"kind":"t… 607 letters, 8886a5354c1b
     focus: #today-board/0/1/1 "Review the hiring loop, then write to th" -> nothing
     gone: Deleted | Undo
-    come: -
-    25 lines, 58814635a6
+    come: Draft the plan | button
+    27 lines, 66a752a4df
 
 ## today: midnight comes
 begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43

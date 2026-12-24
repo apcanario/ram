@@ -1,11 +1,5 @@
 {
   "names": {},
   "looks": [],
-  "cases": [
-    {
-      "cases": "today: an undo after another change of the same day",
-      "lines": "TODAY: FAULT: .*|writes days .*|gone: .*|come: .*|\\d+ lines, .*|focus: .*",
-      "why": "RAM-4: repaired. The Undo brings the item back among what the day has now (SPEC 5: it puts back exactly what the delete removed); before, it brought nothing back and said nothing"
-    }
-  ]
+  "cases": []
 }

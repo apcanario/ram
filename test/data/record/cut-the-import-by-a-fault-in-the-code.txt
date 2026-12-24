@@ -4,7 +4,7 @@ the last row throws: fails: Error: cut here; the database is as it was; then giv
 the browser ends the transaction in the middle: fails: InvalidStateError: Failed to execute 'objectStore' on 'IDBTransaction': The transaction has finished.; the database is as it was; then gives [{"id":"b1","label":"water"}]
 the browser ends it with the last row: fails: Error: transaction aborted; the database is as it was; then gives [{"id":"b1","label":"water"}]
 a row that the browser cannot keep: fails: DataCloneError: Failed to execute 'put' on 'IDBObjectStore': () => 1 could not be cloned.; the database is as it was; then gives [{"id":"b1","label":"water"}]
-a request that fails: fails: Error: transaction aborted; the database is as it was; then gives [{"id":"b1","label":"water"}]
+a request that fails: fails: ConstraintError: Key already exists in the object store.; the database is as it was; then gives [{"id":"b1","label":"water"}]
 then a whole import: gives {"ok":true}
 
 version 2

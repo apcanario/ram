@@ -29,4 +29,4 @@ store tasks, key id, 7 rows
   "00000000-0000-4000-8000-000000000016" {"id":"00000000-0000-4000-8000-000000000016","slot":null,"title":"Sort the drawer","who":null,"why":null,"due":null,"transcript":"sort the drawer","createdAt":"2026-12-06T12:00:00.000Z","status":"unplaced","day":null,"attempts":0,"error":null}
   "00000000-0000-4000-8000-000000000017" {"id":"00000000-0000-4000-8000-000000000017","slot":null,"title":"mend the lamp","who":null,"why":null,"due":null,"transcript":"mend the lamp","createdAt":"2026-12-06T13:00:00.000Z","status":"pending","day":null,"attempts":1,"error":null}
   "00000000-0000-4000-8000-000000000018" {"id":"00000000-0000-4000-8000-000000000018","slot":"family","title":"Paint the fence","who":null,"why":null,"due":null,"transcript":"paint the fence","createdAt":"2026-12-06T14:00:00.000Z","status":"parked","day":null,"attempts":0,"error":null}
-a connection is still open that nobody has: yes, it blocks the next version
+a connection is still open that nobody has: no
