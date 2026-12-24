@@ -14,11 +14,11 @@
   "app_gives": ["the rows, each with an id in data-value", "a name for each field and button that says which row it is of", "the row that was added: the library asks for it with partchange and does not make it", "the write, as a promise in e.detail.until", "a message with a way back after a remove, which calls undo()"],
   "words": ["a name is one to three words", "the button says what it does and to which row: \"Move Stretch up\", not \"Up\""],
   "examples": [
-    {"name": "three habits", "good": true, "markup": "edit-list.html", "why": "one kind of thing, one name each, the order is the order of the day"},
-    {"name": "prices with no names", "good": false, "markup": "edit-list.bad-table.html", "why": "a row says what it costs and not what it is: two values want a table"}
+    {"name": "three habits", "good": true, "markup": "edit-list.habits.html", "why": "one kind of thing, one name each, the order is the order of the day"},
+    {"name": "prices with no names", "good": false, "markup": "edit-list.bad-prices.html", "why": "a row says what it costs and not what it is: two values want a table"}
   ],
   "access": ["the focus stays on the button or the field that was used, also when its row moves", "after a remove the focus is in the next row, so the next one can go too", "the ends are off and keep the focus", "the app says in a live region that a row went, with the way back"],
   "limits": ["no drag", "the names of the fields and buttons are the app's: after a move or a rename it writes them again", "only the last removed row can come back with undo()"],
   "related": ["field", "row", "tick-row"],
-  "status": {"state": "trial", "since": "<commit>", "reviewed": null}
+  "status": {"state": "trial", "since": "5e6a962", "reviewed": null}
 }

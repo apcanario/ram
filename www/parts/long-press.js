@@ -1,8 +1,8 @@
-// Long press: an element with data-hold is held for half a second, or asked with the key for a menu. The app listens to partchange and does what the hold is for.
+// Long press: an element with data-part="long-press", or with data-hold beside another part, is held for half a second, or asked with the key for a menu. The app listens to partchange and does what the hold is for.
 // The hold is not a tap: the click that ends it reaches nobody. A finger that moves is a scroll and no hold. data-hold can say another time in ms.
 import { define, isControlled, isOff, send } from './core.js';
 
-const HELD = '[data-hold]', WAIT = 500, STILL = 10;
+const HELD = '[data-hold], [data-part="long-press"]', WAIT = 500, STILL = 10;
 let press = null; // the finger that is down: { el, id, x, y, timer }
 
 const stop = () => { clearTimeout(press?.timer); press = null; };

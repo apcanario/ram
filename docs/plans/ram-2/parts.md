@@ -4,10 +4,10 @@
 
 ## Into the toolkit
 
-1. Copy `lib/*.js` to `ui/lib/` and `lib/parts/*` to `ui/lib/parts/`. The imports are `./core.js` already. Write the commit in `status.since` of each guide.
-2. `long-press` and `fit` have no `data-part` of their own: `data-hold` and `data-fit` stand beside the part that an element is (a tick row that can be held). `core.js` is not changed for it.
+1. Copy `lib/*.js` to `ui/lib/` and `lib/parts/*` to `ui/lib/parts/`. The imports are `./core.js` already. The guides have the form of `ui/guide.schema.json` at `9514fb4`; `ui/guide-check.mjs` finds no fault in them beside the library's own files. `status.since` is a commit of ram: write that of the toolkit.
+2. `long-press` and `fit` are often on an element that is another part already (a tick row that can be held): then `data-hold` and `data-fit` stand beside its `data-part`. `core.js` is not changed for it.
 3. In ram: `python3 <toolkit>/ui/take.py edit-list fit grouped-list long-press pager sheet tabs tick-row --into www/lib`. Then `www/parts/` goes, with the first test of `test/parts.test.js`, and the imports in `www/js/app.js` and `www/js/fit.js` say `../lib/`.
-4. `test/parts/parts.mjs` has the cases of the parts for the toolkit's own tests: the first seven. The others are of ram.
+4. `test/parts/parts.mjs` has the cases of the parts for the toolkit's own tests: those above "the app". The others are of ram.
 
 `e.detail.until` is the idea of `disclosure`, used one step further: the listener gives the promise of its write, and the library goes back when it is refused.
 

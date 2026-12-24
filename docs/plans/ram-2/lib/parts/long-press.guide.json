@@ -13,11 +13,11 @@
   "app_gives": ["what opens: a sheet or a menu with its own way out", "a second way to the same, that a person can see", "a vibration, if it has one"],
   "words": ["say in a help text or a first use that a thing can be held", "the sheet that opens names the thing"],
   "examples": [
-    {"name": "two rows that can be held", "good": true, "markup": "long-press.html", "why": "a tap does the first thing, a hold the rare one"},
+    {"name": "two rows that can be held", "good": true, "markup": "long-press.rows.html", "why": "a tap does the first thing, a hold the rare one"},
     {"name": "the only way to delete", "good": false, "markup": "long-press.bad-only-way.html", "why": "no focus, no button and no other way: a person with keys cannot reach it"}
   ],
-  "access": ["an element with data-hold must be able to take the focus, or no key reaches it", "a person who cannot hold still for half a second needs the second way"],
+  "access": ["what is held must be able to take the focus, or no key reaches it", "a person who cannot hold still for half a second needs the second way"],
   "limits": ["one finger at a time: a second finger is not heard", "the menu of the browser does not open on this element, so on a text field paste needs another way", "with a screen reader on a phone a hold is a gesture of the reader: not tested"],
   "related": ["button", "sheet", "tick-row"],
-  "status": {"state": "trial", "since": "<commit>", "reviewed": null}
+  "status": {"state": "trial", "since": "5e6a962", "reviewed": null}
 }

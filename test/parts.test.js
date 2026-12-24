@@ -24,13 +24,13 @@ test("each part has a contract, markup with its elements, and a guide", () => {
     for (const k of ["elements", "states", "events", "keys", "sets", "controlled", "front_draws", "library_never"]) assert.ok(k in c, `${p}.json: ${k}`);
     assert.deepEqual(Object.keys(g), ["part", "is", "use_when", "not_when", "app_gives", "words", "examples", "access", "limits", "related", "status"]);
     assert.ok(g.is.length <= 140, `${p}: is`);
-    for (const u of g.use_when) assert.match(u.seen, / at [0-9a-f]{7}$|^docs\/plans\//, `${p}: ${u.say}`);
+    for (const u of g.use_when) assert.match(u.seen, /^[\w.-]+ \S+: .+, at [0-9a-f]{7,40}$|^docs\/plans\/\S+\.md, .+/, `${p}: ${u.say}`);
     for (const n of [...g.related, ...g.not_when.map((x) => x.instead)]) assert.ok(all.includes(n) || n === "none" || n.startsWith("native:"), `${p}: ${n}`);
-    assert.doesNotMatch(JSON.stringify(g), /\b(Arrow|Enter|Space|Tab|Home|End)\b/, `${p}: the contract has the keys`);
+    assert.doesNotMatch(JSON.stringify({ ...g, use_when: g.use_when.map((u) => u.say) }), /\b(Arrow\w*|Enter|Space|Tab|Home|End|Escape|Shift|Backspace|Delete)\b/, `${p}: the contract has the keys`);
     assert.ok(named.includes(p), `${p}: another guide names it`);
     assert.equal(g.examples[0].good, true);
     for (const e of g.examples) {
-      const markup = readFileSync(`${LIB}parts/${e.markup}`, "utf8"), must = Object.entries(c.elements).filter(([, v]) => !/optional|0 or more/.test(v)).map(([k]) => k);
+      const markup = readFileSync(`${LIB}parts/${e.markup}`, "utf8"), must = Object.entries(c.elements).filter(([, v]) => !/^optional\b/.test(v)).map(([k]) => k);
       for (const k of must) assert.match(markup, new RegExp(`data-el="${k}"`), `${e.markup}: ${k}`);
     }
   }

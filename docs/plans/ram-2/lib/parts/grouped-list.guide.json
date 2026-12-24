@@ -14,11 +14,11 @@
   "app_gives": ["the groups and the rows in their order", "the words of the button, with {n} for the number", "with data-controlled: the rows, after partchange, and a promise in e.detail.until"],
   "words": ["the button says how many and what they are: \"+2 older\"", "a heading is a noun"],
   "examples": [
-    {"name": "two groups that wait", "good": true, "markup": "grouped-list.html", "why": "the newest two of each are enough on most days"},
-    {"name": "the steps of a recipe", "good": false, "markup": "grouped-list.bad-pages.html", "why": "a person needs each step: nothing may be hidden"}
+    {"name": "two groups that wait", "good": true, "markup": "grouped-list.waiting.html", "why": "the newest two of each are enough on most days"},
+    {"name": "the steps of a recipe", "good": false, "markup": "grouped-list.bad-steps.html", "why": "a person needs each step: nothing may be hidden"}
   ],
   "access": ["the button goes away when it is used, and the focus goes to the first row that came", "a hidden row is hidden for a screen reader too", "headings are real headings, so a person can jump from group to group"],
   "limits": ["there is no way back to the short list in the part", "rows that nobody can focus take no focus: then it is lost with the button"],
   "related": ["row", "disclosure", "tick-row"],
-  "status": {"state": "trial", "since": "<commit>", "reviewed": null}
+  "status": {"state": "trial", "since": "5e6a962", "reviewed": null}
 }

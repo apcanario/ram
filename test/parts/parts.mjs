@@ -99,6 +99,18 @@ test("fit: smaller until the words are in, never under the floor", async () => {
   await close();
 });
 
+test("each example of a guide mounts, with nothing but the library beside it", async () => {
+  for (const name of PARTS) for (const { markup } of JSON.parse(read(`docs/plans/ram-2/lib/parts/${name}.guide.json`)).examples) {
+    const c = await b.newContext(), p = await c.newPage(), bad = []; p.on("pageerror", (e) => bad.push(String(e)));
+    await p.route("http://copy.test/**", (r) => { const f = new URL(r.request().url()).pathname.slice(1);
+      if (f === "page.html") return r.fulfill({ contentType: "text/html", body: `<!doctype html><html lang="en"><title>${name}</title>\n${read(`docs/plans/ram-2/lib/parts/${markup}`)}</html>` });
+      if (f === "favicon.ico") return r.fulfill({ status: 404 });
+      return r.fulfill({ contentType: f.endsWith(".css") ? "text/css" : "text/javascript", body: read(/core\.js|lib\.css/.test(f) ? `www/${f}` : f.replace("lib/", "www/parts/")) }); });
+    await p.goto("http://copy.test/page.html", { waitUntil: "load" });
+    assert.deepEqual([bad, await p.evaluate((n) => [!!document.querySelector(`[data-part="${n}"]`), globalThis[Symbol.for("toolkit.lib.roots")]?.size], name)], [[], [true, 1]], markup); await c.close();
+  }
+});
+
 // ---- the app, and the words that a person types ----
 const OLD = read("test/parts/page-of-95a79eb.html");
 async function app({ old = false, native = false } = {}) {
