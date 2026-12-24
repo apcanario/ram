@@ -13,13 +13,14 @@ import { makeFiler } from "./filing.js";
 import { createSpeech, ERROR_LINES } from "./speech.js";
 import { fitAll } from "./fit.js";
 import { mount } from "../lib/core.js";
+import * as core from "../lib/core.js"; // for a name that is new in it: a core.js from before, out of a cache, must not stop the app
 import "../lib/sheet.js";
 import "../lib/tabs.js";
 import "../lib/pager.js";
-import "../parts/long-press.js";
-import "../parts/tick-row.js";
-import "../parts/grouped-list.js";
-import { commit, read, unsent, wrote } from "../parts/edit-list.js";
+import "../lib/long-press.js";
+import "../lib/tick-row.js";
+import "../lib/grouped-list.js";
+import { commit, read, unsent, wrote } from "../lib/edit-list.js";
 import { $, beginDrawing, el, field, later, on, put, putAll, settle } from "./dom.js";
 import { VERSION, BUILD } from "./version.js";
 
@@ -166,7 +167,7 @@ async function draw() {
 
 // ---- Long-press (S7, B3): 500 ms on any item, or the key for a menu, opens Edit and Delete (6.3, 7.2, 9) ----
 
-/** The attributes of an element that can be held (www/parts/long-press.js). `open` gets the element when a key asked: the focus goes back there. */
+/** The attributes of an element that can be held (www/lib/long-press.js). `open` gets the element when a key asked: the focus goes back there. */
 const HOLD = { "data-hold": String(LONG_PRESS_MS), "data-longpress": "1" };
 const held = (open) => ({ ...HOLD, onpartchange: (e) => { if (e.detail.hold) open(byKey(e), e.currentTarget); } });
 const byKey = (e) => (e.detail.hold === "key" ? e.currentTarget : null);
@@ -239,7 +240,7 @@ const view = {
 };
 
 /**
- * 7.2: a tap ticks or unticks (www/parts/tick-row.js). The element changes in place, so the strikethrough draws (about
+ * 7.2: a tap ticks or unticks (www/lib/tick-row.js). The element changes in place, so the strikethrough draws (about
  * 250 ms, none with reduced motion); the store writes it, and a refused write takes the tick back. No confirm, sound or counter.
  */
 function ticks(e, write) {
@@ -761,7 +762,7 @@ async function pick(type) {
 let openRow = null; // the task id whose row is open in place
 const showAll = new Set(); // groups whose "+N older" was tapped
 
-/** Groups that show five rows and "+N older" (www/parts/grouped-list.js). ram draws the rows itself: what is not asked for is not in the page (rule 2). */
+/** Groups that show five rows and "+N older" (www/lib/grouped-list.js). ram draws the rows itself: what is not asked for is not in the page (rule 2). */
 const older = (all) => ({ "data-part": "grouped-list", "data-controlled": true, onpartchange: (e) => { if (e.detail.open) { all(e.detail.value); e.detail.until = render(); } } });
 
 /** "Move to": the slot names; the same control as the "Couldn't place this" toast (8.4). */
@@ -879,7 +880,11 @@ function makeRoom() {
   for (const id of Object.keys(CLOSE)) $(id).style.paddingBottom = stays && box.parentNode === $(id) ? `${box.offsetHeight + bar}px` : "";
 }
 
+/** The finger lets go of the toast: what comes next in its place is another one. */
+let letGo = () => {};
+
 function hideToast() {
+  letGo();
   clearTimeout(toastTimer);
   toastTimer = null;
   $("toast").hidden = true;
@@ -942,9 +947,16 @@ function toastFromFiler(t) {
 /** Swipe a toast sideways to put it away (8.4). The one that stays goes with a tap too: a screen reader has no swipe. */
 function swipeable(box) {
   let x0 = null;
+  /** @type {PointerEvent | null} */
+  let down = null; // until the first 5 px say where the finger goes: to the side it is for the toast, up and down for the browser (pull to refresh)
+  core.noThrow?.(box, ".toast[data-sideways]"); // or a quick stroke takes the next tap away, on any button
+  box.addEventListener("touchmove", (e) => { if (e.cancelable && box.matches("[data-sideways]")) e.preventDefault(); }, { passive: false }); // also when it comes back to where it began (backlog/35)
+  letGo = () => { x0 = down = null; box.style.transform = ""; };
   box.addEventListener("click", (e) => { if (tellsUnsaved() && !e.target.closest("button")) putAway(); }); // the tap on an Undo that was here is not for it
-  box.addEventListener("pointerdown", (e) => { if (!e.target.closest("button, select")) x0 = e.clientX; });
+  box.addEventListener("pointerdown", (e) => { down = e; delete box.dataset.sideways; x0 = e.target.closest("button, select") ? null : e.clientX; });
   box.addEventListener("pointermove", (e) => {
+    const dx = down ? Math.abs(e.clientX - down.clientX) : 0, dy = down ? Math.abs(e.clientY - down.clientY) : 0;
+    if (Math.hypot(dx, dy) > 5) { down = null; box.toggleAttribute("data-sideways", dx > dy); }
     if (x0 === null) return;
     box.style.transform = `translateX(${e.clientX - x0}px)`;
   });
@@ -1149,7 +1161,7 @@ async function renderKey() {
 }
 
 /**
- * A list of labels (www/parts/edit-list.js): rename in place, remove, reorder, and an add row. `my.save` writes the whole
+ * A list of labels (www/lib/edit-list.js): rename in place, remove, reorder, and an add row. `my.save` writes the whole
  * list and returns what was stored.
  */
 function labelList(box, list, my) {

@@ -1,19 +1,13 @@
-// npm run check: ram's own parts for the behaviour library (docs/plans/ram-2/lib/, for apcanario/toolkit). www/parts/ is a plain copy, each part has its
-// contract, its bare markup and its guide in the form of the library, and no part knows ram. What they do in a browser: npm run parts.
+// npm run check: the parts that ram gave to the behaviour library of apcanario/toolkit, as they were then (docs/plans/ram-2/lib/). Each has its contract, its
+// bare markup and its guide in the form of the library, and no part knows ram. ram runs on www/lib/ (test/lib.test.js). What they do in a browser: npm run parts.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { SLOT_TYPES } from "../www/js/rules.js";
 
-const ROOT = fileURLToPath(new URL("..", import.meta.url)), LIB = `${ROOT}docs/plans/ram-2/lib/`, COPY = `${ROOT}www/parts/`;
+const ROOT = fileURLToPath(new URL("..", import.meta.url)), LIB = `${ROOT}docs/plans/ram-2/lib/`;
 const PARTS = readdirSync(LIB).filter((f) => f.endsWith(".js")).map((f) => f.slice(0, -3)), json = (f) => JSON.parse(readFileSync(`${LIB}parts/${f}`, "utf8"));
-
-test("www/parts/ is its source, byte for byte: change docs/plans/ram-2/lib/, then copy it", () => {
-  assert.deepEqual(readdirSync(COPY).sort(), ["core.js", ...PARTS.map((p) => `${p}.js`)].sort());
-  for (const p of PARTS) assert.ok(readFileSync(`${LIB}${p}.js`).equals(readFileSync(`${COPY}${p}.js`)), p);
-  assert.match(readFileSync(`${COPY}core.js`, "utf8"), /^export \* from '\.\.\/lib\/core\.js';$/m, "one core in the page");
-});
 
 test("each part has a contract, markup with its elements, and a guide", () => {
   const all = [...PARTS, "button", "card", "choice", "disclosure", "field", "pager", "row", "sheet", "slider", "switch", "tabs", "toast"];

@@ -205,7 +205,7 @@ export function cases({ app, test, source }) {
   });
   test("full disk: an Undo of a place is not offered when the note has moved since", async () => {
     const a = await app(); await park(a); await a.p.selectOption("#toast select", "work"); await a.calm(); await a.full(true); await tap(a, ".toast-undo"); await says(a); await a.full(false);
-    await tap(a, "#tab-parked"); await tap(a, ".prow-head"); await a.p.selectOption(".prow select", "personal"); await a.calm(); if (await toast(a)) await a.p.tap("#toast .toast-text"); assert.equal(await toast(a), null); assert.equal((await a.rows("tasks"))[0].slot, "personal");
+    await tap(a, "#tab-parked"); await tap(a, ".prow-head"); await a.p.selectOption(".prow select", "personal"); await a.p.waitForFunction(() => document.getElementById("toast").hidden, null, { timeout: 4000 }); await a.calm(); assert.equal(await toast(a), null, "the change is stored, so the sentence went by itself"); assert.equal((await a.rows("tasks"))[0].slot, "personal");
     await a.full(true); await tap(a, "[data-act=delete]"); await says(a); await a.p.tap("#toast .toast-text"); assert.equal(await toast(a), null, "nor after the next sentence"); await a.close();
   });
   test("undo: typed words with no place go to Unfiltered, and the toast says so", async () => {
@@ -312,4 +312,12 @@ export const PLANTS = [
   { name: "a later version is called a full phone", see: "a later version of ram", ...app('if (err?.name === "VersionError")', "if (false)") },
   { name: "an undone note with no place is nowhere", see: "undo: a note", ...swap("js/store.js", "back = releaseTask({ ...back, status: \"pulled\" }, back.day, (await this._cats(tx)).live);", "") },
   { name: "each error is a full phone", see: sentence("a code fault"), ...swap("js/store.js", 'if (err instanceof DOMException || err?.message === "transaction aborted") ', "") },
+  { name: "a quick stroke on the toast takes the next tap away", see: "finger: a quick stroke", ...app('box.toggleAttribute("data-sideways", dx > dy)', 'box.toggleAttribute("data-sideways", false)') },
+  { name: "the toast takes a stroke up or down from the browser", see: "finger: to the side", ...app(".toast[data-sideways]", ".toast") },
+  { name: "a stroke that begins on Undo takes the next tap away", see: "finger: to the side", ...app('("pointerdown", (e) => { down = e;', '("pointerdown", (e) => { down = e.target.closest("button, select") ? null : e;') },
+  { name: "a stroke that comes back takes the next tap away", see: "finger: nor one that comes back", ...app('if (e.cancelable && box.matches("[data-sideways]")) e.preventDefault();', "") },
+  { name: "a finger on a message that has gone still holds it: the next Undo does nothing", see: "finger: still on", file: "js/app.js", make: (text) => app("  letGo();\n", "").make(app("? null : e.clientX", "? x0 : e.clientX").make(text)) },
+  { name: "the next message stands beside its place", see: "finger: that moves on", ...app("  letGo();\n", "") },
+  { name: "www/parts/ is not there for an old script", see: "old files: js/fit.js", file: "parts/fit.js", make: () => "" },
+  { name: "an old core.js stops the app", see: "old files: a core.js", ...app('import * as core from "../lib/core.js";', 'import { noThrow } from "../lib/core.js"; const core = { noThrow };') },
 ];

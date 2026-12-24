@@ -1,4 +1,4 @@
-// The own parts of ram for the library (www/parts/, source docs/plans/ram-2/lib/) on their bare markup, and the words that a person types in the app:
+// The parts of the library that came from ram (www/lib/) on their bare markup (docs/plans/ram-2/lib/parts/), and the words that a person types in the app:
 // every way out of a sheet, the app put away, the shortcut of the phone, a full disk, an old page from a cache beside new files.
 //   node test/parts/parts.mjs [words of a name]      npm run parts
 //   node test/parts/parts.mjs plant [words]          planted faults (full.mjs): each one must be found
@@ -21,7 +21,7 @@ async function part(name, html = read(`docs/plans/ram-2/lib/parts/${name}.html`)
   const c = await b.newContext({ viewport: { width: 390, height: 700 } }), p = await c.newPage(), errors = [];
   p.on("pageerror", (e) => errors.push(String(e)));
   await p.route(`${at}part.html`, (r) => r.fulfill({ contentType: "text/html", body: `<!doctype html><html lang="en"><title>${name}</title><link rel="stylesheet" href="lib/lib.css"><main>${html}</main><script type="module">
-    ${PARTS.map((n) => `import "./parts/${n}.js";`).join(" ")} import { mount, sync } from "./lib/core.js"; import * as list from "./parts/edit-list.js"; import { fitAll } from "./parts/fit.js";
+    ${PARTS.map((n) => `import "./lib/${n}.js";`).join(" ")} import { mount, sync } from "./lib/core.js"; import * as list from "./lib/edit-list.js"; import { fitAll } from "./lib/fit.js";
     window.said = []; window.answer = {}; window.lib = { ...list, sync, fitAll };
     document.addEventListener("partchange", (e) => { const { item, until, ...rest } = e.detail; said.push(rest); if (answer.no) e.preventDefault(); if (answer.until && rest.phase !== "back") e.detail.until = answer.until(); });
     mount(document); window.ready = true;</script></html>` }));
@@ -108,7 +108,7 @@ test("each example of a guide mounts, with nothing but the library beside it", a
     await p.route("http://copy.test/**", (r) => { const f = new URL(r.request().url()).pathname.slice(1);
       if (f === "page.html") return r.fulfill({ contentType: "text/html", body: `<!doctype html><html lang="en"><title>${name}</title>\n${read(`docs/plans/ram-2/lib/parts/${markup}`)}</html>` });
       if (f === "favicon.ico") return r.fulfill({ status: 404 });
-      return r.fulfill({ contentType: f.endsWith(".css") ? "text/css" : "text/javascript", body: read(/core\.js|lib\.css/.test(f) ? `www/${f}` : f.replace("lib/", "www/parts/")) }); });
+      return r.fulfill({ contentType: f.endsWith(".css") ? "text/css" : "text/javascript", body: read(`www/${f}`) }); });
     await p.goto("http://copy.test/page.html", { waitUntil: "load" });
     assert.deepEqual([bad, await p.evaluate((n) => [!!document.querySelector(`[data-part="${n}"]`), globalThis[Symbol.for("toolkit.lib.roots")]?.size], name)], [[], [true, 1]], markup); await c.close();
   }
@@ -116,7 +116,7 @@ test("each example of a guide mounts, with nothing but the library beside it", a
 
 // ---- the app, and the words that a person types ----
 const OLD = read("test/parts/page-of-95a79eb.html");
-async function app({ old = false, native = false, ear = false } = {}) {
+async function app({ old = false, native = false, ear = false, cache = {} } = {}) {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await c.newPage(), errors = [];
   p.on("pageerror", (e) => errors.push(String(e)));
   const fault = planted.getStore();
@@ -129,6 +129,7 @@ async function app({ old = false, native = false, ear = false } = {}) {
     if (n) { const on = {}; window.__app = on; window.Capacitor = { isNativePlatform: () => true, Plugins: { App: { addListener: (k, fn) => { (on[k] ??= []).push(fn); }, getLaunchUrl: async () => ({}) } } }; }
   }, native);
   if (ear) await p.addInitScript(() => { Object.defineProperty(window, "webkitSpeechRecognition", { configurable: true, value: class { start() {} abort() {} stop() { setTimeout(() => { this.onresult?.({ results: [Object.assign([{ transcript: "spoken note" }], { isFinal: true })] }); this.onend?.(); }, 150); } } }); });
+  for (const [file, body] of Object.entries(cache)) await p.route((u) => u.pathname === `/${file}`, (r) => r.fulfill({ contentType: "text/javascript", body }));
   if (old) await p.route((u) => u.pathname === "/", (r) => r.fulfill({ contentType: "text/html", body: OLD }));
   await p.goto(at); await p.waitForSelector("body[data-ready='1']");
   const calm = () => p.waitForFunction(() => !document.body.dataset.busy), rows = (store) => p.evaluate((s) => new Promise((ok, no) => { const o = indexedDB.open("ram"); o.onerror = no; o.onsuccess = () => { const q = o.result.transaction(s).objectStore(s).getAll(); q.onsuccess = () => { o.result.close(); ok(q.result); }; }; }), store);
@@ -222,6 +223,61 @@ test("sheets: the page under a sheet is silent, and the small sheet in it is not
   let t = await told(); assert.ok(t.includes("done")); assert.ok(!t.some((n) => /^swap |save day|^parked$/.test(n)), "the board is not told");
   await type(a, NEW, "Prune"); await a.p.keyboard.press("Enter"); await a.calm(); await a.p.locator("#slot-body [data-item]").first().focus(); await a.p.keyboard.press("Shift+F10"); await a.p.waitForSelector("#act:not([hidden])");
   t = await told(); assert.ok(t.includes("edit") && t.includes("delete")); await a.p.tap("#act-delete"); await a.calm(); await a.p.tap("#toast .toast-undo"); assert.ok(await a.stored("Prune")); assert.deepEqual(a.errors, []); await a.close();
+});
+
+// ---- a finger that draws on the toast (the one thing in ram that follows a finger) ----
+/** Real touches, as Chromium gets them from the glass. busy: the page has work, 12 of 25 ms, as a phone has it. `hits` counts the taps on `where`, and nobody hears them. */
+async function glass(a, where, { busy = true } = {}) {
+  const cdp = await a.p.context().newCDPSession(a.p), send = (type, x, y) => { clock = Math.max(clock + 0.012, Date.now() / 1000); return cdp.send("Input.dispatchTouchEvent", { type, timestamp: clock, touchPoints: type === "touchEnd" ? [] : [{ x, y }] }); };
+  let clock = 0; // 12 ms between two events, or the speed of the stroke is that of the machine
+  if (where) await a.p.evaluate(([w, b]) => { window.hits = { ups: 0, clicks: 0 }; if (b) setInterval(() => { const t = performance.now(); while (performance.now() - t < 12); }, 25);
+    addEventListener("pointerup", (e) => { if (e.target.closest?.(w)) hits.ups++; }, true); addEventListener("click", (e) => { if (e.target.closest?.(w)) { hits.clicks++; e.stopPropagation(); e.preventDefault(); } }, true); }, [where, busy]);
+  await a.p.evaluate(() => { window.moves = []; addEventListener("touchmove", (e) => moves.push(e.defaultPrevented)); });
+  const at = async (w, dx = 20) => { const r = await a.p.locator(w).first().boundingBox(); return [r.x + dx, r.y + r.height / 2]; };
+  return { at, send, moves: () => a.p.evaluate(() => moves.splice(0)), hits: () => a.p.evaluate(() => hits),
+    stroke: async ([x, y], ...by) => { await send("touchStart", x, y); for (const [dx, dy] of by) await send("touchMove", x + dx, y + dy); await send("touchEnd"); } };
+}
+const unplaced = async (a, words = "Order seeds") => { await a.p.tap("#micbar"); await a.p.fill("#cap-input", words); await a.p.tap("#cap-park"); await a.p.waitForSelector("#toast select"); await a.calm(); await a.p.waitForTimeout(300); };
+/** Settings with the sentence of a full phone, which stays in the sheet. */
+const refusedInSettings = async (a) => { await a.settings(); await a.full(true); await a.p.fill("#baseline-list [data-el=name] >> nth=0", "tea"); await a.p.keyboard.press("Enter"); await a.p.waitForSelector("#settings #toast[data-kind=unsaved] .toast-text"); await a.full(false); await a.calm(); await a.p.waitForTimeout(100); };
+const lost = async (a, g, where, target, n, ...by) => { for (let i = 1; i <= n; i++) { await g.stroke(await g.at(where), ...by); await g.stroke(await g.at(target)); await a.p.waitForTimeout(60); } await a.p.waitForTimeout(100); const h = await g.hits(); assert.equal(h.ups, n, "the finger was on the button"); return n - h.clicks; };
+test("finger: a quick stroke on the toast does not take the next tap away", async () => {
+  const a = await app(); await unplaced(a); const g = await glass(a, "#tab-plan"); assert.equal(await lost(a, g, "#toast .toast-text", "#tab-plan", 30, [40, -2], [76, -4]), 0, "taps with no click"); await a.close();
+});
+test("finger: nor one on the sentence of a full phone, in a sheet", async () => {
+  const a = await app(); await refusedInSettings(a); const g = await glass(a, "#close-settings"); assert.equal(await lost(a, g, "#toast .toast-text", "#close-settings", 30, [40, -2], [76, -4]), 0, "taps with no click"); await a.close();
+});
+test("finger: nor one that sweeps the toast away", async () => {
+  const a = await app(); await unplaced(a); const g = await glass(a, "#tab-plan"); let n = 0;
+  for (let i = 0; i < 10; i++) { if (i) await unplaced(a, `Note ${i}`); await g.stroke(await g.at("#toast .toast-text"), [90, -5], [180, -10]); await g.stroke(await g.at("#tab-plan")); await a.p.waitForSelector("#toast", { state: "hidden" }); await a.p.waitForTimeout(60); n++; assert.deepEqual(await g.hits(), { ups: n, clicks: n }); }
+  await a.close();
+});
+test("finger: to the side it is the toast's, from its Undo too; up and down it stays the browser's", async () => {
+  const a = await app(); await refusedInSettings(a); const g = await glass(a), start = await g.at("#toast .toast-text");
+  await g.stroke(start, [20, 1], [50, 2], [70, 3]); let m = await g.moves(); assert.ok(m.length && m.every(Boolean), `to the side: ${m}`); assert.ok(await a.p.locator("#toast").isVisible(), "70 px do not put it away");
+  await g.stroke(start, [1, -20], [2, -60], [3, -120], [3, -160]); await a.p.waitForTimeout(100); m = await g.moves(); assert.ok(m.length && !m.some(Boolean), `up: ${m}`);
+  assert.equal(await a.p.evaluate(() => document.getElementById("toast").style.transform), "", "and the toast is in its place");
+  const b = await app(); await a.close(); await unplaced(b); await b.p.selectOption("#toast select", "work"); await b.calm(); const h = await glass(b); await h.stroke(await h.at("#toast .toast-undo", 60), [-20, 1], [-45, 2]); m = await h.moves(); assert.ok(m.length && m.every(Boolean), `from Undo: ${m}`); await b.close();
+});
+test("finger: nor one that comes back to where it began", async () => {
+  const a = await app(); await unplaced(a); const g = await glass(a, "#tab-plan"); assert.equal(await lost(a, g, "#toast .toast-text", "#tab-plan", 20, [20, 0], [40, 1], [62, 1], [40, 1], [20, 0], [2, 0]), 0, "taps with no click"); await a.close();
+});
+for (const [how, ...by] of [["still"], ["that moves", [30, 1]]]) test(`finger: ${how} on a message that goes away, and the next Undo still brings the note back`, async () => {
+  const a = await app(); await a.p.clock.install(); await unplaced(a); await a.p.selectOption("#toast select", "work"); await a.calm(); await a.p.waitForSelector("#toast .toast-undo"); const g = await glass(a), [x, y] = await g.at("#toast .toast-text");
+  await g.send("touchStart", x, y); for (const [dx, dy] of by) await g.send("touchMove", x + dx, y + dy); await a.p.clock.runFor(6500); assert.ok(await a.p.locator("#toast").isHidden(), "it timed out under the finger"); await g.send("touchEnd");
+  if (!by.length) { await a.p.waitForSelector("#capture:modal"); await a.p.tap("#cap-cancel"); await a.p.waitForSelector("#capture", { state: "hidden" }); } // a still finger is a tap, on the button that is there now
+  await a.p.tap("#tab-parked"); await a.calm(); await a.p.tap(".prow-head"); await a.calm(); await a.p.tap("[data-act=delete]"); await a.calm(); assert.equal((await a.rows("tasks")).length, 0); assert.equal(await a.p.evaluate(() => document.getElementById("toast").style.transform), "", "the next message is in its place");
+  await a.p.tap("#toast .toast-undo"); await a.calm(); assert.equal((await a.rows("tasks")).length, 1, "the note is back"); await a.close();
+});
+test("finger: one that only trembles still taps", async () => {
+  const a = await app(); await refusedInSettings(a); const g = await glass(a); await g.stroke(await g.at("#toast .toast-text"), [3, 1], [6, 2], [4, 1]); await a.p.waitForSelector("#toast", { state: "hidden" }); await a.close();
+});
+for (const files of [["js/app.js", "js/fit.js"], ["js/fit.js"]]) test(`old files: ${files.join(" and ")} from a cache still find www/parts/`, async () => {
+  const names = ["edit-list", "fit", "grouped-list", "long-press", "tick-row"], a = await app({ cache: Object.fromEntries(files.map((f) => [f, names.reduce((t, n) => t.replaceAll(`"../lib/${n}.js"`, `"../parts/${n}.js"`), read(`www/${f}`))])) });
+  await unplaced(a); assert.ok(await a.stored("Order seeds")); assert.deepEqual(a.errors, []); await a.close();
+});
+test("old files: a core.js from a cache that has no noThrow does not stop the app", async () => {
+  const a = await app({ cache: { "lib/core.js": read("www/lib/core.js").replace("export function noThrow", "function noThrow") } }); await unplaced(a); const g = await glass(a); await g.stroke(await g.at("#toast .toast-text"), [90, -5], [180, -10]); await a.p.waitForSelector("#toast", { state: "hidden" }); assert.deepEqual(a.errors, []); await a.close();
 });
 
 fullDisk({ app, test, source: read("www/js/store.js") });

@@ -1,7 +1,7 @@
 // Planted faults: a change of the app that a person could see or feel. `npm run front -- plant` puts each one into the app that the
 // test serves (never on the disk) and looks if the record finds it. see: states to look at; feel: cases of behaviour. A case that cannot go on is found too.
 const swap = (file) => (from, to) => ({ [file]: (text) => text.replace(from, to) });
-const app = swap("js/app.js"), store = swap("js/store.js"), rules = swap("js/rules.js"), page = swap("index.html"), css = swap("css/app.css"), token = swap("css/tokens.css"), fit = swap("parts/fit.js"), hold = swap("parts/long-press.js"), tick = swap("parts/tick-row.js"), older = swap("parts/grouped-list.js"), list = swap("parts/edit-list.js"), dom = swap("js/dom.js"), engine = swap("engines/storage.js");
+const app = swap("js/app.js"), store = swap("js/store.js"), rules = swap("js/rules.js"), page = swap("index.html"), css = swap("css/app.css"), token = swap("css/tokens.css"), fit = swap("lib/fit.js"), hold = swap("lib/long-press.js"), tick = swap("lib/tick-row.js"), older = swap("lib/grouped-list.js"), list = swap("lib/edit-list.js"), dom = swap("js/dom.js"), engine = swap("engines/storage.js");
 const more = (rule) => ({ "css/app.css": (text) => `${text}\n${rule}\n` });
 export const PLANTS = [
   // ---- the look ----
