@@ -143,6 +143,10 @@ Minutes: about 5, after the day of use
 
 - (P12, 22 Dec 2026) Two workflows can make a signed bundle from the same four secrets. `aab.yml` runs on each push to `main` and gives versionCode 15, 16 and so on; `release.yml` runs on a release and gives 3000 for 0.2.0. Play refuses a versionCode that is not above the last one, so after the first upload from a release no bundle of `aab.yml` can be uploaded. To settle before H9: keep `release.yml` alone, then `aab.yml` goes, with its test in `test/kit.test.js` and the lines in `kit/play/checklist.md` and H7 that name it.
 
+### 30-say-in-words-when-the-phone-refuses-a-write-a-fu · Say in words when the phone refuses a write (a full disk): today a tick goes back and a note stays in its sheet, with no reason
+
+
+
 ## Done
 
 ### 29-build-the-css-values-from-design-tokens-json-tok · Build the CSS values from design/tokens.json (token step 2) (S · closed 2026-12-22)
