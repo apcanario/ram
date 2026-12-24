@@ -20,7 +20,7 @@ slow = []
 # the part `release` is the store listing check; each other part is `npm run <part>`
 command = "python3 scripts/release/release.py part"
 parts_env = "GATE_PART"
-parts = ["smoke", "release"]
+parts = ["smoke", "data", "front", "parts", "release"]
 timeout_minutes = 15
 
 # A change of the store listing alone runs the Play length checks and the test that compares it with kit/play/.
@@ -30,6 +30,8 @@ timeout_minutes = 15
 [unit.map]
 "design/tokens.json" = ["test/tokens.test.js"]   # a docs path, but www/css/tokens.css is built from it
 "fastlane/**" = ["test/kit.test.js"]
+"docs/plans/ram-1/engines/**" = ["test/storage.test.js"]
+"docs/plans/ram-2/lib/**" = ["test/parts.test.js"]
 
 [seed]
 small = {}
