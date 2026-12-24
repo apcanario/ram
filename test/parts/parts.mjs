@@ -1,16 +1,19 @@
 // The own parts of ram for the library (www/parts/, source docs/plans/ram-2/lib/) on their bare markup, and the words that a person types in the app:
 // every way out of a sheet, the app put away, the shortcut of the phone, a full disk, an old page from a cache beside new files.
 //   node test/parts/parts.mjs [words of a name]      npm run parts
+//   node test/parts/parts.mjs plant [words]          planted faults (full.mjs): each one must be found
 import assert from "node:assert/strict";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { launch } from "../browser.mjs";
 import { serve } from "../../tools/serve.js";
+import { cases as fullDisk, PLANTS } from "./full.mjs";
 
-const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, "../.."), read = (f) => readFileSync(join(ROOT, f), "utf8"), only = process.argv[2];
+const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, "../.."), read = (f) => readFileSync(join(ROOT, f), "utf8"), plant = process.argv[2] === "plant", only = process.argv[plant ? 3 : 2], planted = new AsyncLocalStorage();
 const b = await launch(), site = await serve(), at = `http://127.0.0.1:${site.address().port}/`;
-const cases = [], test = (name, run, how = {}) => { if (!only || name.includes(only)) cases.push({ name, run, ...how }); };
+const cases = [], test = (name, run, how = {}) => { if (plant || !only || name.includes(only)) cases.push({ name, run, ...how }); };
 
 // ---- a part on its bare markup ----
 const PARTS = ["edit-list", "tick-row", "grouped-list", "long-press", "fit"];
@@ -116,10 +119,13 @@ const OLD = read("test/parts/page-of-95a79eb.html");
 async function app({ old = false, native = false, ear = false } = {}) {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await c.newPage(), errors = [];
   p.on("pageerror", (e) => errors.push(String(e)));
+  const fault = planted.getStore();
+  if (fault) { p.setDefaultTimeout(3000); await p.route((u) => u.pathname === `/${fault.file}`, (r) => r.fulfill({ contentType: "text/javascript", body: fault.make(read(`www/${fault.file}`)) })); }
   await p.addInitScript((n) => {
     for (const k of ["webkitSpeechRecognition", "SpeechRecognition"]) Object.defineProperty(window, k, { value: undefined, configurable: true });
-    const put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function (...a) { const q = put.apply(this, a); if (window.__full) q.addEventListener("success", () => { try { this.transaction.abort(); } catch { /* it has ended */ } });
-      if (window.__slow) { const end = performance.now() + window.__slow, spin = () => { if (performance.now() < end) this.get("none").onsuccess = spin; }; spin(); } return q; };
+    for (const how of ["put", "delete"]) { const real = IDBObjectStore.prototype[how]; IDBObjectStore.prototype[how] = function (...a) { const q = real.apply(this, a); if (window.__full && !(window.__skip-- > 0)) q.addEventListener("success", () => { try { this.transaction.abort(); } catch { /* it has ended */ } });
+      if (window.__cut) { window.__cut = false; this.transaction.abort(); this.transaction.db.close(); }
+      if (window.__slow) { const end = performance.now() + window.__slow, spin = () => { if (performance.now() < end) this.get("none").onsuccess = spin; }; spin(); } return q; }; }
     if (n) { const on = {}; window.__app = on; window.Capacitor = { isNativePlatform: () => true, Plugins: { App: { addListener: (k, fn) => { (on[k] ??= []).push(fn); }, getLaunchUrl: async () => ({}) } } }; }
   }, native);
   if (ear) await p.addInitScript(() => { Object.defineProperty(window, "webkitSpeechRecognition", { configurable: true, value: class { start() {} abort() {} stop() { setTimeout(() => { this.onresult?.({ results: [Object.assign([{ transcript: "spoken note" }], { isFinal: true })] }); this.onend?.(); }, 150); } } }); });
@@ -218,7 +224,16 @@ test("sheets: the page under a sheet is silent, and the small sheet in it is not
   t = await told(); assert.ok(t.includes("edit") && t.includes("delete")); await a.p.tap("#act-delete"); await a.calm(); await a.p.tap("#toast .toast-undo"); assert.ok(await a.stored("Prune")); assert.deepEqual(a.errors, []); await a.close();
 });
 
+fullDisk({ app, test, source: read("www/js/store.js") });
+
 let bad = 0; const t0 = Date.now(); let i = 0;
+if (plant) { // the case must hold without the fault (the plain run shows that) and fail with it
+  const tries = PLANTS.filter((f) => !only || f.name.includes(only)).map((f) => ({ ...f, of: cases.filter((c) => c.name === f.see).concat(cases.filter((c) => c.name.startsWith(`${f.see} `) || c.name.startsWith(`${f.see}:`))).slice(0, 1) }));
+  cases.splice(0, Infinity, ...tries.map((f) => ({ name: `found: ${f.name}`, run: async () => {
+    assert.equal(f.of.length, 1, f.see); f.make(read(`www/${f.file}`));
+    const why = await planted.run(f, f.of[0].run).then(() => null, (e) => e); assert.ok(why, "NOT FOUND"); if (process.env.WHY) console.log(`     ${f.name}: ${why.message.split("\n")[0]}`);
+  } })));
+}
 await Promise.all(Array.from({ length: 6 }, async () => { while (i < cases.length) { const c = cases[i++]; try { await c.run(); console.log(`ok   ${c.name}`); } catch (e) { bad++; console.log(`BAD  ${c.name}\n${e.stack.split("\n").slice(0, 14).join("\n")}`); } } }));
 console.log(`${bad ? `${bad} of ${cases.length} FAILED` : `all ${cases.length} passed`}; ${Math.round((Date.now() - t0) / 1000)} s`);
 await b.close(); site.close(); process.exit(bad || !cases.length ? 1 : 0);

@@ -4,7 +4,22 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 ## [Unreleased]
 
-First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed.
+First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved.
+
+## 24 Dec 2026 · RAM-3: the app says when the phone is full; the gate's parts; the case text (restructure row; board item 30)
+
+Asked by the restructure run's conductor; Pedro said yes to each point on 24 December. One cloud worker chat, and one fresh reader agent that did not build it.
+
+- **A refused write is said.** A note: "Your phone is full. This note isn't saved.", with its words in the sheet. A tick, a move or an edit: "Your phone is full. This change isn't saved." In the toast, as an alert for a screen reader, until it is put away (a tap, a swipe, Escape). `store.js` reports each refused write, so no place can forget it. SPEC 8.4.
+- **Repaired beside it,** because the sentence would be false or a word lost: a full disk makes the browser close the database, and no write worked until a new start (it is opened again now); the app did not start on a new day with a full disk; a refused Undo was gone; a refused "Move to" stayed on the screen; a key that was not cleared went from its field; a refused step in Plan left another date than the board shows.
+- **Gate.** `data`, `front` and `parts` are parts of `[smoke]`, and `npm run smoke` is `tools/smoke.js` alone. A change of `docs/plans/ram-1/engines/` starts `test/storage.test.js`, one of `docs/plans/ram-2/lib/` starts `test/parts.test.js`; before, each started nothing. No test is lost: the gate and the nightly run start each part.
+- **Case.** `next` of `[outcome]` is out of `portfolio/case.toml`: no app store on the site for now. No other line of the case names one. The line `AI I` went from `portfolio/proposed/facts-allow.txt` (removed) to `portfolio/facts-allow.txt`, with Pedro's leave: the portfolio's `tools/check.py` has 0 errors for this folder.
+- **Not done.** `commands.full` in `.agent/profile.toml` still says `npm run check && npm run smoke`, which is now less than the full run; the row had no leave to change it.
+- **Proofs.** `npm run data`: 30 scenes equal. `npm run front`: 318 states and 64 cases equal, but for the new sentence (`test/front/known.json`). `npm run parts`: 74 cases, 46 of them new: one for each of the 32 methods of the store that write, and the ways of the sentence. 54 planted faults, all found (`npm run parts -- plant`). Also tried by hand on a small disk that was really full.
+- **Review** (a fresh agent that tried to lose a word): 10 findings, 8 repaired. The table, and what stays: `docs/archive/2026-12-24-RAM-3-review.md`.
+- **Ruling:** each error of the browser at a write counts as a full phone, also a database that cannot be opened again; an error of ram's own code does not. Cost if wrong: a wrong reason in a rare case, but the words "isn't saved" are true.
+- **Ruling:** the sentence stays also when the same words are stored later, because it stays until it is put away; only a note that is stored takes its own away. Cost if wrong: one tap.
+- **Ruling:** a write that nobody asked for is said one time a day. Cost if wrong: one line.
 
 ## 24 Dec 2026 · RAM-2: ram runs on the behaviour library (restructure row, not a row of this backlog)
 

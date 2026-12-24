@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "check": "node --test test/*.test.js",
-    "smoke": "node tools/smoke.js && npm run parts && npm run data && npm run front",
+    "smoke": "node tools/smoke.js",
     "parts": "node test/parts/parts.mjs",
     "data": "node test/data/data.mjs",
     "front": "node test/front/front.mjs",

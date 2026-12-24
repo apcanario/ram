@@ -56,34 +56,72 @@ export const UPGRADE_STEPS = {
  * version to exercise the migration mechanism.
  */
 export async function openStore({ idb = globalThis.indexedDB, name = "ram", version = SCHEMA_VERSION, steps = UPGRADE_STEPS } = {}) {
-  return new Store(await openDb(name, version, (db, from, tx) => {
+  const open = () => openDb(name, version, (db, from, tx) => {
     for (let v = from + 1; v <= version; v++) {
       if (typeof steps[v] !== "function") throw new Error(`no upgrade step to version ${v}`);
       steps[v](db, tx);
       tx.objectStore(META).put({ schemaVersion: v }, META);
     }
-  }, idb));
+  }, idb);
+  return new Store(await open(), open);
 }
 
 export class Store {
-  /** @param {Awaited<ReturnType<typeof openDb>>} base */
-  constructor(base) {
+  /** @param {Awaited<ReturnType<typeof openDb>>} base @param {() => ReturnType<typeof openDb>} open opens it again */
+  constructor(base, open) {
     this.base = base;
     this.db = base.db;
+    this.open = open;
+    this.closed = false;
+    /** @type {Promise<void> | null} */
+    this.opening = null;
+    /** @type {((what: "note" | "change" | "own") => void) | null} called when the phone refuses a write (a full disk): app.js says it. "own": nobody asked for this write */
+    this.refused = null;
   }
 
   close() {
+    this.closed = true;
     this.base.close();
+  }
+
+  /**
+   * A transaction. After a write that a full disk cut off, the browser closes the connection and each later call fails, also when
+   * there is room again: then the database is opened again, once. Only for a call that has not begun, so nothing is written twice.
+   * @template T @param {string[]} names @param {IDBTransactionMode} mode @param {(tx: IDBTransaction) => T | Promise<T>} fn
+   */
+  async _run(names, mode, fn) {
+    const base = this.base;
+    let begun = false;
+    const work = (tx) => { begun = true; return fn(tx); };
+    try {
+      return await base.run(names, mode, work);
+    } catch (err) {
+      if (begun || this.closed || err?.name !== "InvalidStateError") throw err;
+      if (this.base === base) {
+        this.opening ??= this.open().then((again) => { this.base = again; this.db = again.db; }).finally(() => { this.opening = null; });
+        await this.opening.catch(() => { throw err; });
+      }
+      return this.base.run(names, mode, work);
+    }
   }
 
   /** @template T @param {string[]} names @param {(tx: IDBTransaction) => T | Promise<T>} fn */
   _read(names, fn) {
-    return this.base.run(names, "readonly", fn);
+    return this._run(names, "readonly", fn);
   }
 
-  /** @template T @param {string[]} names @param {(tx: IDBTransaction) => T | Promise<T>} fn all that it writes, or nothing */
-  _write(names, fn) {
-    return this.base.run(names, "readwrite", fn);
+  /** @template T @param {string[]} names @param {(tx: IDBTransaction) => T | Promise<T>} fn all that it writes, or nothing. @param {"note" | "change" | "own"} [what] */
+  async _write(names, fn, what = "change") {
+    try {
+      return await this._run(names, "readwrite", fn);
+    } catch (err) {
+      // the browser's own errors, and the engine's word for an end without one; what a method of this file throws is no refusal
+      if (err instanceof DOMException || err?.message === "transaction aborted") {
+        Object.assign(err, { refused: true });
+        this.refused?.(what);
+      }
+      throw err;
+    }
   }
 
   meta() {
@@ -446,7 +484,7 @@ export class Store {
    * transaction. Run on app open, when the app comes to the foreground and at local midnight. Returns the ids sent back.
    */
   rollover(today = localDateKey()) {
-    return this._write(["days", "tasks", "slotTypes"], (tx) => this._rollover(tx, today));
+    return this._write(["days", "tasks", "slotTypes"], (tx) => this._rollover(tx, today), "own");
   }
 
   /** The rollover inside a transaction over days and tasks: each stale task to parked, its unticked item off its day. */
@@ -487,7 +525,7 @@ export class Store {
       }
       if (first) meta.put({ date: today }, SHOWN);
       return day;
-    });
+    }, "own");
   }
 
   /**
@@ -549,14 +587,14 @@ export class Store {
     return this._write(["tasks"], async (tx) => {
       await done(tx.objectStore("tasks").put(t));
       return t;
-    });
+    }, "note");
   }
 
   /**
    * pending → parked, unplaced, or still pending, by the outcome of one parse (rules.applyOutcome). Returns the task
    * as stored, or null when it is no longer pending (undone, or filed by another trigger meanwhile).
    */
-  file(id, result) {
+  file(id, result, /** @type {"change" | "own"} */ what = "change") {
     return this._write(["tasks", "slotTypes"], async (tx) => {
       const t = await done(tx.objectStore("tasks").get(id));
       if (!t || t.status !== "pending") return null;
@@ -567,7 +605,7 @@ export class Store {
       const next = applyOutcome(t, result);
       await done(tx.objectStore("tasks").put({ ...next, title: clampText(next.title) }));
       return next;
-    });
+    }, what);
   }
 
   /** The pending tasks, oldest first (8.5's retry order). */

@@ -23,12 +23,12 @@ export function makeFiler({ store, native, online, fetchFn = (...a) => /** @type
   const savedToast = (task) => ({ kind: "saved", task, text: "Saved · files when online" });
   const keyToast = () => ({ kind: "key", text: "API key rejected · check Settings" });
 
-  async function parseOnce(task, key) {
+  async function parseOnce(task, key, what = undefined) {
     busy.add(task.id);
     try {
       types = await store.slotTypes();
       const result = await parseNote({ key, transcript: task.transcript, today: localDateKey(now()), slotTypes: types, fetchFn });
-      return { result, next: await store.file(task.id, result) };
+      return { result, next: await store.file(task.id, result, what) };
     } finally {
       busy.delete(task.id);
     }
@@ -72,10 +72,10 @@ export function makeFiler({ store, native, online, fetchFn = (...a) => /** @type
     for (const task of await store.pending()) {
       if (busy.has(task.id)) continue;
       if (!key) {
-        await store.file(task.id, { outcome: "unplaced", fields: { title: task.title, slot: null, who: null, why: null, due: null } });
+        await store.file(task.id, { outcome: "unplaced", fields: { title: task.title, slot: null, who: null, why: null, due: null } }, "own");
         continue;
       }
-      const { result } = await parseOnce(task, key);
+      const { result } = await parseOnce(task, key, "own");
       if (result.outcome === "rejected") {
         toast(keyToast());
         return;
