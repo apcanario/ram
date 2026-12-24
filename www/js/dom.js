@@ -89,6 +89,9 @@ export function field(attrs, value, save, { pause = 0, changed = /** @type {(p: 
   return f;
 }
 
+/** What a field was refused and has stored now, perhaps with newer words: the app hears which change that was. */
+export const later = { stored: /** @type {(about: any) => void} */ (() => {}) };
+
 /** Writes what is new in the field, after the write that is under way. Null when there is nothing new. A write that fails leaves the words new. */
 export function put(f) {
   clearTimeout(f._timer);
@@ -98,15 +101,26 @@ export function put(f) {
   f._at = ++clock;
   const all = f._writing ? f._writing.then(write, write) : write();
   const mine = Promise.resolve(all).then(
-    (r) => { if (f._writing === mine) f._writing = null; return r; },
-    (err) => { if (f._writing === mine) f._writing = null; if (f._saved === words) f._saved = was; throw err; },
+    (r) => {
+      if (f._writing === mine) f._writing = null;
+      if (r?.ok !== false) for (const about of f._refused?.splice(0) ?? []) later.stored(about);
+      else if (words.trim() && r.reason !== "duplicate" && f._saved === words) f._saved = was; // there is no place for the words: they are still new
+      return r;
+    },
+    (err) => {
+      if (f._writing === mine) f._writing = null;
+      if (f._saved === words) f._saved = was;
+      if (err?.refused) (f._refused ??= []).push(err.about);
+      throw err;
+    },
   );
   f._writing = mine;
   return mine;
 }
 
-/** Writes every field in `root`. True when the store has all the words. */
-export async function putAll(root) {
-  const got = await Promise.allSettled([...root.querySelectorAll("input")].filter((f) => /** @type {any} */ (f)._save).map(put));
-  return got.every((g) => g.status === "fulfilled");
+/** Writes every field in `root`; with `away` not one that is empty now, for it can be in the middle. True when the store has all the words. */
+export async function putAll(root, away = false) {
+  const fields = /** @type {any[]} */ ([...root.querySelectorAll("input")]).filter((f) => f._save && !(away && !f.value.trim()));
+  const got = await Promise.allSettled(fields.map(put));
+  return got.every((g, i) => g.status === "fulfilled" && !(g.value?.ok === false && fields[i].value.trim() && fields[i].value !== fields[i]._saved));
 }

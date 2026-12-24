@@ -4,7 +4,24 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 ## [Unreleased]
 
-First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved.
+First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since.
+
+## 24 Dec 2026 · RAM-4: the named faults are repaired (restructure row, not a row of this backlog)
+
+Asked by the restructure run's conductor. One cloud worker chat, and one fresh reader agent that did not build it. Prompt: `docs/archive/2026-12-24-prompt-RAM-4.md`.
+
+- **First,** the record of `npm run front` is made again from `184c77c` (`main` with RAM-3); `known.json` and `meant.txt` were emptied.
+- **Data, five faults repaired** (`test/data/known.md` has the table). An open that was given up closes its connection; a third tab that waits gets the message of the second one; a tab lets go when a later version of ram opens the database; a backup with the same task twice is refused ("a task twice", as "a date twice" before); the reason of the browser is kept.
+- **Undo** brings a deleted item back to a day that has changed since, among what is there now (SPEC 5). A pulled task that finds no place goes to parked; before, it could be hidden on a day until the next morning.
+- **The sentence of a full phone** goes when each change that was refused is stored after all, and stays when only another one is. A note that is stored and cannot be filed says "Saved · files when online" (the toast of 8.5) and no longer "This change isn't saved." The web preview stores and files a note in one write, because it never sends one again.
+- **Review** (a fresh agent planned three days by touch and tried to lose a word): 16 findings, five of them made by this row. Repaired: 1 to 6, 9, 10, 12, 13, and a part of 11 and 16. What a person can notice: the toast stands above Edit and Delete (its Undo lay on Delete, and a tap took a new note away); words that a full disk refused stay in a field when their slot has filled since; Save in Edit also works when midnight came. The table: `docs/archive/2026-12-24-RAM-4-review.md`.
+- **Not repaired:** the words of a failed open, and an Undo that finds no place or a changed list and says nothing. They need new words or a new rule: three questions for Pedro, in the same file.
+- **Stored data.** No version, store, field or upgrade step changed. Old and new code read each other's databases, both ways (17 scenes of `npm run data`).
+- **Proofs.** The proof of the data can name a meant difference now (`test/data/known.json`, `meant/`), as the one of the front does. Each repair has a planted fault that its case finds; the cases of the named faults were also run on the code of `184c77c`, and were red. `npm run check` 178 pass; `smoke` 501 checks; `data` 31 scenes, 25 planted faults; `front` 318 states and pictures as before, 64 cases of which one is meant, 27 planted faults (one of them had found no place since RAM-3, repaired); `parts` 95 cases, 76 planted faults.
+- **Board.** No open item fits: 19 to 22 need a decision of Pedro, 28 is a change of `.github/`. Two new ones in the inbox: 31 (two tabs) and 32 (words that are not parked yet, when the phone ends the app).
+- **Ruling:** the sentence goes by itself although RAM-3 let it stay until it is put away — after the save it is false — cost if wrong: one line.
+- **Ruling:** the toast above Edit and Delete follows the rule that a toast covers nothing (8.4) — cost if wrong: one expression.
+- **Ruling:** the Undo that brings the item back is no new behaviour but SPEC 5 ("puts back exactly what the delete removed") — cost if wrong: one function.
 
 ## 24 Dec 2026 · RAM-3: the app says when the phone is full; the gate's parts; the case text (restructure row; board item 30)
 

@@ -20,7 +20,7 @@ import "../parts/long-press.js";
 import "../parts/tick-row.js";
 import "../parts/grouped-list.js";
 import { commit, read, unsent, wrote } from "../parts/edit-list.js";
-import { $, beginDrawing, el, field, on, put, putAll, settle } from "./dom.js";
+import { $, beginDrawing, el, field, later, on, put, putAll, settle } from "./dom.js";
 import { VERSION, BUILD } from "./version.js";
 
 /** True only inside the Capacitor APK. The API key field exists only there (section 8.6). */
@@ -201,7 +201,8 @@ async function saveAct() {
   const a = acting;
   if (!a) return;
   const text = $("act-input").value;
-  const r = a.kind === "task" ? await store.editTask(a.id, text) : await store.editItem(a.date, a.type, a.itemId, text);
+  let r = a.kind === "task" ? await store.editTask(a.id, text) : await store.editItem(a.date, a.type, a.itemId, text);
+  if (r?.reason === "no-item" && a.taskId) r = await store.editTask(a.taskId, text); // midnight came: the note is in Parked again
   if (!r?.ok) { $("act-input").focus(); return; }
   closeAct();
   await render();
@@ -254,7 +255,7 @@ const tickKey = (id, done) => `${id} ${done}`;
 
 function itemButton(date, type, item, cls) {
   // S7: a long-press opens Edit and Delete (today, the focus view and past days alike).
-  const open = (e) => openAct({ kind: "item", date, type, itemId: item.id, text: item.text }, { back: byKey(e) });
+  const open = (e) => openAct({ kind: "item", date, type, itemId: item.id, taskId: item.taskId, text: item.text }, { back: byKey(e) });
   return el("button", { key: tickKey(item.id, item.done), class: `${cls}${item.done ? " done" : ""}`, type: "button", "aria-pressed": String(item.done), "data-item": item.id, "data-part": "tick-row",
     ...HOLD, onpartchange: (e) => (e.detail.hold ? open(e) : ticks(e, () => store.tickItem(date, type, item.id))) },
   ...(cls === "frow" ? [el("i", { class: "box", "aria-hidden": "true", text: item.done ? "✓" : "" })] : []),
@@ -513,10 +514,10 @@ const act = (promise) => busy(async () => {
 const TYPE_PAUSE_MS = 400;
 
 /** Writes every field of the slot sheet and of Settings that holds unwritten words (the app is put away, a sheet closes). True when all is stored. */
-const flushFields = () => busy(async () => {
+const flushFields = (away = false) => busy(async () => {
   const lists = [...$("settings").querySelectorAll('[data-part="edit-list"]')];
   for (const box of lists) commit(box);
-  const fields = await putAll($("slot")), more = await putAll($("settings"));
+  const fields = await putAll($("slot"), away), more = await putAll($("settings"), away);
   await Promise.allSettled(lists.map((box) => box._writing));
   return fields && more && lists.every((box) => !unsent(box).length);
 });
@@ -565,10 +566,19 @@ function newField(label, place, { focus = false } = {}) {
   return f;
 }
 
+/** The field `f` once more, with the words that have no place yet. */
+function leftField(f) {
+  const g = newField("New item", "left");
+  g.value = f.value;
+  g._refused = f._refused;
+  g._isNew = () => true;
+  return g;
+}
+
 /** A pulled task in the day: its title and a way back to parked. */
 function taskRow(item) {
   return el("div", { key: item.id, class: "task-item", "data-item": item.id,
-    ...held((back) => openAct({ kind: "item", date: plan.date, type: plan.slot, itemId: item.id, text: item.text }, { back: back && document.activeElement })) },
+    ...held((back) => openAct({ kind: "item", date: plan.date, type: plan.slot, itemId: item.id, taskId: item.taskId, text: item.text }, { back: back && document.activeElement })) },
     el("span", { class: "fit", text: item.text }),
     el("button", { class: "btn sq", type: "button", "aria-label": `Back to parked: ${item.text}`, text: "×",
       onclick: () => act(store.removeItem(plan.date, plan.slot, item.id)) }));
@@ -587,10 +597,13 @@ function freeItems(items, full, { numbered = false } = {}) {
       const row = it ? itemRow(it, `Big ${i + 1}`) : newField(`Big ${i + 1}`, i);
       box.append(el("div", { key: row._key, class: "num" }, el("i", { text: String(i + 1) }), row));
     }
-    return box;
-  }
-  items.forEach((it, i) => box.append(itemRow(it, `Item ${i + 1}`)));
-  if (!full) {
+    if (!full) return box;
+  } else items.forEach((it, i) => box.append(itemRow(it, `Item ${i + 1}`)));
+  if (full) {
+    // Words that a full disk refused, and the slot has filled since: they stay in a field, so nobody loses them unseen.
+    const f = [...$("slot-body").querySelectorAll("[data-new]")].find((x) => x.value.trim() && x.value !== x._saved);
+    if (f) box.append(leftField(f));
+  } else {
     if (plan.draft) box.append(newField("New item", "", { focus: true }));
     else box.append(el("button", { class: "textbtn add fit", type: "button", text: "+ add item", onclick: () => { plan.draft = true; render(); } }));
   }
@@ -623,7 +636,8 @@ function chipRow(type, slot, bakedIn, full) {
       ...(item ? held((back) => openAct({ kind: "item", date: plan.date, type, itemId: item.id, text: item.text }, { back })) : {}) });
   }));
   if (type === "family") {
-    if (plan.person && (!full || /** @type {any} */ ($("slot-body").querySelector(".person"))?._saved)) {
+    const typing = /** @type {any} */ ($("slot-body").querySelector(".person"));
+    if (plan.person && (!full || typing?._saved || typing?.value.trim())) {
       const { date } = plan;
       const f = field({ key: `person ${date}`, class: "field person", maxlength: String(CHIP_MAX), "aria-label": "Name", placeholder: "Name", "data-commit": "1" }, "", personName(date), {
         changed: (written, g) => act(Promise.resolve(written).then(() => { if (g._saved.trim()) plan.person = false; })) }); // it goes when a person has left it
@@ -770,6 +784,7 @@ function parkedRow(task, today) {
     // S7, 8.5: why a note was not filed, in one small line under the words; shown here and nowhere else.
     const err = task.error ? el("p", { class: "prow-error", text: errorLine(task.error) }) : null;
     row.append(dl, ...(err ? [err] : []), slotSelect(task.status === "parked" ? task.slot : null, "Move to", async (slot) => {
+      undoAgain = undoAgain.filter((t) => t.kind !== "picked" || t.task.id !== task.id); // an older Undo of its place is not offered again
       try { await store.moveTo(task.id, slot); } finally { await render(); } // refused: the control goes back
     }), el("div", { class: "prow-acts" },
       el("button", { class: "textbtn fit", type: "button", text: "Edit", "data-act": "edit",
@@ -818,35 +833,42 @@ let toastTimer = null;
 /** What the app says when the phone refuses a write (Pedro, 24 Dec 2026: these words). store.js knows it (Store.refused). */
 const UNSAVED = { note: "Your phone is full. This note isn't saved.", change: "Your phone is full. This change isn't saved." };
 let unsaved = null; // the sentence that nobody has put away yet: after another toast it comes back
-let undoAgain = null; // the toast whose Undo was refused: it is offered again when the sentence is put away
+let undoAgain = []; // the toasts whose Undo was refused: they are offered again, one by one, when the sentence is put away
 let ownSaid = false; // a refused write that nobody asked for (a new day, a note that waits) is said one time for each day
 /** A refused note is in its sheet: no other write, refused or stored, takes its sentence away. */
 const noteWaits = () => unsaved === UNSAVED.note && !$("capture").hidden;
 
-/** It stays until it is put away: a swipe, a tap on it, or Escape. */
+/** It stays until it is put away (a swipe, a tap on it, or Escape), or until each change that was refused is stored after all. */
 function sayUnsaved(what) {
-  if (what === "own") { if (ownSaid) return; ownSaid = true; }
+  if (what === "own") { if (ownSaid) return false; ownSaid = true; }
   if (what === "note" || !noteWaits()) unsaved = what === "note" ? UNSAVED.note : UNSAVED.change;
   showToast({ kind: "unsaved", text: unsaved });
+  return true;
+}
+/** Each refused change is stored now: the sentence would be false. */
+function allSaved() {
+  if (unsaved !== UNSAVED.change) return;
+  const told = tellsUnsaved();
+  unsaved = null;
+  if (told) endToast();
 }
 const tellsUnsaved = () => !$("toast").hidden && $("toast").dataset.kind === "unsaved";
 function putAway() {
-  const t = undoAgain;
-  unsaved = undoAgain = null;
-  hideToast();
-  if (t) showToast(t);
+  unsaved = null;
+  store.missing.clear();
+  endToast();
 }
 
 /**
  * The toast sits above the tab bar; the views give up its height while it is up, so nothing under it (the mic bar on
  * Today, Settings at the foot of Parked) is ever covered: the mic bar moves up, Parked scrolls to its foot.
- * One that stays also stands above Edit and Delete, and the sheet that it is in gives it room.
+ * It also stands above Edit and Delete, or its Undo would lie on Delete. The sheet that one that stays is in gives it room.
  */
 function makeRoom() {
   const box = $("toast"), stays = tellsUnsaved(), bar = /** @type {HTMLElement} */ (document.querySelector(".tabs")).offsetHeight;
   $("views").style.paddingBottom = box.hidden ? "" : `${box.offsetHeight}px`;
   const small = ["act", "confirm"].map((id) => $(id).offsetHeight).find(Boolean); // 0 when it is hidden
-  if (!box.hidden) box.style.bottom = `${stays && small ? small : bar}px`;
+  if (!box.hidden) box.style.bottom = `${small || bar}px`;
   for (const id of Object.keys(CLOSE)) $(id).style.paddingBottom = stays && box.parentNode === $(id) ? `${box.offsetHeight + bar}px` : "";
 }
 
@@ -862,6 +884,7 @@ function hideToast() {
 function endToast() {
   hideToast();
   if (unsaved) showToast({ kind: "unsaved", text: unsaved });
+  else if (undoAgain.length) showToast(undoAgain.shift());
 }
 
 function showToast(t) {
@@ -876,7 +899,7 @@ function showToast(t) {
   if (t.undo) {
     line.append(el("button", { class: "btn toast-undo fit", type: "button", text: "Undo", onclick: () => busy(async () => {
       endToast();
-      await t.undo(shownAt).catch((err) => { if (err?.refused) undoAgain = t; throw err; }); // what was deleted is nowhere else
+      await t.undo(shownAt).catch((err) => { if (err?.refused) undoAgain.push(t); throw err; }); // what was deleted is nowhere else
       await render();
     }) }));
   }
@@ -899,7 +922,7 @@ function showToast(t) {
 /** After a pick in the "Couldn't place this" toast: 6 s, and Undo puts it back in Unfiltered (rule 5: no deletion now). */
 function pickedToast(task) {
   const name = categoryOf(cats, task.slot)?.name;
-  return { kind: "picked", text: `Parked in ${name} · Undo`, undo: () => store.moveTo(task.id, null) };
+  return { kind: "picked", task, text: `Parked in ${name} · Undo`, undo: () => store.moveTo(task.id, null) };
 }
 
 /** What filing.js hands over, given its Undo where it has one. */
@@ -1027,7 +1050,7 @@ function wordsBack(text) {
 async function fileText(text) {
   try {
     await filer.capture(text);
-    if (unsaved === UNSAVED.note && !noteWaits()) { if (tellsUnsaved()) hideToast(); unsaved = null; } // its words are stored now
+    if (unsaved === UNSAVED.note && !noteWaits()) { if (tellsUnsaved()) hideToast(); unsaved = store.waits ? UNSAVED.change : null; if ($("toast").hidden) endToast(); } // its words are stored now
   } catch (err) {
     if (err?.unsaved) wordsBack(text);
     throw err;
@@ -1044,7 +1067,7 @@ async function shortcuts() {
   const App = globalThis.Capacitor?.Plugins?.App;
   if (!isNative() || !App) return;
   App.addListener?.("appUrlOpen", (d) => { if (isCaptureUrl(d?.url)) openCapture(); });
-  App.addListener?.("appStateChange", (d) => { if (d?.isActive) { dateCheck(); filer.retry().then(render); } else flushFields(); });
+  App.addListener?.("appStateChange", (d) => { if (d?.isActive) { dateCheck(); filer.retry().then(render); } else flushFields(true); });
   try {
     const r = await App.getLaunchUrl?.();
     if (isCaptureUrl(r?.url)) openCapture();
@@ -1161,7 +1184,8 @@ function told(box) {
  * Writes the list as it stands on the screen when the person has changed it, one write after the other. It is drawn from
  * the store at the end of the last one: a drawing between two would take the later change off the screen.
  */
-function writeList(box, { what, text }) {
+function writeList(box, { what, text, value, from, to }) {
+  const about = [what, value ?? text, what === "move" ? to > from : null]; // which change it is: for a new name not the words, for the newest ones count
   const old = box._writing, fresh = what === "add" ? { id: newId(), label: text } : null;
   box._queue = (box._queue ?? 0) + 1;
   if (box._queue === 1) box._coming = []; // labels that are added and have no row yet
@@ -1173,7 +1197,7 @@ function writeList(box, { what, text }) {
     return [...there, ...box._coming.slice(0, fresh ? box._coming.indexOf(fresh) + 1 : undefined)];
   });
   const write = async () => {
-    const next = await asLeft, { list, save, undo } = box._my, stored = await save(next);
+    const next = await asLeft, { list, save, undo } = box._my, stored = await save(next, about);
     box._my = { ...box._my, list: stored };
     // Rule 5 (S7, review should-fix 1): a label removed (×, or a field emptied) has Undo for 6 s.
     if (stored.length < list.length) {
@@ -1200,7 +1224,7 @@ function writeList(box, { what, text }) {
 }
 
 async function renderBaseline() {
-  labelList($("baseline-list"), await store.baseline(), { save: (l) => store.setBaseline(l), name: "Baseline", undo: { kind: "baseline" } });
+  labelList($("baseline-list"), await store.baseline(), { save: (l, about) => store.setBaseline(l, about), name: "Baseline", undo: { kind: "baseline" } });
 }
 
 // ---- Categories (S7, B1 and B2; SPEC 10): add, rename, recolour, describe, reorder, delete; fixed items for each ----
@@ -1226,7 +1250,7 @@ async function renderCategories() {
     const desc = field({ class: "field cat-desc", maxlength: String(DESC_MAX), "aria-label": `${t.name}: description`, placeholder: "What goes here (for capture)" },
       t.description ?? "", (v) => store.editCategory(t.id, { description: v }), { changed });
     const fixed = el("div", { id: `chips-${t.id}`, class: "cat-fixed" });
-    labelList(fixed, t.bakedIn ?? [], { save: (l) => store.setFixedItems(t.id, l), name: `${t.name} fixed items`, undo: { kind: "fixed", id: t.id } });
+    labelList(fixed, t.bakedIn ?? [], { save: (l, about) => store.setFixedItems(t.id, l, about), name: `${t.name} fixed items`, undo: { kind: "fixed", id: t.id } });
     const moves = (way, by, end) => el("button", { key: way, class: "btn sq", type: "button", "aria-label": `Move ${t.name} ${way}`, "aria-disabled": String(end), text: by < 0 ? "↑" : "↓",
       onclick: busyly(async () => { if (end) return; await store.moveCategory(t.id, by); await redraw(); }) });
     return el("div", { key: t.id, class: "cat", style: `--c: ${t.hue}`, "data-cat": t.id },
@@ -1365,7 +1389,13 @@ async function pasteBackup() {
 async function start() {
   navigator.storage?.persist?.().catch(() => {}); // asked once; the answer is ignored (section 2)
   store = await openStore();
-  store.refused = (what) => { if (what !== "note") sayUnsaved(what); }; // a note: wordsBack(), with its words
+  store.refused = (what, err) => {
+    // A later version of ram has the data now: the phone is not full.
+    if (err?.name === "VersionError") for (const k of Object.keys(UNSAVED)) UNSAVED[k] = UNSAVED[k].replace("Your phone is full.", "ram could not open its data.");
+    return what !== "note" && what !== "filing" && sayUnsaved(what);
+  }; // a note: wordsBack(), with its words. Its filing: the toast of a note that waits
+  store.saved = allSaved;
+  later.stored = (about) => store.stored(about);
   for (const b of (/** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll(".tabs [role=tab]")))) b.addEventListener("click", () => showTab(b.dataset.tab)); // also on the chosen one: back to today, or to tomorrow
   $("tab-today").parentElement.addEventListener("partchange", (e) => showTab(e.detail.item.dataset.tab)); // the arrows
   $("open-settings").addEventListener("click", openSettings);
@@ -1391,8 +1421,8 @@ async function start() {
   closings();
   window.addEventListener("resize", () => fitAll());
   // 6.2: words typed in a slot sheet are written when the app is put away, not only on Enter or blur.
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushFields(); else { if (tellsUnsaved()) endToast(); dateCheck(); } }); // what was refused at the back is spoken at the front
-  window.addEventListener("pagehide", () => flushFields());
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushFields(true); else { if (tellsUnsaved()) endToast(); dateCheck(); } }); // what was refused at the back is spoken at the front
+  window.addEventListener("pagehide", () => flushFields(true));
   document.fonts?.ready.then(() => fitAll());
 
   filer = makeFiler({ store, native: isNative, online: () => navigator.onLine !== false, toast: toastFromFiler });

@@ -457,6 +457,53 @@ test("S7 B3: edit and delete a pulled task and a day item (today, ahead, past), 
   s.close();
 });
 
+test("RAM-4: Undo brings a deleted item back to a day that has changed since, and keeps the change", async () => {
+  const s = await fresh(), date = "2026-12-07", t = task({ slot: "personal", title: "Fix the tap" });
+  await s.putTask(t);
+  await s.putDay(makeDay(date, "weekday", ["personal", "work"]));
+  const a = (await s.addItem(date, "personal", { kind: "text", text: "Groceries" })).item, b = (await s.addItem(date, "personal", { kind: "task", taskId: t.id })).item, at = Date.now();
+  const texts = async (type = "personal") => (await s.day(date)).slots.find((x) => x.type === type)?.items.map((i) => `${i.text}${i.done ? " x" : ""}`);
+  // a typed item, after a tick of its neighbour
+  let r = await s.deleteItem(date, "personal", a.id);
+  await s.tickItem(date, "personal", b.id, date);
+  assert.deepEqual(await s.undo(r.undo, at, at + 10), { ok: true, restored: 1 });
+  assert.deepEqual(await texts(), ["Groceries", "Fix the tap x"], "in its place, and the tick stays");
+  await s.tickItem(date, "personal", b.id, date);
+  // a note, after a word in another slot: the note and its item, together
+  r = await s.deleteTask(t.id);
+  await s.addItem(date, "work", { kind: "text", text: "Mail" });
+  assert.deepEqual(await s.undo(r.undo, at, at + 10), { ok: true, restored: 2 });
+  assert.deepEqual([await texts(), await texts("work"), (await s.task(t.id)).status], [["Groceries", "Fix the tap"], ["Mail"], "pulled"]);
+  // twice the same undo: nothing comes two times
+  assert.deepEqual(await s.undo(r.undo, at, at + 10), { ok: true, restored: 0 });
+  assert.deepEqual(await texts(), ["Groceries", "Fix the tap"]);
+  // its slot has left the day: the note goes to parked and is seen; the day stays as it is
+  r = await s.deleteItem(date, "personal", b.id);
+  await s.removeSlot(date, "personal");
+  const was = await s.day(date);
+  assert.deepEqual(await s.undo(r.undo, at, at + 10), { ok: true, restored: 1 });
+  assert.deepEqual([await s.day(date), (await s.task(t.id)).status, (await s.task(t.id)).day], [was, "parked", null]);
+  // a deleted category on a day that has changed since: the day is left as it is (section 10), and the note is not hidden on it
+  await s.addSlot(date, "personal");
+  await s.addItem(date, "personal", { kind: "task", taskId: t.id });
+  r = await s.deleteCategory("personal", date);
+  await s.addItem(date, "work", { kind: "text", text: "Call" });
+  const left = await s.day(date);
+  await s.undo(r.undo, at, at + 10);
+  assert.deepEqual([await s.day(date), (await s.task(t.id)).status, (await s.task(t.id)).slot], [left, "parked", "personal"]);
+  s.close();
+});
+
+test("RAM-4: a backup that has the same task twice is refused, and nothing changes", async () => {
+  const s = await fresh();
+  await s.putTask(task({ slot: "work", title: "One" }));
+  const b = JSON.parse(await s.exportJSON()), was = await s.tasks();
+  assert.deepEqual(await s.importBackup({ ...b, tasks: [b.tasks[0], { ...b.tasks[0], title: "Two" }] }), { ok: false, reason: "a task twice" });
+  assert.deepEqual(await s.tasks(), was);
+  assert.deepEqual(await s.importBackup(b), { ok: true });
+  s.close();
+});
+
 // ---- No key anywhere ----
 
 test("S7: no apiKey in a backup or an export with errors, categories and fixed items", async () => {
