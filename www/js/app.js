@@ -484,10 +484,10 @@ function gaveUp(id) {
 }
 
 /** Writes through the store, then redraws; a refused write simply leaves the sheet as it was. */
-async function act(promise) {
+const act = (promise) => busy(async () => {
   await promise;
   await render();
-}
+});
 
 /**
  * 6.2: every change is written at once. A field's words are written while typing (after a short pause), on Enter or
@@ -496,13 +496,13 @@ async function act(promise) {
 const TYPE_PAUSE_MS = 400;
 
 /** Writes every field of the slot sheet and of Settings that holds unwritten words (the app is put away, a sheet closes). True when all is stored. */
-async function flushFields() {
+const flushFields = () => busy(async () => {
   const lists = [...$("settings").querySelectorAll('[data-part="edit-list"]')];
   for (const box of lists) commit(box);
   const fields = await putAll($("slot")), more = await putAll($("settings"));
   await Promise.allSettled(lists.map((box) => box._writing));
   return fields && more && lists.every((box) => !unsent(box).length);
-}
+});
 
 /** What writes a typed item of this day; an emptied field removes the item (6.3). Words that come after that are a new item. */
 const itemText = (date, type, id) => async (text, f) => {

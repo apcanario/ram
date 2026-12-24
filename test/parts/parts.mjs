@@ -192,7 +192,7 @@ test("words: Edit by key over a sheet, and the field shows the edit", async () =
   assert.equal(await f.inputValue(), "EDITED"); assert.ok(await f.evaluate((e) => e === document.activeElement)); await a.close();
 });
 test("words: let go on a full disk, they do not come back later; a fast second tap does not let go", async () => {
-  const a = await app(); await openNew(a); await type(a, NEW, "AAA"); await a.p.keyboard.press("Enter"); await a.calm(); await a.full(true); await type(a, "#slot-body [data-item]", "LETGO"); for (let i = 0; i < 2; i++) { await a.p.tap("#slot-done"); await a.p.waitForTimeout(60); } assert.ok(await a.p.locator("#slot").isVisible());
+  const a = await app(); await openNew(a); await a.p.evaluate(() => { window.__slow = 120; }); await type(a, NEW, "AAA"); await a.p.keyboard.press("Enter"); await a.calm(); await a.full(true); await type(a, "#slot-body [data-item]", "LETGO"); for (let i = 0; i < 2; i++) { await a.p.tap("#slot-done"); await a.p.waitForTimeout(60); } assert.ok(await a.p.locator("#slot").isVisible());
   await a.p.waitForTimeout(1100); await a.p.tap("#slot-done"); await a.p.waitForSelector("#slot", { state: "hidden" }); await a.full(false); await a.front(false); assert.ok(!await a.stored("LETGO")); assert.ok(await a.stored("AAA")); await a.close();
 });
 test("words: two fields that a full disk refused, and room again", async () => {
@@ -200,7 +200,8 @@ test("words: two fields that a full disk refused, and room again", async () => {
   assert.ok(await a.stored("Big two")); assert.ok(await a.stored("Big one")); await a.close();
 });
 test("words: a person, put away in the middle of the name", async () => {
-  const a = await app(); await a.p.tap("#tab-plan"); await a.calm(); if (!await a.p.locator("#plan-board [data-type=family]").count()) { await a.p.tap("#plan-board .open"); await a.calm(); await a.p.tap("#picker-grid [data-type=family]"); await a.calm(); }
+  const a = await app(); await a.p.evaluate(() => { window.__slow = 120; });
+  await a.p.tap("#tab-plan"); await a.calm(); if (!await a.p.locator("#plan-board [data-type=family]").count()) { await a.p.tap("#plan-board .open"); await a.calm(); await a.p.tap("#picker-grid [data-type=family]"); await a.calm(); }
   await a.p.tap("#plan-board [data-type=family] .tile-main"); await a.calm(); await a.p.tap(".person-add"); await a.p.waitForSelector(".person"); await a.p.focus(".person"); await a.p.keyboard.type("Ann"); await a.front(false); await a.calm(); await a.p.keyboard.type("ab"); await a.front(true); await a.calm(); await a.p.keyboard.type("el"); await a.p.keyboard.press("Enter"); await a.calm(); await a.p.waitForTimeout(80); await a.calm();
   const names = (await a.rows("slotTypes")).find((t) => t.id === "family").bakedIn.map((c) => c.label).filter((l) => l.startsWith("Ann")); assert.deepEqual(names, ["Annabel"]); assert.equal(JSON.stringify(await a.rows("days")).split('"text":"Ann').length, 2); assert.equal(await a.p.locator(".person").count(), 0); await a.close();
 });

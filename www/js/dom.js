@@ -65,7 +65,8 @@ function take(e, now) {
     // a field in the hand of a person, one with words that are not stored, and one with words that came after this drawing was begun, keep their words
     const fresh = now._isNew?.(e) ?? (e._save && e.value !== e._saved);
     const held = e === document.activeElement && (!e._save || e.value.trim() === now.value);
-    if (!held && !fresh && !((e._at ?? 0) > drawnAt)) { e.value = now.value; e._saved = now._saved; }
+    // while its write is under way the store can still have the old words
+    if (!held && !fresh && !e._writing && !((e._at ?? 0) > drawnAt)) { e.value = now.value; e._saved = now._saved; }
   }
 }
 
