@@ -440,7 +440,12 @@
       "status": "unplaced",
       "day": null,
       "attempts": 0,
-      "error": null
+      "error": {
+       "kind": "http",
+       "status": 400,
+       "type": "invalid_request_error",
+       "message": "no"
+      }
      }
     ],
     [

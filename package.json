@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "check": "node --test test/*.test.js",
-    "smoke": "node tools/smoke.js",
+    "smoke": "node tools/smoke.js && npm run data && npm run front",
+    "data": "node test/data/data.mjs",
+    "front": "node test/front/front.mjs",
     "gate": "python3 .agent/gate.py run --base origin/main",
     "serve": "node tools/serve.js",
     "icon": "python3 tools/make_icon.py",

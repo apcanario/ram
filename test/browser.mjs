@@ -2,7 +2,7 @@
 import { existsSync } from "node:fs";
 import { chromium } from "playwright";
 
-const HERE = "/opt/pw-browsers/chromium"; // the cloud sessions of this repo have a Chromium of another version there
+const HERE = "/opt/pw-browsers/chromium_headless_shell"; // the cloud sessions of this repo have a Chromium of another version there
 const found = () => (existsSync(chromium.executablePath()) ? {} : existsSync(HERE) ? { executablePath: HERE } : { channel: "chrome" });
 
 export const launch = (options = {}) => chromium.launch({ ...options, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : found()) });

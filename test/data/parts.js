@@ -92,7 +92,7 @@ export async function life(s, rules, shift = 0) {
   await step("file", id[1], placed("work", "Ask Marta about the invoice", { who: "Marta" }));
   await step("file", id[2], placed("work", "Call the venue"));
   await step("file", id[3], placed("garden-that-is-not", "Book the train"));
-  await step("file", id[4], { outcome: "unplaced", fields: { title: "Sort the drawer", slot: null, who: null, why: null, due: null } });
+  await step("file", id[4], { outcome: "unplaced", fields: { title: "Sort the drawer", slot: null, who: null, why: null, due: null }, error: { kind: "http", status: 400, type: "invalid_request_error", message: "no" } });
   await step("file", id[5], { outcome: "retry", error: "HTTP 529" });
   await step("file", id[6], placed("family", "Paint the fence"));
   await step("file", id[0], placed("work", "a second answer comes too late"));
