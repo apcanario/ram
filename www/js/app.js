@@ -218,9 +218,16 @@ async function deleteAct() {
   await render();
 }
 
+/** What an Undo says when the item has no place on its day any more (rules.itemBack). */
+const NO_PLACE = { full: "The slot is full. It's in Parked.", gone: "The slot is gone. It's in Parked.", there: "It's in Parked." };
+
 /** A timed toast whose Undo puts back what a delete removed (store.undo), then redraws with `after`. */
 function undoToast(text, token, after) {
-  showToast({ kind: "deleted", text, undo: async (shownAt) => { await store.undo(token, shownAt); await after?.(); } });
+  showToast({ kind: "deleted", text, undo: async (shownAt) => {
+    const r = await store.undo(token, shownAt);
+    await after?.();
+    if (r.why) showToast({ kind: "moved", text: NO_PLACE[r.why] });
+  } });
 }
 
 // ---- Today (section 7): the board, ticks, the focus view, history. Every move is store.js; every rule rules.js. ----

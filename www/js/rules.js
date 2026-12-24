@@ -941,21 +941,23 @@ export function deleteItem(day, type, itemId) {
 }
 
 /**
- * Undo of a deleted item on a day that has changed since: `now` with the item that `before` has and `after` has not, at its
- * place in its slot. Null when there is no place: the slot is full again (the cap, rule 1) or has left the day.
+ * Undo of a deleted item on a day that has changed since: {day, item, why}. `day` is `now` with the item that `before` has and
+ * `after` has not, at its place in its slot; null when nothing comes back to the day. `item` then has no place, and `why` says it:
+ * "full" (the cap, rule 1), "gone" (its slot has left the day), or "there" (the same chip is there again, with other words).
  */
 export function itemBack(now, before, after) {
-  const next = structuredClone(now);
   for (const was of before.slots) {
-    const left = after.slots.find((s) => s.type === was.type), slot = next.slots.find((s) => s.type === was.type);
-    if (!left) return null; // a deleted category took the whole slot (section 10: a changed day is left as it is)
-    for (const [at, item] of was.items.entries()) {
-      if (left.items.some((i) => i.id === item.id) || slot?.items.some((i) => i.id === item.id)) continue;
-      if (!slot || isFull(slot) || (item.chipId && slot.items.some((i) => i.chipId === item.chipId))) return null; // the same chip is there again
-      slot.items.splice(at, 0, structuredClone(item));
-    }
+    const left = after.slots.find((s) => s.type === was.type);
+    const at = left ? was.items.findIndex((i) => !left.items.some((x) => x.id === i.id)) : -1; // no slot: a deleted category took it (section 10: a changed day is left as it is)
+    if (at < 0) continue;
+    const item = was.items[at], next = structuredClone(now), slot = next.slots.find((s) => s.type === was.type);
+    const same = slot?.items.find((i) => i.id === item.id || (item.chipId && i.chipId === item.chipId));
+    if (same) return same.id === item.id || same.text === item.text ? { day: null } : { day: null, item, why: "there" };
+    if (!slot || isFull(slot)) return { day: null, item, why: slot ? "full" : "gone" };
+    slot.items.splice(at, 0, structuredClone(item));
+    return { day: next };
   }
-  return sameRecord(next, now) ? null : next;
+  return { day: null };
 }
 
 /** A task's item on its day (pulled or done), or null: {type, item}. */
