@@ -312,4 +312,8 @@ export const PLANTS = [
   { name: "a later version is called a full phone", see: "a later version of ram", ...app('if (err?.name === "VersionError")', "if (false)") },
   { name: "an undone note with no place is nowhere", see: "undo: a note", ...swap("js/store.js", "back = releaseTask({ ...back, status: \"pulled\" }, back.day, (await this._cats(tx)).live);", "") },
   { name: "each error is a full phone", see: sentence("a code fault"), ...swap("js/store.js", 'if (err instanceof DOMException || err?.message === "transaction aborted") ', "") },
+  { name: "a quick stroke on the toast takes the next tap away", see: "finger: a quick stroke", ...app('  core.noThrow?.(box, ".toast[data-sideways]");', "") },
+  { name: "the toast takes a stroke up or down from the browser", see: "finger: to the side", ...app(".toast[data-sideways]", ".toast") },
+  { name: "a stroke that begins on Undo takes the next tap away", see: "finger: to the side", ...app(".toast[data-sideways]", ".toast[data-sideways] .toast-text") },
+  { name: "an old core.js stops the app", see: "old files: a core.js", ...app('import * as core from "../lib/core.js";', 'import { noThrow } from "../lib/core.js"; const core = { noThrow };') },
 ];

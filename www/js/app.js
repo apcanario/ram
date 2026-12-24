@@ -13,6 +13,7 @@ import { makeFiler } from "./filing.js";
 import { createSpeech, ERROR_LINES } from "./speech.js";
 import { fitAll } from "./fit.js";
 import { mount } from "../lib/core.js";
+import * as core from "../lib/core.js"; // for a name that is new in it: a core.js from before, out of a cache, must not stop the app
 import "../lib/sheet.js";
 import "../lib/tabs.js";
 import "../lib/pager.js";
@@ -942,9 +943,14 @@ function toastFromFiler(t) {
 /** Swipe a toast sideways to put it away (8.4). The one that stays goes with a tap too: a screen reader has no swipe. */
 function swipeable(box) {
   let x0 = null;
+  /** @type {PointerEvent | null} */
+  let down = null; // until the first 5 px say where the finger goes: to the side it is for the toast, up and down for the browser (pull to refresh)
+  core.noThrow?.(box, ".toast[data-sideways]"); // or a quick stroke takes the next tap away, on any button
   box.addEventListener("click", (e) => { if (tellsUnsaved() && !e.target.closest("button")) putAway(); }); // the tap on an Undo that was here is not for it
-  box.addEventListener("pointerdown", (e) => { if (!e.target.closest("button, select")) x0 = e.clientX; });
+  box.addEventListener("pointerdown", (e) => { down = e; delete box.dataset.sideways; if (!e.target.closest("button, select")) x0 = e.clientX; });
   box.addEventListener("pointermove", (e) => {
+    const dx = down ? Math.abs(e.clientX - down.clientX) : 0, dy = down ? Math.abs(e.clientY - down.clientY) : 0;
+    if (Math.hypot(dx, dy) > 5) { down = null; box.toggleAttribute("data-sideways", dx > dy); }
     if (x0 === null) return;
     box.style.transform = `translateX(${e.clientX - x0}px)`;
   });
