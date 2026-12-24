@@ -62,3 +62,6 @@ Dated lines from build chats: who said what, what was cut, what went wrong and w
 - 2026-12-24: five parts went the other way, from ram to the library: list to edit, tick row, grouped list, long press, fitted words (`docs/plans/ram-2/lib/`).
 - 2026-12-24: eight named faults are repaired, one more in part. Most came from one cause: each change made the whole screen new, and the focus was lost (`test/front/known.json`).
 - 2026-12-24: when the disk refuses a tick, it goes back; when it refuses a note, the words are in the sheet again. Before, the note was gone (`npm run parts`).
+- 2026-12-24: when the phone is full, the app says it: "Your phone is full. This note isn't saved." The words of the note stay in the sheet, and the sentence stays until it is put away (`npm run parts`).
+- 2026-12-24: each of the 32 methods of the store that write has a case on a full disk. 54 faults were planted; all were found (`npm run parts -- plant`).
+- 2026-12-24: a test on a disk that was really full found what the simulated one did not: the browser closes the database, and nothing could be saved until a restart. The store now opens it again.
