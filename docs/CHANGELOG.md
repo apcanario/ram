@@ -17,6 +17,7 @@ Asked by the restructure run's conductor. One cloud worker chat, and one fresh r
 - **Proofs.** `npm run front`: 318 states and pictures equal; what is different on purpose has its reason in `test/front/known.json`, and the changed cases are in `record/meant.txt`. `npm run data`: 30 scenes equal. `npm run parts` is new: 28 cases, of the parts and of words that are typed. 26 planted faults, all found.
 - **Review** (a fresh agent that tried to lose a word): 11 findings, all repaired, and three older losses with them. The table: `docs/archive/2026-12-24-RAM-2-review.md`.
 - **Tests changed.** The page may have `lib.css` first and `?v=` in an address. The proof reads `aria-disabled` as off, leaves out the marks that join an element to the library, and compares a message in a sheet with one beside it. None removed.
+- **Case folder.** `portfolio/case.toml` and `case.md` are those of `docs/plans/pf9b/ram/` in `apcanario/portfolio`, byte for byte. The one new line for `portfolio/facts-allow.txt` is in `portfolio/proposed/facts-allow.txt`: that file is Pedro's to write.
 - **Ruling:** Escape closes capture only when no word is in it and it does not listen. Cost if wrong: one more tap on Cancel.
 - **Ruling:** a sheet whose words the disk refuses stays open one time; a second close with the same words, a second or more later, lets them go. Cost if wrong: words lost at the second close.
 - **Ruling:** `closedby="none"`: the way back of the phone does what it did. Cost if wrong: one attribute.
