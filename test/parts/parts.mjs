@@ -116,7 +116,7 @@ test("each example of a guide mounts, with nothing but the library beside it", a
 
 // ---- the app, and the words that a person types ----
 const OLD = read("test/parts/page-of-95a79eb.html");
-async function app({ old = false, native = false, ear = false, core = "" } = {}) {
+async function app({ old = false, native = false, ear = false, cache = {} } = {}) {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await c.newPage(), errors = [];
   p.on("pageerror", (e) => errors.push(String(e)));
   const fault = planted.getStore();
@@ -129,7 +129,7 @@ async function app({ old = false, native = false, ear = false, core = "" } = {})
     if (n) { const on = {}; window.__app = on; window.Capacitor = { isNativePlatform: () => true, Plugins: { App: { addListener: (k, fn) => { (on[k] ??= []).push(fn); }, getLaunchUrl: async () => ({}) } } }; }
   }, native);
   if (ear) await p.addInitScript(() => { Object.defineProperty(window, "webkitSpeechRecognition", { configurable: true, value: class { start() {} abort() {} stop() { setTimeout(() => { this.onresult?.({ results: [Object.assign([{ transcript: "spoken note" }], { isFinal: true })] }); this.onend?.(); }, 150); } } }); });
-  if (core) await p.route((u) => u.pathname === "/lib/core.js", (r) => r.fulfill({ contentType: "text/javascript", body: core }));
+  for (const [file, body] of Object.entries(cache)) await p.route((u) => u.pathname === `/${file}`, (r) => r.fulfill({ contentType: "text/javascript", body }));
   if (old) await p.route((u) => u.pathname === "/", (r) => r.fulfill({ contentType: "text/html", body: OLD }));
   await p.goto(at); await p.waitForSelector("body[data-ready='1']");
   const calm = () => p.waitForFunction(() => !document.body.dataset.busy), rows = (store) => p.evaluate((s) => new Promise((ok, no) => { const o = indexedDB.open("ram"); o.onerror = no; o.onsuccess = () => { const q = o.result.transaction(s).objectStore(s).getAll(); q.onsuccess = () => { o.result.close(); ok(q.result); }; }; }), store);
@@ -234,7 +234,7 @@ async function glass(a, where, { busy = true } = {}) {
     addEventListener("pointerup", (e) => { if (e.target.closest?.(w)) hits.ups++; }, true); addEventListener("click", (e) => { if (e.target.closest?.(w)) { hits.clicks++; e.stopPropagation(); e.preventDefault(); } }, true); }, [where, busy]);
   await a.p.evaluate(() => { window.moves = []; addEventListener("touchmove", (e) => moves.push(e.defaultPrevented)); });
   const at = async (w, dx = 20) => { const r = await a.p.locator(w).first().boundingBox(); return [r.x + dx, r.y + r.height / 2]; };
-  return { at, moves: () => a.p.evaluate(() => moves.splice(0)), hits: () => a.p.evaluate(() => hits),
+  return { at, send, moves: () => a.p.evaluate(() => moves.splice(0)), hits: () => a.p.evaluate(() => hits),
     stroke: async ([x, y], ...by) => { await send("touchStart", x, y); for (const [dx, dy] of by) await send("touchMove", x + dx, y + dy); await send("touchEnd"); } };
 }
 const unplaced = async (a, words = "Order seeds") => { await a.p.tap("#micbar"); await a.p.fill("#cap-input", words); await a.p.tap("#cap-park"); await a.p.waitForSelector("#toast select"); await a.calm(); await a.p.waitForTimeout(300); };
@@ -259,11 +259,25 @@ test("finger: to the side it is the toast's, from its Undo too; up and down it s
   assert.equal(await a.p.evaluate(() => document.getElementById("toast").style.transform), "", "and the toast is in its place");
   const b = await app(); await a.close(); await unplaced(b); await b.p.selectOption("#toast select", "work"); await b.calm(); const h = await glass(b); await h.stroke(await h.at("#toast .toast-undo", 60), [-20, 1], [-45, 2]); m = await h.moves(); assert.ok(m.length && m.every(Boolean), `from Undo: ${m}`); await b.close();
 });
+test("finger: nor one that comes back to where it began", async () => {
+  const a = await app(); await unplaced(a); const g = await glass(a, "#tab-plan"); assert.equal(await lost(a, g, "#toast .toast-text", "#tab-plan", 20, [20, 0], [40, 1], [62, 1], [40, 1], [20, 0], [2, 0]), 0, "taps with no click"); await a.close();
+});
+for (const [how, ...by] of [["still"], ["that moves", [30, 1]]]) test(`finger: ${how} on a message that goes away, and the next Undo still brings the note back`, async () => {
+  const a = await app(); await a.p.clock.install(); await unplaced(a); await a.p.selectOption("#toast select", "work"); await a.calm(); await a.p.waitForSelector("#toast .toast-undo"); const g = await glass(a), [x, y] = await g.at("#toast .toast-text");
+  await g.send("touchStart", x, y); for (const [dx, dy] of by) await g.send("touchMove", x + dx, y + dy); await a.p.clock.runFor(6500); assert.ok(await a.p.locator("#toast").isHidden(), "it timed out under the finger"); await g.send("touchEnd");
+  if (!by.length) { await a.p.waitForSelector("#capture:modal"); await a.p.tap("#cap-cancel"); await a.p.waitForSelector("#capture", { state: "hidden" }); } // a still finger is a tap, on the button that is there now
+  await a.p.tap("#tab-parked"); await a.calm(); await a.p.tap(".prow-head"); await a.calm(); await a.p.tap("[data-act=delete]"); await a.calm(); assert.equal((await a.rows("tasks")).length, 0); assert.equal(await a.p.evaluate(() => document.getElementById("toast").style.transform), "", "the next message is in its place");
+  await a.p.tap("#toast .toast-undo"); await a.calm(); assert.equal((await a.rows("tasks")).length, 1, "the note is back"); await a.close();
+});
 test("finger: one that only trembles still taps", async () => {
   const a = await app(); await refusedInSettings(a); const g = await glass(a); await g.stroke(await g.at("#toast .toast-text"), [3, 1], [6, 2], [4, 1]); await a.p.waitForSelector("#toast", { state: "hidden" }); await a.close();
 });
+for (const files of [["js/app.js", "js/fit.js"], ["js/fit.js"]]) test(`old files: ${files.join(" and ")} from a cache still find www/parts/`, async () => {
+  const names = ["edit-list", "fit", "grouped-list", "long-press", "tick-row"], a = await app({ cache: Object.fromEntries(files.map((f) => [f, names.reduce((t, n) => t.replaceAll(`"../lib/${n}.js"`, `"../parts/${n}.js"`), read(`www/${f}`))])) });
+  await unplaced(a); assert.ok(await a.stored("Order seeds")); assert.deepEqual(a.errors, []); await a.close();
+});
 test("old files: a core.js from a cache that has no noThrow does not stop the app", async () => {
-  const a = await app({ core: read("www/lib/core.js").replace("export function noThrow", "function noThrow") }); await unplaced(a); const g = await glass(a); await g.stroke(await g.at("#toast .toast-text"), [90, -5], [180, -10]); await a.p.waitForSelector("#toast", { state: "hidden" }); assert.deepEqual(a.errors, []); await a.close();
+  const a = await app({ cache: { "lib/core.js": read("www/lib/core.js").replace("export function noThrow", "function noThrow") } }); await unplaced(a); const g = await glass(a); await g.stroke(await g.at("#toast .toast-text"), [90, -5], [180, -10]); await a.p.waitForSelector("#toast", { state: "hidden" }); assert.deepEqual(a.errors, []); await a.close();
 });
 
 fullDisk({ app, test, source: read("www/js/store.js") });

@@ -164,6 +164,18 @@ With them go the sentences `does`, `db` and `run` of `storage.json`, one new tes
 
 Then in ram: `python3 <toolkit>/ui/take.py --engines storage --into www/engines`; `test/storage.test.js` compares with the lock and not with `docs/plans/ram-1/`; `npm run data` shows that old and new code read what the other wrote.
 
+### 34-take-www-parts-away-since-ram-5-its-six-files-on · Take www/parts/ away: since RAM-5 its six files only send old scripts of a cache to www/lib/, for the ten minutes after the deploy
+
+Old scripts (`js/app.js`, `js/fit.js`) import from `../parts/`. GitHub Pages lets a browser keep a file for ten minutes, each file with its own age. Any time after RAM-5 is live: delete `www/parts/`, its test in `test/lib.test.js`, the list `old` in `test/storage.test.js`, the two cases "old files: … still find www/parts/" in `test/parts/parts.mjs` and the planted fault in `test/parts/full.mjs`.
+
+### 35-take-the-touchmove-line-out-of-swipeable-in-www · Take the touchmove line out of swipeable() in www/js/app.js when noThrow of the library also holds a stroke that comes back to where it began
+
+`noThrow` of `www/lib/core.js` measures each move from where the finger came down. A stroke that ends within 5 px of its start is not held in its last move, and the next tap is lost. The case is "finger: nor one that comes back to where it began" in `test/parts/parts.mjs`: it must stay green when the line is gone.
+
+### 36-a-message-that-times-out-in-the-middle-of-a-stro · A message that times out in the middle of a stroke: the next tap is lost (there before RAM-5; a second tap works)
+
+The element that the finger is on leaves the page, so its `touchmove` does not reach the toast. With a finger that lies still, the browser gives the click to the button that is there now, for example the mic bar. Nothing is lost (`docs/archive/2026-12-24-RAM-5-review.md`, 5).
+
 ## Done
 
 ### 30-say-in-words-when-the-phone-refuses-a-write-a-fu · Say in words when the phone refuses a write (a full disk): today a tick goes back and a note stays in its sheet, with no reason (S · closed 2026-12-24)

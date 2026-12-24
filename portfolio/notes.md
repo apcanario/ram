@@ -71,3 +71,4 @@ Dated lines from build chats: who said what, what was cut, what went wrong and w
 - 2026-12-24: when ram cannot open its data, it now says why and what to do, in one of three sentences that Pedro chose. Before, it showed the words of the browser. With that, the last fault that the proofs held by name is repaired (`npm run front`).
 - 2026-12-24: the five parts that ram gave to the shared library came back from it with a lock, and ram's own copy is gone. 318 pictures are equal (`npm run front`).
 - 2026-12-24: a quick swipe on a message took the next tap away, on any button: at least 25 of 30 taps in the test, now none. The library found the cause in another app; ram had it too (`npm run parts`).
+- 2026-12-24: a fresh reader found an old way to lose a note: a finger on a message when it went away, and the next Undo did nothing. It also found that the new files would not start beside old ones in a cache. Both are repaired (`docs/archive/2026-12-24-RAM-5-review.md`).

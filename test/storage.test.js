@@ -33,7 +33,8 @@ test("each script and style of www/ is reached from a page, and each one that a 
     for (const m of found) next.push(resolve(dirname(f), m[1]));
   }
   const left = all(WWW).filter((f) => /\.(js|css)$/.test(f) && !seen.has(f)).map((f) => relative(ROOT, f));
-  assert.deepEqual(left, [], "no page reaches this file");
+  const old = ["core", "edit-list", "fit", "grouped-list", "long-press", "tick-row"].map((n) => `www/parts/${n}.js`); // only a script of before, out of a cache, asks for these (backlog/34)
+  assert.deepEqual(left.sort(), old, "no page reaches this file");
   assert.ok(seen.has(join(WWW, "engines/storage.js")));
 });
 

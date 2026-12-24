@@ -315,5 +315,9 @@ export const PLANTS = [
   { name: "a quick stroke on the toast takes the next tap away", see: "finger: a quick stroke", ...app('  core.noThrow?.(box, ".toast[data-sideways]");', "") },
   { name: "the toast takes a stroke up or down from the browser", see: "finger: to the side", ...app(".toast[data-sideways]", ".toast") },
   { name: "a stroke that begins on Undo takes the next tap away", see: "finger: to the side", ...app(".toast[data-sideways]", ".toast[data-sideways] .toast-text") },
+  { name: "a stroke that comes back takes the next tap away", see: "finger: nor one that comes back", ...app('if (e.cancelable && box.matches("[data-sideways]")) e.preventDefault();', "") },
+  { name: "a finger on a message that has gone still holds it: the next Undo does nothing", see: "finger: still on", file: "js/app.js", make: (text) => app("  letGo();\n", "").make(app("? null : e.clientX", "? x0 : e.clientX").make(text)) },
+  { name: "the next message stands beside its place", see: "finger: that moves on", ...app("  letGo();\n", "") },
+  { name: "www/parts/ is not there for an old script", see: "old files: js/fit.js", file: "parts/fit.js", make: () => "" },
   { name: "an old core.js stops the app", see: "old files: a core.js", ...app('import * as core from "../lib/core.js";', 'import { noThrow } from "../lib/core.js"; const core = { noThrow };') },
 ];

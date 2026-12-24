@@ -2,7 +2,7 @@
 
 This section stands above Pedro's prompt and does not replace it: the board's next item is still H3, below.
 
-- **State.** The parts of ram come from `apcanario/toolkit` with the lock (`www/lib/`, at `81103dd`); `www/parts/` is gone. A quick stroke on the toast does not take the next tap away. One pull request from `restructure/RAM-5`: `docs/CHANGELOG.md`.
+- **State.** The parts of ram come from `apcanario/toolkit` with the lock (`www/lib/`, at `81103dd`); `www/parts/` has only six lines for old scripts of a cache (item 34: take it away, any time after the deploy). A quick stroke on the toast does not take the next tap away, and a message that times out under a finger no longer costs the note of the next Undo. One pull request from `restructure/RAM-5`: `docs/CHANGELOG.md`.
 - **The records.** The front was recorded from `58906a9`; `known.json` is empty and there is no `meant.txt`. RAM-5 changes no line of the record, so no new record is needed after its merge.
 - **Next step of the restructure, in `apcanario/toolkit`:** put the four changes of RAM-4 into `engines/storage/`. They are listed in `backlog/33-take-the-storage-engine-from-the-toolkit-with-th.md`. Place: cloud. Model: the builder's of `docs/PROCESS.md`.
 - **After that, in ram:** item 33, the engine with the lock.
