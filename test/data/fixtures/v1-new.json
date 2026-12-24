@@ -1,0 +1,173 @@
+{
+ "version": 1,
+ "stores": [
+  {
+   "name": "days",
+   "keyPath": "date",
+   "auto": false,
+   "indexes": [],
+   "rows": []
+  },
+  {
+   "name": "meta",
+   "keyPath": null,
+   "auto": false,
+   "indexes": [],
+   "rows": [
+    [
+     "meta",
+     {
+      "schemaVersion": 1
+     }
+    ]
+   ]
+  },
+  {
+   "name": "settings",
+   "keyPath": null,
+   "auto": false,
+   "indexes": [],
+   "rows": [
+    [
+     "settings",
+     {
+      "apiKey": null,
+      "baseline": [
+       {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "label": "no takeout"
+       },
+       {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "label": "meds"
+       },
+       {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "label": "ataraxia"
+       },
+       {
+        "id": "00000000-0000-4000-8000-000000000004",
+        "label": "water"
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "name": "slotTypes",
+   "keyPath": "id",
+   "auto": false,
+   "indexes": [],
+   "rows": [
+    [
+     "apps",
+     {
+      "id": "apps",
+      "name": "Apps",
+      "hue": "#3FD0AC",
+      "bakedIn": []
+     }
+    ],
+    [
+     "coaching",
+     {
+      "id": "coaching",
+      "name": "Coaching",
+      "hue": "#FFC233",
+      "bakedIn": []
+     }
+    ],
+    [
+     "family",
+     {
+      "id": "family",
+      "name": "Family",
+      "hue": "#A98BF0",
+      "bakedIn": [
+       {
+        "id": "00000000-0000-4000-8000-000000000010",
+        "label": "parents"
+       },
+       {
+        "id": "00000000-0000-4000-8000-000000000011",
+        "label": "best friends"
+       }
+      ]
+     }
+    ],
+    [
+     "personal",
+     {
+      "id": "personal",
+      "name": "Personal",
+      "hue": "#FF8F80",
+      "bakedIn": [
+       {
+        "id": "00000000-0000-4000-8000-000000000005",
+        "label": "partner"
+       },
+       {
+        "id": "00000000-0000-4000-8000-000000000006",
+        "label": "house"
+       },
+       {
+        "id": "00000000-0000-4000-8000-000000000007",
+        "label": "meals"
+       },
+       {
+        "id": "00000000-0000-4000-8000-000000000008",
+        "label": "chores"
+       },
+       {
+        "id": "00000000-0000-4000-8000-000000000009",
+        "label": "inbox"
+       }
+      ]
+     }
+    ],
+    [
+     "shomen",
+     {
+      "id": "shomen",
+      "name": "Shōmen",
+      "hue": "#F2503F",
+      "bakedIn": []
+     }
+    ],
+    [
+     "sports",
+     {
+      "id": "sports",
+      "name": "Sports",
+      "hue": "#5AA7F2",
+      "bakedIn": []
+     }
+    ],
+    [
+     "work",
+     {
+      "id": "work",
+      "name": "Work",
+      "hue": "#B6DB3F",
+      "bakedIn": []
+     }
+    ]
+   ]
+  },
+  {
+   "name": "tasks",
+   "keyPath": "id",
+   "auto": false,
+   "indexes": [
+    {
+     "name": "status",
+     "keyPath": "status",
+     "unique": false,
+     "multi": false
+    }
+   ],
+   "rows": []
+  }
+ ]
+}

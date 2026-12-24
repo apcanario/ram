@@ -1,0 +1,213 @@
+before
+version 1
+store days, key date, 0 rows
+store meta, key given, 1 rows
+  "meta" {"schemaVersion":1}
+store settings, key given, 1 rows
+  "settings" {"apiKey":null,"baseline":[{"id":"00000000-0000-4000-8000-000000000001","label":"no takeout"},{"id":"00000000-0000-4000-8000-000000000002","label":"meds"},{"id":"00000000-0000-4000-8000-000000000003","label":"ataraxia"},{"id":"00000000-0000-4000-8000-000000000004","label":"water"}]}
+store slotTypes, key id, 7 rows
+  "apps" {"id":"apps","name":"Apps","hue":"#3FD0AC","bakedIn":[]}
+  "coaching" {"id":"coaching","name":"Coaching","hue":"#FFC233","bakedIn":[]}
+  "family" {"id":"family","name":"Family","hue":"#A98BF0","bakedIn":[{"id":"00000000-0000-4000-8000-000000000010","label":"parents"},{"id":"00000000-0000-4000-8000-000000000011","label":"best friends"}]}
+  "personal" {"id":"personal","name":"Personal","hue":"#FF8F80","bakedIn":[{"id":"00000000-0000-4000-8000-000000000005","label":"partner"},{"id":"00000000-0000-4000-8000-000000000006","label":"house"},{"id":"00000000-0000-4000-8000-000000000007","label":"meals"},{"id":"00000000-0000-4000-8000-000000000008","label":"chores"},{"id":"00000000-0000-4000-8000-000000000009","label":"inbox"}]}
+  "shomen" {"id":"shomen","name":"Shōmen","hue":"#F2503F","bakedIn":[]}
+  "sports" {"id":"sports","name":"Sports","hue":"#5AA7F2","bakedIn":[]}
+  "work" {"id":"work","name":"Work","hue":"#B6DB3F","bakedIn":[]}
+store tasks, key id, 0 rows
+  index status on status: []
+
+after the first open
+version 2
+store days, key date, 0 rows
+store meta, key given, 1 rows
+  "meta" {"schemaVersion":2}
+store settings, key given, 1 rows
+  "settings" {"apiKey":null,"baseline":[{"id":"00000000-0000-4000-8000-000000000001","label":"no takeout"},{"id":"00000000-0000-4000-8000-000000000002","label":"meds"},{"id":"00000000-0000-4000-8000-000000000003","label":"ataraxia"},{"id":"00000000-0000-4000-8000-000000000004","label":"water"}]}
+store slotTypes, key id, 7 rows
+  "apps" {"id":"apps","name":"Apps","hue":"#3FD0AC","bakedIn":[],"description":"building apps and side projects with AI","order":6,"deleted":false}
+  "coaching" {"id":"coaching","name":"Coaching","hue":"#FFC233","bakedIn":[],"description":"coaching athletes and the karate team: rosters, federation, trips","order":5,"deleted":false}
+  "family" {"id":"family","name":"Family","hue":"#A98BF0","bakedIn":[{"id":"00000000-0000-4000-8000-000000000010","label":"parents"},{"id":"00000000-0000-4000-8000-000000000011","label":"best friends"}],"description":"parents, relatives, friends","order":2,"deleted":false}
+  "personal" {"id":"personal","name":"Personal","hue":"#FF8F80","bakedIn":[{"id":"00000000-0000-4000-8000-000000000005","label":"partner"},{"id":"00000000-0000-4000-8000-000000000006","label":"house"},{"id":"00000000-0000-4000-8000-000000000007","label":"meals"},{"id":"00000000-0000-4000-8000-000000000008","label":"chores"},{"id":"00000000-0000-4000-8000-000000000009","label":"inbox"}],"description":"partner, home, pets, shopping, errands, meals, chores, admin, inbox","order":1,"deleted":false}
+  "shomen" {"id":"shomen","name":"Shōmen","hue":"#F2503F","bakedIn":[],"description":"the Shōmen apparel brand: products, sponsors, orders, suppliers","order":4,"deleted":false}
+  "sports" {"id":"sports","name":"Sports","hue":"#5AA7F2","bakedIn":[],"description":"own training: karate, running, gym, swimming, cycling","order":3,"deleted":false}
+  "work" {"id":"work","name":"Work","hue":"#B6DB3F","bakedIn":[],"description":"the job, colleagues, meetings, hiring, roadmaps","order":0,"deleted":false}
+store tasks, key id, 0 rows
+  index status on status: []
+
+after the second open, and an export: the same
+
+the backup
+{
+ "app": "ram",
+ "schemaVersion": 2,
+ "exportedAt": "2026-12-09T12:00:00.000Z",
+ "settings": {
+  "baseline": [
+   {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "label": "no takeout"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "label": "meds"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000003",
+    "label": "ataraxia"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000004",
+    "label": "water"
+   }
+  ]
+ },
+ "slotTypes": [
+  {
+   "id": "apps",
+   "name": "Apps",
+   "hue": "#3FD0AC",
+   "bakedIn": [],
+   "description": "building apps and side projects with AI",
+   "order": 6,
+   "deleted": false
+  },
+  {
+   "id": "coaching",
+   "name": "Coaching",
+   "hue": "#FFC233",
+   "bakedIn": [],
+   "description": "coaching athletes and the karate team: rosters, federation, trips",
+   "order": 5,
+   "deleted": false
+  },
+  {
+   "id": "family",
+   "name": "Family",
+   "hue": "#A98BF0",
+   "bakedIn": [
+    {
+     "id": "00000000-0000-4000-8000-000000000010",
+     "label": "parents"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000011",
+     "label": "best friends"
+    }
+   ],
+   "description": "parents, relatives, friends",
+   "order": 2,
+   "deleted": false
+  },
+  {
+   "id": "personal",
+   "name": "Personal",
+   "hue": "#FF8F80",
+   "bakedIn": [
+    {
+     "id": "00000000-0000-4000-8000-000000000005",
+     "label": "partner"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000006",
+     "label": "house"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000007",
+     "label": "meals"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000008",
+     "label": "chores"
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000009",
+     "label": "inbox"
+    }
+   ],
+   "description": "partner, home, pets, shopping, errands, meals, chores, admin, inbox",
+   "order": 1,
+   "deleted": false
+  },
+  {
+   "id": "shomen",
+   "name": "Shōmen",
+   "hue": "#F2503F",
+   "bakedIn": [],
+   "description": "the Shōmen apparel brand: products, sponsors, orders, suppliers",
+   "order": 4,
+   "deleted": false
+  },
+  {
+   "id": "sports",
+   "name": "Sports",
+   "hue": "#5AA7F2",
+   "bakedIn": [],
+   "description": "own training: karate, running, gym, swimming, cycling",
+   "order": 3,
+   "deleted": false
+  },
+  {
+   "id": "work",
+   "name": "Work",
+   "hue": "#B6DB3F",
+   "bakedIn": [],
+   "description": "the job, colleagues, meetings, hiring, roadmaps",
+   "order": 0,
+   "deleted": false
+  }
+ ],
+ "days": [],
+ "tasks": []
+}
+the export
+# ram export
+
+Exported 2026-12-09 12:00. Newest day first. [x] done, [ ] not done.
+For reading and keeping; it cannot be pasted back (use Copy backup for that). No API key in it; your names are: keep it private.
+
+## Days
+
+No planned days.
+
+## Parked
+
+Every task with a slot, newest first: parked, pulled onto a day, or done.
+
+Nothing parked.
+
+## Unplaced captures
+
+Unfiltered (no slot yet), and notes not filed yet (pending).
+
+None.
+
+## Baseline list
+
+- no takeout
+- meds
+- ataraxia
+- water
+
+## Categories
+
+- **Work**: the job, colleagues, meetings, hiring, roadmaps
+  fixed items: none
+- **Personal**: partner, home, pets, shopping, errands, meals, chores, admin, inbox
+  fixed items: partner, house, meals, chores, inbox
+- **Family**: parents, relatives, friends
+  fixed items: parents, best friends
+- **Sports**: own training: karate, running, gym, swimming, cycling
+  fixed items: none
+- **Shōmen**: the Shōmen apparel brand: products, sponsors, orders, suppliers
+  fixed items: none
+- **Coaching**: coaching athletes and the karate team: rosters, federation, trips
+  fixed items: none
+- **Apps**: building apps and side projects with AI
+  fixed items: none
+
+## Every item (CSV)
+
+```csv
+date,slot,text,kind,done
+```
+
