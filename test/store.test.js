@@ -214,3 +214,37 @@ test("the browser closed the connection (a full disk does that): the next calls 
   t.close();
   await assert.rejects(t.tasks(), { name: "InvalidStateError" });
 });
+
+// ---- RAM-9, backlog 32: the draft ----
+const metaRows = (s) => s._read(["meta"], async (tx) => { const os = tx.objectStore("meta"), all = (q) => new Promise((ok) => { q.onsuccess = () => ok(q.result); }); const k = await all(os.getAllKeys()), v = await all(os.getAll()); return Object.fromEntries(k.map((x, i) => [x, v[i]])); });
+
+test("the draft: a row of meta of its own, that the next page takes; in no backup and no export", async () => {
+  const idb = new IDBFactory(), a = await openStore({ idb }), b = await openStore({ idb });
+  await a.keepDraft({ at: 1, capture: "Order seeds" });
+  assert.deepEqual(await a.meta(), { schemaVersion: 2 }, "the version stays");
+  assert.ok(!(await a.exportJSON()).includes("Order seeds") && !(await a.exportText()).includes("Order seeds"));
+  assert.deepEqual(await a.drafts(), [], "its own one is not one that is left");
+  const [key] = await b.drafts();
+  const took = await Promise.all([b.takeDraft(key), (await openStore({ idb })).takeDraft(key)]);
+  assert.deepEqual(took, [{ at: 1, capture: "Order seeds" }, null], "one page takes it");
+  assert.deepEqual(Object.keys(await metaRows(b)).sort(), [b.draftKey, "meta"].sort());
+  await b.keepDraft(null);
+  assert.deepEqual(Object.keys(await metaRows(b)), ["meta"]);
+  await a.keepDraft({ at: 5, capture: "older" }); await b.keepDraft({ at: 9, capture: "newer" });
+  const c = await openStore({ idb });
+  assert.deepEqual(await c.drafts(), [b.draftKey, a.draftKey], "the newest first");
+});
+
+test("the draft: a write that is cut off leaves it and the notes as they were, and a note has the id that the draft has", async () => {
+  const s = await fresh(), draft = { at: 1, leaving: [{ id: "n1", text: "Order seeds" }], labels: { "baseline-list": "walk" } };
+  await s.keepDraft(draft);
+  const before = await metaRows(s), run = s.base.run;
+  s.base.run = (names, mode, fn) => run(names, mode, async (tx) => { await fn(tx); throw new DOMException("no room", "QuotaExceededError"); });
+  await assert.rejects(s.capture("Order seeds", new Date(), null, "n1"), { name: "QuotaExceededError" });
+  await assert.rejects(s.keepDraft({ at: 2, capture: "Order" }), { name: "QuotaExceededError" });
+  await assert.rejects(s.takeDraft(s.draftKey), { name: "QuotaExceededError" });
+  s.base.run = run;
+  assert.deepEqual([await metaRows(s), await s.tasks()], [before, []]);
+  await s.capture("Order seeds", new Date(), null, "n1");
+  assert.equal((await s.task("n1")).transcript, "Order seeds");
+});

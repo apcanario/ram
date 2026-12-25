@@ -7,24 +7,6 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
-## Doing
-
-### 31-two-tabs-of-ram-in-the-web-preview-a-list-in-set · Two tabs of ram in the web preview: a list in Settings is written whole, and a tick turns over what the other tab wrote; the later tab wins and says nothing (RAM-4 review, 14) (M)
-
-
-
-### 32-words-in-the-capture-sheet-in-edit-or-a-label-th · Words in the capture sheet, in Edit, or a label that is not added yet are lost when the phone ends the app: keep them as a draft (needs a new row in the database; RAM-4 review, 15) (M)
-
-
-
-### 42-a-message-that-comes-in-under-a-finger-takes-the · A message that comes in under a finger takes the tap that has begun there: the mic bar of Today hears nothing (there before RAM-8) (S)
-
-Measured with real touches in Chromium (RAM-8): the finger is down on the mic bar of Today, a message comes in over that place, the finger goes up. 12 of 12 taps landed on the message, 6 of them on its select. The library repaired the same in its `toast.js` (the note lets a finger that is down beside it through until its click). ram has a message of its own in `www/js/app.js` (`showToast`, `swipeable`) and does not use that file, so the repair is ram's.
-
-### 43-lists-a-key-that-is-held-while-the-window-change · Lists: a key that is held while the window changes, and whose keyup never comes, makes the next click from code or a screen reader do nothing; edit-list.js of the toolkit could forget the key at blur of the window (S)
-
-
-
 ## Waiting
 
 ### 11-h2-the-key · H2. The key (S · needs Pedro)
@@ -165,7 +147,25 @@ Minutes: about 5, after the day of use
 
 25 Dec 2026 (RAM-8): `core.js` at `fd3a7d7` of the toolkit does not have it yet; only a comment is different there.
 
+### 43-lists-a-key-that-is-held-while-the-window-change · Lists: a key that is held while the window changes, and whose keyup never comes, makes the next click from code or a screen reader do nothing; edit-list.js of the toolkit could forget the key at blur of the window
+
+25 Dec 2026 (RAM-9): measured in Chromium. Nothing of it is ram's own: ram's buttons beside the lists (the order of the categories) work while the key is stuck. ram changes nothing, for `www/lib/` is not edited here, and an invented `keyup` from ram would hide the fault for one app only.
+
+For the toolkit, `ui/lib/edit-list.js`:
+
+- **Seen:** the focus is in the field of a new label. Enter goes down, the window loses the focus, the `keyup` never comes. `key` stays `field`'s (an empty name), so `began !== null && began !== controlOf(button)` is true for each click with `detail` 0. "Move up" by a click from code does nothing; after one `keyup` of Enter it works.
+- **Who has it:** a click from code or from a screen reader. A finger or a mouse is not touched: `pointerdown` forgets the key.
+- **A way to repair it:** forget the key when the window loses the focus or the page is hidden (`blur` of the window, `visibilitychange`): `key = null`.
+- **A test:** key down on the field, `blur` of the window, `button.click()`: `partchange` comes. And the case that is there now must stay: a held Enter on × removes one row.
+- **Then in ram:** `python3 <toolkit>/ui/take.py --into www/lib`.
+
 ## Done
+
+### 42-a-message-that-comes-in-under-a-finger-takes-the · A message that comes in under a finger takes the tap that has begun there: the mic bar of Today hears nothing (there before RAM-8) (S · closed 2026-12-25)
+
+Measured with real touches in Chromium (RAM-8): the finger is down on the mic bar of Today, a message comes in over that place, the finger goes up. 12 of 12 taps landed on the message, 6 of them on its select. The library repaired the same in its `toast.js` (the note lets a finger that is down beside it through until its click). ram has a message of its own in `www/js/app.js` (`showToast`, `swipeable`) and does not use that file, so the repair is ram's.
+
+Done 25 Dec 2026 (RAM-9): `tapsBeside` in `www/js/app.js`. While a finger is down beside the message, the tap goes through it, and the mic bar stays where it is until the tap is over: the way of the library alone was not enough, for in ram the bar moves up when a message comes in. The same when a message goes. The cases are "under: …" in `test/parts/parts.mjs`.
 
 ### 40-add-in-a-list-of-labels-when-the-list-is-drawn-b · Add in a list of labels: when the list is drawn between the finger down and the finger up, the click lands on × of the new row and deletes that label (Undo shows; there before RAM-6) (S · closed 2026-12-25)
 
@@ -223,6 +223,14 @@ With them go the sentences `does`, `db` and `run` of `storage.json`, one new tes
 Then in ram: `python3 <toolkit>/ui/take.py --engines storage --into www/engines`; `test/storage.test.js` compares with the lock and not with `docs/plans/ram-1/`; `npm run data` shows that old and new code read what the other wrote.
 
 Done 25 Dec 2026 (RAM-8): the engine is from `fd3a7d7` of the toolkit, with the lock. The toolkit's own interface test runs on it in `test/engines/`.
+
+### 32-words-in-the-capture-sheet-in-edit-or-a-label-th · Words in the capture sheet, in Edit, or a label that is not added yet are lost when the phone ends the app: keep them as a draft (needs a new row in the database; RAM-4 review, 15) (M · closed 2026-12-25)
+
+Done 25 Dec 2026 (RAM-9): SPEC 5, "Words that are not stored yet". One more row in `meta`, no new version of the database. The cases are "ended: …" in `test/parts/parts.mjs`: the page is killed and opened again.
+
+### 31-two-tabs-of-ram-in-the-web-preview-a-list-in-set · Two tabs of ram in the web preview: a list in Settings is written whole, and a tick turns over what the other tab wrote; the later tab wins and says nothing (RAM-4 review, 14) (M · closed 2026-12-25)
+
+Done 25 Dec 2026 (RAM-9): SPEC 5, "Two tabs". The cases are "two tabs: …" in `test/parts/parts.mjs` and `test/s7.test.js`. What stays: when two tabs change the words of the same label or item, the later words stay.
 
 ### 30-say-in-words-when-the-phone-refuses-a-write-a-fu · Say in words when the phone refuses a write (a full disk): today a tick goes back and a note stays in its sheet, with no reason (S · closed 2026-12-24)
 

@@ -9,12 +9,17 @@ import {
   upgradeSlotType, upgradeTask, liveIds, liveCategories, hasChips, makeCategory, editCategory, moveCategory, canDeleteCategory,
   dropCategory, editItem, deleteItem, itemBack, labelsBack, taskItemOn, retitle, inUndoWindow, sameRecord, orphanToUnfiltered,
 } from "./rules.js";
+import * as rules from "./rules.js"; // for a name that is new in it: a rules.js from before, out of a cache, must not stop the app
 import { openDb, done } from "../engines/storage.js"; // a copy with a lock: change it in apcanario/toolkit, and take it again
 
 const META = "meta";
 const SHOWN = "shown"; // a second row of the meta store: {date}, the latest date shown as today (7.4's snapshot; SPEC 5)
+const DRAFT = "draft "; // and rows of meta "draft <page>": words that a person typed and that have no row of their own yet, one row for each page of ram that is open (SPEC 5)
 const SETTINGS = "settings";
 const STORES = ["meta", "settings", "slotTypes", "days", "tasks"];
+
+/** What a page changed in a list of labels, put into the list that is stored. */
+const labelsNow = (now, was, list) => cleanLabels(was && rules.mergeLabels ? rules.mergeLabels(now, was, cleanLabels(list)) : list);
 
 /** Walks every row of an object store inside the upgrade transaction, writing back what `fn` returns. */
 function rewriteAll(tx, name, fn) {
@@ -74,10 +79,11 @@ export class Store {
     this.closed = false;
     /** @type {Promise<void> | null} */
     this.opening = null;
-    /** @type {((what: "note" | "filing" | "change" | "day" | "own", err: any) => boolean) | null} called when the phone refuses a write (a full disk): app.js says it. "filing": the note itself is stored. "day": the default of a day that Plan shows. "own": nobody asked for this write. False: no sentence stands for it */
+    /** @type {((what: "note" | "filing" | "change" | "day" | "own" | "draft", err: any) => boolean) | null} called when the phone refuses a write (a full disk): app.js says it. "filing": the note itself is stored. "day": the default of a day that Plan shows. "own": nobody asked for this write. "draft": the words are still on the screen. False: no sentence stands for it */
     this.refused = null;
     /** @type {(() => void) | null} called when each refused change is stored after all: app.js takes its sentence away */
     this.saved = null;
+    this.draftKey = DRAFT + crypto.getRandomValues(new Uint32Array(3)).join("-"); // of this page
     this.missing = new Map(); // the refused changes that are not stored yet: which one it is (`about`, or an object when nothing says it), and `what`
   }
 
@@ -129,7 +135,7 @@ export class Store {
     return this._run(names, "readonly", fn);
   }
 
-  /** @template T @param {string[]} names @param {(tx: IDBTransaction) => T | Promise<T>} fn all that it writes, or nothing. @param {"note" | "filing" | "change" | "day" | "own"} [what] @param {any[] | null} [about] which change it is: the same one, tried again, has the same */
+  /** @template T @param {string[]} names @param {(tx: IDBTransaction) => T | Promise<T>} fn all that it writes, or nothing. @param {"note" | "filing" | "change" | "day" | "own" | "draft"} [what] @param {any[] | null} [about] which change it is: the same one, tried again, has the same */
   async _write(names, fn, what = "change", about = null) {
     try {
       const out = await this._run(names, "readwrite", fn);
@@ -231,11 +237,11 @@ export class Store {
     return this._read([SETTINGS], async (tx) => (await this._settings(tx)).baseline);
   }
 
-  /** `about`: which change of the list this is, for the sentence of a refused one (app.js). */
-  setBaseline(list, about = null) {
+  /** `about`: which change of the list this is, for the sentence of a refused one (app.js). `was`: the list that the page changed; what another tab wrote since stays (rules.mergeLabels). */
+  setBaseline(list, about = null, was = null) {
     return this._write([SETTINGS], async (tx) => {
       const s = await this._settings(tx);
-      s.baseline = cleanLabels(list);
+      s.baseline = labelsNow(s.baseline, was, list);
       tx.objectStore(SETTINGS).put(s, SETTINGS);
       return s.baseline;
     }, "change", about && ["setBaseline", ...about]);
@@ -267,11 +273,11 @@ export class Store {
   }
 
   /** The fixed items (formerly baked-in chips) of any live category (section 10: add, rename, remove, reorder). */
-  setFixedItems(typeId, list, about = null) {
+  setFixedItems(typeId, list, about = null, was = null) {
     return this._write(["slotTypes"], async (tx) => {
       const t = await done(tx.objectStore("slotTypes").get(typeId));
       if (!t || t.deleted) throw new Error(`${typeId} is not a category`);
-      t.bakedIn = cleanLabels(list);
+      t.bakedIn = labelsNow(t.bakedIn, was, list);
       tx.objectStore("slotTypes").put(t);
       return t.bakedIn;
     }, "change", about && ["setFixedItems", typeId, ...about]);
@@ -582,13 +588,14 @@ export class Store {
   /**
    * 7.2: an item is ticked or unticked, on today or a past day (7.4: ticks are the one change a past day takes). A task
    * item moves its task in the same transaction (section 5: pulled ⇄ done). Returns {ok, item} or {ok: false, reason}.
+   * `on`: ticked or not, as the person saw it; another tab can have done it already. Without it the tick turns over.
    */
-  tickItem(date, type, itemId, today = localDateKey()) {
+  tickItem(date, type, itemId, today = localDateKey(), on = null) {
     return this._write(["days", "tasks", "slotTypes"], async (tx) => {
       const day = await done(tx.objectStore("days").get(date));
       if (!day) return { ok: false, reason: "no-day" };
       if (date > today) return { ok: false, reason: "future" };
-      const r = tickItem(day, type, itemId);
+      const r = tickItem(day, type, itemId, on);
       if (!r.ok) return r;
       let next = r.day;
       if (r.item.kind === "task") {
@@ -603,12 +610,12 @@ export class Store {
   }
 
   /** 7.2: a baseline chip of the day's snapshot is ticked or unticked (today or a past day). */
-  tickBaseline(date, chipId, today = localDateKey()) {
+  tickBaseline(date, chipId, today = localDateKey(), on = null) {
     return this._write(["days"], async (tx) => {
       const day = await done(tx.objectStore("days").get(date));
       if (!day) return { ok: false, reason: "no-day" };
       if (date > today) return { ok: false, reason: "future" };
-      const r = tickBaseline(day, chipId);
+      const r = tickBaseline(day, chipId, on);
       if (!r.ok) return r;
       tx.objectStore("days").put(r.day);
       return { ok: true, chip: r.chip };
@@ -634,9 +641,10 @@ export class Store {
   /**
    * spoken → pending: the transcript is saved before anything else happens to it (8.5). Returns the task. With `result`, an
    * outcome that is known before (8.6: the web preview), it is filed in the same write (8.4: "saved at once").
+   * `id`: the one that the page gave the note when it left the sheet; the draft has it too, so nobody takes a stored note for one that is not.
    */
-  capture(transcript, now = new Date(), result = null) {
-    let t = makePending(transcript, now);
+  capture(transcript, now = new Date(), result = null, id = newId()) {
+    let t = makePending(transcript, now, () => id);
     if (!t.transcript) return Promise.reject(new Error("nothing to capture"));
     if (result) t = applyOutcome(t, result);
     return this._write(["tasks"], async (tx) => {
@@ -758,6 +766,36 @@ export class Store {
       await w.del("tasks", id);
       return { ok: true, task: t };
     }, ["deleteTask", id]);
+  }
+
+  // ---- Draft (section 5): words that are typed and not stored as a note, an item or a label yet. Not in a backup or an export ----
+
+  /** Writes the draft of this page, whole; null when there are no such words. */
+  keepDraft(draft) {
+    return this._write([META], (tx) => {
+      const meta = tx.objectStore(META);
+      if (draft) meta.put(draft, this.draftKey); else meta.delete(this.draftKey);
+    }, "draft");
+  }
+
+  /** The keys of the drafts that other pages wrote, the newest first. Whether such a page is still open, app.js knows. */
+  drafts() {
+    return this._read([META], async (tx) => {
+      const meta = tx.objectStore(META), keys = await done(meta.getAllKeys()), rows = await done(meta.getAll());
+      return keys.map((key, i) => ({ key: String(key), at: Number(rows[i]?.at) || 0 })).filter(({ key }) => key.startsWith(DRAFT) && key !== this.draftKey)
+        .sort((a, b) => b.at - a.at).map(({ key }) => key);
+    });
+  }
+
+  /** The draft of a page that is gone becomes the one of this page, in one write. Null when another page took it first. */
+  takeDraft(key) {
+    return this._write([META], async (tx) => {
+      const meta = tx.objectStore(META), draft = (await done(meta.get(key))) ?? null;
+      if (!draft) return null;
+      meta.put(draft, this.draftKey);
+      meta.delete(key);
+      return draft;
+    }, "draft");
   }
 
   // ---- Backup (section 5): export without the key, import replaces everything but the key ----

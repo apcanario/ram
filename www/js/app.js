@@ -131,7 +131,7 @@ async function busy(fn) {
   try {
     return await fn();
   } finally {
-    if (--renders === 0) delete document.body.dataset.busy;
+    if (--renders === 0) { delete document.body.dataset.busy; keepSoon(0); }
   }
 }
 
@@ -177,8 +177,9 @@ let acting = null;
 
 function openAct(target, { edit = false, back = null } = {}) {
   acting = { back, ...target };
+  const kept = edit ? waitingEdits.findIndex((w) => sameTarget(w, target)) : -1; // words that the app was ended on
   $("act-text").textContent = target.text;
-  $("act-input").value = target.text;
+  $("act-input").value = kept < 0 ? target.text : waitingEdits.splice(kept, 1)[0].words;
   $("act-edit").hidden = !edit;
   $("act-buttons").hidden = edit;
   $("act").hidden = false;
@@ -195,6 +196,7 @@ function closeAct() {
   makeRoom();
   $("act-input").value = "";
   back?.focus();
+  keepSoon(0);
 }
 
 /** Edit: the words change in place (80 characters; a task's title). Empty words change nothing. */
@@ -251,7 +253,7 @@ function ticks(e, write) {
   if (box) box.textContent = done ? "✓" : "";
   if (phase !== "turn") return;
   e.detail.until = busy(async () => {
-    const r = await write();
+    const r = await write(done);
     // refused, a past day's task item left with its task (7.3), or a drawing is under way that read the day before this tick
     if (!r?.ok || r.dropped || renders > 1) await render();
     return !!r?.ok;
@@ -265,14 +267,14 @@ function itemButton(date, type, item, cls) {
   // S7: a long-press opens Edit and Delete (today, the focus view and past days alike).
   const open = (e) => openAct({ kind: "item", date, type, itemId: item.id, taskId: item.taskId, text: item.text }, { back: byKey(e) });
   return el("button", { key: tickKey(item.id, item.done), class: `${cls}${item.done ? " done" : ""}`, type: "button", "aria-pressed": String(item.done), "data-item": item.id, "data-part": "tick-row",
-    ...HOLD, onpartchange: (e) => (e.detail.hold ? open(e) : ticks(e, () => store.tickItem(date, type, item.id))) },
+    ...HOLD, onpartchange: (e) => (e.detail.hold ? open(e) : ticks(e, (done) => store.tickItem(date, type, item.id, undefined, done))) },
   ...(cls === "frow" ? [el("i", { class: "box", "aria-hidden": "true", text: item.done ? "✓" : "" })] : []),
   el("span", { class: cls === "frow" ? "t" : "t fit", text: item.text }));
 }
 
 function baselineRow(day) {
   return (day?.baseline ?? []).map((c) => el("button", { key: tickKey(c.id, c.done), class: `chip base fit${c.done ? " done" : ""}`, type: "button", "aria-pressed": String(c.done),
-    "data-chip": c.id, "data-part": "tick-row", text: c.label, onpartchange: (e) => ticks(e, () => store.tickBaseline(day.date, c.id)) }));
+    "data-chip": c.id, "data-part": "tick-row", text: c.label, onpartchange: (e) => ticks(e, (done) => store.tickBaseline(day.date, c.id, undefined, done)) }));
 }
 
 /** A refused write of the app's own: go on with `other`. Any other error goes on as it is. */
@@ -530,6 +532,9 @@ const flushFields = (away = false) => busy(async () => {
   return fields && more && lists.every((box) => !unsent(box).length);
 });
 
+/** The app goes to the back: the phone can end it there. */
+const putBack = () => { flushFields(true); keepWords(); };
+
 /** What writes a typed item of this day; an emptied field removes the item (6.3). Words that come after that are a new item. */
 const itemText = (date, type, id) => async (text, f) => {
   const r = await store.setItemText(date, type, id, text);
@@ -624,7 +629,7 @@ const personName = (date, half = null) => async (name, f) => {
   const chips = async () => (await store.slotTypes()).find((t) => t.id === "family")?.bakedIn ?? [];
   if (half) {
     await store.removeItem(date, "family", half.item.id);
-    if (half.fresh) await store.setFixedItems("family", (await chips()).filter((c) => c.id !== half.chip.id));
+    if (half.fresh) { const was = await chips(); await store.setFixedItems("family", was.filter((c) => c.id !== half.chip.id), null, was); }
   }
   const before = await chips(), r = await store.addPerson(date, name);
   if (r.ok) f._save = personName(date, { item: r.item, chip: r.chip, fresh: !before.some((c) => c.id === r.chip.id) });
@@ -874,10 +879,33 @@ function putAway() {
  */
 function makeRoom() {
   const box = $("toast"), stays = tellsUnsaved(), bar = /** @type {HTMLElement} */ (document.querySelector(".tabs")).offsetHeight;
-  $("views").style.paddingBottom = box.hidden ? "" : `${box.offsetHeight}px`;
   const small = ["act", "confirm"].map((id) => $(id).offsetHeight).find(Boolean); // 0 when it is hidden
   if (!box.hidden) box.style.bottom = `${small || bar}px`;
+  if (beside) return; // what is under a finger stays there until its tap is over
+  $("views").style.paddingBottom = box.hidden ? "" : `${box.offsetHeight}px`;
   for (const id of Object.keys(CLOSE)) $(id).style.paddingBottom = stays && box.parentNode === $(id) ? `${box.offsetHeight + bar}px` : "";
+}
+
+/**
+ * A finger that is down beside the toast has begun a tap there. Until that tap is over it goes through the toast, and nothing
+ * moves: a toast that comes in under the finger, or goes, would give the end of the tap to something else (RAM-9).
+ */
+let beside = false;
+function tapsBeside(box) {
+  let over = null;
+  const end = () => { clearTimeout(over); beside = false; box.style.pointerEvents = ""; makeRoom(); };
+  const on = (type, fn) => document.addEventListener(type, fn, true);
+  on("pointerdown", (e) => {
+    if (e.button) return; // the menu of a mouse
+    clearTimeout(over);
+    const r = box.getBoundingClientRect(); // of a hidden one: nothing
+    if (e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom) { if (beside) end(); return; }
+    beside = true;
+    if (!box.hidden) box.style.pointerEvents = "none";
+  });
+  on("click", (e) => { if (beside && e.isTrusted) end(); });
+  on("pointerup", () => { if (beside) { clearTimeout(over); over = setTimeout(end, 400); } }); // the click of a touch comes after this, and a stroke has none
+  on("pointercancel", () => { if (beside) end(); }); // the browser scrolls: no click comes
 }
 
 /** The finger lets go of the toast: what comes next in its place is another one. */
@@ -925,6 +953,7 @@ function showToast(t) {
     }));
   }
   box.replaceChildren(...kids);
+  if (beside) box.style.pointerEvents = "none";
   box.hidden = false;
   makeRoom();
   requestAnimationFrame(() => { fitAll(box); makeRoom(); });
@@ -1017,14 +1046,13 @@ async function openCapture() {
     return;
   }
   speech = s;
-  s.onPartial((text) => { if (speech === s) $("cap-text").textContent = text; });
+  s.onPartial((text) => { if (speech === s) { $("cap-text").textContent = text; keepSoon(); } });
   s.onError((kind) => { if (speech === s) typed(ERROR_LINES[kind] ?? ERROR_LINES.failed); });
   s.onFinal((text) => {
     if (speech !== s) return;
     endSpeech();
     if (!text.trim()) return typed(ERROR_LINES.nothing);
-    closeCapture();
-    fileText(text);
+    park(text);
   });
   // Safety stop: a forgotten sheet does not listen on; what was heard is filed.
   safety = setTimeout(() => stopListening(), SAFETY_STOP_MS);
@@ -1043,6 +1071,7 @@ function closeCapture() {
   hideSheet("capture");
   $("cap-input").value = "";
   $("cap-text").textContent = "";
+  keepSoon(0);
 }
 
 const capturedWords = () => $("cap-input").value.trim() || $("cap-text").textContent.trim();
@@ -1050,8 +1079,16 @@ const capturedWords = () => $("cap-input").value.trim() || $("cap-text").textCon
 function parkTyped() {
   const text = $("cap-input").value.trim();
   if (!text) { $("cap-input").focus(); return; }
+  park(text);
+}
+
+/** The words leave the sheet. They are in the draft, with the id of the note, before that note is written: whenever the phone ends the app, they are there one time. */
+function park(text) {
+  const note = { id: newId(), text };
+  leaving.push(note);
   closeCapture();
-  fileText(text);
+  keepWords(); // before the note: the database writes in the order of asking
+  fileText(note);
 }
 
 /** The disk refused the note: its words are in the sheet again, before those of a note that was begun since. */
@@ -1062,16 +1099,108 @@ function wordsBack(text) {
   sayUnsaved("note");
 }
 
-async function fileText(text) {
+async function fileText(note) {
+  const { id, text } = note, left = () => { if (leaving.includes(note)) leaving.splice(leaving.indexOf(note), 1); keepSoon(0); };
   try {
-    await filer.capture(text);
+    await filer.capture(text, { id, stored: left });
     if (unsaved === UNSAVED.note && !noteWaits()) { if (tellsUnsaved()) hideToast(); unsaved = store.waits ? UNSAVED.change : null; if ($("toast").hidden) endToast(); } // its words are stored now
   } catch (err) {
     if (err?.unsaved) wordsBack(text);
     throw err;
   } finally {
+    left();
     render();
   }
+}
+
+// ---- Words that have no row in the store yet (SPEC 5, RAM-9): the phone can end the app at any time, and then they come back ----
+
+const KEEP_MS = 400, NO_WORDS = "null";
+const leaving = []; // the notes on their way from the sheet to the store: {id, text}
+let waitingEdits = []; // words of an Edit that came back and wait until that Edit is opened again: {words, ...what openAct takes}
+let labelWords = {}; // the words of new labels, by the id of their list, until Settings is drawn: from then on they are in its fields
+let settingsDrawn = false;
+let kept = NO_WORDS; // the words that the store has, or "" when that is not known
+let keepTimer = 0, keepNow = false, keeping = false;
+
+/** The note that an Edit is of, in Parked or on its day. */
+const noteOf = (t) => (t.kind === "task" ? t.id : t.taskId);
+const sameTarget = (a, b) => (noteOf(a) ? noteOf(a) === noteOf(b) : a.date === b.date && a.itemId === b.itemId);
+
+/** All such words as they are now, or null. */
+function wordsNow() {
+  const all = {}, words = $("act-input").value;
+  if (leaving.length) all.leaving = [...leaving];
+  if (capturedWords()) all.capture = capturedWords();
+  const edits = [...waitingEdits];
+  if (acting && !$("act-edit").hidden && words.trim() && words !== acting.text) { const { back, ...target } = acting; edits.push({ ...target, words }); }
+  if (edits.length) all.edits = edits;
+  if (settingsDrawn) labelWords = Object.fromEntries([...$("settings").querySelectorAll('[data-part="edit-list"]')].map((box) => [box.id, box.querySelector('[data-el="field"]')?.value.trim()]).filter(([, w]) => w));
+  if (Object.keys(labelWords).length) all.labels = labelWords;
+  if (newCat.name.trim() || newCat.description.trim()) all.category = newCat;
+  return Object.keys(all).length ? all : null;
+}
+
+/** Writes them when they have changed. A disk that refuses them says nothing here: they are on the screen, and nothing says that they are stored. */
+async function keepWords() {
+  clearTimeout(keepTimer);
+  keepTimer = 0;
+  if (!keeping) return;
+  const words = wordsNow(), now = JSON.stringify(words);
+  if (now === kept) return;
+  kept = now;
+  try {
+    await store.keepDraft(words && { at: Date.now(), ...words });
+  } catch (err) {
+    if (kept === now) kept = "";
+    if (!err?.refused) throw err;
+  }
+}
+/** While a person types, each KEEP_MS; with 0 at the end of what runs now. */
+function keepSoon(ms = KEEP_MS) {
+  if (keepTimer && (ms || keepNow)) return;
+  clearTimeout(keepTimer);
+  keepNow = !ms;
+  keepTimer = setTimeout(keepWords, ms);
+}
+
+/** Each page of ram that is open holds a lock with the name of its draft: a draft whose lock is free belongs to a page that is gone. */
+const lockOf = (key) => `ram ${key}`;
+/** Resolves when this page holds its own. No draft is written or taken before that: another page would take it. */
+const holdDraft = () => /** @type {Promise<void>} */ (new Promise((resolve) => {
+  if (!navigator.locks) resolve();
+  else navigator.locks.request(lockOf(store.draftKey), () => { resolve(); return new Promise(() => {}); }).catch(() => resolve());
+}));
+const isLeft = (key) => (navigator.locks ? navigator.locks.request(lockOf(key), { ifAvailable: true }, (lock) => !!lock) : true);
+
+/** On app open: the words that the last page was ended on. A note is in its sheet again, a label in its field, an edit in its Edit. */
+async function wordsAgain(own) {
+  let draft = null;
+  const keys = await store.drafts();
+  if (keys.length) await own;
+  for (const key of keys) if (await isLeft(key) && (draft = await store.takeDraft(key))) break; // one for each page that opens
+  if (!draft) return;
+  kept = "";
+  const live = liveCategories(cats), { category, labels, edits, capture, leaving: sent } = draft;
+  if (category && !live.some((c) => c.name === category.name?.trim() && c.description === category.description?.trim())) newCat = { ...newCat, ...category };
+  labelWords = labels ?? {};
+  const notes = [];
+  for (const { id, text } of sent ?? []) if (!(await store.task(id).catch(() => null))) notes.push(text); // one that is stored is no draft any more
+  for (const { words, ...was } of edits ?? []) {
+    try {
+      const day = was.kind === "item" ? await store.day(was.date) : null, item = day?.slots.find((s) => s.type === was.type)?.items.find((i) => i.id === was.itemId);
+      const id = noteOf(was), task = item || !id ? null : await store.task(id);
+      if ((item?.text ?? task?.title ?? words) === words) continue; // stored after all, or there is nothing any more that they are of
+      waitingEdits.push(item ? { ...was, text: item.text, words } : { kind: "task", id, text: task.title, words });
+    } catch {
+      waitingEdits.push({ ...was, words }); // not read now: the words wait
+    }
+  }
+  // A parked note is shown to nobody who did not ask (rule 2): its words wait in its Edit.
+  const shown = waitingEdits.filter((w) => w.kind === "item").at(-1);
+  if (shown) { const { words, ...target } = shown; openAct(target, { edit: true }); }
+  const words = [...notes, capture, capturedWords()].filter(Boolean).join("\n"); // the last: a person was faster than this
+  if (notes.length || capture) { typed(); $("cap-input").value = words; showSheet("capture"); $("cap-input").focus(); }
 }
 
 // ---- The Capture shortcut (8.1): read through @capacitor/app, cold and warm ----
@@ -1082,7 +1211,7 @@ async function shortcuts() {
   const App = globalThis.Capacitor?.Plugins?.App;
   if (!isNative() || !App) return;
   App.addListener?.("appUrlOpen", (d) => { if (isCaptureUrl(d?.url)) openCapture(); });
-  App.addListener?.("appStateChange", (d) => { if (d?.isActive) { dateCheck(); filer.retry().then(render); } else flushFields(true); });
+  App.addListener?.("appStateChange", (d) => { if (d?.isActive) { dateCheck(); filer.retry().then(render); } else putBack(); });
   try {
     const r = await App.getLaunchUrl?.();
     if (isCaptureUrl(r?.url)) openCapture();
@@ -1118,6 +1247,7 @@ async function drawSettings() {
   beginDrawing();
   await loadCats();
   await Promise.all([renderKey(), renderBaseline(), renderCategories()]);
+  settingsDrawn = true;
   $("version").textContent = `ram ${VERSION} · ${isNative() ? `build ${BUILD}` : "web preview"}`;
   requestAnimationFrame(() => fitAll($("settings")));
 }
@@ -1158,7 +1288,8 @@ async function renderKey() {
 
 /**
  * A list of labels (www/lib/edit-list.js): rename in place, remove, reorder, and an add row. `my.save` writes the whole
- * list and returns what was stored.
+ * list and returns what was stored. `_screen` is the list as the screen has it: a write says what it changed there, for another
+ * tab can have written the list since (rules.mergeLabels).
  */
 function labelList(box, list, my) {
   box._my = { ...my, list };
@@ -1167,6 +1298,7 @@ function labelList(box, list, my) {
   // on a phone Enter puts the keyboard away, as in each other field of ram
   on(box, "keydown", (e) => { if (e.key === "Enter" && !e.isComposing && e.target.matches("input") && matchMedia("(pointer: coarse)").matches) e.target.blur(); });
   if (box._queue) return; // its own writes draw it at their end
+  Object.assign(box, { _screen: list, _unwritten: null });
   const end = (off) => String(off);
   settle(box, ...list.map((item, i) => {
     const name = el("input", { class: "field", type: "text", maxlength: String(CHIP_MAX), "aria-label": `${my.name} ${i + 1}`, "data-el": "name" });
@@ -1176,14 +1308,15 @@ function labelList(box, list, my) {
       el("button", { key: "up", class: "btn sq", type: "button", "aria-label": `Move ${item.label} up`, "aria-disabled": end(i === 0), "data-el": "up", text: "↑" }),
       el("button", { key: "down", class: "btn sq", type: "button", "aria-label": `Move ${item.label} down`, "aria-disabled": end(i === list.length - 1), "data-el": "down", text: "↓" }),
       el("button", { key: "remove", class: "btn sq", type: "button", "aria-label": `Remove ${item.label}`, "data-el": "remove", text: "×" }));
-  }), addRow(my.name));
+  }), addRow(my.name, list.some((x) => x.label === labelWords[box.id]) ? "" : labelWords[box.id]));
   told(box);
 }
 
 /** The words of a new label stay in the field until they are added: a new drawing leaves them. */
-function addRow(name) {
+function addRow(name, words = "") {
   const add = el("input", { class: "field", type: "text", maxlength: String(CHIP_MAX), placeholder: "Add", "aria-label": `Add to ${name}`, "data-el": "field" });
   add._isNew = () => true;
+  add.value = words;
   return el("div", { key: "add", class: "row" }, add, el("button", { class: "btn fit", type: "button", text: "Add", "data-el": "add" }));
 }
 
@@ -1209,15 +1342,20 @@ function writeList(box, { what, text, value, from, to }) {
   const asLeft = Promise.resolve().then(() => {
     const known = new Map([...box._my.list, ...box._coming].map((x) => [x.id, x])), rows = read(box);
     const there = rows.filter((r) => known.has(r.value)).map((r) => ({ ...known.get(r.value), label: r.text }));
-    return [...there, ...box._coming.slice(0, fresh ? box._coming.indexOf(fresh) + 1 : undefined)];
+    const was = box._screen;
+    box._screen = [...there, ...box._coming.slice(0, fresh ? box._coming.indexOf(fresh) + 1 : undefined)];
+    return { was, next: box._screen };
   });
   const write = async () => {
-    const next = await asLeft, { list, save, undo } = box._my, stored = await save(next, about);
+    const { next, ...left } = await asLeft, was = box._unwritten ?? left.was, { save, undo } = box._my;
+    box._unwritten = was; // when it is refused, the next write takes this change with it
+    const stored = await save(next, about, was);
+    box._unwritten = null;
     box._my = { ...box._my, list: stored };
     // Rule 5 (S7, review should-fix 1): a label removed (×, or a field emptied) has Undo for 6 s.
-    if (stored.length < list.length) {
+    if (what === "remove" && !stored.some((c) => c.id === value)) {
       showToast({ kind: "deleted", text: "Deleted · Undo", undo: async (shownAt) => {
-        await store.undoLabels({ ...undo, before: list, after: stored }, shownAt);
+        await store.undoLabels({ ...undo, before: was, after: next }, shownAt);
         if (!$("settings").hidden) await renderSettings();
       } });
     }
@@ -1239,7 +1377,7 @@ function writeList(box, { what, text, value, from, to }) {
 }
 
 async function renderBaseline() {
-  labelList($("baseline-list"), await store.baseline(), { save: (l, about) => store.setBaseline(l, about), name: "Baseline", undo: { kind: "baseline" } });
+  labelList($("baseline-list"), await store.baseline(), { save: (l, about, was) => store.setBaseline(l, about, was), name: "Baseline", undo: { kind: "baseline" } });
 }
 
 // ---- Categories (S7, B1 and B2; SPEC 10): add, rename, recolour, describe, reorder, delete; fixed items for each ----
@@ -1265,7 +1403,7 @@ async function renderCategories() {
     const desc = field({ class: "field cat-desc", maxlength: String(DESC_MAX), "aria-label": `${t.name}: description`, placeholder: "What goes here (for capture)" },
       t.description ?? "", (v) => store.editCategory(t.id, { description: v }), { changed });
     const fixed = el("div", { id: `chips-${t.id}`, class: "cat-fixed" });
-    labelList(fixed, t.bakedIn ?? [], { save: (l, about) => store.setFixedItems(t.id, l, about), name: `${t.name} fixed items`, undo: { kind: "fixed", id: t.id } });
+    labelList(fixed, t.bakedIn ?? [], { save: (l, about, was) => store.setFixedItems(t.id, l, about, was), name: `${t.name} fixed items`, undo: { kind: "fixed", id: t.id } });
     const moves = (way, by, end) => el("button", { key: way, class: "btn sq", type: "button", "aria-label": `Move ${t.name} ${way}`, "aria-disabled": String(end), text: by < 0 ? "↑" : "↓",
       onclick: busyly(async () => { if (end) return; await store.moveCategory(t.id, by); await redraw(); }) });
     return el("div", { key: t.id, class: "cat", style: `--c: ${t.hue}`, "data-cat": t.id },
@@ -1407,8 +1545,8 @@ async function start() {
   store.refused = (what, err) => {
     // A later version of ram has the data now: the phone is not full.
     if (err?.name === "VersionError") for (const k of Object.keys(UNSAVED)) UNSAVED[k] = UNSAVED[k].replace("Your phone is full.", "ram could not open its data.");
-    return what !== "note" && what !== "filing" && sayUnsaved(what);
-  }; // a note: wordsBack(), with its words. Its filing: the toast of a note that waits
+    return what !== "note" && what !== "filing" && what !== "draft" && sayUnsaved(what);
+  }; // a note: wordsBack(), with its words. Its filing: the toast of a note that waits. A draft: keepWords()
   store.saved = allSaved;
   later.stored = (about) => store.stored(about);
   for (const b of (/** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll(".tabs [role=tab]")))) b.addEventListener("click", () => showTab(b.dataset.tab)); // also on the chosen one: back to today, or to tomorrow
@@ -1436,8 +1574,9 @@ async function start() {
   closings();
   window.addEventListener("resize", () => fitAll());
   // 6.2: words typed in a slot sheet are written when the app is put away, not only on Enter or blur.
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushFields(true); else { if (tellsUnsaved()) endToast(); dateCheck(); } }); // what was refused at the back is spoken at the front
-  window.addEventListener("pagehide", () => flushFields(true));
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") putBack(); else { if (tellsUnsaved()) endToast(); dateCheck(); } }); // what was refused at the back is spoken at the front
+  window.addEventListener("pagehide", putBack);
+  document.addEventListener("input", () => keepSoon(), true);
   document.fonts?.ready.then(() => fitAll());
 
   filer = makeFiler({ store, native: isNative, online: () => navigator.onLine !== false, toast: toastFromFiler });
@@ -1447,6 +1586,7 @@ async function start() {
   $("cap-type").addEventListener("click", () => typed());
   $("cap-park").addEventListener("click", parkTyped);
   swipeable($("toast"));
+  tapsBeside($("toast"));
   window.addEventListener("online", () => filer.retry().then(render));
 
   mount(document);
@@ -1454,6 +1594,11 @@ async function start() {
   await dateCheck(); // 7.3: the rollover on app open, then Today
   showTab("today");
   await settledRender();
+  if (store.draftKey) { // not of a store.js from before, out of a cache
+    const own = holdDraft();
+    await wordsAgain(own).catch(() => {}); // no word of a draft may stop the app; one that could not be taken stays for the next time
+    own.then(() => { keeping = true; keepSoon(0); });
+  }
   document.body.dataset.ready = "1";
   await shortcuts();
   filer.retry().then(render); // 8.5: on app open

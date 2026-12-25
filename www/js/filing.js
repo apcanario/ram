@@ -38,11 +38,12 @@ export function makeFiler({ store, native, online, fetchFn = (...a) => /** @type
     }
   }
 
-  /** A new transcript (spoken or typed). Saves it, files it, shows one toast. Returns the task as it ended. */
-  async function capture(transcript) {
+  /** A new transcript (spoken or typed). Saves it under `id`, calls stored(), files it, shows one toast. Returns the task as it ended. */
+  async function capture(transcript, { id = undefined, stored = () => {} } = {}) {
     // 8.6: the web preview never calls the API, and never sends a note again: there it is filed in the one write.
     const web = !native(), result = web ? UNPLACED(fallbackTitle(transcript)) : null;
-    const task = await store.capture(transcript, now(), result).catch((err) => { throw Object.assign(err, { unsaved: true }); }); // the words are nowhere yet: app.js shows them again
+    const task = await store.capture(transcript, now(), result, id).catch((err) => { throw Object.assign(err, { unsaved: true }); }); // the words are nowhere yet: app.js shows them again
+    stored();
     if (web) return unplaced(task);
     try {
       return await send(task);

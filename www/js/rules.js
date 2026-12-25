@@ -967,6 +967,30 @@ export function labelsBack(now, before, after) {
   return next;
 }
 
+/**
+ * A list of labels that a page changed from `was` to `next`, while the store has `now` by another page (two tabs, SPEC 10): what
+ * each of them changed is in it. A new name counts more than a removal by a page that did not see it. One page alone gives `next`.
+ */
+export function mergeLabels(now, was, next) {
+  const of = (list, c) => list.find((x) => x.id === c.id), renamed = (list, c) => of(was, c) && of(list, c) && of(list, c).label !== of(was, c).label;
+  const row = (c) => {
+    const old = of(was, c), here = of(next, c), there = of(now, c);
+    if (!old) return here ?? there; // it is new in one of them
+    if (here && there) return renamed(next, c) ? here : there;
+    return renamed(next, c) ? here : renamed(now, c) ? there : null;
+  };
+  const order = (list, other) => list.filter((c) => of(was, c) && of(other, c)).map((c) => c.id).join(" ");
+  const [lead, rest] = order(next, was) !== order(was, next) ? [next, now] : [now, next]; // the order of this page when it moved one
+  const out = lead.map(row).filter(Boolean);
+  for (const [i, c] of rest.entries()) {
+    const r = of(out, c) ? null : row(c);
+    if (!r) continue;
+    const after = rest.slice(i + 1).map((x) => out.findIndex((y) => y.id === x.id)).find((at) => at >= 0);
+    out.splice(after ?? out.length, 0, r);
+  }
+  return out;
+}
+
 /** A task's item on its day (pulled or done), or null: {type, item}. */
 export function taskItemOn(day, taskId) {
   for (const s of day?.slots ?? []) {
@@ -1069,22 +1093,22 @@ export function boardGrid(n) {
 export const isPast = (date, today) => date < today;
 
 /** 7.2: an item is ticked or unticked. Returns {ok, day, item} with the item as it now is. */
-export function tickItem(day, type, itemId) {
+export function tickItem(day, type, itemId, on = null) {
   const slot = day?.slots?.find((s) => s.type === type);
   const item = slot?.items.find((i) => i.id === itemId);
   if (!item) return { ok: false, reason: "no-item" };
   const next = structuredClone(day);
   const it = next.slots.find((s) => s.type === type).items.find((i) => i.id === itemId);
-  it.done = !it.done;
+  it.done = on ?? !it.done;
   return { ok: true, day: next, item: it };
 }
 
 /** 7.2: a baseline chip of the day's snapshot is ticked or unticked. */
-export function tickBaseline(day, chipId) {
+export function tickBaseline(day, chipId, on = null) {
   if (!day?.baseline?.some((c) => c.id === chipId)) return { ok: false, reason: "no-chip" };
   const next = structuredClone(day);
   const c = next.baseline.find((x) => x.id === chipId);
-  c.done = !c.done;
+  c.done = on ?? !c.done;
   return { ok: true, day: next, chip: c };
 }
 
