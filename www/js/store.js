@@ -513,9 +513,21 @@ export class Store {
     return this._read(["days"], (tx) => done(tx.objectStore("days").getAll()));
   }
 
-  /** 7.4: the nearest date before `date` with a planned day, or null. */
-  async previousDay(date) {
-    return previousDay(await this.days(), date, liveIds(await this.slotTypes()));
+  /**
+   * 7.4: the nearest date before `date` with a planned day, or null. Today asks at each drawing, so it reads back from
+   * `date` and stops there; after a month with no plan the whole list is faster than one day at a time.
+   */
+  previousDay(date) {
+    return this._read(["days", "slotTypes"], async (tx) => {
+      const { live } = await this._cats(tx), days = tx.objectStore("days"), back = days.openCursor(null, "prev");
+      let steps = 0;
+      for (let c = await done(back); c; c = await done(back)) {
+        if (previousDay([c.value], date, live)) return c.value.date;
+        if (++steps > 30) return previousDay(await done(days.getAll()), date, live);
+        if (c.key > date) c.continue(date); else c.continue();
+      }
+      return null;
+    });
   }
 
   /**

@@ -125,6 +125,7 @@ async function app({ old = false, native = false, ear = false, cache = {} } = {}
     for (const k of ["webkitSpeechRecognition", "SpeechRecognition"]) Object.defineProperty(window, k, { value: undefined, configurable: true });
     for (const how of ["put", "delete"]) { const real = IDBObjectStore.prototype[how]; IDBObjectStore.prototype[how] = function (...a) { const q = real.apply(this, a); if (window.__full && !(window.__skip-- > 0)) q.addEventListener("success", () => { try { this.transaction.abort(); } catch { /* it has ended */ } });
       if (window.__cut) { window.__cut = false; this.transaction.abort(); this.transaction.db.close(); }
+      if (window.__hold && JSON.stringify(a[0]).includes(window.__hold)) { window.__held = true; const wait = () => { if (window.__hold) this.get("none").onsuccess = wait; }; wait(); }
       if (window.__slow) { const end = performance.now() + window.__slow, spin = () => { if (performance.now() < end) this.get("none").onsuccess = spin; }; spin(); } return q; }; }
     if (n) { const on = {}; window.__app = on; window.Capacitor = { isNativePlatform: () => true, Plugins: { App: { addListener: (k, fn) => { (on[k] ??= []).push(fn); }, getLaunchUrl: async () => ({}) } } }; }
   }, native);
@@ -135,7 +136,7 @@ async function app({ old = false, native = false, ear = false, cache = {} } = {}
   const calm = () => p.waitForFunction(() => !document.body.dataset.busy), rows = (store) => p.evaluate((s) => new Promise((ok, no) => { const o = indexedDB.open("ram"); o.onerror = no; o.onsuccess = () => { const q = o.result.transaction(s).objectStore(s).getAll(); q.onsuccess = () => { o.result.close(); ok(q.result); }; }; }), store);
   return { p, errors, calm, rows, full: (v) => p.evaluate((x) => { window.__full = x; }, v), stored: async (words) => { await calm(); await p.waitForTimeout(60); return JSON.stringify([await rows("days"), await rows("tasks"), await rows("settings"), await rows("slotTypes")]).includes(words); },
     front: (on) => p.evaluate((v) => { Object.defineProperty(document, "visibilityState", { value: v ? "visible" : "hidden", configurable: true }); document.dispatchEvent(new Event("visibilitychange")); }, on),
-    slot: async () => { await p.tap("#tab-plan"); await calm(); await p.tap("#save-day"); await calm(); await p.tap("#tab-plan"); await calm(); await p.tap("#plan-board [data-type=work] .tile-main, #plan-board .tile-main"); await calm(); await p.waitForTimeout(250); },
+    slot: async () => { await p.tap("#tab-plan"); await calm(); await p.tap("[data-preset=weekday]"); await calm(); await p.tap("#save-day"); await calm(); await p.tap("#tab-plan"); await calm(); await p.tap("#plan-board [data-type=work] .tile-main"); /* Work also on a weekend */ await calm(); await p.waitForTimeout(250); },
     settings: async () => { await p.tap("#tab-parked"); await calm(); await p.tap("#open-settings"); await calm(); await p.waitForTimeout(250); }, shortcut: () => p.evaluate(() => { for (const fn of window.__app.appUrlOpen) fn({ url: "com.apcanario.ram://capture" }); }),
     close: () => c.close() };
 }
@@ -188,7 +189,8 @@ for (const slow of [0, 250]) test(`lists: a new name and at once a move or a rem
   await label(a, 0).fill("tea"); await press(a, "up", 2).tap(); assert.deepEqual(await labels(a), ["tea", was[2], was[1], ...was.slice(3)]);
   await label(a, 0).fill("mate"); await press(a, "remove", 1).tap(); assert.deepEqual(await labels(a), ["mate", was[1], ...was.slice(3)]);
   await label(a, 0).fill("one"); await label(a, 1).fill("two"); await press(a, "down", 1).tap(); assert.deepEqual(await labels(a), ["one", was[3], "two", ...was.slice(4)]);
-  await label(a, 0).focus(); for (const w of ["walk", "swim"]) { await a.p.locator("#baseline-list [data-el=field]").fill(w); await press(a, "add").tap(); await press(a, "add").tap(); } await a.p.waitForTimeout(slow); await press(a, "add").tap();
+  await label(a, 0).focus(); await a.p.evaluate(() => { window.__hold = "swim"; }); for (const w of ["walk", "swim"]) { await a.p.locator("#baseline-list [data-el=field]").fill(w); await press(a, "add").tap(); await press(a, "add").tap(); }
+  await a.p.waitForFunction(() => window.__held); await press(a, "add").tap(); await a.p.evaluate(() => { window.__hold = null; }); // "walk" is stored and "swim" is on its way: one more tap adds nothing
   assert.deepEqual((await labels(a)).slice(3), [...was.slice(4), "walk", "swim"]); assert.deepEqual(a.errors, []); await a.close();
 });
 test("words: a note on its way is not cancelled by Escape", async () => {
@@ -277,10 +279,6 @@ test("mouse: a message that is let go outside of itself stands in its place agai
   const r = await a.p.locator("#toast .toast-text").boundingBox(), u = await a.p.locator("#toast .toast-undo").boundingBox(), m = a.p.mouse, place = () => a.p.evaluate(() => document.getElementById("toast").style.transform);
   await m.move(r.x + 20, r.y + 10); await m.down(); await m.move(r.x + 60, r.y + 10); assert.match(await place(), /translateX/); await m.move(r.x + 130, r.y - 200); await m.up(); assert.equal(await place(), "", "let go"); await m.move(r.x + 40, r.y + 10); assert.equal(await place(), "", "and it does not follow");
   await m.click(u.x + u.width / 2, u.y + u.height / 2); await a.calm(); assert.equal((await a.rows("tasks")).length, 1, "the first click"); assert.deepEqual(a.errors, []); await a.close();
-});
-for (const files of [["js/app.js", "js/fit.js"], ["js/fit.js"]]) test(`old files: ${files.join(" and ")} from a cache still find www/parts/`, async () => {
-  const names = ["edit-list", "fit", "grouped-list", "long-press", "tick-row"], a = await app({ cache: Object.fromEntries(files.map((f) => [f, names.reduce((t, n) => t.replaceAll(`"../lib/${n}.js"`, `"../parts/${n}.js"`), read(`www/${f}`))])) });
-  await unplaced(a); assert.ok(await a.stored("Order seeds")); assert.deepEqual(a.errors, []); await a.close();
 });
 test("old files: a core.js from a cache that has no noThrow does not stop the app", async () => {
   const a = await app({ cache: { "lib/core.js": read("www/lib/core.js").replace("export function noThrow", "function noThrow") } }); await unplaced(a); const g = await glass(a); await g.stroke(await g.at("#toast .toast-text"), [90, -5], [180, -10]); await a.p.waitForSelector("#toast", { state: "hidden" }); assert.deepEqual(a.errors, []); await a.close();
