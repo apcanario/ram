@@ -4,7 +4,23 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 ## [Unreleased]
 
-First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away.
+First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also when the message goes while the finger is on it.
+
+## 25 Dec 2026 · RAM-7: the repaired `core.js`, and a message that goes under the finger (restructure row; items 35, 36)
+
+Asked by the restructure run's conductor. One cloud worker chat, and one fresh reader agent that did not build it. No word, no look and no stored data changes.
+
+- **The library** is taken again from `apcanario/toolkit` at `da3b95a`, with the lock. New for ram is `noThrow(part, what, side)` in `core.js`. The rest of the update (one rule of CSS for a search field, words in five contracts and guides, a shared piece for form fields) does nothing in ram.
+- **`swipeable()`** calls `noThrow(box, ".toast", true)`. ram's own `touchmove` line, `data-sideways` and the lines that measured the first 5 px are gone (item 35).
+- **Three taps that were lost, and count now.** Real touches in Chromium, taps with no click, `main` → now:
+  - a quick stroke to the side that begins a little up or down: 14 and 11 of 20 → 0. Nobody had seen this one;
+  - a message that times out under the finger, before or in the middle of the stroke: 10 and 9 of 10 → 0 (item 36);
+  - a message that gives its place to the next one in the middle of the stroke: 7 of 10 → 0 (item 36).
+- **Meant differences:** those taps. The proof of the front is EQUAL (318 states, 64 cases): `known.json` stays empty and no record is made again.
+- **Not meant, and worse than before: two fingers to the side on a message** take the next tap away: 0 of 20 taps on `main`, 20 of 20 now. The same when a second finger joins the stroke. A second tap works and nothing is lost. The library leaves two fingers to the browser on purpose, for a pinch; the repair belongs there (`backlog/41`).
+- **For ten minutes after the deploy** a cache can hold the old `core.js` beside the new `app.js`. A stroke up or down that begins on a message then does not reach the browser, and a stroke that comes back loses the next tap, until the cache is over. The app starts and nothing is lost. **Ruling:** no code for it — ten minutes, on one band of the screen, in the web preview only — cost if wrong: an address of its own for `core.js`.
+- **Tests:** six cases are new in `npm run parts`. Five are red on the code of `main`; the sixth, a stroke that begins with a tremble, was green there too. Three planted faults of the toast named lines that are gone, so they are written again, a fourth is now a fault of `core.js`, and two are new.
+- **Review** (one fresh reader, `docs/archive/2026-12-25-RAM-7-review.md`): no error, one should-fix, two minor. The should-fix is the two fingers: written here and in `backlog/41`, not repaired, for `www/lib/` is not edited in ram. The two minor are repaired.
 
 ## 25 Dec 2026 · RAM-6: faster, `www/parts/` gone, and tests that were red on some days (restructure row; items 34, 38, 39)
 

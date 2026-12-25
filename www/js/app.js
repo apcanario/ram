@@ -947,16 +947,11 @@ function toastFromFiler(t) {
 /** Swipe a toast sideways to put it away (8.4). The one that stays goes with a tap too: a screen reader has no swipe. */
 function swipeable(box) {
   let x0 = null;
-  /** @type {PointerEvent | null} */
-  let down = null; // until the first 5 px say where the finger goes: to the side it is for the toast, up and down for the browser (pull to refresh)
-  core.noThrow?.(box, ".toast[data-sideways]"); // or a quick stroke takes the next tap away, on any button
-  box.addEventListener("touchmove", (e) => { if (e.cancelable && box.matches("[data-sideways]")) e.preventDefault(); }, { passive: false }); // also when it comes back to where it began (backlog/35)
-  letGo = () => { x0 = down = null; box.style.transform = ""; };
+  core.noThrow?.(box, ".toast", true); // or a quick stroke to the side takes the next tap away, on any button; up and down stays with the browser (pull to refresh)
+  letGo = () => { x0 = null; box.style.transform = ""; };
   box.addEventListener("click", (e) => { if (tellsUnsaved() && !e.target.closest("button")) putAway(); }); // the tap on an Undo that was here is not for it
-  box.addEventListener("pointerdown", (e) => { down = e; delete box.dataset.sideways; x0 = e.target.closest("button, select") ? null : e.clientX; });
+  box.addEventListener("pointerdown", (e) => { x0 = e.target.closest("button, select") ? null : e.clientX; });
   box.addEventListener("pointermove", (e) => {
-    const dx = down ? Math.abs(e.clientX - down.clientX) : 0, dy = down ? Math.abs(e.clientY - down.clientY) : 0;
-    if (Math.hypot(dx, dy) > 5) { down = null; box.toggleAttribute("data-sideways", dx > dy); }
     if (x0 === null) return;
     box.style.transform = `translateX(${e.clientX - x0}px)`;
   });

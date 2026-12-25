@@ -164,23 +164,13 @@ With them go the sentences `does`, `db` and `run` of `storage.json`, one new tes
 
 Then in ram: `python3 <toolkit>/ui/take.py --engines storage --into www/engines`; `test/storage.test.js` compares with the lock and not with `docs/plans/ram-1/`; `npm run data` shows that old and new code read what the other wrote.
 
-### 35-take-the-touchmove-line-out-of-swipeable-in-www · Take the touchmove line out of swipeable() in www/js/app.js when noThrow of the library also holds a stroke that comes back to where it began
-
-`noThrow` of `www/lib/core.js` measures each move from where the finger came down. A stroke that ends within 5 px of its start is not held in its last move, and the next tap is lost. The case is "finger: nor one that comes back to where it began" in `test/parts/parts.mjs`: it must stay green when the line is gone.
-
-**Waits for the toolkit (tried 24 Dec 2026, in a copy).** The branch `restructure/LIB-SWIPE` of `apcanario/toolkit` has the repair: `noThrow(part, what, side)`. When it is on `main`: take the parts again, then write `core.noThrow?.(box, ".toast", true)` in `swipeable()`, and take out the `touchmove` line, `down`, `data-sideways` and the lines that measure the first 5 px. The planted faults of the toast in `test/parts/full.mjs` name these lines, so they change too. In the copy all the cases "finger: …" were green.
-
-25 Dec 2026: `main` of the toolkit has `noThrow(part, what, side)` (seen at `5acf253`). Not begun: it waits for the word of the restructure run.
-
-### 36-a-message-that-times-out-in-the-middle-of-a-stro · A message that times out in the middle of a stroke: the next tap is lost (there before RAM-5; a second tap works)
-
-Also when another message takes its place. The element that the finger is on leaves the page, so its `touchmove` does not reach the toast. With a finger that lies still, the browser gives the click to the button that is there now, for example the mic bar. Nothing is lost (`docs/archive/2026-12-24-RAM-5-review.md`, 5).
-
-**It comes with item 35 (tried 24 Dec 2026, in a copy).** With the library's new `noThrow` the next tap counts, also when the message times out before or in the middle of the stroke. ram needs no code of its own; it needs a case for it in `test/parts/parts.mjs`.
-
 ### 40-add-in-a-list-of-labels-when-the-list-is-drawn-b · Add in a list of labels: when the list is drawn between the finger down and the finger up, the click lands on × of the new row and deletes that label (Undo shows; there before RAM-6)
 
 Seen one time in 40 with a page four times slower and a write of 250 ms (RAM-6): `pointerdown` on Add, the list is drawn with a row more, `click` on × of that row. The way is in `www/lib/edit-list.js` (`click`): let a click count only for the button that the finger went down on. That is the library's, so it belongs in `apcanario/toolkit`.
+
+### 41-two-fingers-to-the-side-on-a-message-take-the-ne · Two fingers to the side on a message take the next tap away (new with RAM-7; one finger is right): noThrow with side leaves two fingers to the browser, but where touch-action is pan-y there is no pinch to protect. The repair belongs in core.js of apcanario/toolkit
+
+
 
 ## Done
 
@@ -195,6 +185,24 @@ Done 25 Dec 2026 (RAM-6): seven cases of smoke and one of parts were red on Frid
 ### 37-with-a-mouse-a-message-that-is-dragged-and-let-g · With a mouse, a message that is dragged and let go outside of itself follows the mouse, and the first click on its Undo misses (web preview, there before RAM-5) (S · closed 2026-12-24)
 
 Done 24 Dec 2026: a mouse that is let go anywhere lets the message go too. It stands in its place again and stays. The case is "mouse: a message that is let go outside of itself" in `test/parts/parts.mjs`; it was red before.
+
+### 36-a-message-that-times-out-in-the-middle-of-a-stro · A message that times out in the middle of a stroke: the next tap is lost (there before RAM-5; a second tap works) (S · closed 2026-12-25)
+
+Also when another message takes its place. The element that the finger is on leaves the page, so its `touchmove` does not reach the toast. With a finger that lies still, the browser gives the click to the button that is there now, for example the mic bar. Nothing is lost (`docs/archive/2026-12-24-RAM-5-review.md`, 5).
+
+**It comes with item 35 (tried 24 Dec 2026, in a copy).** With the library's new `noThrow` the next tap counts, also when the message times out before or in the middle of the stroke. ram needs no code of its own; it needs a case for it in `test/parts/parts.mjs`.
+
+Done 25 Dec 2026 (RAM-7): the library does it. Three cases in `test/parts/parts.mjs`, red on the code of `main`: before the stroke, in the middle of it, and when the next message takes the place.
+
+### 35-take-the-touchmove-line-out-of-swipeable-in-www · Take the touchmove line out of swipeable() in www/js/app.js when noThrow of the library also holds a stroke that comes back to where it began (S · closed 2026-12-25)
+
+`noThrow` of `www/lib/core.js` measures each move from where the finger came down. A stroke that ends within 5 px of its start is not held in its last move, and the next tap is lost. The case is "finger: nor one that comes back to where it began" in `test/parts/parts.mjs`: it must stay green when the line is gone.
+
+**Waits for the toolkit (tried 24 Dec 2026, in a copy).** The branch `restructure/LIB-SWIPE` of `apcanario/toolkit` has the repair: `noThrow(part, what, side)`. When it is on `main`: take the parts again, then write `core.noThrow?.(box, ".toast", true)` in `swipeable()`, and take out the `touchmove` line, `down`, `data-sideways` and the lines that measure the first 5 px. The planted faults of the toast in `test/parts/full.mjs` name these lines, so they change too. In the copy all the cases "finger: …" were green.
+
+25 Dec 2026: `main` of the toolkit has `noThrow(part, what, side)` (seen at `5acf253`). Not begun: it waits for the word of the restructure run.
+
+Done 25 Dec 2026 (RAM-7): the parts are from `da3b95a`, and ram's own line is gone. All cases "finger: …" are green.
 
 ### 34-take-www-parts-away-since-ram-5-its-six-files-on · Take www/parts/ away: since RAM-5 its six files only send old scripts of a cache to www/lib/, for the ten minutes after the deploy (S · closed 2026-12-25)
 
