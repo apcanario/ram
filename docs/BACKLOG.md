@@ -9,23 +9,6 @@ The items H1 and up are tasks no agent can do. Each stays until Pedro says it is
 
 ## Waiting
 
-### 11-h2-the-key · H2. The key (S · needs Pedro)
-
-- **H2. The key.** ram sends each transcript to Claude Haiku through Anthropic's API, and the API only answers a request that carries an API key: a long password that says whose account pays. It is made in the Claude Console (the developer side, billed by use, separate from the Claude app subscription): one key used only by ram, with a low monthly spend limit, pasted once into the installed app's Settings and nowhere else. Before the S2 phone check.
-
-6 Dec 2026: a first capture with Pedro's key failed; the likely cause in portfolio/notes.md is a key scoped to the whole organisation. So test before a new key is made.
-
-#### For Pedro
-Device: Android phone (a computer only if a new key is needed)
-App: ram
-Button: tap the mic and say the line below, then open Parked. Filed under a slot: done. "Not filed: 400" on the note: on platform.claude.com make a new key scoped to one workspace (not the organisation) with a low monthly limit, then in ram: Parked, Settings, API key, Paste, and say the line again. Then, in a session on apcanario/ram, paste "H2 is done."
-Paste:
-```
-buying cat food
-```
-You see: "Parked in …" and no "Not filed" line. A new key goes into ram's API key field only, never into a chat or a file
-Minutes: about 3; about 10 with a new key
-
 ### 13-h4-the-case-study-s-words · H4. The case study's words (S · needs Pedro)
 
 - **H4. The case study's words.** `why` in `docs/NARRATIVE.md` of apcanario/portfolio, and the review of the final text and verdicts at the end of the build (portfolio/notes.md, 14:32).
@@ -56,11 +39,13 @@ Paste: H6 is done.
 You see: no open check on the account, and "Create app" works
 Minutes: about 20, plus Google's wait for the identity check
 
-### 16-h7-the-upload-keystore · H7. The upload keystore (S · needs Pedro)
+### 16-h7-the-upload-keystore · H7. The upload keystore (S · waits for rlx: on Google Play first)
 
 - **H7. The upload keystore.** Make the upload keystore on your own computer (Android Studio or `keytool`; RSA 2048 or more), keep it and its passwords out of every chat, prompt and file in the repo, and add the four secrets in the repo's Settings › Secrets and variables › Actions: `ANDROID_KEYSTORE_B64` (the keystore, base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Until then the AAB workflow (`.github/workflows/aab.yml`) skips. Keep a backup of the keystore: Google can reset a lost upload key, but only on request.
 
 20 Dec 2026: an upload key already exists (pedro-upload). Use it; make a new one only if you do not want to share it.
+
+25 Dec 2026: Pedro was asked "Does an app go on Google Play now?" and answered on a card, 21:49 UTC: "rlx first". So this waits, and nothing here is asked of him now. When rlx is on Google Play: clear `waits_for` and write `needs_pedro: Use the upload key you made on 20 Dec for ram too, and add the four signing secrets?` again.
 
 #### For Pedro
 Device: your laptop (Windows)
@@ -90,9 +75,11 @@ H8: put pedro.canario.92@gmail.com as the contact in kit/play/listing.md and kit
 You see: a pull request; its merge deploys the app, so you press Merge
 Minutes: about 5
 
-### 18-h9-closed-test-then-production · H9. Closed test, then production (M · needs Pedro · blocked by 15-h6-play-console-account, 16-h7-the-upload-keystore, 17-h8-contact-and-privacy-url)
+### 18-h9-closed-test-then-production · H9. Closed test, then production (M · blocked by 15-h6-play-console-account, 16-h7-the-upload-keystore, 17-h8-contact-and-privacy-url · waits for rlx: on Google Play first)
 
 - **H9. Closed test, then production.** Run the closed test the current rules require before production (for a personal account made after 13 Nov 2023: at least 12 testers opted in for 14 days in a row, then "Apply for production"; `kit/play/checklist.md`, section 1), with the testers Google asks for. Before installing the Play build on your own phone: Copy backup, uninstall the debug APK (a different signature cannot install over it, and the uninstall deletes ram's data), install from Play, Paste backup.
+
+25 Dec 2026: Pedro was asked "Does an app go on Google Play now?" and answered on a card, 21:49 UTC: "rlx first". So this waits, and nothing here is asked of him now. When rlx is on Google Play: clear `waits_for` and write `needs_pedro: Run the closed test, then apply for production.` again.
 
 #### For Pedro
 Device: computer, and the Android phone with ram
@@ -143,7 +130,35 @@ Minutes: about 5, after the day of use
 
 - (P12, 22 Dec 2026) Two workflows can make a signed bundle from the same four secrets. `aab.yml` runs on each push to `main` and gives versionCode 15, 16 and so on; `release.yml` runs on a release and gives 3000 for 0.2.0. Play refuses a versionCode that is not above the last one, so after the first upload from a release no bundle of `aab.yml` can be uploaded. To settle before H9: keep `release.yml` alone, then `aab.yml` goes, with its test in `test/kit.test.js` and the lines in `kit/play/checklist.md` and H7 that name it.
 
-### 43-lists-a-key-that-is-held-while-the-window-change · Lists: a key that is held while the window changes, and whose keyup never comes, makes the next click from code or a screen reader do nothing; edit-list.js of the toolkit could forget the key at blur of the window
+### 44-a-quick-stroke-on-a-message-took-the-next-tap-aw · A quick stroke on a message took the next tap away one time on GitHub: a chance red, cause unknown
+
+Case of `npm run parts`: "finger: a quick stroke on the toast does not take the next tap away". 25 Dec 2026 (RAM-10): 1 of 30 taps gave no click, one time, on GitHub in the first run of the gate at `4807fed`; the one re-run was green. `www/` and `test/parts/` were equal to `main`. Here 80 runs of the case, 2,400 taps, lost none, also with 8 runs at once on 4 cores.
+
+25 Dec 2026 (RAM-11): a possible cause, not proved. The test stopped the click before ram heard it, so from the second round on the stroke began on the page behind the message, and there nothing holds it (39 of 40 strokes). This is repaired in `glass`, and the case checks now that each stroke begins on the message. No loss was seen here before or after it (960 taps each, two runs at once), and strokes on the page behind lost none for the reader either. When the case stays green on GitHub, this item can go.
+
+25 Dec 2026 (RAM-7b): 24 runs of the case with the test from before RAM-11 and 24 with the one from after it, side by side on 4 cores, 1,440 taps: none lost. Cause still not known.
+
+## Done
+
+### 46-two-fingers-to-the-side-on-a-message-still-take · Two fingers to the side on a message still take the next tap when their first px is not mostly to the side; core.js of apcanario/toolkit (S · closed 2026-12-25)
+
+25 Dec 2026 (RAM-11), found by the reader and measured again: real touches in Chromium, `core.js` at `82ddcaf`. Both fingers go (1,-1), (0,-1) or (3,-4) px first and then 70 px to the side: 0 to 2 taps of 20 give a click, on the code from before too. A start of (1,0) or (3,-1) is right now, and so is one finger alone with any start.
+
+- **Cause:** in `noThrow()` of `ui/lib/core.js`, `at.pair` needs `lead > 0` at the first px. When that move is let through, the browser asks no more.
+- **For the toolkit:** hold the first px of two fingers until their way is known, or say why not: up and down is left to the browser there on purpose, although two fingers scroll nothing on `pan-y` alone in Chromium.
+- **Then in ram:** `python3 <toolkit>/ui/take.py --into www/lib`, and a start of (1,-1) beside `SIDE` in `test/parts/parts.mjs`.
+
+Done 25 Dec 2026 (RAM-7b): the library holds the first px of two fingers until their way is known (`strokes.js` at `391e8a9`). Four cases "finger: two fingers that go (…) first and then to the side" in `test/parts/parts.mjs`. Two fingers that go up or down still take the next tap: they scrolled nothing before and scroll nothing now.
+
+### 45-two-fingers-on-a-message-can-put-it-away-with-no · Two fingers on a message can put it away with no stroke, and its Undo goes with it (S · closed 2026-12-25)
+
+There before RAM-11, measured in Chromium on `main` at `2f99dac` and after RAM-11, the same: two fingers 90 px apart that only tap a message put it away, 6 of 6. 60 px apart: 0 of 6; two fingers to the left put it away after 70 px, 6 of 6. A note is not lost, but the Undo of a deleted one is.
+
+Cause, read in `swipeable()` of `www/js/app.js`: the second finger writes over `x0`, and the first one that goes up is measured from the place of the second. A way to repair it: follow the first `pointerId` alone.
+
+Done 25 Dec 2026 (RAM-11): the message follows the finger that came first. The case is "finger: two that rest on a message …" in `test/parts/parts.mjs`.
+
+### 43-lists-a-key-that-is-held-while-the-window-change · Lists: a key that is held while the window changes, and whose keyup never comes, makes the next click from code or a screen reader do nothing; edit-list.js of the toolkit could forget the key at blur of the window (S · closed 2026-12-25)
 
 25 Dec 2026 (RAM-9): measured in Chromium. Nothing of it is ram's own: ram's buttons beside the lists (the order of the categories) work while the key is stuck. ram changes nothing, for `www/lib/` is not edited here, and an invented `keyup` from ram would hide the fault for one app only.
 
@@ -155,29 +170,7 @@ For the toolkit, `ui/lib/edit-list.js`:
 - **A test:** key down on the field, `blur` of the window, `button.click()`: `partchange` comes. And the case that is there now must stay: a held Enter on × removes one row.
 - **Then in ram:** `python3 <toolkit>/ui/take.py --into www/lib`.
 
-### 44-a-quick-stroke-on-a-message-took-the-next-tap-aw · A quick stroke on a message took the next tap away one time on GitHub: a chance red, cause unknown
-
-Case of `npm run parts`: "finger: a quick stroke on the toast does not take the next tap away". 25 Dec 2026 (RAM-10): 1 of 30 taps gave no click, one time, on GitHub in the first run of the gate at `4807fed`; the one re-run was green. `www/` and `test/parts/` were equal to `main`. Here 80 runs of the case, 2,400 taps, lost none, also with 8 runs at once on 4 cores.
-
-25 Dec 2026 (RAM-11): a possible cause, not proved. The test stopped the click before ram heard it, so from the second round on the stroke began on the page behind the message, and there nothing holds it (39 of 40 strokes). This is repaired in `glass`, and the case checks now that each stroke begins on the message. No loss was seen here before or after it (960 taps each, two runs at once), and strokes on the page behind lost none for the reader either. When the case stays green on GitHub, this item can go.
-
-### 46-two-fingers-to-the-side-on-a-message-still-take · Two fingers to the side on a message still take the next tap when their first px is not mostly to the side; core.js of apcanario/toolkit
-
-25 Dec 2026 (RAM-11), found by the reader and measured again: real touches in Chromium, `core.js` at `82ddcaf`. Both fingers go (1,-1), (0,-1) or (3,-4) px first and then 70 px to the side: 0 to 2 taps of 20 give a click, on the code from before too. A start of (1,0) or (3,-1) is right now, and so is one finger alone with any start.
-
-- **Cause:** in `noThrow()` of `ui/lib/core.js`, `at.pair` needs `lead > 0` at the first px. When that move is let through, the browser asks no more.
-- **For the toolkit:** hold the first px of two fingers until their way is known, or say why not: up and down is left to the browser there on purpose, although two fingers scroll nothing on `pan-y` alone in Chromium.
-- **Then in ram:** `python3 <toolkit>/ui/take.py --into www/lib`, and a start of (1,-1) beside `SIDE` in `test/parts/parts.mjs`.
-
-## Done
-
-### 45-two-fingers-on-a-message-can-put-it-away-with-no · Two fingers on a message can put it away with no stroke, and its Undo goes with it (S · closed 2026-12-25)
-
-There before RAM-11, measured in Chromium on `main` at `2f99dac` and after RAM-11, the same: two fingers 90 px apart that only tap a message put it away, 6 of 6. 60 px apart: 0 of 6; two fingers to the left put it away after 70 px, 6 of 6. A note is not lost, but the Undo of a deleted one is.
-
-Cause, read in `swipeable()` of `www/js/app.js`: the second finger writes over `x0`, and the first one that goes up is measured from the place of the second. A way to repair it: follow the first `pointerId` alone.
-
-Done 25 Dec 2026 (RAM-11): the message follows the finger that came first. The case is "finger: two that rest on a message …" in `test/parts/parts.mjs`.
+Done 25 Dec 2026 (RAM-7b): the library forgets the key when the window loses the focus, and it hears the way up of a key outside of the list too (`edit-list.js` at `391e8a9`). The case is "lists: a key that is held while the window loses the focus …" in `test/parts/parts.mjs`.
 
 ### 42-a-message-that-comes-in-under-a-finger-takes-the · A message that comes in under a finger takes the tap that has begun there: the mic bar of Today hears nothing (there before RAM-8) (S · closed 2026-12-25)
 
@@ -309,6 +302,25 @@ H5: accept
 ```
 You see: the chat records your answer (the names stay in git history in both cases)
 Minutes: about 2
+
+### 11-h2-the-key · H2. The key (S · closed 2026-12-25)
+
+- **H2. The key.** ram sends each transcript to Claude Haiku through Anthropic's API, and the API only answers a request that carries an API key: a long password that says whose account pays. It is made in the Claude Console (the developer side, billed by use, separate from the Claude app subscription): one key used only by ram, with a low monthly spend limit, pasted once into the installed app's Settings and nowhere else. Before the S2 phone check.
+
+6 Dec 2026: a first capture with Pedro's key failed; the likely cause in portfolio/notes.md is a key scoped to the whole organisation. So test before a new key is made.
+
+Done 25 Dec 2026: Pedro was asked "Do your voice notes in ram land in the right place?" and answered on a card, 21:49 UTC: "Yes, they are sorted". So no new key is asked for.
+
+#### For Pedro
+Device: Android phone (a computer only if a new key is needed)
+App: ram
+Button: tap the mic and say the line below, then open Parked. Filed under a slot: done. "Not filed: 400" on the note: on platform.claude.com make a new key scoped to one workspace (not the organisation) with a low monthly limit, then in ram: Parked, Settings, API key, Paste, and say the line again. Then, in a session on apcanario/ram, paste "H2 is done."
+Paste:
+```
+buying cat food
+```
+You see: "Parked in …" and no "Not filed" line. A new key goes into ram's API key field only, never into a chat or a file
+Minutes: about 3; about 10 with a new key
 
 ### 10-h1-pages-source · H1. Pages source
 

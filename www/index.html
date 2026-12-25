@@ -13,6 +13,8 @@
 <link rel="stylesheet" href="lib/lib.css">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/app.css?v=2">
+<!-- The parts of the library need the core.js of their own day. This gives it another address for each file that imports it, also in lib/. -->
+<script type="importmap">{ "imports": { "./lib/core.js": "./lib/core.js?v=2" } }</script>
 <script type="module" src="js/app.js?v=2"></script>
 </head>
 <body>
@@ -208,7 +210,7 @@
 // No line break before this tag: it would be one more piece of text in the page, and `npm run front` counts them.
 for (const file of [
   "js/dom.js", "js/filing.js", "js/fit.js", "js/haiku.js", "js/rules.js", "js/speech.js", "js/store.js", "js/version.js", "engines/storage.js",
-  "lib/core.js", "lib/edit-list.js", "lib/fit.js", "lib/grouped-list.js", "lib/long-press.js", "lib/pager.js", "lib/sheet.js", "lib/tabs.js", "lib/tick-row.js",
+  "lib/core.js?v=2", "lib/edit-list.js", "lib/fit.js", "lib/grouped-list.js", "lib/long-press.js", "lib/pager.js", "lib/sheet.js", "lib/strokes.js", "lib/tabs.js", "lib/tick-row.js",
 ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: file }));
 </script>
 </body>

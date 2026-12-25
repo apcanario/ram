@@ -13,7 +13,7 @@ import { makeFiler } from "./filing.js";
 import { createSpeech, ERROR_LINES } from "./speech.js";
 import { fitAll } from "./fit.js";
 import { mount } from "../lib/core.js";
-import * as core from "../lib/core.js"; // for a name that is new in it: a core.js from before, out of a cache, must not stop the app
+import { noThrow } from "../lib/strokes.js";
 import "../lib/sheet.js";
 import "../lib/tabs.js";
 import "../lib/pager.js";
@@ -976,7 +976,7 @@ function toastFromFiler(t) {
 /** Swipe a toast sideways to put it away (8.4). The one that stays goes with a tap too: a screen reader has no swipe. */
 function swipeable(box) {
   let x0 = null, finger = 0; // where the finger came down that the toast follows, and which one it is
-  core.noThrow?.(box, ".toast", true); // or a quick stroke to the side takes the next tap away, on any button; up and down stays with the browser (pull to refresh)
+  noThrow(box, ".toast", true); // or a quick stroke to the side takes the next tap away, on any button; up and down stays with the browser (pull to refresh)
   letGo = () => { x0 = null; box.style.transform = ""; };
   box.addEventListener("click", (e) => { if (tellsUnsaved() && !e.target.closest("button")) putAway(); }); // the tap on an Undo that was here is not for it
   box.addEventListener("pointerdown", (e) => {

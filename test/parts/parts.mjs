@@ -122,7 +122,7 @@ async function app({ old = false, native = false, ear = false, cache = {} } = {}
   const fault = planted.getStore();
   /** What a page of this phone needs before it is opened. */
   const set = async (p) => {
-  if (fault) { p.setDefaultTimeout(3000); await p.route((u) => u.pathname === `/${fault.file}`, (r) => r.fulfill({ contentType: "text/javascript", body: fault.make(read(`www/${fault.file}`)) })); }
+  if (fault) { p.setDefaultTimeout(3000); await p.route((u) => (u.pathname === "/" ? "/index.html" : u.pathname) === `/${fault.file}`, (r) => r.fulfill({ contentType: fault.file.endsWith(".html") ? "text/html" : "text/javascript", body: fault.make(read(`www/${fault.file}`)) })); }
   await p.addInitScript((n) => {
     for (const k of ["webkitSpeechRecognition", "SpeechRecognition"]) Object.defineProperty(window, k, { value: undefined, configurable: true });
     for (const how of ["put", "delete"]) { const real = IDBObjectStore.prototype[how]; IDBObjectStore.prototype[how] = function (...a) { const q = real.apply(this, a); const draft = String(a[how === "put" ? 1 : 0]).startsWith("draft "); /* `skip` counts the writes of the person, and a full disk lets a row go */ if (window.__full && (draft ? how === "put" : !(window.__skip-- > 0))) q.addEventListener("success", () => { try { this.transaction.abort(); } catch { /* it has ended */ } });
@@ -132,7 +132,7 @@ async function app({ old = false, native = false, ear = false, cache = {} } = {}
     if (n) { const on = {}; window.__app = on; window.Capacitor = { isNativePlatform: () => true, Plugins: { App: { addListener: (k, fn) => { (on[k] ??= []).push(fn); }, getLaunchUrl: async () => ({}) } } }; }
   }, native);
   if (ear) await p.addInitScript(() => { Object.defineProperty(window, "webkitSpeechRecognition", { configurable: true, value: class { start() { window.ear = this; } abort() {} stop() { setTimeout(() => { this.onresult?.({ results: [Object.assign([{ transcript: "spoken note" }], { isFinal: true })] }); this.onend?.(); }, 150); } } }); });
-  for (const [file, body] of Object.entries(cache)) await p.route((u) => u.pathname === `/${file}`, (r) => r.fulfill({ contentType: "text/javascript", body }));
+  for (const [file, body] of Object.entries(cache)) await p.route((u) => u.pathname + u.search === `/${file}`, (r) => r.fulfill({ contentType: "text/javascript", body }));
   if (old) await p.route((u) => u.pathname === "/", (r) => r.fulfill({ contentType: "text/html", body: OLD }));
   };
   await set(first); await first.goto(at); await first.waitForSelector("body[data-ready='1']");
@@ -330,6 +330,14 @@ test("ended: a page that is open keeps its words for itself, and one that is loa
   await two.p.reload(); await two.p.waitForSelector("body[data-ready='1']"); await two.p.waitForSelector("#capture:modal", { timeout: 4000 }); assert.equal(await two.p.inputValue("#cap-input"), "Call the bank"); assert.equal(await drafts(a), 2); assert.deepEqual([...a.errors, ...two.errors], []); await a.close();
 });
 
+// backlog 43: a key that is held when the window goes away: its way up never comes, and a screen reader's click has no finger and no key
+test("lists: a key that is held while the window loses the focus does not stop the next click from a screen reader; a held one on × removes one label", async () => {
+  const a = await app(); await a.settings(); const was = await labels(a), kept = async () => { await a.calm(); await a.p.waitForTimeout(80); return (await a.rows("settings"))[0].baseline.map((c) => c.label); };
+  await a.p.locator("#baseline-list [data-el=field]").focus(); await a.p.keyboard.down("Enter"); await a.p.evaluate(() => { window.dispatchEvent(new Event("blur")); document.querySelectorAll("#baseline-list [data-el=up]")[1].click(); });
+  assert.deepEqual(await kept(), [was[1], was[0], ...was.slice(2)], "Move up counts"); assert.deepEqual(await labels(a), await kept()); await a.p.keyboard.up("Enter");
+  await press(a, "remove", 0).focus(); for (let i = 0; i < 4; i++) await a.p.keyboard.down("Enter"); await a.p.keyboard.up("Enter"); assert.deepEqual(await kept(), [was[0], ...was.slice(2)], "one, and not each that comes under the key"); assert.deepEqual(a.errors, []); await a.close();
+});
+
 // ---- RAM-9, backlog 31: two tabs of the web preview, side by side: each shows what was there before the other one wrote ----
 test("two tabs: a list in Settings", async () => {
   const a = await app(); await a.settings(); const was = await labels(a), two = await again(a), field = (x) => x.p.locator("#baseline-list [data-el=field]"), kept = async () => { await a.calm(); await two.calm(); await a.p.waitForTimeout(80); return (await a.rows("settings"))[0].baseline.map((c) => c.label); }; await two.settings(); const in1 = () => a.p.bringToFront(), in2 = () => two.p.bringToFront(); // the browser draws the one at the front
@@ -409,7 +417,8 @@ const pair = async (g, [x, y], by, { beside = 90, joins = 0 } = {}) => {
   await g.touch("touchEnd", []);
 };
 const SIDE = [[1, 0], [4, 0], [12, -1], [28, -2], [48, -3], [70, -4]];
-for (const [how, by, more] of [["two fingers to the side", SIDE], ["two fingers to the other side", SIDE.map(([x, y]) => [-x, y]), { from: 100 }], ["a second finger that joins a stroke", SIDE, { joins: 3 }], ["two fingers that begin a little tilted", [[3, -1], ...SIDE.slice(2)]], ["two fingers that come back", [...SIDE, [40, -2], [10, 0], [1, 0]]]]) test(`finger: ${how} on the toast: the next tap counts`, async () => {
+for (const [how, by, more] of [["two fingers to the side", SIDE], ["two fingers to the other side", SIDE.map(([x, y]) => [-x, y]), { from: 100 }], ["a second finger that joins a stroke", SIDE, { joins: 3 }], ["two fingers that begin a little tilted", [[3, -1], ...SIDE.slice(2)]], ["two fingers that come back", [...SIDE, [40, -2], [10, 0], [1, 0]]],
+  ...[[1, -1], [0, -1], [3, -4], [1, 1]].map((d) => [`two fingers that go (${d}) first and then to the side`, [d, ...SIDE.slice(1)]])]) /* the last four: backlog 46 */ test(`finger: ${how} on the toast: the next tap counts`, async () => {
   const a = await app(); await unplaced(a); const g = await glass(a, "#tab-plan"), n = 20;
   for (let i = 0; i < n; i++) { await pair(g, await g.at("#toast .toast-title", more?.from), by, more); await g.stroke(await g.at("#tab-plan")); await a.p.waitForTimeout(60); }
   await a.p.waitForTimeout(100); assert.deepEqual(await g.hits(), { ups: n, clicks: n }, "each tap has its click"); assert.equal(await g.began(), 2 * n, "both fingers were on the message"); assert.deepEqual(a.errors, []); await a.close();
@@ -431,7 +440,7 @@ test("finger: two fingers to the side on the sentence of a full phone, in a shee
   const a = await app(); await refusedInSettings(a); const g = await glass(a, "#close-settings"), n = 20, from = () => g.at("#toast .toast-text");
   for (let i = 0; i < n; i++) { await pair(g, await from(), SIDE); await g.stroke(await g.at("#close-settings")); await a.p.waitForTimeout(60); }
   await a.p.waitForTimeout(100); assert.deepEqual(await g.hits(), { ups: n, clicks: n }, "each tap has its click"); assert.equal(await g.began(), 2 * n, "both fingers were on the message"); assert.equal(await a.p.evaluate(() => document.getElementById("toast").style.transform), "", "and the message is in its place");
-  await g.moves(); await pair(g, await from(), [[0, -4], [0, -20], [1, -60], [1, -120]]); await a.p.waitForTimeout(100); const m = await g.moves(); assert.ok(m.length && !m.some(Boolean), `up: ${m}`); await a.close();
+  await g.moves(); await pair(g, await from(), [[0, -4], [0, -20], [1, -60], [1, -120]]); await a.p.waitForTimeout(100); const m = await g.moves(); assert.ok(m.length >= 4 && m.length % 4 === 0 && !m.slice(m.length / 4).some(Boolean), `up: ${m}`); /* only the first of the four steps, the first px, may be held: until then nobody knows the way */ await a.close();
 });
 // the message goes under the finger, by its time or for the next message, and the finger goes on: the element that it is on is out of the page
 for (const [how, before, next] of [["times out before the stroke", []], ["times out in the middle of a stroke", [[20, 0], [40, -1]]], ["gives its place to the next one in the middle of a stroke", [[20, 0], [40, -1]], true]]) test(`finger: a message that ${how} does not take the next tap away`, async () => {
@@ -490,8 +499,10 @@ test("mouse: a message that is let go outside of itself stands in its place agai
   await m.move(r.x + 20, r.y + 10); await m.down(); await m.move(r.x + 60, r.y + 10); assert.match(await place(), /translateX/); await m.move(r.x + 130, r.y - 200); await m.up(); assert.equal(await place(), "", "let go"); await m.move(r.x + 40, r.y + 10); assert.equal(await place(), "", "and it does not follow");
   await m.click(u.x + u.width / 2, u.y + u.height / 2); await a.calm(); assert.equal((await a.rows("tasks")).length, 1, "the first click"); assert.deepEqual(a.errors, []); await a.close();
 });
-test("old files: a core.js from a cache that has no noThrow does not stop the app", async () => {
-  const a = await app({ cache: { "lib/core.js": read("www/lib/core.js").replace("export function noThrow", "function noThrow") } }); await unplaced(a); const g = await glass(a); await g.stroke(await g.at("#toast .toast-text"), [90, -5], [180, -10]); await a.p.waitForSelector("#toast", { state: "hidden" }); assert.deepEqual(a.errors, []); await a.close();
+test("old files: a core.js from a cache, from before sheet.js asked it for isSeen, does not stop the app", async () => {
+  const text = read("www/lib/core.js"), from = "export const isSeen"; assert.equal(text.split(from).length, 2); const a = await app({ cache: { "lib/core.js": text.replace(from, "const isSeen") } });
+  assert.deepEqual(await a.p.evaluate(() => performance.getEntriesByType("resource").map((e) => new URL(e.name)).filter((u) => u.pathname === "/lib/core.js").map((u) => u.search)), ["?v=2"], "one core.js, at its new address, for the app and for each part");
+  await unplaced(a); const g = await glass(a); await g.stroke(await g.at("#toast .toast-text"), [90, -5], [180, -10]); await a.p.waitForSelector("#toast", { state: "hidden" }); assert.deepEqual(a.errors, []); await a.close();
 });
 
 for (const [file, from, to] of [["js/rules.js", "export function mergeLabels", "function mergeLabels"], ["js/store.js", "    this.draftKey = DRAFT", "    this.none = DRAFT"]]) test(`old files: a ${file.slice(3)} from a cache, from before RAM-9, does not stop the app`, async () => {

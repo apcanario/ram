@@ -56,7 +56,12 @@ test("each script and style of www/ is reached from a page, and each one that a 
 test("index.html asks at once for each script that app.js imports, and for no other", () => {
   const html = read("www/index.html"), list = html.match(/for \(const file of (\[[^\]]+\])\) [^\n]*rel: "modulepreload", href: file/)[1], app = join(WWW, "js/app.js");
   assert.ok(html.indexOf(list) > html.indexOf("</dialog>") && !/<link[^>]*modulepreload/.test(html), "after the page: the styles and the first paint come first");
-  assert.deepEqual([...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort(), [...reached([app])].filter((f) => f !== app).map((f) => relative(WWW, f)).sort());
+  assert.deepEqual([...list.matchAll(/"([^"]+)"/g)].map((m) => m[1].replace(/\?v=\d+$/, "")).sort(), [...reached([app])].filter((f) => f !== app).map((f) => relative(WWW, f)).sort());
+  // a core.js out of a cache does not go with parts that ask it for a name that is new in it: both ways to it have the same new address
+  const { imports } = JSON.parse(html.match(/<script type="importmap">(.+)<\/script>/)[1]);
+  assert.deepEqual(Object.entries(imports).map(([from, to]) => [from, to.replace(/\?v=\d+$/, "")]), [["./lib/core.js", "./lib/core.js"]]);
+  assert.deepEqual([...list.matchAll(/"([^"]+\?v=\d+)"/g)].map((m) => `./${m[1]}`), Object.values(imports));
+  assert.ok(html.indexOf('type="importmap"') < html.indexOf('type="module"'), "before the first script that imports");
 });
 
 test("the APK, the site and the media kit take the whole of www/, so a new folder comes with it", () => {
