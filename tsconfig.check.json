@@ -12,5 +12,5 @@
     "types": []
   },
   // Tests and tools need the types of Node and stay out
-  "include": ["www/js/**/*.js", "www/engines/**/*.js"]
+  "include": ["www/js/**/*.js", "www/engines/**/*.js", "test/types/*.d.ts"]
 }
