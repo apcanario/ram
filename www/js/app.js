@@ -1171,19 +1171,47 @@ const holdDraft = () => /** @type {Promise<void>} */ (new Promise((resolve) => {
   if (!navigator.locks) resolve();
   else navigator.locks.request(lockOf(store.draftKey), () => { resolve(); return new Promise(() => {}); }).catch(() => resolve());
 }));
-const isLeft = (key) => (navigator.locks ? navigator.locks.request(lockOf(key), { ifAvailable: true }, (lock) => !!lock) : true);
+const LATE_MS = 5000; // a page that the phone ends can hold its lock for some time yet
+/** Is the page of this draft gone? */
+const isLeft = async (key) => !navigator.locks || navigator.locks.request(lockOf(key), { ifAvailable: true }, (lock) => !!lock).catch(() => false);
+/** Its lock is held. A page that lives answers, and keeps its words, also when it is loaded again; one that is ending does not, and its end is waited for. */
+const pages = globalThis.BroadcastChannel ? new BroadcastChannel("ram pages") : null;
+pages?.addEventListener("message", ({ data }) => { if (data.ask === store?.draftKey) pages.postMessage({ lives: data.ask }); });
+async function endsLate(key) {
+  const stop = new AbortController(), heard = ({ data }) => { if (data.lives === key) stop.abort(); };
+  if (!pages) return false;
+  pages.addEventListener("message", heard);
+  pages.postMessage({ ask: key });
+  setTimeout(() => stop.abort(), LATE_MS);
+  const left = await navigator.locks.request(lockOf(key), { signal: stop.signal }, () => true).catch(() => false);
+  pages.removeEventListener("message", heard);
+  return left;
+}
 
 /** On app open: the words that the last page was ended on. A note is in its sheet again, a label in its field, an edit in its Edit. */
 async function wordsAgain(own) {
-  let draft = null;
   const keys = await store.drafts();
   if (keys.length) await own;
-  for (const key of keys) if (await isLeft(key) && (draft = await store.takeDraft(key))) break; // one for each page that opens
-  if (!draft) return;
+  let taken = false; // one for each page that opens
+  const take = async (key) => {
+    if (taken) return;
+    taken = true;
+    const draft = await store.takeDraft(key);
+    if (draft) await showWords(draft); else taken = false;
+  };
+  for (const key of keys) if (!taken && await isLeft(key)) await take(key);
+  if (!taken) for (const key of keys) endsLate(key).then((left) => (left ? take(key) : null)).catch(() => {}); // the app does not wait for it
+}
+
+/** A person can have typed since: those words stay. */
+async function showWords(draft) {
   kept = "";
   const live = liveCategories(cats), { category, labels, edits, capture, leaving: sent } = draft;
-  if (category && !live.some((c) => c.name === category.name?.trim() && c.description === category.description?.trim())) newCat = { ...newCat, ...category };
-  labelWords = labels ?? {};
+  if (category && !live.some((c) => c.name === category.name?.trim() && c.description === category.description?.trim()) && !newCat.name.trim() && !newCat.description.trim()) newCat = { ...newCat, ...category };
+  if (settingsDrawn) {
+    for (const [id, words] of Object.entries(labels ?? {})) { const f = $(id)?.querySelector('[data-el="field"]'); if (f && !f.value.trim()) f.value = words; }
+    await renderSettings();
+  } else labelWords = labels ?? {};
   const notes = [];
   for (const { id, text } of sent ?? []) if (!(await store.task(id).catch(() => null))) notes.push(text); // one that is stored is no draft any more
   for (const { words, ...was } of edits ?? []) {
@@ -1198,7 +1226,7 @@ async function wordsAgain(own) {
   }
   // A parked note is shown to nobody who did not ask (rule 2): its words wait in its Edit.
   const shown = waitingEdits.filter((w) => w.kind === "item").at(-1);
-  if (shown) { const { words, ...target } = shown; openAct(target, { edit: true }); }
+  if (shown && !acting) { const { words, ...target } = shown; openAct(target, { edit: true }); }
   const words = [...notes, capture, capturedWords()].filter(Boolean).join("\n"); // the last: a person was faster than this
   if (notes.length || capture) { typed(); $("cap-input").value = words; showSheet("capture"); $("cap-input").focus(); }
 }

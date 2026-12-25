@@ -248,7 +248,9 @@ test("sheets: the page under a sheet is silent, and the small sheet in it is not
 /** The phone ends the app, with no word before it: the page is killed. Then the app is opened again. `away`: it was put to the back first, right after the last letter. */
 async function killed(a, { away = false } = {}) {
   if (away) { await a.p.evaluate(() => { window.setTimeout = () => 0; }); await a.front(false); await a.p.waitForTimeout(150); /* at the back a phone holds the timers */ } else { await a.calm(); await a.p.waitForTimeout(600); }
-  const c = a.p.context(), cdp = await c.newCDPSession(a.p); a.p.on("crash", () => {}); await Promise.race([cdp.send("Page.crash").catch(() => {}), new Promise((ok) => setTimeout(ok, 500))]);
+  const c = a.p.context(), cdp = await c.newCDPSession(a.p), gone = a.p.waitForEvent("crash"); cdp.send("Page.crash").catch(() => {}); await gone;
+  // a page can hold its locks for some time after its end, and a slow machine shows it: "ended: the old page ends late" is the case for that
+  const look = await c.newPage(); await look.goto(`${at}privacy.html`); await look.waitForFunction(async () => !(await navigator.locks.query()).held.some((l) => l.name.startsWith("ram draft "))); await look.close();
   return again(a, c);
 }
 /** One more page of the same phone or browser. */
@@ -257,14 +259,16 @@ async function again(a, c = a.p.context()) {
   return { ...a.on(p), errors };
 }
 const drafts = (a) => a.p.evaluate(() => new Promise((ok, no) => { const o = indexedDB.open("ram"); o.onerror = no; o.onsuccess = () => { const q = o.result.transaction("meta").objectStore("meta").getAllKeys(); q.onsuccess = () => { o.result.close(); ok(q.result.filter((k) => k.startsWith("draft ")).length); }; }; }));
-const none = async (a) => { await a.calm(); await a.p.waitForTimeout(80); assert.equal(await drafts(a), 0, "no draft is left"); };
+/** Waits for the state, not for a time: a machine can be slow. */
+const count = async (a, n) => { await a.calm(); for (const end = Date.now() + 5000; await drafts(a) !== n && Date.now() < end;) await a.p.waitForTimeout(30); assert.equal(await drafts(a), n, "the drafts in the database"); };
+const none = (a) => count(a, 0);
 for (const away of [false, true]) test(`ended: a note in the capture sheet is in it again${away ? ", when the app was put to the back right after the last letter" : ""}`, async () => {
   let a = await app(); await a.p.tap("#micbar"); await a.p.locator("#cap-input").pressSequentially("Order seeds"); a = await killed(a, { away });
   await a.p.waitForSelector("#capture:modal"); assert.equal(await a.p.inputValue("#cap-input"), "Order seeds"); assert.equal(await a.p.textContent("#cap-head"), "Park something"); assert.ok(await a.p.locator("#cap-park").isVisible()); assert.equal((await a.rows("tasks")).length, 0, "nothing is stored that was not parked");
   a = await killed(a); assert.equal(await a.p.inputValue("#cap-input"), "Order seeds", "a second time too");
   await a.p.locator("#cap-input").pressSequentially(" now"); await a.p.tap("#cap-park"); await a.p.waitForSelector("#toast select"); await none(a); a = await killed(a);
   assert.ok(await a.p.locator("#capture").isHidden(), "it is parked, and does not come again"); assert.deepEqual((await a.rows("tasks")).map((t) => t.transcript), ["Order seeds now"]);
-  await a.p.tap("#micbar"); await a.p.fill("#cap-input", "Not this"); await a.p.waitForTimeout(500); assert.equal(await drafts(a), 1); await a.p.tap("#cap-cancel"); await none(a); a = await killed(a); assert.ok(await a.p.locator("#capture").isHidden(), "Cancel lets it go"); assert.deepEqual(a.errors, []); await a.close();
+  await a.p.tap("#micbar"); await a.p.fill("#cap-input", "Not this"); await count(a, 1); await a.p.tap("#cap-cancel"); await none(a); a = await killed(a); assert.ok(await a.p.locator("#capture").isHidden(), "Cancel lets it go"); assert.deepEqual(a.errors, []); await a.close();
 });
 test("ended: a note that was heard, before Stop", async () => {
   let a = await app({ ear: true }); await a.p.tap("#micbar"); await a.p.evaluate(() => { window.ear.onresult({ results: [Object.assign([{ transcript: "order the" }], { isFinal: false })] }); }); await a.p.waitForFunction(() => document.getElementById("cap-text").textContent === "order the");
@@ -273,7 +277,7 @@ test("ended: a note that was heard, before Stop", async () => {
 test("ended: a note that a full disk refused, and one that waits for the network is there one time", async () => {
   let a = await app(); await a.p.tap("#micbar"); await a.p.fill("#cap-input", "Order seeds"); await a.p.waitForTimeout(500); await a.full(true); await a.p.tap("#cap-park"); await a.p.waitForFunction(() => document.getElementById("cap-input").value === "Order seeds"); a = await killed(a); await a.p.waitForSelector("#capture:modal"); assert.equal(await a.p.inputValue("#cap-input"), "Order seeds"); await a.close();
   a = await app({ native: true }); await a.p.evaluate(async () => { window.fetch = () => new Promise(() => {}); }); await a.settings(); await a.p.fill("#api-key", "test-key-not-real"); await a.p.keyboard.press("Tab"); await a.p.tap("#close-settings"); await a.p.waitForSelector("#settings", { state: "hidden" }); await a.p.tap("#tab-today"); await a.calm();
-  await a.p.tap("#micbar"); await a.p.locator("#cap-input").pressSequentially("Order seeds"); await a.p.waitForTimeout(500); assert.equal(await drafts(a), 1); await a.p.evaluate(() => { window.setTimeout = () => 0; }); /* nothing comes after the write that stores the note */ await a.p.tap("#cap-park"); await a.p.waitForSelector("#capture", { state: "hidden" }); a = await killed(a); assert.ok(await a.p.locator("#capture").isHidden()); assert.deepEqual((await a.rows("tasks")).map((t) => [t.transcript, t.status]), [["Order seeds", "pending"]]); await a.close();
+  await a.p.tap("#micbar"); await a.p.locator("#cap-input").pressSequentially("Order seeds"); await count(a, 1); await a.p.evaluate(() => { window.setTimeout = () => 0; }); /* nothing comes after the write that stores the note */ await a.p.tap("#cap-park"); await a.p.waitForSelector("#capture", { state: "hidden" }); a = await killed(a); assert.ok(await a.p.locator("#capture").isHidden()); assert.deepEqual((await a.rows("tasks")).map((t) => [t.transcript, t.status]), [["Order seeds", "pending"]]); await a.close();
 });
 for (const native of [false, true]) test(`ended: Park right after the last letter, and the app goes to the back in the same moment: the note is there one time${native ? ", as in the APK" : ""}`, async () => {
   let a = await app({ native }); await a.p.tap("#micbar"); await a.p.fill("#cap-input", "Order seeds"); await a.p.evaluate(() => { window.setTimeout = () => 0; document.getElementById("cap-park").click(); Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true }); document.dispatchEvent(new Event("visibilitychange")); }); await a.p.waitForTimeout(200); a = await killed(a);
@@ -286,9 +290,16 @@ test("ended: a second note is begun while the first is on its way: one is stored
 });
 test("ended: two pages that open at the same time do not both get the words", async () => {
   for (let i = 0; i < 6; i++) {
-    const a = await app(), c = a.p.context(); await a.p.tap("#micbar"); await a.p.fill("#cap-input", "Order seeds"); await a.p.waitForTimeout(500); assert.equal(await drafts(a), 1); await a.p.close();
+    const a = await app(), c = a.p.context(); await a.p.tap("#micbar"); await a.p.fill("#cap-input", "Order seeds"); await count(a, 1); await a.p.close();
     const got = await Promise.all([again(a, c), again(a, c)]); assert.deepEqual((await Promise.all(got.map((x) => x.p.inputValue("#cap-input")))).sort(), ["", "Order seeds"], `open ${i}`); await a.close();
   }
+});
+test("ended: the old page ends late, when the new one is open already: the words come, beside what was typed since", async () => {
+  const a = await app(), c = a.p.context(); await a.p.addInitScript(() => { window.BroadcastChannel = undefined; }); /* a page that is ending answers nobody */ await a.p.reload(); await a.p.waitForSelector("body[data-ready='1']");
+  await a.settings(); await type(a, "#baseline-list [data-el=field]", "walk"); await type(a, "#cat-new .cat-name", "Garden"); await a.p.tap("#close-settings"); await a.p.waitForSelector("#settings", { state: "hidden" }); await a.p.tap("#tab-today"); await a.calm(); await a.p.tap("#micbar"); await a.p.fill("#cap-input", "Order seeds"); await count(a, 1);
+  const two = await again(a, c); assert.ok(await two.p.locator("#capture").isHidden(), "the old page is still there"); await two.settings(); assert.equal(await two.p.inputValue("#baseline-list [data-el=field]"), ""); await a.p.close();
+  await two.p.waitForSelector("#capture:modal", { timeout: 4000 }); assert.equal(await two.p.inputValue("#cap-input"), "Order seeds"); await two.p.tap("#cap-park"); await two.p.waitForSelector("#capture", { state: "hidden" }); await two.calm();
+  assert.deepEqual([await two.p.inputValue("#baseline-list [data-el=field]"), await two.p.inputValue("#cat-new .cat-name")], ["walk", "Garden"], "also in Settings, which is drawn by now"); assert.deepEqual((await two.rows("tasks")).map((t) => t.transcript), ["Order seeds"]); assert.deepEqual(two.errors, []); await two.close();
 });
 test("ended: words of an Edit of a parked note are in its Edit when the note is on a day by then", async () => {
   let a = await app(); await unplaced(a); await a.p.selectOption("#toast select", "work"); await a.calm(); await a.p.tap("#tab-parked"); await a.calm(); await a.p.tap(".prow-head"); await a.calm(); await a.p.tap("[data-act=edit]"); await a.p.fill("#act-input", "Order bean seeds"); a = await killed(a);
@@ -298,7 +309,7 @@ test("ended: Edit of an item on its day is open again with the words; Save store
   let a = await app(); await openNew(a); await type(a, NEW, "Prune the fig"); await a.p.keyboard.press("Enter"); await a.calm(); await a.p.locator("#slot-body [data-item]").first().focus(); const edit = async (w) => { await a.p.keyboard.press("Shift+F10"); await a.p.tap("#act-edit-btn"); await a.p.fill("#act-input", w); };
   await edit("Prune the old fig"); a = await killed(a); await a.p.waitForSelector("#act-edit:visible"); assert.deepEqual([await a.p.inputValue("#act-input"), await a.p.textContent("#act-text")], ["Prune the old fig", "Prune the fig"]);
   a = await killed(a); assert.equal(await a.p.inputValue("#act-input"), "Prune the old fig", "a second time too"); await a.p.tap("#act-save"); await a.p.waitForSelector("#act", { state: "hidden" }); assert.ok(await a.stored("Prune the old fig")); await none(a);
-  await a.p.tap("#tab-plan"); await a.calm(); await a.p.tap("#plan-board [data-type=work] .tile-main"); await a.calm(); await a.p.locator("#slot-body [data-item]").first().focus(); await edit("Nothing"); await a.p.waitForTimeout(500); assert.equal(await drafts(a), 1); await a.p.tap("#act-cancel"); await none(a); a = await killed(a); assert.ok(await a.p.locator("#act").isHidden()); assert.ok(!await a.stored("Nothing")); assert.deepEqual(a.errors, []); await a.close();
+  await a.p.tap("#tab-plan"); await a.calm(); await a.p.tap("#plan-board [data-type=work] .tile-main"); await a.calm(); await a.p.locator("#slot-body [data-item]").first().focus(); await edit("Nothing"); await count(a, 1); await a.p.tap("#act-cancel"); await none(a); a = await killed(a); assert.ok(await a.p.locator("#act").isHidden()); assert.ok(!await a.stored("Nothing")); assert.deepEqual(a.errors, []); await a.close();
 });
 test("ended: Edit of a parked note shows it to nobody who did not ask, and its words wait in its Edit", async () => {
   let a = await app(); await unplaced(a); await a.p.selectOption("#toast select", "work"); await a.calm(); await a.p.tap("#tab-parked"); await a.calm(); const row = async () => { await a.p.tap("#tab-parked"); await a.calm(); await a.p.tap(".prow-head"); await a.calm(); await a.p.tap("[data-act=edit]"); };
@@ -310,13 +321,13 @@ test("ended: labels that are not added, and a category that is not added, are in
   const there = async () => { await a.settings(); return [await a.p.inputValue("#baseline-list [data-el=field]"), await a.p.inputValue("#chips-work [data-el=field]"), await a.p.inputValue("#cat-new .cat-name"), await a.p.inputValue("#cat-new .cat-desc")]; };
   a = await killed(a); a = await killed(a); assert.deepEqual(await there(), ["walk", "mail", "Garden", "what grows"], "also when Settings was not opened between two ends");
   await a.p.tap("#baseline-list [data-el=add]"); await a.p.waitForFunction(() => !document.querySelector("#baseline-list [data-el=field]").value); await a.p.tap("#cat-add"); await a.p.waitForFunction(() => !document.querySelector("#cat-new .cat-name").value); a = await killed(a); assert.deepEqual(await there(), ["", "mail", "", ""], "what was added does not come again"); assert.ok(await a.stored('"walk"') && await a.stored('"Garden"'));
-  await a.p.fill("#chips-work [data-el=field]", ""); await none(a).catch(() => a.p.waitForTimeout(500)); await none(a); assert.deepEqual(a.errors, []); await a.close();
+  await a.p.fill("#chips-work [data-el=field]", ""); await none(a); assert.deepEqual(a.errors, []); await a.close();
 });
 test("ended: a page that is open keeps its words for itself, and one that is loaded again has them", async () => {
   const a = await app(); await a.p.tap("#micbar"); await a.p.fill("#cap-input", "Order seeds"); await a.p.waitForTimeout(500);
   const two = await again(a); assert.ok(await two.p.locator("#capture").isHidden(), "the other tab is still there"); await two.p.tap("#micbar"); await two.p.fill("#cap-input", "Call the bank"); await two.p.waitForTimeout(500);
-  await a.p.bringToFront(); for (let i = 0; i < 5; i++) { await a.p.reload(); await a.p.waitForSelector("body[data-ready='1']"); assert.equal(await a.p.inputValue("#cap-input"), "Order seeds", `load ${i}`); }
-  await two.p.reload(); await two.p.waitForSelector("body[data-ready='1']"); assert.equal(await two.p.inputValue("#cap-input"), "Call the bank"); assert.equal(await drafts(a), 2); assert.deepEqual([...a.errors, ...two.errors], []); await a.close();
+  await a.p.bringToFront(); for (let i = 0; i < 5; i++) { await a.p.reload(); await a.p.waitForSelector("body[data-ready='1']"); await a.p.waitForSelector("#capture:modal", { timeout: 4000 }); assert.equal(await a.p.inputValue("#cap-input"), "Order seeds", `load ${i}`); }
+  await two.p.reload(); await two.p.waitForSelector("body[data-ready='1']"); await two.p.waitForSelector("#capture:modal", { timeout: 4000 }); assert.equal(await two.p.inputValue("#cap-input"), "Call the bank"); assert.equal(await drafts(a), 2); assert.deepEqual([...a.errors, ...two.errors], []); await a.close();
 });
 
 // ---- RAM-9, backlog 31: two tabs of the web preview, side by side: each shows what was there before the other one wrote ----
