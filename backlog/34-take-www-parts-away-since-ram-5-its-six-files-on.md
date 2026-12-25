@@ -1,15 +1,15 @@
 ---
 id: 34-take-www-parts-away-since-ram-5-its-six-files-on
 type: code
-size:
-state: inbox
+size: S
+state: doing
 blocked_by: []
 touches:
 needs_pedro:
 place:
 model:
-done_when:
-claim:
+done_when: www/parts/ is gone, nothing loads it, and check and parts pass
+claim: 098cf59c-484a-5090-bd96-ca1bfc2f4714 2026-12-25T02:15:41Z
 ---
 
 # Take www/parts/ away: since RAM-5 its six files only send old scripts of a cache to www/lib/, for the ten minutes after the deploy

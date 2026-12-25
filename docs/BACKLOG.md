@@ -7,6 +7,20 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
+## Doing
+
+### 34-take-www-parts-away-since-ram-5-its-six-files-on · Take www/parts/ away: since RAM-5 its six files only send old scripts of a cache to www/lib/, for the ten minutes after the deploy (S)
+
+Old scripts (`js/app.js`, `js/fit.js`) import from `../parts/`. GitHub Pages lets a browser keep a file for ten minutes, each file with its own age. Any time after RAM-5 is live: delete `www/parts/`, its test in `test/lib.test.js`, the list `old` in `test/storage.test.js`, the two cases "old files: … still find www/parts/" in `test/parts/parts.mjs` and the planted fault in `test/parts/full.mjs`.
+
+### 38-npm-run-smoke-is-red-on-a-friday-and-a-saturday · npm run smoke is red on a Friday and a Saturday: the cases of Plan take the date of the machine (S)
+
+
+
+### 39-speed-the-first-load-and-today-with-a-long-histo · Speed: the first load, and Today with a long history (S)
+
+
+
 ## Waiting
 
 ### 11-h2-the-key · H2. The key (S · needs Pedro)
@@ -164,10 +178,6 @@ With them go the sentences `does`, `db` and `run` of `storage.json`, one new tes
 
 Then in ram: `python3 <toolkit>/ui/take.py --engines storage --into www/engines`; `test/storage.test.js` compares with the lock and not with `docs/plans/ram-1/`; `npm run data` shows that old and new code read what the other wrote.
 
-### 34-take-www-parts-away-since-ram-5-its-six-files-on · Take www/parts/ away: since RAM-5 its six files only send old scripts of a cache to www/lib/, for the ten minutes after the deploy
-
-Old scripts (`js/app.js`, `js/fit.js`) import from `../parts/`. GitHub Pages lets a browser keep a file for ten minutes, each file with its own age. Any time after RAM-5 is live: delete `www/parts/`, its test in `test/lib.test.js`, the list `old` in `test/storage.test.js`, the two cases "old files: … still find www/parts/" in `test/parts/parts.mjs` and the planted fault in `test/parts/full.mjs`.
-
 ### 35-take-the-touchmove-line-out-of-swipeable-in-www · Take the touchmove line out of swipeable() in www/js/app.js when noThrow of the library also holds a stroke that comes back to where it began
 
 `noThrow` of `www/lib/core.js` measures each move from where the finger came down. A stroke that ends within 5 px of its start is not held in its last move, and the next tap is lost. The case is "finger: nor one that comes back to where it began" in `test/parts/parts.mjs`: it must stay green when the line is gone.
@@ -179,6 +189,10 @@ Old scripts (`js/app.js`, `js/fit.js`) import from `../parts/`. GitHub Pages let
 Also when another message takes its place. The element that the finger is on leaves the page, so its `touchmove` does not reach the toast. With a finger that lies still, the browser gives the click to the button that is there now, for example the mic bar. Nothing is lost (`docs/archive/2026-12-24-RAM-5-review.md`, 5).
 
 **It comes with item 35 (tried 24 Dec 2026, in a copy).** With the library's new `noThrow` the next tap counts, also when the message times out before or in the middle of the stroke. ram needs no code of its own; it needs a case for it in `test/parts/parts.mjs`.
+
+### 40-add-in-a-list-of-labels-when-the-list-is-drawn-b · Add in a list of labels: when the list is drawn between the finger down and the finger up, the click lands on × of the new row and deletes that label (Undo shows; there before RAM-6)
+
+
 
 ## Done
 
