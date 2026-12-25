@@ -1461,11 +1461,13 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     32 lines, 544ff577aa
 - tap #cap-park
 - type " Return the ladder \n to Leo " in #cap-input
+    new meta draft: {"at":1796803201700,"capture":"Return the ladder \n to Leo"}
     gone: holds "  "
     come: holds " Return the ladder 
  to Leo "
     32 lines, 14dc828977
 - tap #cap-park
+    gone meta draft
     new tasks new-901: {"id":"new-901","slot":null,"title":"Return the ladder to Leo","who":null,"why":null,"due":null,"transcript":"Return the ladder \n to Leo","createdAt":"2026-12-09T08:00:01.700Z","status":"unplaced","day":null,"attempts":0,"error":null}
     over: capture -> -
     focus: #cap-input "" (ring) -> #micbar "Park something"
@@ -2151,6 +2153,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     come: holds "Music" (New category: name)
     239 lines, 6d4e11dd06
 - tap #cat-new .hue:nth-child(3)
+    new meta draft: {"at":1796803201951,"category":{"name":"Music","hue":"#A98BF0","description":""}}
     focus: #cat-new/1 "New category: name" (ring) -> #cat-new/2/2 "New category: violet"
     gone: (New category: pistachio) pressed | (New category: violet) | A category needs a name.
     come: (New category: pistachio) | (New category: violet) pressed
@@ -2161,6 +2164,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     come: holds "the piano" (New category: description)
     238 lines, e015c3c488
 - tap #cat-add
+    gone meta draft
     new slotTypes new-901: {"id":"new-901","name":"Music","hue":"#A98BF0","bakedIn":[],"description":"the piano","order":9,"deleted":false}
     focus: #cat-new/3 "New category: description" (ring) -> #cat-add "Add category"
     gone: ↓ (Move Garden and balcony down) off | holds "Music" (New category: name) | (New category: pistachio) | (New category: violet) pressed | holds "the piano" (New category: description)

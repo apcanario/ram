@@ -6,6 +6,18 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also when the message goes while the finger is on it. In Settings, a second tap on Add no longer deletes the label that was just added. A tap counts also when a message comes in under the finger. When the phone closes ram while you type a note, an edit or a new label, the words are there when you open it again. Two open tabs of the web preview no longer overwrite each other's lists and ticks.
 
+## 25 Dec 2026 · RAM-10: the record of the front is made again (restructure row)
+
+Asked by the restructure run's conductor. One cloud worker chat, no other agent: no code of the app changes, and a person notices nothing.
+
+- **Why:** RAM-9 is on `main`, so its one meant difference belongs in the record and no more in a list of exceptions (`docs/PROCESS.md`, "Meant differences").
+- **What:** `test/front/known.json` is empty, `test/front/record/meant.txt` is deleted, and the record is made from `3c0ca6f`, the commit of `main` with RAM-9.
+- **`meant.txt` was read first.** Against the old record it had four lines more, in two cases, and none less: the row of words that are not stored yet comes, and goes ("capture: typed, and no place for it", "settings: a category, new"). RAM-9 meant all four. The new record has both cases letter for letter.
+- **Nothing else moved in the record:** the other 62 cases and all 318 states, with their pictures, are the same as before.
+- **One planted fault was out of date, and is repaired:** "words are lost when the app is put away" looked for a line of `app.js` that RAM-9 had changed. `npm run front -- plant` stopped there with an error, and called the faults after it "found" only because its browser was closed. The fault is the same, on the line as it is now (`test/front/plants.mjs`). The planted faults are not part of the check of a pull request, so nobody was told.
+- **Proved:** `npm run front` EQUAL in two runs, with no state opened again; the 27 planted faults are found, each by a difference of its own; the app from before RAM-9 (`b959491`) is DIFFERENT now, in those lines.
+- **Not verified:** a real phone, Safari, Firefox. No fresh reader: the record is compared by a script, and no code is there to read.
+
 ## 25 Dec 2026 · RAM-9: a tap under a message, words that the phone ended, and two tabs (restructure row; items 42, 32, 31, 43)
 
 Asked by the restructure run's conductor. One cloud worker chat, and one fresh reader agent that did not build it. No new word and no new look. Each case below was red on the code of `main` first.

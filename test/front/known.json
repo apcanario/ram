@@ -1,11 +1,5 @@
 {
   "names": {},
   "looks": [],
-  "cases": [
-    {
-      "cases": "capture: typed, and no place for it|settings: a category, new",
-      "lines": "(new|gone) meta draft(: .*)?",
-      "why": "RAM-9, backlog 32: words that are typed and not stored yet are kept as a draft, one row of meta, until they are stored or let go"
-    }
-  ]
+  "cases": []
 }
