@@ -61,6 +61,8 @@ test("index.html asks at once for each script that app.js imports, and for no ot
   const { imports } = JSON.parse(html.match(/<script type="importmap">(.+)<\/script>/)[1]);
   assert.deepEqual(Object.entries(imports).map(([from, to]) => [from, to.replace(/\?v=\d+$/, "")]), [["./lib/core.js", "./lib/core.js"]]);
   assert.deepEqual([...list.matchAll(/"([^"]+\?v=\d+)"/g)].map((m) => `./${m[1]}`), Object.values(imports));
+  // the number belongs to these bytes: another core.js gets the next number, and its hash (www/lib/lock.json) here
+  assert.deepEqual([imports["./lib/core.js"], JSON.parse(read("www/lib/lock.json")).files["core.js"]], ["./lib/core.js?v=2", "24e6abb1a52051702311e54a07b35018dd8208ed1c30c7b00c557560db999907"]);
   assert.ok(html.indexOf('type="importmap"') < html.indexOf('type="module"'), "before the first script that imports");
 });
 

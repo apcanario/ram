@@ -12,7 +12,7 @@ Asked by the restructure run's conductor, on the branch of RAM-7, whose first pu
 
 - **The library** is taken again from `main` of `apcanario/toolkit` at `391e8a9`, with the locks. New code for ram is in `core.js`, `edit-list.js`, `sheet.js` and the new file `strokes.js`. The storage engine and `lib.css` are the same bytes.
 - **`noThrow()` has moved** from `core.js` to `strokes.js`, and `www/js/app.js` takes it from there. The old line, `core.noThrow?.()`, would not have stopped ram: the repair of the swipe would have gone, and nothing would have said it. `entry()` has moved too; ram does not use it.
-- **Two fingers to the side on a message, with any start** (item 46). When their first px went up, down or diagonal, the next tap was lost. Real touches in Chromium, four starts, 20 taps each: 0 or 1 of 20 gave a click on `main`, all 20 do now.
+- **Two fingers to the side on a message, with any start** (item 46). When their first px went up, down or diagonal, the next tap was lost. Real touches in Chromium, four starts, 20 taps each: 0 to 2 of 20 gave a click on `main`, all 20 do now.
 - **A held key in Lists** (item 43). A key was down when the window lost the focus, and its way up never came: the next click of a screen reader did nothing. It counts now. A held Enter on × removes one label, as before.
 - **An old `core.js` in a cache would have stopped the web preview,** for ten minutes after the deploy: the new `sheet.js` asks it for a name that it does not have (`isSeen`). `index.html` now gives `core.js` a new address for each file that imports it (an import map, `?v=2`). **What stays:** when the page itself also comes out of the cache, it has no such map; then ram can fail to start, and one reload repairs it. A browser with no import maps is as before. The APK has no such cache.
 - **A meant difference, which nobody can see:** when two fingers go up or down on a message, their first px is now held until the way is known. Measured, 10 strokes for each of four ways: two fingers scroll the page by 0 px, on `main` and now; one finger scrolls it as before, and nothing of it is held. The case that asked for no held px at all asks now that only the first step may be held.
@@ -21,10 +21,11 @@ Asked by the restructure run's conductor, on the branch of RAM-7, whose first pu
 - **The weight:** one more request (`strokes.js`), and all scripts with the page are 85.5 → 85.7 KB with gzip.
 - **Tests:** five cases are new in `npm run parts`, all red on the code of `main`; the case of an old `core.js` is written again for the new way. Two planted faults are new, and those of `noThrow` name their new file. All 11 that this row touches are found.
 - **The chance red** "finger: a quick stroke on the toast …" (item 44): 24 runs with the test from before RAM-11 and 24 from after it, side by side, 1,440 taps: none lost. So its cause is still not known, and the item stays open.
-- **Pedro's answers, on cards, 21:49 UTC.** "Do your voice notes in ram land in the right place?": "Yes, they are sorted". Item 11 is done. "Does an app go on Google Play now?": "rlx first". Items 16 and 18 wait for that and ask him nothing until then.
+- **Pedro's answers, on cards, 21:49 UTC.** "Do your voice notes in ram land in the right place?": "Yes, they are sorted". Item 11 is done. "Does an app go on Google Play now?": "rlx first". Items 16 and 18 wait for that and ask him nothing until then. Item 17 (contact and privacy link) still asks him: his answer was not taken for it.
 - **Not repaired, there before:** two fingers up or down on a message still take the next tap away (0 to 2 of 10 give a click, on `main` and now).
 - **An open drawer,** which the toolkit names for its apps, does not concern ram: it has no drawer.
-- **Not verified:** a real phone, a screen reader in use, Safari, Firefox.
+- **Review** (one fresh reader, `docs/archive/2026-12-25-RAM-7b-review.md`): no error, no should-fix, three minor. Repaired: a number here, and a test now ties the number behind `core.js?v=` to the bytes of the file. The third, item 17 above, is a question for Pedro.
+- **Not verified:** a real phone, a screen reader in use, Safari, Firefox, a browser with no import maps.
 
 ## 25 Dec 2026 · RAM-11: two fingers on a message (restructure row; items 41, 45)
 
