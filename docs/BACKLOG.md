@@ -159,6 +159,10 @@ For the toolkit, `ui/lib/edit-list.js`:
 - **A test:** key down on the field, `blur` of the window, `button.click()`: `partchange` comes. And the case that is there now must stay: a held Enter on × removes one row.
 - **Then in ram:** `python3 <toolkit>/ui/take.py --into www/lib`.
 
+### 44-a-quick-stroke-on-a-message-took-the-next-tap-aw · A quick stroke on a message took the next tap away one time on GitHub: a chance red, cause unknown
+
+Case of `npm run parts`: "finger: a quick stroke on the toast does not take the next tap away". 25 Dec 2026 (RAM-10): 1 of 30 taps gave no click, one time, on GitHub in the first run of the gate at `4807fed`; the one re-run was green. `www/` and `test/parts/` were equal to `main`. Here 80 runs of the case, 2,400 taps, lost none, also with 8 runs at once on 4 cores.
+
 ## Done
 
 ### 42-a-message-that-comes-in-under-a-finger-takes-the · A message that comes in under a finger takes the tap that has begun there: the mic bar of Today hears nothing (there before RAM-8) (S · closed 2026-12-25)
