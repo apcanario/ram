@@ -16,6 +16,7 @@ Asked by the restructure run's conductor. One cloud worker chat, no other agent:
 - **Nothing else moved in the record:** the other 62 cases and all 318 states, with their pictures, are the same as before.
 - **One planted fault was out of date, and is repaired:** "words are lost when the app is put away" looked for a line of `app.js` that RAM-9 had changed. `npm run front -- plant` stopped there with an error, and called the faults after it "found" only because its browser was closed. The fault is the same, on the line as it is now (`test/front/plants.mjs`). The planted faults are not part of the check of a pull request, so nobody was told.
 - **Proved:** `npm run front` EQUAL in two runs, with no state opened again; the 27 planted faults are found, each by a difference of its own; the app from before RAM-9 (`b959491`) is DIFFERENT now, in those lines.
+- **A chance red on GitHub, cause unknown** (`backlog/44`): "finger: a quick stroke on the toast does not take the next tap away" lost 1 of 30 taps in the first run of the gate at `4807fed`. The re-run was green, and 2,400 taps here lost none. The app and that test are equal to `main`.
 - **Not verified:** a real phone, Safari, Firefox. No fresh reader: the record is compared by a script, and no code is there to read.
 
 ## 25 Dec 2026 · RAM-9: a tap under a message, words that the phone ended, and two tabs (restructure row; items 42, 32, 31, 43)
