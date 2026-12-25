@@ -329,6 +329,8 @@ export const PLANTS = [
   // one fault, seen by two cases
   { name: "two fingers to the side take the next tap away", see: "finger: two fingers to the side on the toast", ...swap("lib/core.js", "side ? two ? at.pair : at.side : at.far", "side ? !two && at.side : at.far") },
   { name: "a second finger that joins a stroke takes the next tap away", see: "finger: a second finger that joins", ...swap("lib/core.js", "side ? two ? at.pair : at.side : at.far", "side ? !two && at.side : at.far") },
+  { name: "a second finger puts a message away with no stroke", see: "finger: two that rest", ...app("if (x0 !== null && !e.isPrimary) return;", "") },
+  { name: "the message is measured from the wrong finger", see: "finger: two that rest", ...app("if (x0 === null || e.pointerId !== finger) return;\n    const dx", "if (x0 === null) return;\n    const dx") },
   { name: "a message that times out under the finger takes the next tap away", see: "finger: a message that times out in the middle", ...swap("lib/core.js", "if (target !== part) hears(target);", "") },
   { name: "a message that gives its place to the next one takes the next tap away", see: "finger: a message that gives its place", ...swap("lib/core.js", "if (target !== part) hears(target);", "") },
   { name: "a finger on a message that has gone still holds it: the next Undo does nothing", see: "finger: still on", file: "js/app.js", make: (text) => app("  letGo();\n", "").make(app("? null : e.clientX", "? x0 : e.clientX").make(text)) },

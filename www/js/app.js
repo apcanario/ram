@@ -975,24 +975,28 @@ function toastFromFiler(t) {
 
 /** Swipe a toast sideways to put it away (8.4). The one that stays goes with a tap too: a screen reader has no swipe. */
 function swipeable(box) {
-  let x0 = null;
+  let x0 = null, finger = 0; // where the finger came down that the toast follows, and which one it is
   core.noThrow?.(box, ".toast", true); // or a quick stroke to the side takes the next tap away, on any button; up and down stays with the browser (pull to refresh)
   letGo = () => { x0 = null; box.style.transform = ""; };
   box.addEventListener("click", (e) => { if (tellsUnsaved() && !e.target.closest("button")) putAway(); }); // the tap on an Undo that was here is not for it
-  box.addEventListener("pointerdown", (e) => { x0 = e.target.closest("button, select") ? null : e.clientX; });
+  box.addEventListener("pointerdown", (e) => {
+    if (x0 !== null && !e.isPrimary) return; // a second finger is not followed
+    x0 = e.target.closest("button, select") ? null : e.clientX;
+    finger = e.pointerId;
+  });
   box.addEventListener("pointermove", (e) => {
-    if (x0 === null) return;
+    if (x0 === null || e.pointerId !== finger) return;
     box.style.transform = `translateX(${e.clientX - x0}px)`;
   });
   const end = (e) => {
-    if (x0 === null) return;
+    if (x0 === null || e.pointerId !== finger) return;
     const dx = e.clientX - x0;
     x0 = null;
     box.style.transform = "";
     if (Math.abs(dx) > 80) { if (tellsUnsaved()) putAway(); else endToast(); }
   };
   box.addEventListener("pointerup", end);
-  box.addEventListener("pointercancel", () => { x0 = null; box.style.transform = ""; });
+  box.addEventListener("pointercancel", (e) => { if (e.pointerId === finger) letGo(); });
   addEventListener("pointerup", (e) => { if (e.pointerType === "mouse") letGo(); }); // a mouse can be let go outside of the toast
 }
 

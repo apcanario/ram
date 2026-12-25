@@ -159,21 +159,25 @@ For the toolkit, `ui/lib/edit-list.js`:
 
 Case of `npm run parts`: "finger: a quick stroke on the toast does not take the next tap away". 25 Dec 2026 (RAM-10): 1 of 30 taps gave no click, one time, on GitHub in the first run of the gate at `4807fed`; the one re-run was green. `www/` and `test/parts/` were equal to `main`. Here 80 runs of the case, 2,400 taps, lost none, also with 8 runs at once on 4 cores.
 
-### 45-two-fingers-on-a-message-can-put-it-away-with-no · Two fingers on a message can put it away with no stroke, and its Undo goes with it (S)
-
-There before RAM-11, measured in Chromium on `main` at `2f99dac` and after RAM-11, the same: two fingers 90 px apart that only tap a message put it away, 6 of 6. 60 px apart: 0 of 6; two fingers to the left put it away after 70 px, 6 of 6. A note is not lost, but the Undo of a deleted one is.
-
-Cause, read in `swipeable()` of `www/js/app.js`: the second finger writes over `x0`, and the first one that goes up is measured from the place of the second. A way to repair it: follow the first `pointerId` alone.
+25 Dec 2026 (RAM-11): a probable cause, not proved. The test stopped the click before ram heard it, so from the second round on the stroke began on the page behind the message, and there nothing holds it (39 of 40 strokes). This is repaired in `glass`, and the case checks now that each stroke begins on the message. No loss was seen here before or after it (960 taps each, two runs at once). When the case stays green on GitHub, this item can go.
 
 ### 46-two-fingers-to-the-side-on-a-message-still-take · Two fingers to the side on a message still take the next tap when their first px is not mostly to the side; core.js of apcanario/toolkit
 
-25 Dec 2026 (RAM-11), found by the reader and measured again: real touches in Chromium, `core.js` at `82ddcaf`. Both fingers go (1,-1), (0,-1) or (3,-4) px first and then 70 px to the side: no tap of 20 gives a click, on the code from before too. A start of (1,0) or (3,-1) is right now, and so is one finger alone with any start.
+25 Dec 2026 (RAM-11), found by the reader and measured again: real touches in Chromium, `core.js` at `82ddcaf`. Both fingers go (1,-1), (0,-1) or (3,-4) px first and then 70 px to the side: 0 to 2 taps of 20 give a click, on the code from before too. A start of (1,0) or (3,-1) is right now, and so is one finger alone with any start.
 
 - **Cause:** in `noThrow()` of `ui/lib/core.js`, `at.pair` needs `lead > 0` at the first px. When that move is let through, the browser asks no more.
 - **For the toolkit:** hold the first px of two fingers until their way is known, or say why not: up and down is left to the browser there on purpose, although two fingers scroll nothing on `pan-y` alone in Chromium.
 - **Then in ram:** `python3 <toolkit>/ui/take.py --into www/lib`, and a start of (1,-1) beside `SIDE` in `test/parts/parts.mjs`.
 
 ## Done
+
+### 45-two-fingers-on-a-message-can-put-it-away-with-no · Two fingers on a message can put it away with no stroke, and its Undo goes with it (S · closed 2026-12-25)
+
+There before RAM-11, measured in Chromium on `main` at `2f99dac` and after RAM-11, the same: two fingers 90 px apart that only tap a message put it away, 6 of 6. 60 px apart: 0 of 6; two fingers to the left put it away after 70 px, 6 of 6. A note is not lost, but the Undo of a deleted one is.
+
+Cause, read in `swipeable()` of `www/js/app.js`: the second finger writes over `x0`, and the first one that goes up is measured from the place of the second. A way to repair it: follow the first `pointerId` alone.
+
+Done 25 Dec 2026 (RAM-11): the message follows the finger that came first. The case is "finger: two that rest on a message …" in `test/parts/parts.mjs`.
 
 ### 42-a-message-that-comes-in-under-a-finger-takes-the · A message that comes in under a finger takes the tap that has begun there: the mic bar of Today hears nothing (there before RAM-8) (S · closed 2026-12-25)
 
