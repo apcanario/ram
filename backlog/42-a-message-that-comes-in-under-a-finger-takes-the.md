@@ -1,15 +1,15 @@
 ---
 id: 42-a-message-that-comes-in-under-a-finger-takes-the
 type: code
-size:
-state: inbox
+size: S
+state: doing
 blocked_by: []
 touches:
 needs_pedro:
 place:
 model:
-done_when:
-claim:
+done_when: a tap that has begun beside a message still lands where it began when the message comes in or goes; a case in npm run parts that is red on the app.js of main
+claim: 6dd1b2fe-3fb4-4083-b7da-f8e480209634 2026-12-25T10:17:04Z
 ---
 
 # A message that comes in under a finger takes the tap that has begun there: the mic bar of Today hears nothing (there before RAM-8)

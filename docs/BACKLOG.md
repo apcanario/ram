@@ -7,6 +7,24 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
+## Doing
+
+### 31-two-tabs-of-ram-in-the-web-preview-a-list-in-set · Two tabs of ram in the web preview: a list in Settings is written whole, and a tick turns over what the other tab wrote; the later tab wins and says nothing (RAM-4 review, 14) (M)
+
+
+
+### 32-words-in-the-capture-sheet-in-edit-or-a-label-th · Words in the capture sheet, in Edit, or a label that is not added yet are lost when the phone ends the app: keep them as a draft (needs a new row in the database; RAM-4 review, 15) (M)
+
+
+
+### 42-a-message-that-comes-in-under-a-finger-takes-the · A message that comes in under a finger takes the tap that has begun there: the mic bar of Today hears nothing (there before RAM-8) (S)
+
+Measured with real touches in Chromium (RAM-8): the finger is down on the mic bar of Today, a message comes in over that place, the finger goes up. 12 of 12 taps landed on the message, 6 of them on its select. The library repaired the same in its `toast.js` (the note lets a finger that is down beside it through until its click). ram has a message of its own in `www/js/app.js` (`showToast`, `swipeable`) and does not use that file, so the repair is ram's.
+
+### 43-lists-a-key-that-is-held-while-the-window-change · Lists: a key that is held while the window changes, and whose keyup never comes, makes the next click from code or a screen reader do nothing; edit-list.js of the toolkit could forget the key at blur of the window (S)
+
+
+
 ## Waiting
 
 ### 11-h2-the-key · H2. The key (S · needs Pedro)
@@ -143,25 +161,9 @@ Minutes: about 5, after the day of use
 
 - (P12, 22 Dec 2026) Two workflows can make a signed bundle from the same four secrets. `aab.yml` runs on each push to `main` and gives versionCode 15, 16 and so on; `release.yml` runs on a release and gives 3000 for 0.2.0. Play refuses a versionCode that is not above the last one, so after the first upload from a release no bundle of `aab.yml` can be uploaded. To settle before H9: keep `release.yml` alone, then `aab.yml` goes, with its test in `test/kit.test.js` and the lines in `kit/play/checklist.md` and H7 that name it.
 
-### 31-two-tabs-of-ram-in-the-web-preview-a-list-in-set · Two tabs of ram in the web preview: a list in Settings is written whole, and a tick turns over what the other tab wrote; the later tab wins and says nothing (RAM-4 review, 14)
-
-
-
-### 32-words-in-the-capture-sheet-in-edit-or-a-label-th · Words in the capture sheet, in Edit, or a label that is not added yet are lost when the phone ends the app: keep them as a draft (needs a new row in the database; RAM-4 review, 15)
-
-
-
 ### 41-two-fingers-to-the-side-on-a-message-take-the-ne · Two fingers to the side on a message take the next tap away (new with RAM-7; one finger is right): noThrow with side leaves two fingers to the browser, but where touch-action is pan-y there is no pinch to protect. The repair belongs in core.js of apcanario/toolkit
 
 25 Dec 2026 (RAM-8): `core.js` at `fd3a7d7` of the toolkit does not have it yet; only a comment is different there.
-
-### 42-a-message-that-comes-in-under-a-finger-takes-the · A message that comes in under a finger takes the tap that has begun there: the mic bar of Today hears nothing (there before RAM-8)
-
-Measured with real touches in Chromium (RAM-8): the finger is down on the mic bar of Today, a message comes in over that place, the finger goes up. 12 of 12 taps landed on the message, 6 of them on its select. The library repaired the same in its `toast.js` (the note lets a finger that is down beside it through until its click). ram has a message of its own in `www/js/app.js` (`showToast`, `swipeable`) and does not use that file, so the repair is ram's.
-
-### 43-lists-a-key-that-is-held-while-the-window-change · Lists: a key that is held while the window changes, and whose keyup never comes, makes the next click from code or a screen reader do nothing; edit-list.js of the toolkit could forget the key at blur of the window
-
-
 
 ## Done
 
