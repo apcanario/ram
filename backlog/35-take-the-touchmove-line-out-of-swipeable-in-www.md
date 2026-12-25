@@ -1,15 +1,15 @@
 ---
 id: 35-take-the-touchmove-line-out-of-swipeable-in-www
 type: code
-size:
-state: inbox
+size: S
+state: doing
 blocked_by: []
 touches:
 needs_pedro:
 place:
 model:
-done_when:
-claim:
+done_when: ram has no touchmove line of its own, core.js is that of main of the toolkit with the lock, and all cases "finger:" pass
+claim: RAM-7 2026-12-25T04:04:09Z
 ---
 
 # Take the touchmove line out of swipeable() in www/js/app.js when noThrow of the library also holds a stroke that comes back to where it began

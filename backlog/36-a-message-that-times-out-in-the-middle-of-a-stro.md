@@ -1,15 +1,15 @@
 ---
 id: 36-a-message-that-times-out-in-the-middle-of-a-stro
 type: code
-size:
-state: inbox
+size: S
+state: doing
 blocked_by: []
 touches:
 needs_pedro:
 place:
 model:
-done_when:
-claim:
+done_when: a case in test/parts/parts.mjs is red on the old code and green now
+claim: RAM-7 2026-12-25T04:04:09Z
 ---
 
 # A message that times out in the middle of a stroke: the next tap is lost (there before RAM-5; a second tap works)

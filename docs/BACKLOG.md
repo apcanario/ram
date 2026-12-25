@@ -7,6 +7,22 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
+## Doing
+
+### 35-take-the-touchmove-line-out-of-swipeable-in-www · Take the touchmove line out of swipeable() in www/js/app.js when noThrow of the library also holds a stroke that comes back to where it began (S)
+
+`noThrow` of `www/lib/core.js` measures each move from where the finger came down. A stroke that ends within 5 px of its start is not held in its last move, and the next tap is lost. The case is "finger: nor one that comes back to where it began" in `test/parts/parts.mjs`: it must stay green when the line is gone.
+
+**Waits for the toolkit (tried 24 Dec 2026, in a copy).** The branch `restructure/LIB-SWIPE` of `apcanario/toolkit` has the repair: `noThrow(part, what, side)`. When it is on `main`: take the parts again, then write `core.noThrow?.(box, ".toast", true)` in `swipeable()`, and take out the `touchmove` line, `down`, `data-sideways` and the lines that measure the first 5 px. The planted faults of the toast in `test/parts/full.mjs` name these lines, so they change too. In the copy all the cases "finger: …" were green.
+
+25 Dec 2026: `main` of the toolkit has `noThrow(part, what, side)` (seen at `5acf253`). Not begun: it waits for the word of the restructure run.
+
+### 36-a-message-that-times-out-in-the-middle-of-a-stro · A message that times out in the middle of a stroke: the next tap is lost (there before RAM-5; a second tap works) (S)
+
+Also when another message takes its place. The element that the finger is on leaves the page, so its `touchmove` does not reach the toast. With a finger that lies still, the browser gives the click to the button that is there now, for example the mic bar. Nothing is lost (`docs/archive/2026-12-24-RAM-5-review.md`, 5).
+
+**It comes with item 35 (tried 24 Dec 2026, in a copy).** With the library's new `noThrow` the next tap counts, also when the message times out before or in the middle of the stroke. ram needs no code of its own; it needs a case for it in `test/parts/parts.mjs`.
+
 ## Waiting
 
 ### 11-h2-the-key · H2. The key (S · needs Pedro)
@@ -163,20 +179,6 @@ RAM-5 did not take it (24 Dec 2026): `engines/storage/` of `apcanario/toolkit` a
 With them go the sentences `does`, `db` and `run` of `storage.json`, one new test and three lines more in two old ones. The toolkit's own file has two tests and a fake that ram's has not: put the four things into the toolkit's files, do not copy ram's files over them. The names and the arguments stay, so `interface` stays 1.
 
 Then in ram: `python3 <toolkit>/ui/take.py --engines storage --into www/engines`; `test/storage.test.js` compares with the lock and not with `docs/plans/ram-1/`; `npm run data` shows that old and new code read what the other wrote.
-
-### 35-take-the-touchmove-line-out-of-swipeable-in-www · Take the touchmove line out of swipeable() in www/js/app.js when noThrow of the library also holds a stroke that comes back to where it began
-
-`noThrow` of `www/lib/core.js` measures each move from where the finger came down. A stroke that ends within 5 px of its start is not held in its last move, and the next tap is lost. The case is "finger: nor one that comes back to where it began" in `test/parts/parts.mjs`: it must stay green when the line is gone.
-
-**Waits for the toolkit (tried 24 Dec 2026, in a copy).** The branch `restructure/LIB-SWIPE` of `apcanario/toolkit` has the repair: `noThrow(part, what, side)`. When it is on `main`: take the parts again, then write `core.noThrow?.(box, ".toast", true)` in `swipeable()`, and take out the `touchmove` line, `down`, `data-sideways` and the lines that measure the first 5 px. The planted faults of the toast in `test/parts/full.mjs` name these lines, so they change too. In the copy all the cases "finger: …" were green.
-
-25 Dec 2026: `main` of the toolkit has `noThrow(part, what, side)` (seen at `5acf253`). Not begun: it waits for the word of the restructure run.
-
-### 36-a-message-that-times-out-in-the-middle-of-a-stro · A message that times out in the middle of a stroke: the next tap is lost (there before RAM-5; a second tap works)
-
-Also when another message takes its place. The element that the finger is on leaves the page, so its `touchmove` does not reach the toast. With a finger that lies still, the browser gives the click to the button that is there now, for example the mic bar. Nothing is lost (`docs/archive/2026-12-24-RAM-5-review.md`, 5).
-
-**It comes with item 35 (tried 24 Dec 2026, in a copy).** With the library's new `noThrow` the next tap counts, also when the message times out before or in the middle of the stroke. ram needs no code of its own; it needs a case for it in `test/parts/parts.mjs`.
 
 ### 40-add-in-a-list-of-labels-when-the-list-is-drawn-b · Add in a list of labels: when the list is drawn between the finger down and the finger up, the click lands on × of the new row and deletes that label (Undo shows; there before RAM-6)
 
