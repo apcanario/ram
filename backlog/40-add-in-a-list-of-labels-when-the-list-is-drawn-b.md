@@ -1,15 +1,15 @@
 ---
 id: 40-add-in-a-list-of-labels-when-the-list-is-drawn-b
 type: code
-size:
-state: inbox
+size: S
+state: doing
 blocked_by: []
 touches:
 needs_pedro:
 place:
 model:
-done_when:
-claim:
+done_when: a tap on Add never deletes the label that is drawn under the finger; a case in npm run parts that is red on the old edit-list.js
+claim: 28bf81b4-4d95-5d68-b803-8db685ce9e59 2026-12-25T06:39:36Z
 ---
 
 # Add in a list of labels: when the list is drawn between the finger down and the finger up, the click lands on × of the new row and deletes that label (Undo shows; there before RAM-6)

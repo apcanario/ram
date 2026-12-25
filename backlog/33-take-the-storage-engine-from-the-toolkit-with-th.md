@@ -1,15 +1,15 @@
 ---
 id: 33-take-the-storage-engine-from-the-toolkit-with-th
 type: code
-size:
-state: inbox
+size: M
+state: doing
 blocked_by: []
 touches:
 needs_pedro:
 place:
 model:
-done_when:
-claim:
+done_when: www/engines/ is the toolkit's storage engine with the lock, the interface test runs against it in npm run check, and npm run data shows that old and new code read what the other wrote
+claim: 28bf81b4-4d95-5d68-b803-8db685ce9e59 2026-12-25T06:39:36Z
 ---
 
 # Take the storage engine from the toolkit with the lock (www/engines/), when the toolkit has what RAM-4 changed in docs/plans/ram-1/engines/storage/
