@@ -357,13 +357,13 @@ test("two tabs: a tick on Today", async () => {
 // ---- a finger that draws on the toast (the one thing in ram that follows a finger) ----
 /** Real touches, as Chromium gets them from the glass. busy: the page has work, 12 of 25 ms, as a phone has it. `hits` counts the taps on `where`, and nobody hears them. */
 async function glass(a, where, { busy = true } = {}) {
-  const cdp = await a.p.context().newCDPSession(a.p), send = (type, x, y) => { clock = Math.max(clock + 0.012, Date.now() / 1000); return cdp.send("Input.dispatchTouchEvent", { type, timestamp: clock, touchPoints: type === "touchEnd" ? [] : [{ x, y }] }); };
+  const cdp = await a.p.context().newCDPSession(a.p), touch = (type, touchPoints) => { clock = Math.max(clock + 0.012, Date.now() / 1000); return cdp.send("Input.dispatchTouchEvent", { type, timestamp: clock, touchPoints }); }, send = (type, x, y) => touch(type, type === "touchEnd" ? [] : [{ x, y }]);
   let clock = 0; // 12 ms between two events, or the speed of the stroke is that of the machine
   if (where) await a.p.evaluate(([w, b]) => { window.hits = { ups: 0, clicks: 0 }; if (b) setInterval(() => { const t = performance.now(); while (performance.now() - t < 12); }, 25);
     addEventListener("pointerup", (e) => { if (e.target.closest?.(w)) hits.ups++; }, true); addEventListener("click", (e) => { if (e.target.closest?.(w)) { hits.clicks++; e.stopPropagation(); e.preventDefault(); } }, true); }, [where, busy]);
   await a.p.evaluate(() => { window.moves = []; addEventListener("touchmove", (e) => moves.push(e.defaultPrevented)); });
   const at = async (w, dx = 20) => { const r = await a.p.locator(w).first().boundingBox(); return [r.x + dx, r.y + r.height / 2]; };
-  return { at, send, moves: () => a.p.evaluate(() => moves.splice(0)), hits: () => a.p.evaluate(() => hits),
+  return { at, send, touch, moves: () => a.p.evaluate(() => moves.splice(0)), hits: () => a.p.evaluate(() => hits),
     stroke: async ([x, y], ...by) => { await send("touchStart", x, y); for (const [dx, dy] of by) await send("touchMove", x + dx, y + dy); await send("touchEnd"); } };
 }
 const unplaced = async (a, words = "Order seeds") => { await a.p.tap("#micbar"); await a.p.fill("#cap-input", words); await a.p.tap("#cap-park"); await a.p.waitForSelector("#toast select"); await a.calm(); await a.p.waitForTimeout(300); };
@@ -400,6 +400,25 @@ for (const [how, ...by] of [["still"], ["that moves", [30, 1]]]) test(`finger: $
   if (!by.length) { await a.p.waitForSelector("#capture:modal"); await a.p.tap("#cap-cancel"); await a.p.waitForSelector("#capture", { state: "hidden" }); } // a still finger is a tap, on the button that is there now
   await a.p.tap("#tab-parked"); await a.calm(); await a.p.tap(".prow-head"); await a.calm(); await a.p.tap("[data-act=delete]"); await a.calm(); assert.equal((await a.rows("tasks")).length, 0); assert.equal(await a.p.evaluate(() => document.getElementById("toast").style.transform), "", "the next message is in its place");
   await a.p.tap("#toast .toast-undo"); await a.calm(); assert.equal((await a.rows("tasks")).length, 1, "the note is back"); await a.close();
+});
+// RAM-11, backlog 41: two fingers on the message, side by side, for it is one line high. Two that end far apart can put it away: then a new one comes (backlog 45). `beside` is how far the second one is from the first; it comes with the first or into its stroke
+const pair = async (g, [x, y], by, { beside = 90, joins = 0 } = {}) => {
+  const at = (n, dx = 0, dy = 0) => [{ id: 0, x: x + dx, y: y + dy }, { id: 1, x: x + beside + dx, y: y + dy }].slice(0, n), last = [0, 0];
+  await g.touch("touchStart", at(1)); if (!joins) await g.touch("touchStart", at(2));
+  for (const [i, d] of by.entries()) { if (joins && i === joins) await g.touch("touchStart", at(2, ...last)); last.splice(0, 2, ...d); await g.touch("touchMove", at(joins > i ? 1 : 2, ...d)); }
+  await g.touch("touchEnd", []);
+};
+const SIDE = [[1, 0], [4, 0], [12, -1], [28, -2], [48, -3], [70, -4]];
+for (const [how, by, more] of [["two fingers to the side", SIDE], ["two fingers to the other side", SIDE.map(([x, y]) => [-x, y]), { from: 100 }], ["a second finger that joins a stroke", SIDE, { joins: 3 }], ["two fingers that come back", [...SIDE, [40, -2], [10, 0], [1, 0]]]]) test(`finger: ${how} on the toast: the next tap counts`, async () => {
+  const a = await app(); await unplaced(a); const g = await glass(a, "#tab-plan"), n = 20;
+  for (let i = 0; i < n; i++) { if (await a.p.locator("#toast").isHidden()) await unplaced(a, `Note ${i}`); await pair(g, await g.at("#toast .toast-title", more?.from), by, more); await g.stroke(await g.at("#tab-plan")); await a.p.waitForTimeout(60); }
+  await a.p.waitForTimeout(100); assert.deepEqual(await g.hits(), { ups: n, clicks: n }, "each tap has its click"); assert.deepEqual(a.errors, []); await a.close();
+});
+test("finger: two fingers to the side on the sentence of a full phone, in a sheet: the next tap counts; up and down they stay the browser's", async () => {
+  const a = await app(); await refusedInSettings(a); const g = await glass(a, "#close-settings"), n = 20, from = () => g.at("#toast .toast-text");
+  for (let i = 0; i < n; i++) { await pair(g, await from(), SIDE); await g.stroke(await g.at("#close-settings")); await a.p.waitForTimeout(60); }
+  await a.p.waitForTimeout(100); assert.deepEqual(await g.hits(), { ups: n, clicks: n }, "each tap has its click"); assert.equal(await a.p.evaluate(() => document.getElementById("toast").style.transform), "", "and the message is in its place");
+  await g.moves(); await pair(g, await from(), [[0, -4], [0, -20], [1, -60], [1, -120]]); await a.p.waitForTimeout(100); const m = await g.moves(); assert.ok(m.length && !m.some(Boolean), `up: ${m}`); await a.close();
 });
 // the message goes under the finger, by its time or for the next message, and the finger goes on: the element that it is on is out of the page
 for (const [how, before, next] of [["times out before the stroke", []], ["times out in the middle of a stroke", [[20, 0], [40, -1]]], ["gives its place to the next one in the middle of a stroke", [[20, 0], [40, -1]], true]]) test(`finger: a message that ${how} does not take the next tap away`, async () => {

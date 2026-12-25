@@ -4,7 +4,27 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 ## [Unreleased]
 
-First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also when the message goes while the finger is on it. In Settings, a second tap on Add no longer deletes the label that was just added. A tap counts also when a message comes in under the finger. When the phone closes ram while you type a note, an edit or a new label, the words are there when you open it again. Two open tabs of the web preview no longer overwrite each other's lists and ticks.
+First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also with two fingers, and also when the message goes while the finger is on it. In Settings, a second tap on Add no longer deletes the label that was just added. A tap counts also when a message comes in under the finger. When the phone closes ram while you type a note, an edit or a new label, the words are there when you open it again. Two open tabs of the web preview no longer overwrite each other's lists and ticks.
+
+## 25 Dec 2026 · RAM-11: two fingers to the side on a message (restructure row; item 41)
+
+Asked by the restructure run's conductor. One cloud worker chat, and one fresh reader agent that did not build it. No word, no look and no stored data changes.
+
+- **The library** is taken again from `main` of `apcanario/toolkit` at `82ddcaf`, with the locks. For ram one file of code is new, `core.js`. Three guides have more words, which the app never loads. The other parts, `lib.css` and the storage engine are the same bytes as before.
+- **The lost tap is gone.** Two fingers that go to the side on a message took the next tap on any button. Real touches in Chromium, 20 taps each, clicks on `main` → now:
+  - two fingers to the side: 1 → 20; the same on the sentence of a full phone, in Settings: 0 → 20;
+  - a second finger that joins a stroke: 3 → 20.
+- **The look:** the update of the library also changed the size of the controls in some of its looks. ram takes no look of the library, and `lib.css` did not change. `npm run front` is EQUAL (318 states with their pictures, 64 cases), `known.json` stays empty, and no record is made again. So there is no old and new picture to show.
+- **The data:** `npm run data` is EQUAL (31 scenes, 17 of them with the old and the new code on one database, both ways, invented data).
+- **The weight:** `core.js` is 13,592 → 13,098 bytes (5,080 → 5,058 with gzip). No page has one more request, and none is heavier.
+- **Tests:** five cases are new in `npm run parts`; all five are red on the code of `main`. Two new planted faults, both found. Two old planted faults named a line of `core.js` that is written in another way now: the fault is the same, on the new line. The engine's own test did not change; its lock names the new commit.
+- **Not repaired, there before:**
+  - two fingers up or down on a message still take the next tap (6 of 6 on `main`, 6 of 6 now); the library leaves that way to the browser on purpose;
+  - two fingers far apart put a message away with no stroke, and its Undo goes with it (`backlog/45`), seen while the cases were written;
+  - the planted fault "a stroke that comes back takes the next tap away" is found only in some runs: 5 of 8 on `main`, 4 of 8 now.
+- **For ten minutes after the deploy** a cache can hold the old `core.js`: two fingers then behave as before. Nothing else is different.
+- **Item 43** waits for the next library: `edit-list.js` is the same.
+- **Not verified:** a real phone, Safari, Firefox.
 
 ## 25 Dec 2026 · RAM-10: the record of the front is made again (restructure row)
 

@@ -1,9 +1,9 @@
 {
   "repo": "apcanario/toolkit",
   "path": "ui/lib",
-  "commit": "fd3a7d7aba01f6e767a9c706876d487902e5adcc",
+  "commit": "82ddcaf737d38cee9d65527afa4d184b6a4265d6",
   "files": {
-    "core.js": "c319077ad5795ddc0a0f3454e10147e2f2d763d0cfe0ea64a1c4cf00fd021a45",
+    "core.js": "1c12c725428ab93a53c3b74248438af50d491bc6b045d359b58e0cd3d20dc380",
     "edit-list.js": "208549ab197e06ee80e016feb581d07751f59f99e7666ce32029a0ec92fb14a2",
     "fit.js": "9dba90cac1519c8c2aa5986883c386c145c6c1535b44a79fe38d3036e4287834",
     "grouped-list.js": "180887549995aefafa02172f496aa2e6a815a67582dc319a00ad88457ff56bd7",
@@ -22,11 +22,11 @@
     "long-press.json": "5981c1e204d06d5fc9eb03de4a68c46b8cee686f291aa9be0efb0abaaad979f9",
     "long-press.guide.json": "a41deac6fb745ea7744a95044da20b71aa23cc4d84b204e2be9f35b83eece76e",
     "pager.json": "9cd09dffc5505ccb8bee240851cf061cd9af35a4adb13738a8e6ff14a9d010b5",
-    "pager.guide.json": "aac4669f8220fee5c4a37ce07e1935007753348549b855212a256338d020e473",
+    "pager.guide.json": "a413a354296fae274dbc516d834e78fec311412932aef056ef6d09f5ae73aba0",
     "sheet.json": "39cad35914b35f221c0f54383a4bf3e497684baab9fc4972e50dfc9304482a2f",
-    "sheet.guide.json": "28aa9987d8958bceffba7d02a52292eabd3fba0f23c365a7b33e5ddf391caabd",
+    "sheet.guide.json": "09cd814208120f78c36e45b38fe29ff89f076663b952cb010b738d669fb3b477",
     "tabs.json": "3824c1c48c3bfde867e5e81f476a45da1555a4bfb021e9bd4941209b995ab28e",
-    "tabs.guide.json": "45709fd90374550d68357523003680fd45c410ba3228b37ea4eed77951b8119d",
+    "tabs.guide.json": "2112d39638e15c7bc8317c9bde407621bcd1bdc28afc35d85bbb72725c2e1db9",
     "tick-row.json": "4fd40d8b9c9cbbb5a219446f1c6cdaf6a52642efd2b105ea787b3381d02948d8",
     "tick-row.guide.json": "b7ac64dd4cbbba4a850ae390c42b26a5725523554a66a28fcdad11fb84f15aff",
     "LICENSE": "d786b8002fd654da3150067d14f5178f25361f7df80e4566ab75585f76dd7523"

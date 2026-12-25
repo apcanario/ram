@@ -143,10 +143,6 @@ Minutes: about 5, after the day of use
 
 - (P12, 22 Dec 2026) Two workflows can make a signed bundle from the same four secrets. `aab.yml` runs on each push to `main` and gives versionCode 15, 16 and so on; `release.yml` runs on a release and gives 3000 for 0.2.0. Play refuses a versionCode that is not above the last one, so after the first upload from a release no bundle of `aab.yml` can be uploaded. To settle before H9: keep `release.yml` alone, then `aab.yml` goes, with its test in `test/kit.test.js` and the lines in `kit/play/checklist.md` and H7 that name it.
 
-### 41-two-fingers-to-the-side-on-a-message-take-the-ne · Two fingers to the side on a message take the next tap away (new with RAM-7; one finger is right): noThrow with side leaves two fingers to the browser, but where touch-action is pan-y there is no pinch to protect. The repair belongs in core.js of apcanario/toolkit
-
-25 Dec 2026 (RAM-8): `core.js` at `fd3a7d7` of the toolkit does not have it yet; only a comment is different there.
-
 ### 43-lists-a-key-that-is-held-while-the-window-change · Lists: a key that is held while the window changes, and whose keyup never comes, makes the next click from code or a screen reader do nothing; edit-list.js of the toolkit could forget the key at blur of the window
 
 25 Dec 2026 (RAM-9): measured in Chromium. Nothing of it is ram's own: ram's buttons beside the lists (the order of the categories) work while the key is stuck. ram changes nothing, for `www/lib/` is not edited here, and an invented `keyup` from ram would hide the fault for one app only.
@@ -163,6 +159,12 @@ For the toolkit, `ui/lib/edit-list.js`:
 
 Case of `npm run parts`: "finger: a quick stroke on the toast does not take the next tap away". 25 Dec 2026 (RAM-10): 1 of 30 taps gave no click, one time, on GitHub in the first run of the gate at `4807fed`; the one re-run was green. `www/` and `test/parts/` were equal to `main`. Here 80 runs of the case, 2,400 taps, lost none, also with 8 runs at once on 4 cores.
 
+### 45-two-fingers-on-a-message-can-put-it-away-with-no · Two fingers on a message can put it away with no stroke, and its Undo goes with it (S)
+
+There before RAM-11, measured in Chromium on `main` at `2f99dac` and after RAM-11, the same: two fingers 90 px apart that only tap a message put it away, 6 of 6. 60 px apart: 0 of 6; two fingers to the left put it away after 70 px, 6 of 6. A note is not lost, but the Undo of a deleted one is.
+
+Cause, read in `swipeable()` of `www/js/app.js`: the second finger writes over `x0`, and the first one that goes up is measured from the place of the second. A way to repair it: follow the first `pointerId` alone.
+
 ## Done
 
 ### 42-a-message-that-comes-in-under-a-finger-takes-the · A message that comes in under a finger takes the tap that has begun there: the mic bar of Today hears nothing (there before RAM-8) (S · closed 2026-12-25)
@@ -170,6 +172,12 @@ Case of `npm run parts`: "finger: a quick stroke on the toast does not take the 
 Measured with real touches in Chromium (RAM-8): the finger is down on the mic bar of Today, a message comes in over that place, the finger goes up. 12 of 12 taps landed on the message, 6 of them on its select. The library repaired the same in its `toast.js` (the note lets a finger that is down beside it through until its click). ram has a message of its own in `www/js/app.js` (`showToast`, `swipeable`) and does not use that file, so the repair is ram's.
 
 Done 25 Dec 2026 (RAM-9): `tapsBeside` in `www/js/app.js`. While a finger is down beside the message, the tap goes through it, and the mic bar stays where it is until the tap is over: the way of the library alone was not enough, for in ram the bar moves up when a message comes in. The same when a message goes. The cases are "under: …" in `test/parts/parts.mjs`.
+
+### 41-two-fingers-to-the-side-on-a-message-take-the-ne · Two fingers to the side on a message take the next tap away (new with RAM-7; one finger is right): noThrow with side leaves two fingers to the browser, but where touch-action is pan-y there is no pinch to protect. The repair belongs in core.js of apcanario/toolkit (S · closed 2026-12-25)
+
+25 Dec 2026 (RAM-8): `core.js` at `fd3a7d7` of the toolkit does not have it yet; only a comment is different there.
+
+Done 25 Dec 2026 (RAM-11): `www/lib/` and `www/engines/` at `82ddcaf` of the toolkit. The cases are "finger: two fingers …" and "finger: a second finger …" in `test/parts/parts.mjs`. Two fingers up or down on a message still take the next tap, as before: the library leaves them to the browser.
 
 ### 40-add-in-a-list-of-labels-when-the-list-is-drawn-b · Add in a list of labels: when the list is drawn between the finger down and the finger up, the click lands on × of the new row and deletes that label (Undo shows; there before RAM-6) (S · closed 2026-12-25)
 
