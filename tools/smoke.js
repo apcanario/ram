@@ -749,7 +749,8 @@ async function parkedHas(page, title) {
 }
 
 async function s3() {
-  const { context, page: p } = await newPage();
+  // A Monday: on a real Friday or Saturday "tomorrow" is a weekend, and the cases below begin from Weekday.
+  const { context, page: p } = await newPage({ clockAt: new Date(2026, 11, 7, 9, 0, 0) });
   await loadSeed(p);
   // More sports tasks, so "Look in parked" shows 5 and "+N older", and "+ add" can read "full".
   await p.evaluate(async () => {
@@ -807,6 +808,17 @@ async function s3() {
   const wedText = await p.locator("#view-plan").innerText();
   const otherDays = ["MON", "TUE", "THU", "FRI", "SAT", "SUN"].filter((w) => wedText.includes(w));
   ok(otherDays.length === 0 && !/\bWEEK\b/i.test(wedText), `plan: one day on screen, no other day listed${otherDays.length ? ` (${otherDays})` : ""}`);
+
+  // A weekend day: Personal alone; the chip Weekday brings Work in after it, for a slot that is in both defaults keeps its place (section 4).
+  for (let i = 0; i < 7 && !/^SAT/i.test(await p.locator("#plan-date").textContent()); i++) {
+    await p.click("#plan-next");
+    await settled(p);
+  }
+  ok(JSON.stringify(await boardTypes(p)) === "[\"personal\"]" && await p.locator("#plan-presets [data-preset=weekend]").getAttribute("aria-pressed") === "true", "plan: Saturday has the weekend default");
+  await p.click("#plan-presets [data-preset=weekday]");
+  await p.waitForFunction(() => document.querySelector("#plan-presets [data-preset=weekday]").getAttribute("aria-pressed") === "true");
+  await settled(p);
+  ok(JSON.stringify(await boardTypes(p)) === "[\"personal\",\"work\"]", "chips: Weekday on a weekend day keeps Personal in its place");
 
   // ---- Section 4 chips ----
   await p.click("#tab-plan");

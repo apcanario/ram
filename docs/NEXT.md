@@ -1,12 +1,16 @@
-# RAM-5 is done (2026-12-24): what the next session of the restructure takes
+# RAM-6 is done (2026-12-25): what the next session of the restructure takes
 
 This section stands above Pedro's prompt and does not replace it: the board's next item is still H3, below.
 
-- **State.** The parts of ram come from `apcanario/toolkit` with the lock (`www/lib/`, at `81103dd`); `www/parts/` has only six lines for old scripts of a cache (item 34: take it away, any time after the deploy). A quick stroke on the toast does not take the next tap away, and a message that times out under a finger no longer costs the note of the next Undo. It is on `main` (`cd20f8f`); item 37 came after it: `docs/CHANGELOG.md`.
-- **The records.** The front was recorded from `58906a9`; `known.json` is empty and there is no `meant.txt`. RAM-5 changes no line of the record, so no new record is needed after its merge.
-- **Next step of the restructure, in `apcanario/toolkit`:** put the four changes of RAM-4 into `engines/storage/`. They are listed in `backlog/33-take-the-storage-engine-from-the-toolkit-with-th.md`. Place: cloud. Model: the builder's of `docs/PROCESS.md`.
-- **After that, in ram:** item 33, the engine with the lock. And when the toolkit's `restructure/LIB-SWIPE` is on `main`: items 35 and 36, one small row.
-- **For Pedro, before the next APK goes on the phone:** make one "Copy backup". After it: open each sheet one time, type a word in a slot and tap Done, hold an item, delete one and tap Undo, swipe a message away and tap a tab at once, and say if anything feels different.
+- **State.** `www/parts/` is gone. Today asks only for the days that it needs, and the first load asks for all scripts at once. The tests of Plan no longer hang on the day of the week: `docs/CHANGELOG.md`.
+- **A new script in `www/`** goes into the list at the end of `www/index.html`; `test/storage.test.js` says so.
+- **Next step, items 35 and 36, when the restructure run says so** (place: cloud; model: the builder's of `docs/PROCESS.md`):
+  1. `python3 <toolkit>/ui/take.py` for the eight parts into `www/lib/` from `main` of `apcanario/toolkit`; `npm run check` holds the lock.
+  2. In `swipeable()` of `www/js/app.js`: `core.noThrow?.(box, ".toast", true)`; take out the `touchmove` line, `down`, `data-sideways` and the lines that measure the first 5 px.
+  3. The planted faults of the toast in `test/parts/full.mjs` name these lines: write them again. Add the case of item 36 to `test/parts/parts.mjs`.
+  4. All cases "finger: …" green, then `npm run front`: EQUAL, with no new record.
+- **After that, item 33:** the storage engine with the lock, when the toolkit has the four changes that the item lists.
+- **For Pedro, before the next APK goes on the phone:** make one "Copy backup". After it: open each sheet one time, type a word in a slot and tap Done, hold an item, delete one and tap Undo, swipe a message away and tap a tab at once, step back in Today with "‹" and return, and say if anything feels different.
 
 # Next prompt
 

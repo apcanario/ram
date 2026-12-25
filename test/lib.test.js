@@ -7,12 +7,6 @@ import { fileURLToPath } from "node:url";
 
 const LIB = fileURLToPath(new URL("../www/lib/", import.meta.url));
 
-test("www/parts/ only sends old scripts of a cache to www/lib/ (backlog/34)", () => {
-  const parts = LIB.replace("/lib/", "/parts/"), files = readdirSync(parts).sort();
-  assert.deepEqual(files, ["core.js", "edit-list.js", "fit.js", "grouped-list.js", "long-press.js", "tick-row.js"]);
-  for (const f of files) assert.deepEqual(readFileSync(parts + f, "utf8").split("\n").filter((l) => l && !l.startsWith("//")), [`export * from "../lib/${f}";`]);
-});
-
 test("www/lib/ is as it came: change a part in the toolkit, and take it again", () => {
   const lock = JSON.parse(readFileSync(`${LIB}lock.json`, "utf8"));
   assert.equal(lock.repo, "apcanario/toolkit");

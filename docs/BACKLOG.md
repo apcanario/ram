@@ -7,20 +7,6 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
-## Doing
-
-### 34-take-www-parts-away-since-ram-5-its-six-files-on · Take www/parts/ away: since RAM-5 its six files only send old scripts of a cache to www/lib/, for the ten minutes after the deploy (S)
-
-Old scripts (`js/app.js`, `js/fit.js`) import from `../parts/`. GitHub Pages lets a browser keep a file for ten minutes, each file with its own age. Any time after RAM-5 is live: delete `www/parts/`, its test in `test/lib.test.js`, the list `old` in `test/storage.test.js`, the two cases "old files: … still find www/parts/" in `test/parts/parts.mjs` and the planted fault in `test/parts/full.mjs`.
-
-### 38-npm-run-smoke-is-red-on-a-friday-and-a-saturday · npm run smoke is red on a Friday and a Saturday: the cases of Plan take the date of the machine (S)
-
-
-
-### 39-speed-the-first-load-and-today-with-a-long-histo · Speed: the first load, and Today with a long history (S)
-
-
-
 ## Waiting
 
 ### 11-h2-the-key · H2. The key (S · needs Pedro)
@@ -184,6 +170,8 @@ Then in ram: `python3 <toolkit>/ui/take.py --engines storage --into www/engines`
 
 **Waits for the toolkit (tried 24 Dec 2026, in a copy).** The branch `restructure/LIB-SWIPE` of `apcanario/toolkit` has the repair: `noThrow(part, what, side)`. When it is on `main`: take the parts again, then write `core.noThrow?.(box, ".toast", true)` in `swipeable()`, and take out the `touchmove` line, `down`, `data-sideways` and the lines that measure the first 5 px. The planted faults of the toast in `test/parts/full.mjs` name these lines, so they change too. In the copy all the cases "finger: …" were green.
 
+25 Dec 2026: `main` of the toolkit has `noThrow(part, what, side)` (seen at `5acf253`). Not begun: it waits for the word of the restructure run.
+
 ### 36-a-message-that-times-out-in-the-middle-of-a-stro · A message that times out in the middle of a stroke: the next tap is lost (there before RAM-5; a second tap works)
 
 Also when another message takes its place. The element that the finger is on leaves the page, so its `touchmove` does not reach the toast. With a finger that lies still, the browser gives the click to the button that is there now, for example the mic bar. Nothing is lost (`docs/archive/2026-12-24-RAM-5-review.md`, 5).
@@ -192,13 +180,27 @@ Also when another message takes its place. The element that the finger is on lea
 
 ### 40-add-in-a-list-of-labels-when-the-list-is-drawn-b · Add in a list of labels: when the list is drawn between the finger down and the finger up, the click lands on × of the new row and deletes that label (Undo shows; there before RAM-6)
 
-
+Seen one time in 40 with a page four times slower and a write of 250 ms (RAM-6): `pointerdown` on Add, the list is drawn with a row more, `click` on × of that row. The way is in `www/lib/edit-list.js` (`click`): let a click count only for the button that the finger went down on. That is the library's, so it belongs in `apcanario/toolkit`.
 
 ## Done
+
+### 39-speed-the-first-load-and-today-with-a-long-histo · Speed: the first load, and Today with a long history (S · closed 2026-12-25)
+
+Done 25 Dec 2026 (RAM-6): `store.previousDay` stops at the first planned day, and `index.html` asks for all scripts at once. The numbers are in `docs/CHANGELOG.md`.
+
+### 38-npm-run-smoke-is-red-on-a-friday-and-a-saturday · npm run smoke is red on a Friday and a Saturday: the cases of Plan take the date of the machine (S · closed 2026-12-25)
+
+Done 25 Dec 2026 (RAM-6): seven cases of smoke and one of parts were red on Friday and Saturday; the cases of Plan have a fixed Monday. One planted fault was found only on a Thursday: that case is stronger now. Each was tried on the seven days.
 
 ### 37-with-a-mouse-a-message-that-is-dragged-and-let-g · With a mouse, a message that is dragged and let go outside of itself follows the mouse, and the first click on its Undo misses (web preview, there before RAM-5) (S · closed 2026-12-24)
 
 Done 24 Dec 2026: a mouse that is let go anywhere lets the message go too. It stands in its place again and stays. The case is "mouse: a message that is let go outside of itself" in `test/parts/parts.mjs`; it was red before.
+
+### 34-take-www-parts-away-since-ram-5-its-six-files-on · Take www/parts/ away: since RAM-5 its six files only send old scripts of a cache to www/lib/, for the ten minutes after the deploy (S · closed 2026-12-25)
+
+Old scripts (`js/app.js`, `js/fit.js`) import from `../parts/`. GitHub Pages lets a browser keep a file for ten minutes, each file with its own age. Any time after RAM-5 is live: delete `www/parts/`, its test in `test/lib.test.js`, the list `old` in `test/storage.test.js`, the two cases "old files: … still find www/parts/" in `test/parts/parts.mjs` and the planted fault in `test/parts/full.mjs`.
+
+Done 25 Dec 2026 (RAM-6): the live site has the new files since 24 Dec, 21:52 UTC, a cache holds a file for ten minutes, and no page and no script names the folder.
 
 ### 30-say-in-words-when-the-phone-refuses-a-write-a-fu · Say in words when the phone refuses a write (a full disk): today a tick goes back and a note stays in its sheet, with no reason (S · closed 2026-12-24)
 

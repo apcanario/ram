@@ -7,7 +7,7 @@ import { IDBFactory } from "fake-indexeddb";
 import { openStore } from "../www/js/store.js";
 import {
   makeDay, addItem, addSlot, plannedDay, saveDay, swapSlot, dayError, baselineSnapshot, isUntouchedDefault, isPlanned,
-  previousDay, boardGrid, isPast, tickItem, tickBaseline, taskAfterTick, staleTasks, dropTaskItem, msToMidnight, localDateKey, addDays,
+  liveIds, previousDay, boardGrid, isPast, tickItem, tickBaseline, taskAfterTick, staleTasks, dropTaskItem, msToMidnight, localDateKey, addDays,
 } from "../www/js/rules.js";
 
 const fresh = () => openStore({ idb: new IDBFactory() });
@@ -270,6 +270,28 @@ test("store: history over Plan's untouched defaults: ‹ skips them and stops on
   assert.equal(await s.previousDay("2026-12-05"), "2026-12-03");
   assert.equal(await s.previousDay("2026-12-03"), "2026-12-01");
   assert.equal(await s.previousDay("2026-12-01"), null);
+  s.close();
+});
+
+test("store: history from any date, stored or not, is what the rule says over all the days, also behind a long time with no plan", async () => {
+  const s = await fresh(), dates = Array.from({ length: 80 }, (_, i) => addDays("2026-10-01", i)), absent = ["2026-10-06", "2026-11-20"];
+  for (const d of dates) if (!absent.includes(d)) await s.planDay(d);
+  for (const d of ["2026-10-02", "2026-10-05", "2026-10-07", "2026-11-19", "2026-12-18"]) await s.saveDay(d); // 42 days with no plan between the 3rd and the 4th
+  const asked = async () => {
+    const all = await s.days(), live = liveIds(await s.slotTypes()), found = [];
+    for (const d of ["2026-09-01", ...dates, "2027-01-01", "2027-03-01"]) {
+      found.push(await s.previousDay(d));
+      assert.equal(found.at(-1), previousDay(all, d, live), d);
+    }
+    return [...new Set(found)];
+  };
+  assert.deepEqual(await asked(), [null, "2026-10-02", "2026-10-05", "2026-10-07", "2026-11-19", "2026-12-18"]);
+  // A default with no Personal, for it is deleted, is no plan either: near the date, and behind more than a month.
+  await s.deleteCategory("personal", "2026-12-20");
+  for (let i = 0; i < 40; i++) await s.planDay(addDays("2027-01-01", i));
+  assert.equal((await s.day("2027-01-01")).slots.some((x) => x.type === "personal"), false);
+  assert.deepEqual(await asked(), [null, "2026-10-02", "2026-10-05", "2026-10-07", "2026-11-19", "2026-12-18"]);
+  assert.equal(await s.previousDay("2027-01-05"), "2026-12-18");
   s.close();
 });
 

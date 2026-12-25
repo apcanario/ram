@@ -39,7 +39,7 @@ export const PLACES = {
   setItemText: [work, async (a) => { await a.p.fill("#slot-body [data-item]", "Draft it"); await a.p.keyboard.press("Enter"); }, async (a) => assert.equal(await value(a, "#slot-body [data-item]"), "Draft it")],
   removeItem: [pulled, (a) => tap(a, "#slot-body .task-item .btn"), async (a) => assert.equal(await a.p.locator("#slot-body .task-item").count(), 1)],
   addPerson: [async (a) => { await board(a); await tap(a, "#plan-board .open"); await tap(a, "#picker-grid [data-type=family]"); await tap(a, "[data-type=family] .tile-main"); await tap(a, ".person-add"); await a.p.waitForSelector(".person"); }, async (a) => { await a.p.fill(".person", "Ines"); await a.p.keyboard.press("Enter"); }, async (a) => assert.equal(await value(a, ".person"), "Ines")],
-  planDay: [async (a) => { await board(a); await tap(a, "#plan-next"); }, (a) => tap(a, "#plan-next"), async (a) => { assert.equal(await a.p.textContent("#plan-sub"), "tomorrow"); await a.full(false); await tap(a, "#plan-board .tile-main"); assert.equal(await a.p.textContent("#slot-back"), `‹ ${await a.p.textContent("#plan-date")}`, "the board and its sheets are of one day"); }],
+  planDay: [async (a) => { await board(a); await tap(a, "#plan-next"); }, (a) => tap(a, "#plan-next"), async (a) => { assert.equal(await a.p.textContent("#plan-sub"), "tomorrow"); const shown = await a.p.textContent("#plan-date"); await a.full(false); await tap(a, "#plan-board .tile-main"); assert.equal(await a.p.textContent("#slot-back"), `‹ ${shown}`, "the board and its sheets are of one day"); }],
   setPreset: [board, (a) => tap(a, "[data-preset=weekend]"), async (a) => assert.equal(await a.p.locator("[data-preset=weekday]").getAttribute("aria-pressed"), "true")],
   saveDay: [board, (a) => tap(a, "#save-day"), async (a) => assert.ok(await a.p.locator("#view-plan").isVisible())],
   addSlot: [async (a) => { await board(a); await tap(a, "#plan-board .open"); }, (a) => tap(a, "#picker-grid [data-type=sports]"), async (a) => assert.ok(await a.p.locator("#picker").isVisible())],
@@ -319,6 +319,5 @@ export const PLANTS = [
   { name: "a finger on a message that has gone still holds it: the next Undo does nothing", see: "finger: still on", file: "js/app.js", make: (text) => app("  letGo();\n", "").make(app("? null : e.clientX", "? x0 : e.clientX").make(text)) },
   { name: "the next message stands beside its place", see: "finger: that moves on", ...app("  letGo();\n", "") },
   { name: "the toast follows a mouse that let go outside", see: "mouse: a message", ...app('if (e.pointerType === "mouse") letGo();', "") },
-  { name: "www/parts/ is not there for an old script", see: "old files: js/fit.js", file: "parts/fit.js", make: () => "" },
   { name: "an old core.js stops the app", see: "old files: a core.js", ...app('import * as core from "../lib/core.js";', 'import { noThrow } from "../lib/core.js"; const core = { noThrow };') },
 ];

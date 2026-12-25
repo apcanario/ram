@@ -22,8 +22,9 @@ test("the copy of the engine in the app is its source, byte for byte", () => {
   }
 });
 
-test("each script and style of www/ is reached from a page, and each one that a page reaches is there", () => {
-  const seen = new Set(), next = all(WWW).filter((f) => f.endsWith(".html"));
+/** What `from` reaches, itself too. */
+function reached(from) {
+  const seen = new Set(), next = [...from];
   while (next.length) {
     const f = next.pop();
     if (seen.has(f)) continue;
@@ -32,10 +33,20 @@ test("each script and style of www/ is reached from a page, and each one that a 
     const text = readFileSync(f, "utf8"), found = f.endsWith(".html") ? [...text.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css))(?:\?v=\d+)?"/g)] : f.endsWith(".js") ? [...text.matchAll(/^(?:import|export)\b[^;]*?["'](\.{1,2}\/[^"']+)["'];/gm), ...text.matchAll(/\bimport\(\s*["']([^"']+)["']/g)] : [];
     for (const m of found) next.push(resolve(dirname(f), m[1]));
   }
+  return seen;
+}
+
+test("each script and style of www/ is reached from a page, and each one that a page reaches is there", () => {
+  const seen = reached(all(WWW).filter((f) => f.endsWith(".html")));
   const left = all(WWW).filter((f) => /\.(js|css)$/.test(f) && !seen.has(f)).map((f) => relative(ROOT, f));
-  const old = ["core", "edit-list", "fit", "grouped-list", "long-press", "tick-row"].map((n) => `www/parts/${n}.js`); // only a script of before, out of a cache, asks for these (backlog/34)
-  assert.deepEqual(left.sort(), old, "no page reaches this file");
+  assert.deepEqual(left, [], "no page reaches this file");
   assert.ok(seen.has(join(WWW, "engines/storage.js")));
+});
+
+test("index.html asks at once for each script that app.js imports, and for no other", () => {
+  const html = read("www/index.html"), list = html.match(/for \(const file of (\[[^\]]+\])\) [^\n]*rel: "modulepreload", href: file/)[1], app = join(WWW, "js/app.js");
+  assert.ok(html.indexOf(list) > html.indexOf("</dialog>") && !/<link[^>]*modulepreload/.test(html), "after the page: the styles and the first paint come first");
+  assert.deepEqual([...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort(), [...reached([app])].filter((f) => f !== app).map((f) => relative(WWW, f)).sort());
 });
 
 test("the APK, the site and the media kit take the whole of www/, so a new folder comes with it", () => {
