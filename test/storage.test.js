@@ -1,25 +1,28 @@
-// npm run check: the engine `storage` (docs/plans/ram-1/engines/storage/, for apcanario/toolkit): its own tests, its copy in the app, each file
+// npm run check: the engine `storage` of apcanario/toolkit: its own tests on the copy in the app (test/engines/), that copy against its lock, each file
 // of the app in its page, and the shapes of data that ram and two other apps keep, over a fake IndexedDB.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { IDBFactory } from "fake-indexeddb";
 import { done, openDb } from "../www/engines/storage.js";
 import { openStore } from "../www/js/store.js";
-import "../docs/plans/ram-1/engines/storage/storage.test.mjs";
+import "./engines/storage/storage.test.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url)), WWW = join(ROOT, "www");
 const read = (f) => readFileSync(join(ROOT, f), "utf8");
 const all = (dir) => readdirSync(dir).flatMap((n) => { const p = join(dir, n); return statSync(p).isDirectory() ? all(p) : [p]; });
 
-test("the copy of the engine in the app is its source, byte for byte", () => {
-  for (const f of readdirSync(join(WWW, "engines"))) {
-    const source = `docs/plans/ram-1/engines/${f.replace(/\.js$/, "")}/${f}`;
-    assert.ok(existsSync(join(ROOT, source)), `www/engines/${f} has no source: ${source}`);
-    assert.ok(readFileSync(join(ROOT, source)).equals(readFileSync(join(WWW, "engines", f))), `www/engines/${f} is not its source: change ${source}, then copy it`);
-  }
+test("www/engines/ is as it came: change an engine in the toolkit, and take it again", () => {
+  const ENGINES = join(WWW, "engines"), lock = JSON.parse(readFileSync(join(ENGINES, "lock.json"), "utf8"));
+  assert.equal(lock.repo, "apcanario/toolkit");
+  assert.equal(lock.path, "engines");
+  assert.match(lock.commit, /^[0-9a-f]{40}$/);
+  assert.ok(lock.files["storage.js"]);
+  assert.deepEqual(readdirSync(ENGINES).sort(), [...Object.keys(lock.files), "lock.json"].sort());
+  for (const [f, sha] of Object.entries(lock.files)) assert.equal(createHash("sha256").update(readFileSync(join(ENGINES, f))).digest("hex"), sha, f);
 });
 
 /** What `from` reaches, itself too. */

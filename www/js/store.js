@@ -9,7 +9,7 @@ import {
   upgradeSlotType, upgradeTask, liveIds, liveCategories, hasChips, makeCategory, editCategory, moveCategory, canDeleteCategory,
   dropCategory, editItem, deleteItem, itemBack, labelsBack, taskItemOn, retitle, inUndoWindow, sameRecord, orphanToUnfiltered,
 } from "./rules.js";
-import { openDb, done } from "../engines/storage.js"; // a copy: change docs/plans/ram-1/engines/storage/
+import { openDb, done } from "../engines/storage.js"; // a copy with a lock: change it in apcanario/toolkit, and take it again
 
 const META = "meta";
 const SHOWN = "shown"; // a second row of the meta store: {date}, the latest date shown as today (7.4's snapshot; SPEC 5)

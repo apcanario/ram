@@ -1,15 +1,16 @@
-# RAM-7 is done (2026-12-25): what the next session of the restructure takes
+# RAM-8 is done (2026-12-25): what the next session of the restructure takes
 
 This section stands above Pedro's prompt and does not replace it: the board's next item is still H3, below.
 
-- **State.** `www/lib/` is from `apcanario/toolkit` at `da3b95a`. The library alone holds a finger on a message; `swipeable()` in `www/js/app.js` has no `touchmove` line of its own: `docs/CHANGELOG.md`.
+- **State.** `www/lib/` and `www/engines/` are from `apcanario/toolkit` at `fd3a7d7`, each with its lock. ram keeps no source of the engine: `docs/PROCESS.md`, "The engine". Items 33 and 40 are done: `docs/CHANGELOG.md`.
+- **Merge order.** The pull request of RAM-8 waits for pull request 96 of the toolkit. If `fd3a7d7` is not on `main` of the toolkit after that merge, take both folders again from `main`.
 - **A new script in `www/`** goes into the list at the end of `www/index.html`; `test/storage.test.js` says so.
-- **Next step, items 33, 40 and 41, with the next train of the library, when the restructure run says so** (place: cloud; model: the builder's of `docs/PROCESS.md`):
-  1. Item 33: the storage engine with the lock, when `main` of the toolkit has the four changes that the item lists.
-  2. Item 40: the list of labels. The repair belongs in `edit-list.js` of the toolkit; take the parts again (`python3 <toolkit>/ui/take.py --into www/lib`) and add the case to `test/parts/parts.mjs`.
-  3. Item 41: two fingers on a message. The repair belongs in `core.js` of the toolkit; add the case to `test/parts/parts.mjs`.
-  4. `npm run front`: EQUAL, or each meant difference named in `test/front/known.json`.
-- **For Pedro, before the next APK goes on the phone:** make one "Copy backup". After it: open each sheet one time, type a word in a slot and tap Done, hold an item, delete one and tap Undo, swipe a message away and tap a tab at once, step back in Today with "‹" and return, and say if anything feels different.
+- **Next step, items 41 and 42, when the restructure run says so** (place: cloud; model: the builder's of `docs/PROCESS.md`):
+  1. Item 41: two fingers on a message. The repair belongs in `core.js` of the toolkit, and is not there at `fd3a7d7`. When it is: `python3 <toolkit>/ui/take.py --into www/lib`, and a case in `test/parts/parts.mjs`.
+  2. Item 42: a message that comes in under a finger. The repair is ram's own, in `www/js/app.js`; the way is in `toast.js` of the toolkit (`through`).
+  3. `npm run front`: EQUAL, or each meant difference named in `test/front/known.json`.
+- **A guarded line, for a change with the label `guard-change`:** in `.agent/gate.toml`, `[unit.map]`, `"docs/plans/ram-1/engines/**" = ["test/storage.test.js"]` starts nothing any more and can go.
+- **For Pedro, before the next APK goes on the phone:** make one "Copy backup". After it: look if your days, parked notes and categories are all there; open each sheet one time, type a word in a slot and tap Done, hold an item, delete one and tap Undo, swipe a message away and tap a tab at once, add two labels in Settings with quick taps on Add, step back in Today with "‹" and return, and say if anything feels different.
 
 # Next prompt
 

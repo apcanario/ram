@@ -193,6 +193,19 @@ for (const slow of [0, 250]) test(`lists: a new name and at once a move or a rem
   await a.p.waitForFunction(() => window.__held); await press(a, "add").tap(); await a.p.evaluate(() => { window.__hold = null; }); // "walk" is stored and "swim" is on its way: one more tap adds nothing
   assert.deepEqual((await labels(a)).slice(3), [...was.slice(4), "walk", "swim"]); assert.deepEqual(a.errors, []); await a.close();
 });
+// RAM-8, backlog 40: "walk" is on its way and a second tap on Add has begun; the list is drawn with one row more, and × of that row stands where the finger is
+for (const by of ["finger", "mouse"]) test(`lists: Add, and the list is drawn under the ${by}: the new label stays`, async () => {
+  const a = await app(); await a.settings(); const was = await labels(a), g = await glass(a), field = a.p.locator("#baseline-list [data-el=field]");
+  await a.p.evaluate(() => { window.__hold = "walk"; window.clicks = []; addEventListener("click", (e) => clicks.push(e.target.dataset.el ?? ""), true); }); await field.fill("walk"); await press(a, "add").tap(); await a.p.waitForFunction(() => window.__held && clicks.length === 1);
+  const box = await press(a, "add").boundingBox(), x = box.x + box.width - 12, y = box.y + box.height / 2;
+  if (by === "finger") await g.send("touchStart", x, y); else { await a.p.mouse.move(x, y); await a.p.mouse.down(); }
+  await a.p.evaluate(() => { window.__hold = null; }); await a.p.waitForFunction((n) => document.querySelectorAll("#baseline-list [data-el=name]").length === n, was.length + 1);
+  assert.equal(await a.p.evaluate(([px, py]) => document.elementFromPoint(px, py).getAttribute("aria-label"), [x, y]), "Remove walk", "× of the new row is under it");
+  if (by === "finger") await g.send("touchEnd"); else await a.p.mouse.up();
+  await a.p.waitForFunction(() => clicks.length === 2, null, { timeout: 2000 }).catch(() => {}); assert.deepEqual(await labels(a), [...was, "walk"]); assert.ok(await a.p.locator("#toast").isHidden(), "nothing was deleted");
+  await press(a, "remove", was.length).tap(); assert.deepEqual(await labels(a), was, "a tap that begins on × still removes"); await a.p.tap("#toast .toast-undo"); assert.deepEqual(await labels(a), [...was, "walk"]);
+  await field.fill("swim"); await press(a, "add").tap(); assert.deepEqual(await labels(a), [...was, "walk", "swim"], "and one on Add still adds"); assert.deepEqual(a.errors, []); await a.close();
+});
 test("words: a note on its way is not cancelled by Escape", async () => {
   const a = await app({ ear: true }); await a.p.tap("#micbar"); await a.p.tap("#cap-stop"); await a.p.keyboard.press("Escape"); await a.p.waitForSelector("#capture", { state: "hidden" }); assert.ok(await a.stored("spoken note")); await a.close();
 });
