@@ -159,6 +159,10 @@ Minutes: about 5, after the day of use
 
 Measured with real touches in Chromium (RAM-8): the finger is down on the mic bar of Today, a message comes in over that place, the finger goes up. 12 of 12 taps landed on the message, 6 of them on its select. The library repaired the same in its `toast.js` (the note lets a finger that is down beside it through until its click). ram has a message of its own in `www/js/app.js` (`showToast`, `swipeable`) and does not use that file, so the repair is ram's.
 
+### 43-lists-a-key-that-is-held-while-the-window-change · Lists: a key that is held while the window changes, and whose keyup never comes, makes the next click from code or a screen reader do nothing; edit-list.js of the toolkit could forget the key at blur of the window
+
+
+
 ## Done
 
 ### 40-add-in-a-list-of-labels-when-the-list-is-drawn-b · Add in a list of labels: when the list is drawn between the finger down and the finger up, the click lands on × of the new row and deletes that label (Undo shows; there before RAM-6) (S · closed 2026-12-25)

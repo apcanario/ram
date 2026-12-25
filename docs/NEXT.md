@@ -10,7 +10,7 @@ This section stands above Pedro's prompt and does not replace it: the board's ne
   2. Item 42: a message that comes in under a finger. The repair is ram's own, in `www/js/app.js`; the way is in `toast.js` of the toolkit (`through`).
   3. `npm run front`: EQUAL, or each meant difference named in `test/front/known.json`.
 - **A guarded line, for a change with the label `guard-change`:** in `.agent/gate.toml`, `[unit.map]`, `"docs/plans/ram-1/engines/**" = ["test/storage.test.js"]` starts nothing any more and can go.
-- **For Pedro, before the next APK goes on the phone:** make one "Copy backup". After it: look if your days, parked notes and categories are all there; open each sheet one time, type a word in a slot and tap Done, hold an item, delete one and tap Undo, swipe a message away and tap a tab at once, add two labels in Settings with quick taps on Add, step back in Today with "‹" and return, and say if anything feels different.
+- **For Pedro, before the next APK goes on the phone:** make one "Copy backup". After it: look if your days, parked notes and categories are all there; open each sheet one time, type a word in a slot and tap Done, hold an item, delete one and tap Undo, swipe a message away and tap a tab at once, add two labels in Settings with quick taps on Add (when the list grows under your finger, that tap does nothing and the word stays in the field: tap again), step back in Today with "‹" and return, and say if anything feels different.
 
 # Next prompt
 

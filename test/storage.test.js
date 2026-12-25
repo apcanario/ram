@@ -25,6 +25,13 @@ test("www/engines/ is as it came: change an engine in the toolkit, and take it a
   for (const [f, sha] of Object.entries(lock.files)) assert.equal(createHash("sha256").update(readFileSync(join(ENGINES, f))).digest("hex"), sha, f);
 });
 
+test("the engine's own test is the one of the same commit, as it came", () => {
+  const lock = JSON.parse(read("test/engines/lock.json"));
+  assert.equal(lock.commit, JSON.parse(read("www/engines/lock.json")).commit, "the engine was taken again: copy its test too, and write test/engines/lock.json");
+  assert.deepEqual(all(join(ROOT, "test/engines")).map((f) => relative(join(ROOT, "test/engines"), f)).sort(), [...Object.keys(lock.files), "lock.json", "storage/storage.js"].sort());
+  for (const [f, sha] of Object.entries(lock.files)) assert.equal(createHash("sha256").update(readFileSync(join(ROOT, "test/engines", f))).digest("hex"), sha, f);
+});
+
 /** What `from` reaches, itself too. */
 function reached(from) {
   const seen = new Set(), next = [...from];

@@ -202,7 +202,7 @@ for (const by of ["finger", "mouse"]) test(`lists: Add, and the list is drawn un
   await a.p.evaluate(() => { window.__hold = null; }); await a.p.waitForFunction((n) => document.querySelectorAll("#baseline-list [data-el=name]").length === n, was.length + 1);
   assert.equal(await a.p.evaluate(([px, py]) => document.elementFromPoint(px, py).getAttribute("aria-label"), [x, y]), "Remove walk", "× of the new row is under it");
   if (by === "finger") await g.send("touchEnd"); else await a.p.mouse.up();
-  await a.p.waitForFunction(() => clicks.length === 2, null, { timeout: 2000 }).catch(() => {}); assert.deepEqual(await labels(a), [...was, "walk"]); assert.ok(await a.p.locator("#toast").isHidden(), "nothing was deleted");
+  if (by === "finger") await a.p.waitForFunction(() => clicks[1] === "remove"); assert.deepEqual(await labels(a), [...was, "walk"]); assert.ok(await a.p.locator("#toast").isHidden(), "nothing was deleted");
   await press(a, "remove", was.length).tap(); assert.deepEqual(await labels(a), was, "a tap that begins on × still removes"); await a.p.tap("#toast .toast-undo"); assert.deepEqual(await labels(a), [...was, "walk"]);
   await field.fill("swim"); await press(a, "add").tap(); assert.deepEqual(await labels(a), [...was, "walk", "swim"], "and one on Add still adds"); assert.deepEqual(a.errors, []); await a.close();
 });
