@@ -1,15 +1,13 @@
-# RAM-6 is done (2026-12-25): what the next session of the restructure takes
+# RAM-7 is done (2026-12-25): what the next session of the restructure takes
 
 This section stands above Pedro's prompt and does not replace it: the board's next item is still H3, below.
 
-- **State.** `www/parts/` is gone. Today asks only for the days that it needs, and the first load asks for all scripts at once. The tests of Plan no longer hang on the day of the week: `docs/CHANGELOG.md`.
+- **State.** `www/lib/` is from `apcanario/toolkit` at `da3b95a`. The library alone holds a finger on a message; `swipeable()` in `www/js/app.js` has no `touchmove` line of its own: `docs/CHANGELOG.md`.
 - **A new script in `www/`** goes into the list at the end of `www/index.html`; `test/storage.test.js` says so.
-- **Next step, items 35 and 36, when the restructure run says so** (place: cloud; model: the builder's of `docs/PROCESS.md`):
-  1. `python3 <toolkit>/ui/take.py` for the eight parts into `www/lib/` from `main` of `apcanario/toolkit`; `npm run check` holds the lock.
-  2. In `swipeable()` of `www/js/app.js`: `core.noThrow?.(box, ".toast", true)`; take out the `touchmove` line, `down`, `data-sideways` and the lines that measure the first 5 px.
-  3. The planted faults of the toast in `test/parts/full.mjs` name these lines: write them again. Add the case of item 36 to `test/parts/parts.mjs`.
-  4. All cases "finger: …" green, then `npm run front`: EQUAL, with no new record.
-- **After that, item 33:** the storage engine with the lock, when the toolkit has the four changes that the item lists.
+- **Next step, items 33 and 40, with the next train of the library, when the restructure run says so** (place: cloud; model: the builder's of `docs/PROCESS.md`):
+  1. Item 33: the storage engine with the lock, when `main` of the toolkit has the four changes that the item lists.
+  2. Item 40: the list of labels. The repair belongs in `edit-list.js` of the toolkit; take the parts again (`python3 <toolkit>/ui/take.py --into www/lib`) and add the case to `test/parts/parts.mjs`.
+  3. `npm run front`: EQUAL, or each meant difference named in `test/front/known.json`.
 - **For Pedro, before the next APK goes on the phone:** make one "Copy backup". After it: open each sheet one time, type a word in a slot and tap Done, hold an item, delete one and tap Undo, swipe a message away and tap a tab at once, step back in Today with "‹" and return, and say if anything feels different.
 
 # Next prompt
