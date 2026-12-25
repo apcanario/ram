@@ -285,7 +285,8 @@ for (const [how, before, next] of [["times out before the stroke", []], ["times 
     if (next) { await a.p.evaluate(() => document.querySelector("[data-act=delete]").click()); await a.p.waitForSelector("#toast[data-kind=deleted]"); } else { await a.p.clock.runFor(6500); assert.ok(await a.p.locator("#toast").isHidden()); }
     assert.ok(await a.p.evaluate(() => !under.isConnected), "it went under the finger");
     for (const [dx, dy] of [[60, -2], [100, -4], [140, -6]]) await g.send("touchMove", x + dx, y + dy); await g.send("touchEnd");
-    await g.stroke(await g.at("#tab-plan")); await a.p.waitForTimeout(60); const h = await g.hits(); assert.equal(h.ups, i, "the finger was on the button"); gone = h.ups - h.clicks;
+    await g.stroke(await g.at("#tab-plan")); await a.p.waitForFunction((n) => hits.ups === n, i);
+    await a.p.waitForFunction((n) => hits.clicks === n, i - gone, { timeout: 2000 }).catch(() => { gone++; }); // the click comes, or it is lost
   }
   assert.equal(gone, 0, "taps with no click"); assert.deepEqual(a.errors, []); await a.close();
 });

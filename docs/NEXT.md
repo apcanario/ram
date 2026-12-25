@@ -4,10 +4,11 @@ This section stands above Pedro's prompt and does not replace it: the board's ne
 
 - **State.** `www/lib/` is from `apcanario/toolkit` at `da3b95a`. The library alone holds a finger on a message; `swipeable()` in `www/js/app.js` has no `touchmove` line of its own: `docs/CHANGELOG.md`.
 - **A new script in `www/`** goes into the list at the end of `www/index.html`; `test/storage.test.js` says so.
-- **Next step, items 33 and 40, with the next train of the library, when the restructure run says so** (place: cloud; model: the builder's of `docs/PROCESS.md`):
+- **Next step, items 33, 40 and 41, with the next train of the library, when the restructure run says so** (place: cloud; model: the builder's of `docs/PROCESS.md`):
   1. Item 33: the storage engine with the lock, when `main` of the toolkit has the four changes that the item lists.
   2. Item 40: the list of labels. The repair belongs in `edit-list.js` of the toolkit; take the parts again (`python3 <toolkit>/ui/take.py --into www/lib`) and add the case to `test/parts/parts.mjs`.
-  3. `npm run front`: EQUAL, or each meant difference named in `test/front/known.json`.
+  3. Item 41: two fingers on a message. The repair belongs in `core.js` of the toolkit; add the case to `test/parts/parts.mjs`.
+  4. `npm run front`: EQUAL, or each meant difference named in `test/front/known.json`.
 - **For Pedro, before the next APK goes on the phone:** make one "Copy backup". After it: open each sheet one time, type a word in a slot and tap Done, hold an item, delete one and tap Undo, swipe a message away and tap a tab at once, step back in Today with "‹" and return, and say if anything feels different.
 
 # Next prompt

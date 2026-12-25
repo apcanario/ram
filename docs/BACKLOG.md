@@ -168,6 +168,10 @@ Then in ram: `python3 <toolkit>/ui/take.py --engines storage --into www/engines`
 
 Seen one time in 40 with a page four times slower and a write of 250 ms (RAM-6): `pointerdown` on Add, the list is drawn with a row more, `click` on × of that row. The way is in `www/lib/edit-list.js` (`click`): let a click count only for the button that the finger went down on. That is the library's, so it belongs in `apcanario/toolkit`.
 
+### 41-two-fingers-to-the-side-on-a-message-take-the-ne · Two fingers to the side on a message take the next tap away (new with RAM-7; one finger is right): noThrow with side leaves two fingers to the browser, but where touch-action is pan-y there is no pinch to protect. The repair belongs in core.js of apcanario/toolkit
+
+
+
 ## Done
 
 ### 39-speed-the-first-load-and-today-with-a-long-histo · Speed: the first load, and Today with a long history (S · closed 2026-12-25)
