@@ -162,7 +162,7 @@
     if (!mine) { if (!(await indexedDB.databases()).some((d) => d.name === "ram")) return {}; const q = realOpen.call(indexedDB, "ram"); mine = await new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); mine.onversionchange = () => { mine.close(); mine = null; }; }
     const names = [...mine.objectStoreNames], out = {}; if (!names.length) return out;
     const x = realTx.call(mine, names), got = (q) => new Promise((ok) => { q.onsuccess = () => ok(q.result); });
-    for (const n of names) { const keys = await got(x.objectStore(n).getAllKeys()), rows = await got(x.objectStore(n).getAll()); keys.forEach((k, i) => { out[`${n} ${k}`] = rows[i]; }); }
+    for (const n of names) { const keys = await got(x.objectStore(n).getAllKeys()), rows = await got(x.objectStore(n).getAll()); keys.forEach((k, i) => { out[`${n} ${String(k).replace(/^draft .*/, "draft")}`] = rows[i]; /* the draft of this page: its key is chance */ }); }
     return out;
   }
 

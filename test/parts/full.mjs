@@ -66,6 +66,7 @@ export function cases({ app, test, source }) {
     const found = new Set(); let name = "";
     for (const line of source.slice(source.indexOf("export class Store")).split("\n")) { name = /^ {2}(?:async )?(\w+)\(.*\{$/.exec(line)?.[1] ?? name; if (/this\.(_write|_undoable|_dayMove)\(/.test(line)) found.add(name); }
     for (const inner of ["_undoable", "_dayMove", "putDay", "putTask"]) assert.ok(found.delete(inner), inner); // the first two are used by the others, the last two by tests only
+    for (const draft of ["keepDraft", "takeDraft"]) assert.ok(found.delete(draft), draft); // nothing is said for them: "full disk: a draft"
     assert.deepEqual([...found].sort(), Object.keys(PLACES).sort());
   });
   for (const [method, [go, act, holds, { words, skip = 0, ...how } = {}]] of Object.entries(PLACES)) test(`full disk: ${method}`, async () => {
@@ -240,6 +241,15 @@ export function cases({ app, test, source }) {
     const a = await app(); await day(a); await a.p.evaluate(() => new Promise((ok, no) => { const q = indexedDB.open("ram", 3); q.onblocked = no; q.onsuccess = () => { q.result.close(); ok(); }; })); const open = "ram could not open its data. ";
     await tap(a, "#today-board .item"); await says(a, `${open}This change isn't saved.`); await park(a); await says(a, `${open}This note isn't saved.`); assert.equal(await value(a, "#cap-input"), "Order seeds"); await a.close();
   });
+  test("full disk: a draft: nothing is said, the one from before stays whole, and there is room again", async () => {
+    const a = await app(), kept = () => a.p.evaluate(() => new Promise((ok, no) => { const o = indexedDB.open("ram"); o.onerror = no; o.onsuccess = () => { const q = o.result.transaction("meta").objectStore("meta").getAll(); q.onsuccess = () => { o.result.close(); ok(q.result.map((r) => r.capture).filter(Boolean)); }; }; }));
+    await tap(a, "#micbar"); await a.p.fill("#cap-input", "Order"); await a.p.waitForTimeout(500); assert.deepEqual(await kept(), ["Order"]);
+    await a.full(true); await a.p.fill("#cap-input", "Order seeds"); await a.p.waitForTimeout(500); assert.deepEqual(await kept(), ["Order"]); assert.equal(await toast(a), null); assert.equal(await value(a, "#cap-input"), "Order seeds");
+    await a.full(false); await a.front(false); await a.p.waitForTimeout(100); assert.deepEqual(await kept(), ["Order seeds"]); await a.front(true);
+    await a.p.reload(); await a.p.waitForSelector("body[data-ready='1']"); assert.equal(await value(a, "#cap-input"), "Order seeds");
+    await a.p.addInitScript(() => { window.__full = sessionStorage.full === "1"; }); const load = async (full) => { await a.p.evaluate((v) => { sessionStorage.full = v; }, full ? "1" : "0"); await a.p.reload(); await a.p.waitForSelector("body[data-ready='1']"); };
+    await load(true); assert.ok(await a.p.locator("#capture").isHidden(), "full at the open: the words wait"); await load(false); assert.equal(await value(a, "#cap-input"), "Order seeds", "for the next time"); assert.deepEqual(a.errors, []); await a.close();
+  });
   test("full disk: a code fault is not called a full phone", async () => {
     const a = await app(); await settings(a); await a.p.evaluate(() => new Promise((ok) => { const o = indexedDB.open("ram"); o.onsuccess = () => { const s = o.result.transaction("slotTypes", "readwrite").objectStore("slotTypes"), q = s.get("work"); q.onsuccess = () => { s.put({ ...q.result, deleted: true }).onsuccess = () => { o.result.close(); ok(); }; }; }; }));
     await a.p.fill("#chips-work [data-el=field]", "mail"); await a.p.keyboard.press("Enter"); await a.calm(); await a.p.waitForTimeout(100); assert.equal(await toast(a), null); await a.close();
@@ -287,8 +297,8 @@ export const PLANTS = [
   { name: "one of two refused changes is enough", see: "saved later: two changes are refused, and the sentence waits for both", ...swap("js/store.js", " && !this.waits)", ")") },
   { name: "any label counts for the one that is refused", see: "saved later: a label, a new one and one that goes; another label does not count", ...app("const about = [what, value ?? text,", "const about = [what,") },
   { name: "a note that is stored takes the sentence of a change away", see: "saved later: the note", ...app("unsaved = store.waits ? UNSAVED.change : null;", "unsaved = null;") },
-  { name: "the web preview files a note in a second write", see: sentence("in the web preview"), ...swap("js/filing.js", "store.capture(transcript, now(), result)", "store.capture(transcript, now())") },
-  { name: "a note that is stored is said to be a change that isn't saved", see: sentence("a note that waits"), ...app('what !== "note" && what !== "filing" && sayUnsaved(what);', 'what !== "note" && sayUnsaved(what);') },
+  { name: "the web preview files a note in a second write", see: sentence("in the web preview"), ...swap("js/filing.js", "store.capture(transcript, now(), result, id)", "store.capture(transcript, now())") },
+  { name: "a note that is stored is said to be a change that isn't saved", see: sentence("a note that waits"), ...app('what !== "note" && what !== "filing" && what !== "draft" && sayUnsaved(what);', 'what !== "note" && sayUnsaved(what);') },
   // what the fresh reader of RAM-4 found
   { name: "a write of the app keeps the sentence", see: "saved later: a tick on a new day", ...swap("js/store.js", '[...this.missing.values()].includes("change")', "this.missing.size > 0") },
   { name: "another person counts for the one that is refused", see: "saved later: another person or another new label does not count", ...swap("js/store.js", '["addPerson", date, name]', '["addPerson", date]') },
@@ -322,5 +332,31 @@ export const PLANTS = [
   { name: "the next message stands beside its place", see: "finger: that moves on", ...app("  letGo();\n", "") },
   { name: "the toast follows a mouse that let go outside", see: "mouse: a message", ...app('if (e.pointerType === "mouse") letGo();', "") },
   { name: "a tap that began on Add removes the new label under the finger", see: "lists: Add, and the list is drawn under the finger", ...swap("lib/edit-list.js", " || began !== null && began !== controlOf(button)", "") },
+  // RAM-9
+  { name: "a message that comes in takes the tap under it", see: "under: a message that comes in under a finger does", ...app('  if (beside) box.style.pointerEvents = "none";\n', "") },
+  { name: "the bar goes away from under the finger", see: "under: a message that comes in under a finger does", ...app("  if (beside) return; //", "  //") },
+  { name: "the message covers the bar after the tap", see: "under: a message that comes in under a finger does", ...app('box.style.pointerEvents = ""; makeRoom(); };', 'box.style.pointerEvents = ""; };') },
+  { name: "a stroke beside the message takes the next tap on it away", see: "under: a tap on the message at once after", ...app("{ if (beside) end(); return; }", "return;") },
+  { name: "a note is not kept while it is typed", see: "ended: a note in the capture sheet is in it again", ...app('  document.addEventListener("input", () => keepSoon(), true);\n', "") },
+  { name: "the last letters are not kept when the app goes to the back", see: "ended: a note in the capture sheet is in it again, when the app was put to the back right after the last letter", ...app("flushFields(true); keepWords(); };", "flushFields(true); };") },
+  { name: "a note that is stored comes again", see: "ended: a note that a full disk refused, and one that waits for the network is there one time", ...app("if (!(await store.task(id).catch(() => null)))", "if (true)") },
+  { name: "Cancel does not let a note go", see: "ended: a note in the capture sheet is in it again", ...app('  $("cap-text").textContent = "";\n  keepSoon(0);\n', '  $("cap-text").textContent = "";\n') },
+  { name: "what was heard is not kept", see: "ended: a note that was heard, before Stop", ...app('.textContent = text; keepSoon(); }', ".textContent = text; }") },
+  { name: "an edit does not come back", see: "ended: Edit of an item", ...app("if (shown && !acting) {", "if (false) {") },
+  { name: "a parked note is shown on Today", see: "ended: Edit of a parked note", ...app('waitingEdits.filter((w) => w.kind === "item")', "waitingEdits") },
+  { name: "a label that waits is lost at the second end", see: "ended: labels that are not added, and a category that is not added, are in their fields", ...app("if (settingsDrawn) labelWords", "labelWords") },
+  { name: "another tab takes the words", see: "ended: a page that is open keeps its words", ...app("{ ifAvailable: true }, (lock) => !!lock)", "{ ifAvailable: true }, () => true)") },
+  { name: "a page that ends late keeps its words", see: "ended: the old page ends late, when the new one is open already: the words come, beside what was typed since", ...app("if (!taken) for (const key of keys)", "if (false) for (const key of keys)") },
+  { name: "a page that lives loses its words to a new one when it is loaded again", see: "ended: a page that is open keeps its words for itself, and one that is loaded again has them", ...app("pages.postMessage({ lives: data.ask });", "") },
+  { name: "late words do not reach Settings", see: "ended: the old page ends late, when the new one is open already: the words come, beside what was typed since", ...app("if (f && !f.value.trim()) f.value = words;", "") },
+  { name: "a refused draft is not tried again", see: "full disk: a draft", ...app('if (kept === now) kept = "";', "") },
+  { name: "a refused draft speaks", see: "full disk: a draft", ...app(' && what !== "draft" && sayUnsaved', " && sayUnsaved") },
+  { name: "a list is written whole over the other tab's", see: "two tabs: a list in Settings", ...swap("js/store.js", "was && rules.mergeLabels ?", "false ?") },
+  { name: "a second change begins from a screen of before the first", see: "two tabs: a list in Settings", ...app("    const was = box._screen;", "    const was = box._my.list;") },
+  { name: "a tick turns over what the other tab wrote", see: "two tabs: a tick on Today", ...app("store.tickBaseline(day.date, c.id, undefined, done)", "store.tickBaseline(day.date, c.id)") },
+  { name: "a tick of an item turns over what the other tab wrote", see: "two tabs: a tick of an item", ...app("store.tickItem(date, type, item.id, undefined, done)", "store.tickItem(date, type, item.id)") },
+  { name: "the last words of a note are kept after the write that stores it", see: "ended: a note that a full disk refused, and one that waits for the network is there one time", ...app("  keepWords(); // before", "  // before") },
+  { name: "the words of a parked note are not in its Edit on a day", see: "ended: words of an Edit of a parked note are in its Edit when the note is on a day by then", ...app("noteOf(a) ? noteOf(a) === noteOf(b) :", "") },
+  { name: "an old rules.js stops the app", see: "old files: a rules.js from a cache, from before RAM-9, does", ...swap("js/store.js", 'import * as rules from "./rules.js";', 'import { mergeLabels } from "./rules.js"; const rules = { mergeLabels };') },
   { name: "an old core.js stops the app", see: "old files: a core.js", ...app('import * as core from "../lib/core.js";', 'import { noThrow } from "../lib/core.js"; const core = { noThrow };') },
 ];

@@ -10,7 +10,7 @@ import { openStore, Store, UPGRADE_STEPS } from "../www/js/store.js";
 import {
   parseRequest, parseHeaders, parseSchema, systemPrompt, readOutcome, readParse, applyOutcome, makePending, replyError, errorLine,
   seed, makeDay, plannedDay, defaultTypes, isPlanned, previousDay, liveIds, liveCategories, sheetHeader, fullLine, pickerTiles,
-  parkedGroups, exportText, readBackup, SLOT_TYPES, HUES, API_URL, BASELINE, MAX_ATTEMPTS, UNDO_MS, categoryLine,
+  parkedGroups, exportText, readBackup, SLOT_TYPES, HUES, API_URL, BASELINE, MAX_ATTEMPTS, UNDO_MS, categoryLine, mergeLabels,
 } from "../www/js/rules.js";
 import { parseNote } from "../www/js/haiku.js";
 import { makeFiler } from "../www/js/filing.js";
@@ -643,5 +643,39 @@ test("S7 review should-fix 1: a baseline label or a fixed item removed in Settin
   assert.deepEqual(await list([a, c, { id: "x", label: "Read" }], cut), ["water", "walk", "Read"]);
   await s.deleteCategory("family", TODAY);
   assert.deepEqual(await s.undoLabels({ kind: "fixed", id: "family", before: fam, after: short }, at, at + 100), { ok: false, reason: "changed" });
+  s.close();
+});
+
+// ---- RAM-9, backlog 31: two tabs of the web preview, each with a screen from before the other one wrote ----
+const L = (...words) => words.map((w) => { const [id, label = id] = w.split(":"); return { id, label }; }), said = (list) => list.map((c) => c.label).join(" ");
+test("two tabs: a list in Settings takes what each of them changed", async () => {
+  const s = await fresh(), was = L("a", "b", "c", "d");
+  const both = async (one, two) => { await s.setBaseline(was); await s.setBaseline(one, null, was); return said(await s.setBaseline(two, null, was)); };
+  assert.equal(await both(L("a:tea", "b", "c", "d"), L("a", "b", "c", "d", "e:walk")), "tea b c d walk", "a name and a new one");
+  assert.equal(await both(L("a", "b", "c", "d", "x:swim"), L("a", "b", "c", "d", "e:walk")), "a b c d swim walk", "two new ones");
+  assert.equal(await both(L("a", "c", "d"), L("a:tea", "b", "c", "d")), "tea c d", "one goes, another has a new name");
+  assert.equal(await both(L("a", "b", "c", "d", "x:swim"), L("b", "a", "c", "d")), "b a c d swim", "a new one and a move");
+  assert.equal(await both(L("d", "a", "b", "c"), L("a", "b:tea", "d")), "d a tea", "a move, a name and one that goes");
+  assert.equal(await both(L("a", "b:tea", "c", "d"), L("a", "c", "d")), "a tea c d", "a new name is not removed by a page that did not see it");
+  assert.equal(await both(L("a", "c", "d"), L("a", "b:tea", "c", "d")), "a tea c d", "nor lost when the row has gone");
+  assert.equal(await both(L("a:one", "b", "c", "d"), L("a:two", "b", "c", "d")), "two b c d", "one name can have the words of one page only");
+  await s.setFixedItems("work", was); await s.setFixedItems("work", L("a:tea", "b", "c", "d"), null, was); assert.equal(said(await s.setFixedItems("work", L("a", "b", "d"), null, was)), "tea b d");
+  s.close();
+});
+test("two tabs: with one page the list is what the screen has, for any change", () => {
+  let seed = 7; const chance = (n) => { seed = (seed * 48271) % 2147483647; return seed % n; };
+  for (let i = 0; i < 500; i++) {
+    const was = Array.from({ length: chance(6) }, (_, k) => ({ id: `r${k}`, label: `l${k}` })), next = was.filter(() => chance(4)).map((c) => (chance(3) ? c : { ...c, label: `new ${c.label}` }));
+    for (let k = chance(3); k > 0; k--) next.splice(chance(next.length + 1), 0, { id: `n${k}`, label: `n${k}` });
+    if (chance(2) && next.length > 1) next.push(next.shift());
+    assert.deepEqual(mergeLabels(was, was, next), next);
+  }
+});
+test("two tabs: a tick is what the person saw, and not the other way round", async () => {
+  const s = await fresh(); await s.setPreset((await s.planDay(TODAY)).date, "weekday");
+  const { item } = await s.addItem(TODAY, "work", { kind: "text", text: "Prune the fig" }), [chip] = (await s.day(TODAY)).baseline, now = async () => { const d = await s.day(TODAY); return [d.slots.find((x) => x.type === "work").items[0].done, d.baseline[0].done]; };
+  for (const on of [true, true, false, false]) { assert.equal((await s.tickItem(TODAY, "work", item.id, TODAY, on)).item.done, on); assert.equal((await s.tickBaseline(TODAY, chip.id, TODAY, on)).chip.done, on); assert.deepEqual(await now(), [on, on]); }
+  const note = await s.capture("Order seeds"); await s.file(note.id, { outcome: "unplaced", fields: { title: "Order seeds" } }); await s.moveTo(note.id, "work"); const pulled = (await s.addItem(TODAY, "work", { kind: "task", taskId: note.id })).item;
+  for (const on of [true, true, false, false]) { assert.equal((await s.tickItem(TODAY, "work", pulled.id, TODAY, on)).ok, true); assert.equal((await s.task(note.id)).status, on ? "done" : "pulled"); }
   s.close();
 });
