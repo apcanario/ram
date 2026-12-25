@@ -17,14 +17,14 @@ Asked by the restructure run's conductor. One cloud worker chat, and one fresh r
 - **The look:** the update of the library also changed the size of the controls in some of its looks. ram takes no look of the library, and `lib.css` did not change. `npm run front` is EQUAL (318 states with their pictures, 64 cases), `known.json` stays empty, and no record is made again. So there is no old and new picture to show.
 - **The data:** `npm run data` is EQUAL (31 scenes, 17 of them with the old and the new code on one database, both ways, invented data).
 - **The weight:** `core.js` is 13,592 → 13,098 bytes (5,080 → 5,058 with gzip). No page has one more request, and none is heavier.
-- **Tests:** seven cases are new in `npm run parts`; all seven are red on the code of `main`. Three new planted faults, all found; two cases find the first one. Two old planted faults named a line of `core.js` that is written in another way now: the fault is the same, on the new line. The engine's own test did not change; its lock names the new commit.
+- **Tests:** seven cases are new in `npm run parts`; all seven are red on the code of `main` (two of them because the message goes away there, item 45). Three new planted faults, all found; two cases find the first one. Two old planted faults named a line of `core.js` that is written in another way now: the fault is the same, on the new line. The engine's own test did not change; its lock names the new commit.
 - **Not repaired, there before:**
   - two fingers to the side whose first px is not mostly to the side, as (1,-1) or (3,-4): 0 to 2 of 20 taps give a click, on `main` and now. The repair of the library asks for a start to the side. It belongs there (`backlog/46`). How often a hand begins so is not known;
   - two fingers up or down on a message still take the next tap (20 of 20 on `main`, 20 of 20 now); the library leaves that way to the browser on purpose;
   - the planted fault "a stroke that comes back takes the next tap away" is found only in some runs: 5 of 8 on `main`, 6 of 8 now.
 - **For ten minutes after the deploy** a cache can hold the old `core.js`: two fingers then behave as before. Nothing else is different.
 - **Item 43** waits for the next library: `edit-list.js` is the same.
-- **Review** (one fresh reader, `docs/archive/2026-12-25-RAM-11-review.md`): no error, one should-fix, three minor. The should-fix: these records said that the tap of two fingers was repaired, with no word of the start that is not. They say it now. Two minor are repaired; the third, two planted faults that are one, is written above.
+- **Review** (one fresh reader, `docs/archive/2026-12-25-RAM-11-review.md`): no error, one should-fix, three minor. The should-fix: these records said that the tap of two fingers was repaired, with no word of the start that is not. They say it now. Two minor are repaired; the third, two planted faults that are one, is written above. It looked again after item 45: no error, one should-fix (a lost tap was reported as a wrong start of the stroke) and two minor on words here; all repaired.
 - **Not verified:** a real phone, Safari, Firefox.
 
 ## 25 Dec 2026 · RAM-10: the record of the front is made again (restructure row)
