@@ -1,0 +1,10 @@
+{
+  "repo": "apcanario/toolkit",
+  "path": "engines",
+  "commit": "fd3a7d7aba01f6e767a9c706876d487902e5adcc",
+  "files": {
+    "each.mjs": "23a39af2253fc39e579f90579a5a55da0fd7a1c11575c6c3021376d57e491a67",
+    "storage/storage.json": "9bbd6cc6c1940ff6f05a70f529ae65cc3bbcc464b76362f3089f14913f3c23db",
+    "storage/storage.test.mjs": "a7402abb88327d9e1464fe66bab6a221418d003c804af052fe8a64623d3007d3"
+  }
+}

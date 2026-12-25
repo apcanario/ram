@@ -151,28 +151,25 @@ Minutes: about 5, after the day of use
 
 
 
-### 33-take-the-storage-engine-from-the-toolkit-with-th · Take the storage engine from the toolkit with the lock (www/engines/), when the toolkit has what RAM-4 changed in docs/plans/ram-1/engines/storage/
-
-RAM-5 did not take it (24 Dec 2026): `engines/storage/` of `apcanario/toolkit` at `81103dd` is the engine as it was before RAM-4. To take it now would bring back three repaired faults. Four things of `docs/plans/ram-1/engines/storage/` are missing there:
-
-1. `finished()`: only `onabort` ends a write, not `onerror`. The browser gives its reason (a full phone) only when the transaction is over.
-2. `openDb()`: an open that was given up closes its connection when it comes after all. Without it, that connection blocks the next version.
-3. `openDb()`: an open that stands behind the blocked upgrade of another tab fails after some seconds (`WAIT`, `idb.databases()`). Without it, ram waits for ever.
-4. `run()`: it throws the reason of the browser (`tx.error`), not the error that came of it. The sentence about a full phone needs it.
-
-With them go the sentences `does`, `db` and `run` of `storage.json`, one new test and three lines more in two old ones. The toolkit's own file has two tests and a fake that ram's has not: put the four things into the toolkit's files, do not copy ram's files over them. The names and the arguments stay, so `interface` stays 1.
-
-Then in ram: `python3 <toolkit>/ui/take.py --engines storage --into www/engines`; `test/storage.test.js` compares with the lock and not with `docs/plans/ram-1/`; `npm run data` shows that old and new code read what the other wrote.
-
-### 40-add-in-a-list-of-labels-when-the-list-is-drawn-b · Add in a list of labels: when the list is drawn between the finger down and the finger up, the click lands on × of the new row and deletes that label (Undo shows; there before RAM-6)
-
-Seen one time in 40 with a page four times slower and a write of 250 ms (RAM-6): `pointerdown` on Add, the list is drawn with a row more, `click` on × of that row. The way is in `www/lib/edit-list.js` (`click`): let a click count only for the button that the finger went down on. That is the library's, so it belongs in `apcanario/toolkit`.
-
 ### 41-two-fingers-to-the-side-on-a-message-take-the-ne · Two fingers to the side on a message take the next tap away (new with RAM-7; one finger is right): noThrow with side leaves two fingers to the browser, but where touch-action is pan-y there is no pinch to protect. The repair belongs in core.js of apcanario/toolkit
+
+25 Dec 2026 (RAM-8): `core.js` at `fd3a7d7` of the toolkit does not have it yet; only a comment is different there.
+
+### 42-a-message-that-comes-in-under-a-finger-takes-the · A message that comes in under a finger takes the tap that has begun there: the mic bar of Today hears nothing (there before RAM-8)
+
+Measured with real touches in Chromium (RAM-8): the finger is down on the mic bar of Today, a message comes in over that place, the finger goes up. 12 of 12 taps landed on the message, 6 of them on its select. The library repaired the same in its `toast.js` (the note lets a finger that is down beside it through until its click). ram has a message of its own in `www/js/app.js` (`showToast`, `swipeable`) and does not use that file, so the repair is ram's.
+
+### 43-lists-a-key-that-is-held-while-the-window-change · Lists: a key that is held while the window changes, and whose keyup never comes, makes the next click from code or a screen reader do nothing; edit-list.js of the toolkit could forget the key at blur of the window
 
 
 
 ## Done
+
+### 40-add-in-a-list-of-labels-when-the-list-is-drawn-b · Add in a list of labels: when the list is drawn between the finger down and the finger up, the click lands on × of the new row and deletes that label (Undo shows; there before RAM-6) (S · closed 2026-12-25)
+
+Seen one time in 40 with a page four times slower and a write of 250 ms (RAM-6): `pointerdown` on Add, the list is drawn with a row more, `click` on × of that row. The way is in `www/lib/edit-list.js` (`click`): let a click count only for the button that the finger went down on. That is the library's, so it belongs in `apcanario/toolkit`.
+
+Done 25 Dec 2026 (RAM-8): `edit-list.js` from `fd3a7d7` of the toolkit counts a press only for the control on which it began. The cases are "lists: Add, and the list is drawn under the finger" and "… the mouse" in `test/parts/parts.mjs`.
 
 ### 39-speed-the-first-load-and-today-with-a-long-histo · Speed: the first load, and Today with a long history (S · closed 2026-12-25)
 
@@ -209,6 +206,21 @@ Done 25 Dec 2026 (RAM-7): the parts are from `da3b95a`, and ram's own line is go
 Old scripts (`js/app.js`, `js/fit.js`) import from `../parts/`. GitHub Pages lets a browser keep a file for ten minutes, each file with its own age. Any time after RAM-5 is live: delete `www/parts/`, its test in `test/lib.test.js`, the list `old` in `test/storage.test.js`, the two cases "old files: … still find www/parts/" in `test/parts/parts.mjs` and the planted fault in `test/parts/full.mjs`.
 
 Done 25 Dec 2026 (RAM-6): the live site has the new files since 24 Dec, 21:52 UTC, a cache holds a file for ten minutes, and no page and no script names the folder.
+
+### 33-take-the-storage-engine-from-the-toolkit-with-th · Take the storage engine from the toolkit with the lock (www/engines/), when the toolkit has what RAM-4 changed in docs/plans/ram-1/engines/storage/ (M · closed 2026-12-25)
+
+RAM-5 did not take it (24 Dec 2026): `engines/storage/` of `apcanario/toolkit` at `81103dd` is the engine as it was before RAM-4. To take it now would bring back three repaired faults. Four things of `docs/plans/ram-1/engines/storage/` are missing there:
+
+1. `finished()`: only `onabort` ends a write, not `onerror`. The browser gives its reason (a full phone) only when the transaction is over.
+2. `openDb()`: an open that was given up closes its connection when it comes after all. Without it, that connection blocks the next version.
+3. `openDb()`: an open that stands behind the blocked upgrade of another tab fails after some seconds (`WAIT`, `idb.databases()`). Without it, ram waits for ever.
+4. `run()`: it throws the reason of the browser (`tx.error`), not the error that came of it. The sentence about a full phone needs it.
+
+With them go the sentences `does`, `db` and `run` of `storage.json`, one new test and three lines more in two old ones. The toolkit's own file has two tests and a fake that ram's has not: put the four things into the toolkit's files, do not copy ram's files over them. The names and the arguments stay, so `interface` stays 1.
+
+Then in ram: `python3 <toolkit>/ui/take.py --engines storage --into www/engines`; `test/storage.test.js` compares with the lock and not with `docs/plans/ram-1/`; `npm run data` shows that old and new code read what the other wrote.
+
+Done 25 Dec 2026 (RAM-8): the engine is from `fd3a7d7` of the toolkit, with the lock. The toolkit's own interface test runs on it in `test/engines/`.
 
 ### 30-say-in-words-when-the-phone-refuses-a-write-a-fu · Say in words when the phone refuses a write (a full disk): today a tick goes back and a note stays in its sheet, with no reason (S · closed 2026-12-24)
 

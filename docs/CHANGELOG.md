@@ -4,7 +4,27 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 ## [Unreleased]
 
-First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also when the message goes while the finger is on it.
+First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also when the message goes while the finger is on it. In Settings, a second tap on Add no longer deletes the label that was just added.
+
+## 25 Dec 2026 · RAM-8: the storage engine and the list of labels come from the library (restructure row; items 33, 40)
+
+Asked by the restructure run's conductor. One cloud worker chat, and one fresh reader agent that did not build it. No word, no look and no stored data changes.
+
+- **Source:** `apcanario/toolkit` at `fd3a7d7`, taken with its `ui/take.py`. That commit is not on `main` of the toolkit yet; it comes there with its pull request 96, so ram's merge waits for that one.
+- **The storage engine** (item 33) is in `www/engines/` with the lock. It has the four repairs that ram made in its own copy. Against that copy one line of code is different, for the type check of the toolkit, and two comments; the line does the same.
+- **No data is lost, and this is how it is known** (`npm run data`, Chromium, invented data):
+  - 31 scenes are equal to the record. In 17 of them one code writes and the other reads, both ways: the new one, and the one of the record (`603567c`). They hold databases of version 1 and 2, also odd ones, and each method of the store.
+  - The same with the code of `main` as it is today (`b959491`) in the place of the record, in a copy of the repo: its record is the same, and the 31 scenes are equal.
+  - A write that is cut off leaves the old data whole: a fault in the code, the browser ends it, the browser is killed, the disk is full, in a write, an import and an upgrade. 25 planted faults, all found.
+- **The list of labels** (item 40): the list was drawn between the finger down and the finger up, and the tap on Add landed on × of the new row, so that label was deleted. A press counts now only for the control on which it began. So a tap on Add under which the list grows does nothing: the next word stays in the field, and one more tap adds it. One new case with a finger is red on the code of `main`; the same with a mouse was green there too. One planted fault, found.
+- **The sheets** (`sheet.js`): three repairs for old browsers (Chrome before 105, Safari before 17.4). In a new browser nothing is different. `core.js`: one comment.
+- **`toast.js` of the library is not taken:** ram has a message of its own and loads no such file. The fault that was repaired there is in ram's message too: it takes the tap of a finger that is down where it comes in. It was there before, and the repair is one of ram's own code, so it is `backlog/42`, not this row.
+- **Two fingers on a message** (item 41): the library does not have that repair yet.
+- **Tests:** ram keeps the engine's own test. `docs/plans/ram-1/engines/` moves to `test/engines/`, with the newer test of the toolkit (18 cases, before 15), and it runs on the file that the app loads. **Ruling:** the patch that the toolkit wrote for ram (`docs/plans/en6/ram.patch`) deletes that test here; ram does not — no test goes away — cost if wrong: three files to copy with each new engine, and a test is red when they are forgotten. The test "the copy is its source" is now "as it came": it compares with the lock, as for `www/lib/`.
+- **The front:** EQUAL (318 states, 64 cases). `known.json` stays empty and no record is made again.
+- **Not changed, for it is guarded:** the line of `docs/plans/ram-1/engines/` in `.agent/gate.toml` starts nothing any more.
+- **Not verified:** a real phone, and Safari.
+- **Review** (one fresh reader, `docs/archive/2026-12-25-RAM-8-review.md`): no error, no should-fix, four minor. Three are repaired; the fourth, a held key whose end never comes, belongs in the library (`backlog/43`).
 
 ## 25 Dec 2026 · RAM-7: the repaired `core.js`, and a message that goes under the finger (restructure row; items 35, 36)
 

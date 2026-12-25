@@ -1,15 +1,16 @@
 ---
 id: 33-take-the-storage-engine-from-the-toolkit-with-th
 type: code
-size:
-state: inbox
+size: M
+state: done
 blocked_by: []
 touches:
 needs_pedro:
 place:
 model:
-done_when:
+done_when: www/engines/ is the toolkit's storage engine with the lock, the interface test runs against it in npm run check, and npm run data shows that old and new code read what the other wrote
 claim:
+closed: 2026-12-25
 ---
 
 # Take the storage engine from the toolkit with the lock (www/engines/), when the toolkit has what RAM-4 changed in docs/plans/ram-1/engines/storage/
@@ -24,3 +25,5 @@ RAM-5 did not take it (24 Dec 2026): `engines/storage/` of `apcanario/toolkit` a
 With them go the sentences `does`, `db` and `run` of `storage.json`, one new test and three lines more in two old ones. The toolkit's own file has two tests and a fake that ram's has not: put the four things into the toolkit's files, do not copy ram's files over them. The names and the arguments stay, so `interface` stays 1.
 
 Then in ram: `python3 <toolkit>/ui/take.py --engines storage --into www/engines`; `test/storage.test.js` compares with the lock and not with `docs/plans/ram-1/`; `npm run data` shows that old and new code read what the other wrote.
+
+Done 25 Dec 2026 (RAM-8): the engine is from `fd3a7d7` of the toolkit, with the lock. The toolkit's own interface test runs on it in `test/engines/`.
