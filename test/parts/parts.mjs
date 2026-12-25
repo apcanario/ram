@@ -409,7 +409,7 @@ const pair = async (g, [x, y], by, { beside = 90, joins = 0 } = {}) => {
   await g.touch("touchEnd", []);
 };
 const SIDE = [[1, 0], [4, 0], [12, -1], [28, -2], [48, -3], [70, -4]];
-for (const [how, by, more] of [["two fingers to the side", SIDE], ["two fingers to the other side", SIDE.map(([x, y]) => [-x, y]), { from: 100 }], ["a second finger that joins a stroke", SIDE, { joins: 3 }], ["two fingers that come back", [...SIDE, [40, -2], [10, 0], [1, 0]]]]) test(`finger: ${how} on the toast: the next tap counts`, async () => {
+for (const [how, by, more] of [["two fingers to the side", SIDE], ["two fingers to the other side", SIDE.map(([x, y]) => [-x, y]), { from: 100 }], ["a second finger that joins a stroke", SIDE, { joins: 3 }], ["two fingers that begin a little tilted", [[3, -1], ...SIDE.slice(2)]], ["two fingers that come back", [...SIDE, [40, -2], [10, 0], [1, 0]]]]) test(`finger: ${how} on the toast: the next tap counts`, async () => {
   const a = await app(); await unplaced(a); const g = await glass(a, "#tab-plan"), n = 20;
   for (let i = 0; i < n; i++) { if (await a.p.locator("#toast").isHidden()) await unplaced(a, `Note ${i}`); await pair(g, await g.at("#toast .toast-title", more?.from), by, more); await g.stroke(await g.at("#tab-plan")); await a.p.waitForTimeout(60); }
   await a.p.waitForTimeout(100); assert.deepEqual(await g.hits(), { ups: n, clicks: n }, "each tap has its click"); assert.deepEqual(a.errors, []); await a.close();

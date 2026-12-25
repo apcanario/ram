@@ -165,6 +165,14 @@ There before RAM-11, measured in Chromium on `main` at `2f99dac` and after RAM-1
 
 Cause, read in `swipeable()` of `www/js/app.js`: the second finger writes over `x0`, and the first one that goes up is measured from the place of the second. A way to repair it: follow the first `pointerId` alone.
 
+### 46-two-fingers-to-the-side-on-a-message-still-take · Two fingers to the side on a message still take the next tap when their first px is not mostly to the side; core.js of apcanario/toolkit
+
+25 Dec 2026 (RAM-11), found by the reader and measured again: real touches in Chromium, `core.js` at `82ddcaf`. Both fingers go (1,-1), (0,-1) or (3,-4) px first and then 70 px to the side: no tap of 20 gives a click, on the code from before too. A start of (1,0) or (3,-1) is right now, and so is one finger alone with any start.
+
+- **Cause:** in `noThrow()` of `ui/lib/core.js`, `at.pair` needs `lead > 0` at the first px. When that move is let through, the browser asks no more.
+- **For the toolkit:** hold the first px of two fingers until their way is known, or say why not: up and down is left to the browser there on purpose, although two fingers scroll nothing on `pan-y` alone in Chromium.
+- **Then in ram:** `python3 <toolkit>/ui/take.py --into www/lib`, and a start of (1,-1) beside `SIDE` in `test/parts/parts.mjs`.
+
 ## Done
 
 ### 42-a-message-that-comes-in-under-a-finger-takes-the · A message that comes in under a finger takes the tap that has begun there: the mic bar of Today hears nothing (there before RAM-8) (S · closed 2026-12-25)
@@ -177,7 +185,7 @@ Done 25 Dec 2026 (RAM-9): `tapsBeside` in `www/js/app.js`. While a finger is dow
 
 25 Dec 2026 (RAM-8): `core.js` at `fd3a7d7` of the toolkit does not have it yet; only a comment is different there.
 
-Done 25 Dec 2026 (RAM-11): `www/lib/` and `www/engines/` at `82ddcaf` of the toolkit. The cases are "finger: two fingers …" and "finger: a second finger …" in `test/parts/parts.mjs`. Two fingers up or down on a message still take the next tap, as before: the library leaves them to the browser.
+Done 25 Dec 2026 (RAM-11): `www/lib/` and `www/engines/` at `82ddcaf` of the toolkit. The cases are "finger: two fingers …" and "finger: a second finger …" in `test/parts/parts.mjs`. Right for two fingers that begin to the side. Those that begin diagonal, or a little up or down, still take the next tap: item 46. Two fingers up or down do too: the library leaves them to the browser.
 
 ### 40-add-in-a-list-of-labels-when-the-list-is-drawn-b · Add in a list of labels: when the list is drawn between the finger down and the finger up, the click lands on × of the new row and deletes that label (Undo shows; there before RAM-6) (S · closed 2026-12-25)
 

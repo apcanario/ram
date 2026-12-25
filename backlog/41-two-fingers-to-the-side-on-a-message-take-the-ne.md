@@ -17,4 +17,4 @@ closed: 2026-12-25
 
 25 Dec 2026 (RAM-8): `core.js` at `fd3a7d7` of the toolkit does not have it yet; only a comment is different there.
 
-Done 25 Dec 2026 (RAM-11): `www/lib/` and `www/engines/` at `82ddcaf` of the toolkit. The cases are "finger: two fingers …" and "finger: a second finger …" in `test/parts/parts.mjs`. Two fingers up or down on a message still take the next tap, as before: the library leaves them to the browser.
+Done 25 Dec 2026 (RAM-11): `www/lib/` and `www/engines/` at `82ddcaf` of the toolkit. The cases are "finger: two fingers …" and "finger: a second finger …" in `test/parts/parts.mjs`. Right for two fingers that begin to the side. Those that begin diagonal, or a little up or down, still take the next tap: item 46. Two fingers up or down do too: the library leaves them to the browser.

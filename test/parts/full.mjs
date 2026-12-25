@@ -326,6 +326,7 @@ export const PLANTS = [
   { name: "the toast takes a stroke up or down from the browser", see: "finger: to the side", ...app('".toast", true)', '".toast")') },
   { name: "a stroke that begins on Undo takes the next tap away", see: "finger: to the side", ...app('".toast", true)', '".toast-text", true)') },
   { name: "a stroke that comes back takes the next tap away", see: "finger: nor one that comes back", ...swap("lib/core.js", "? 0 : 5)) continue;", "? 0 : 5)) { at.side = false; continue; }") },
+  // one fault, seen by two cases
   { name: "two fingers to the side take the next tap away", see: "finger: two fingers to the side on the toast", ...swap("lib/core.js", "side ? two ? at.pair : at.side : at.far", "side ? !two && at.side : at.far") },
   { name: "a second finger that joins a stroke takes the next tap away", see: "finger: a second finger that joins", ...swap("lib/core.js", "side ? two ? at.pair : at.side : at.far", "side ? !two && at.side : at.far") },
   { name: "a message that times out under the finger takes the next tap away", see: "finger: a message that times out in the middle", ...swap("lib/core.js", "if (target !== part) hears(target);", "") },
