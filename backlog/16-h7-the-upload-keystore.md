@@ -31,5 +31,5 @@ Paste:
 ```
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\keys\pedro-upload.jks")) | Set-Clipboard
 ```
-You see: four secrets listed. The first release tries them: when its pull request is merged, the run of "release" for that merge (Actions) has the artifact release-aab. If the job release-sign is red there, tell a chat on apcanario/ram
+You see: four secrets listed. The first release tries them: when its pull request is merged, the run of "release" for that merge (Actions) has the artifact release-aab. If the job release-sign is red there, or there is no artifact (a secret is missing or has another name), tell a chat on apcanario/ram
 Minutes: about 10
