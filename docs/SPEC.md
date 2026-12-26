@@ -290,7 +290,7 @@ Run by the builder before handing over and by the reviewer before anything else.
 
 Week or month views, calendar, starvation stats, notifications, widget, Telegram/AIssistant, sync, server, dark theme, random Shuffle layouts, on-device speech, a service worker, iOS.
 
-The Play Store was on this list until row S6, added by Pedro on 6 Dec 2026, which builds the store kit (`kit/play/`), the privacy policy page and a signed-AAB workflow that runs only when Pedro adds the signing secrets. Publishing itself is Pedro's (tasks H6 to H9 in `docs/BACKLOG.md`); the app's behaviour is unchanged by it.
+The Play Store was on this list until row S6, added by Pedro on 6 Dec 2026, which builds the store kit (`kit/play/`), the privacy policy page and a signed AAB that is made only when Pedro adds the signing secrets (by `release.yml`, on a release, since PL-9). Publishing itself is Pedro's (tasks H6 to H9 in `docs/BACKLOG.md`); the app's behaviour is unchanged by it.
 
 New slot types were on this list until row S7 **(S7, Pedro, 6 Dec 2026)**: they are categories now (section 3).
 

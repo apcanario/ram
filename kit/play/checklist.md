@@ -37,7 +37,8 @@ marked **Not confirmed**. The tasks for Pedro are H6 to H9 in `docs/BACKLOG.md`.
 
 - [ ] **AAB, not APK.** "Google Play will start requiring new apps to be published with the Android App Bundle starting
   August 2021." https://android-developers.googleblog.com/2021/06/the-future-of-android-app-bundles-is.html (read 6 Dec
-  2026). ram: `.github/workflows/aab.yml` builds `app-release.aab` (`bundleRelease`) as a workflow artifact.
+  2026). ram: `.github/workflows/release.yml` alone makes it (`bundleRelease`), when a release pull request is
+  merged and the four secrets of H7 are set: the run's artifact `release-aab`, a zip with `app-<version>.aab`, kept 30 days.
   **Not confirmed** on a Help Center page: the two Help pages read (answer/9859152, answer/9842756) do not state it.
 - [ ] **Play App Signing.** Play App Signing "is required for app bundles" (same blog post). The upload key is yours, "Stored
   in a Java keystore (.jks or .keystore)", "an RSA key of 2048 bits or more", used "to sign your app bundle before
@@ -59,7 +60,8 @@ marked **Not confirmed**. The tasks for Pedro are H6 to H9 in `docs/BACKLOG.md`.
   apps "already support 16 KB devices." https://developer.android.com/guide/practices/page-sizes (read 6 Dec 2026; stored
   copy of 6 Dec 2026). Same check as 64-bit.
 - [ ] **versionCode.** Each upload needs a higher versionCode than the last. **Not confirmed** on a page read today; it is
-  how Android and Play work. ram: the AAB's versionCode is the AAB workflow's run number (see the build notes).
+  how Android and Play work. ram: the AAB's versionCode is made from the version (`scripts/release/release.py plan`): 1000 + major ×
+  1,000,000 + minor × 1000 + patch, so 3000 for 0.2.0. It rises with each release, and no other workflow makes an AAB.
 - [ ] **Release notes.** "You can enter release notes using up to 500 Unicode characters per language", between language
   tags on their own lines (`<en-US>` … `</en-US>`).
   https://support.google.com/googleplay/android-developer/answer/9859348 (read 6 Dec 2026; stored copy of 5 Dec 2026).

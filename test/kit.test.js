@@ -1,5 +1,5 @@
 // npm run check, S6: the app icon at every density, the Play kit (kit/play/) at its exact sizes and lengths, the privacy
-// page in step with its Markdown, the AAB workflow's guard rails, and no key anywhere under kit/ or docs/.
+// page in step with its Markdown, the guard rails of the signed bundle for Play, and no key anywhere under kit/ or docs/.
 // The PNGs are read here with a small decoder (zlib from Node, no dependency) and their pixels asserted.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -331,22 +331,66 @@ test("privacy: the code has exactly one network call, the parse in haiku.js; no 
   for (const f of html) assert.doesNotMatch(readFileSync(join(ROOT, "www", f), "utf8"), /<script[^>]+src="https?:|<link[^>]+href="https?:/, f);
 });
 
-test("the AAB workflow: signed from the four secrets, skipped without them, an artifact never a release, no keystore written to the repo", () => {
-  const y = readFileSync(join(ROOT, ".github/workflows/aab.yml"), "utf8");
-  for (const s of ["ANDROID_KEYSTORE_B64", "ANDROID_KEYSTORE_PASSWORD", "ANDROID_KEY_ALIAS", "ANDROID_KEY_PASSWORD"]) {
-    assert.match(y, new RegExp(`secrets\\.${s}`), s);
+// PL-9: release.yml alone makes the bundle for Google Play. The file is a copy from apcanario/toolkit: a red case here after
+// `copier update` means that the toolkit changed a guard rail, so read what changed.
+const WORKFLOWS = join(ROOT, ".github/workflows");
+const SIGNING = ["ANDROID_KEYSTORE_B64", "ANDROID_KEYSTORE_PASSWORD", "ANDROID_KEY_ALIAS", "ANDROID_KEY_PASSWORD"];
+/** The jobs of a workflow: {name: its text}, by the two spaces before each name. */
+const jobs = (y) => Object.fromEntries(y.slice(y.indexOf("\njobs:\n") + 7).split(/\n(?=  [\w-]+:\n)/).filter((t) => /^\s*[\w-]+:\n/.test(t)).map((t) => [t.match(/[\w-]+/)[0], t]));
+
+test("the bundle for Play: one workflow makes it, release.yml, so its versionCode only rises", () => {
+  const all = readdirSync(WORKFLOWS).map((f) => [f, readFileSync(join(WORKFLOWS, f), "utf8")]);
+  assert.deepEqual(all.filter(([, y]) => /bundleRelease|\.aab\b/.test(y)).map(([f]) => f), ["release.yml"], "one workflow makes a bundle");
+  assert.deepEqual(all.filter(([, y]) => /ANDROID_KEY|secrets: inherit|toJSON\(secrets\)/.test(y)).map(([f]) => f), ["release.yml"], "one workflow reads the upload key");
+  const build = jobs(all.find(([f]) => f === "release.yml")[1])["release-build"];
+  const plan = jobs(all.find(([f]) => f === "release.yml")[1])["release-plan"];
+  assert.match(plan, /\n {6}code: \$\{\{ steps\.plan\.outputs\.code \}\}\n/);
+  assert.match(plan, /python3 scripts\/release\/release\.py plan \| tee -a "\$GITHUB_OUTPUT"/, "release.py makes it from the version");
+  const base = Number(readFileSync(join(ROOT, ".agent/profile.toml"), "utf8").match(/^code_base = (\d+)/m)?.[1]);
+  assert.ok(base >= 1000, "a lower code_base would give a versionCode that Play has seen");
+  assert.match(build, /CODE: \$\{\{ needs\.release-plan\.outputs\.code \}\}/, "the versionCode comes from the version");
+  assert.match(build, /GITHUB_RUN_NUMBER="\$CODE" \.\/gradlew bundleRelease/, "build.gradle reads it as GITHUB_RUN_NUMBER");
+});
+
+test("the bundle for Play: signed from the four secrets, skipped without them, an artifact never a file of the release, no keystore left", () => {
+  const y = readFileSync(join(WORKFLOWS, "release.yml"), "utf8");
+  const job = jobs(y);
+  const sign = job["release-sign"];
+  for (const s of SIGNING) {
+    assert.match(sign, new RegExp(`secrets\\.${s}\\b`), s);
+    for (const [name, text] of Object.entries(job)) if (name !== "release-sign") assert.ok(!text.includes(s), `${name} does not read ${s}`);
   }
-  assert.match(y, /needs: gate\n\s+if: needs\.gate\.outputs\.signing == 'yes'/);
-  assert.match(y, /bundleRelease/);
-  assert.match(y, /actions\/upload-artifact@[0-9a-f]{40} # v\d/);
-  assert.doesNotMatch(y, /gh release|softprops|action-gh-release|releases/);
-  assert.match(y, /KEYSTORE="\$RUNNER_TEMP\/upload\.keystore"/);
-  assert.match(y, /if: always\(\)\n\s+run: rm -f "\$RUNNER_TEMP\/upload\.keystore"/);
-  assert.match(y, /-storepass:env KS_PASS -keypass:env KEY_PASS/, "passwords from the environment, never on the command line");
-  assert.doesNotMatch(y, /echo "\$(KS|KS_PASS|KEY_PASS|ALIAS)"/, "no secret echoed");
+  // Without the four, each step after the first one is skipped, and the run stays green.
+  assert.match(sign, /if \[ -z "\$ANDROID_DIR" \]; then\n\s+echo "signing=no"[^\n]*\n\s+elif \[ -n "\$KS" \] && \[ -n "\$KS_PASS" \] && \[ -n "\$ALIAS" \] && \[ -n "\$KEY_PASS" \]; then\n\s+echo "signing=yes"/);
+  assert.equal(sign.match(/signing=yes/g).length, 1);
+  const steps = sign.slice(sign.indexOf("    steps:\n")).split(/\n(?=      - )/).slice(1);
+  assert.match(steps[0], /id: key\n/);
+  assert.equal(steps.length, 5);
+  for (const step of steps.slice(1)) assert.match(step, /\n {8}if: steps\.key\.outputs\.signing == 'yes'\n/, step.split("\n")[0]);
+  // The job with the key runs no code of the repo and has no token; the workflow can only read.
+  for (const [name, text] of Object.entries(job)) {
+    if (name === "release-publish") assert.deepEqual(text.match(/[\w-]+: write\b/g), ["contents: write"], name);
+    else assert.doesNotMatch(text, /: write\b|write-all/, `${name} cannot write`);
+  }
+  assert.doesNotMatch(sign, /actions\/checkout|npm |gradlew|scripts\//);
+  assert.match(sign, /\n {4}permissions: \{\}\n/);
   assert.match(y, /^permissions:\n\s+contents: read/m);
-  // The debug APK workflow is not touched by it: still no signing secret there.
-  assert.doesNotMatch(readFileSync(join(ROOT, ".github/workflows/apk.yml"), "utf8"), /secrets\.ANDROID_/);
+  // The keystore is in the runner's temp directory, and goes when the step ends, also after an error.
+  assert.match(sign, /KEYSTORE="\$RUNNER_TEMP\/upload\.keystore"\n\s+trap 'rm -f "\$KEYSTORE"' EXIT\n\s+printf '%s' "\$KS" \| base64 -d > "\$KEYSTORE"/);
+  assert.match(sign, /-storepass:env KS_PASS -keypass:env KEY_PASS/, "passwords from the environment, never on the command line");
+  assert.doesNotMatch(y, /(echo|cat|tee) [^\n]*\$\{?(KS|KS_PASS|KEY_PASS|ALIAS)\b/, "no secret echoed");
+  assert.doesNotMatch(sign, /-(store|key)pass[ =]/);
+  assert.equal(sign.match(/printf/g).length, 1, "printf writes the keystore, and nothing else");
+  assert.match(sign, /jarsigner -verify "app-\$VERSION\.aab" \| grep -q "jar verified"\n/, "an unsigned bundle is red");
+  assert.doesNotMatch(sign, /\|\| true|continue-on-error|set \+e/, "no error is swallowed");
+  // A workflow artifact, never a file of the public release.
+  assert.match(sign, /actions\/upload-artifact@[0-9a-f]{40} # v\d/);
+  assert.match(sign, /name: release-aab\n\s+path: app-\$\{\{ needs\.release-plan\.outputs\.version \}\}\.aab\n\s+if-no-files-found: error/);
+  assert.doesNotMatch(job["release-publish"], /\.aab|download-artifact/);
+  assert.doesNotMatch(y, /gh release upload/);
+  assert.doesNotMatch(y, /softprops|action-gh-release/);
+  // The debug APK workflow has no part in it: still no signing secret there.
+  assert.doesNotMatch(readFileSync(join(WORKFLOWS, "apk.yml"), "utf8"), /secrets\.ANDROID_/);
 });
 
 // What must never be under kit/ or docs/: a key-shaped string, the bare prefix in kit/, the fake keys the tests use,

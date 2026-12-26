@@ -85,3 +85,4 @@ Dated lines from build chats: who said what, what was cut, what went wrong and w
 - 2026-12-25: Pedro on Google Play: "rlx first". ram's own release there waits (`backlog/16`, `backlog/18`).
 - 2026-12-25: the shared library moved the repair of the swipe into a file of its own. ram asked for it in a careful way that never fails, so the repair would have gone without a word. The tests of the finger would have said it; the app would not (`npm run parts`).
 - 2026-12-26: Google Play asks for a way to the privacy policy inside the app, not only in the store. Settings has one link now, to the public page, not to a copy in the app, so there is one text to keep true (`docs/SPEC.md`, section 10).
+- 2026-12-26: two workflows could sign a bundle for Google Play, one with small version numbers and one with large ones. After the first upload of a large one, the store would have refused each small one. One is gone, before the first upload (`backlog/28`).

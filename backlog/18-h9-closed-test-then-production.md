@@ -22,7 +22,7 @@ waits_for: rlx: on Google Play first
 ## For Pedro
 Device: computer, and the Android phone with ram
 App: ram, then play.google.com/console
-Button: in Play Console: Testing, Closed testing, upload the AAB, add at least 12 testers, release it. When the test is live: in ram, Copy backup into a private note; uninstall the debug APK; install ram from the test link; Paste backup. Keep the testers opted in for 14 days in a row, then Apply for production. Then new session on apcanario/ram (Claude app, Code tab), paste, send
+Button: in Play Console: Testing, Closed testing, upload the AAB (on github.com, apcanario/ram: Actions, "release", the run of the merged release pull request, "Release x.y.z": the one that has the artifact release-aab; unzip it; it is there for 30 days, and after that a new release makes a new one), add at least 12 testers, release it. When the test is live: in ram, Copy backup into a private note; uninstall the debug APK; install ram from the test link; Paste backup. Keep the testers opted in for 14 days in a row, then Apply for production. Then new session on apcanario/ram (Claude app, Code tab), paste, send
 Paste: H9 is done.
 You see: "Production access" is requested
 Minutes: about 45, plus 14 days
