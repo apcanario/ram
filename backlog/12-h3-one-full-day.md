@@ -2,14 +2,14 @@
 id: 12-h3-one-full-day
 type: code
 size: S
-state: ready
+state: doing
 blocked_by: []
 touches:
 needs_pedro: What was one full day of ram like, from one evening to the next, and what failed?
 place:
 model: sonnet
 done_when: ram was used from one evening to the next, and a follow-up chat has recorded what it was like in portfolio/notes.md and set status to live
-claim:
+claim: sprint/RA-2 2026-12-26T19:11:16Z
 ---
 
 # H3. One full day

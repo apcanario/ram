@@ -7,6 +7,25 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
+## Doing
+
+### 12-h3-one-full-day · H3. One full day (S · needs Pedro)
+
+- **H3. One full day.** Now (S4 to S6 are built): use ram from one evening to the next. What it was like goes into the `Notes:` line of a follow-up chat, which records it in `portfolio/notes.md` and sets `status` to `live`. This was S4's done-when in the design; R0 moved it here so a row never waits a day to close.
+
+The Queue note of the old docs/BACKLOG.md: (S1 to S7 are built. Next: task H3, one full day of use.)
+
+#### For Pedro
+Device: Android phone
+App: ram, then the Claude app, Code tab
+Button: use ram from one evening to the next; then new session on apcanario/ram, model Sonnet, paste, write your words after "Notes:", send
+Paste:
+```
+Run the prompt in docs/NEXT.md of apcanario/ram. Notes:
+```
+You see: the chat writes your words into portfolio/notes.md and sets status to live
+Minutes: about 5, after the day of use
+
 ## Waiting
 
 ### 13-h4-the-case-study-s-words · H4. The case study's words (S · needs Pedro)
@@ -73,25 +92,6 @@ Button: in Play Console: Testing, Closed testing, upload the AAB (on github.com,
 Paste: H9 is done.
 You see: "Production access" is requested
 Minutes: about 45, plus 14 days
-
-## Ready
-
-### 12-h3-one-full-day · H3. One full day (S · needs Pedro)
-
-- **H3. One full day.** Now (S4 to S6 are built): use ram from one evening to the next. What it was like goes into the `Notes:` line of a follow-up chat, which records it in `portfolio/notes.md` and sets `status` to `live`. This was S4's done-when in the design; R0 moved it here so a row never waits a day to close.
-
-The Queue note of the old docs/BACKLOG.md: (S1 to S7 are built. Next: task H3, one full day of use.)
-
-#### For Pedro
-Device: Android phone
-App: ram, then the Claude app, Code tab
-Button: use ram from one evening to the next; then new session on apcanario/ram, model Sonnet, paste, write your words after "Notes:", send
-Paste:
-```
-Run the prompt in docs/NEXT.md of apcanario/ram. Notes:
-```
-You see: the chat writes your words into portfolio/notes.md and sets status to live
-Minutes: about 5, after the day of use
 
 ## Inbox
 
