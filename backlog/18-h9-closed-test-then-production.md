@@ -19,6 +19,8 @@ waits_for: rlx: on Google Play first
 
 25 Dec 2026: Pedro was asked "Does an app go on Google Play now?" and answered on a card, 21:49 UTC: "rlx first". So this waits, and nothing here is asked of him now. When rlx is on Google Play: clear `waits_for` and write `needs_pedro: Run the closed test, then apply for production.` again.
 
+Left from H6 (26 Dec 2026, RA-2): the account is verified and has no app yet. Before the first upload, look that the trader status is declared and that "Create app" works.
+
 ## For Pedro
 Device: computer, and the Android phone with ram
 App: ram, then play.google.com/console

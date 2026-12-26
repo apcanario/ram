@@ -7,56 +7,27 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
-## Doing
-
-### 12-h3-one-full-day · H3. One full day (S · needs Pedro)
-
-- **H3. One full day.** Now (S4 to S6 are built): use ram from one evening to the next. What it was like goes into the `Notes:` line of a follow-up chat, which records it in `portfolio/notes.md` and sets `status` to `live`. This was S4's done-when in the design; R0 moved it here so a row never waits a day to close.
-
-The Queue note of the old docs/BACKLOG.md: (S1 to S7 are built. Next: task H3, one full day of use.)
-
-#### For Pedro
-Device: Android phone
-App: ram, then the Claude app, Code tab
-Button: use ram from one evening to the next; then new session on apcanario/ram, model Sonnet, paste, write your words after "Notes:", send
-Paste:
-```
-Run the prompt in docs/NEXT.md of apcanario/ram. Notes:
-```
-You see: the chat writes your words into portfolio/notes.md and sets status to live
-Minutes: about 5, after the day of use
-
 ## Waiting
 
 ### 13-h4-the-case-study-s-words · H4. The case study's words (S · needs Pedro)
 
 - **H4. The case study's words.** `why` in `docs/NARRATIVE.md` of apcanario/portfolio, and the review of the final text and verdicts at the end of the build (portfolio/notes.md, 14:32).
 
+24 Dec 2026: Pedro said yes to three texts of ram: "Good", "Right on", "Good". `portfolio/case.toml` names `why`, `[role].me`, `[outcome].learned` "and the lines named there" (row PF9b of apcanario/portfolio) as approved that day. On the live page, read 26 Dec 2026: `why` and `learned`.
+
+Left (26 Dec 2026, RA-2): this repo does not say which lines PF9b names, so it shows no answer on the captions, the decisions and the changes. If PF9b names some of them, only the others are left.
+
 #### For Pedro
 Device: phone or computer
 App: GitHub, then the Claude app, Code tab, on apcanario/ram
-Button: read the [[decisions]] and [[changes]] blocks and `why` in https://github.com/apcanario/ram/blob/main/portfolio/case.toml , https://github.com/apcanario/ram/blob/main/portfolio/case.md (captions) and https://github.com/apcanario/portfolio/blob/main/docs/NARRATIVE.md (why); then new session, paste, send
+Button: read the [[decisions]] and [[changes]] blocks in https://github.com/apcanario/ram/blob/main/portfolio/case.toml and the six captions at the top of https://github.com/apcanario/ram/blob/main/portfolio/case.md ; then new session, paste, send
 Paste:
 ```
-H4: the why, the captions, the decisions and the changes stand.
+H4: the captions, the decisions and the changes stand.
 (or) H4: change: <your words>
 ```
 You see: the chat records your answer; your words are not reworded
-Minutes: about 15
-
-### 15-h6-play-console-account · H6. Play Console account (S · needs Pedro)
-
-- **H6. Play Console account.** Create the Google Play Console developer account (personal): a one-time registration fee and an identity check by Google, then the device check in the Play Console app. Rules and sources: `kit/play/checklist.md`, section 0.
-
-20 Dec 2026: the developer account exists. Open: identity document, trader status, device check, contact phone.
-
-#### For Pedro
-Device: computer, and the Android phone for the device check
-App: play.google.com/console, then the Play Console app
-Button: upload the identity document; declare the trader status; in the Play Console app on the phone, do the device check; after the identity check passes, verify the contact phone. Then new session on apcanario/ram (Claude app, Code tab), paste, send
-Paste: H6 is done.
-You see: no open check on the account, and "Create app" works
-Minutes: about 20, plus Google's wait for the identity check
+Minutes: about 5
 
 ### 16-h7-the-upload-keystore · H7. The upload keystore (S · waits for rlx: on Google Play first)
 
@@ -84,6 +55,8 @@ Minutes: about 10
 - **H9. Closed test, then production.** Run the closed test the current rules require before production (for a personal account made after 13 Nov 2023: at least 12 testers opted in for 14 days in a row, then "Apply for production"; `kit/play/checklist.md`, section 1), with the testers Google asks for. Before installing the Play build on your own phone: Copy backup, uninstall the debug APK (a different signature cannot install over it, and the uninstall deletes ram's data), install from Play, Paste backup.
 
 25 Dec 2026: Pedro was asked "Does an app go on Google Play now?" and answered on a card, 21:49 UTC: "rlx first". So this waits, and nothing here is asked of him now. When rlx is on Google Play: clear `waits_for` and write `needs_pedro: Run the closed test, then apply for production.` again.
+
+Left from H6 (26 Dec 2026, RA-2): the account is verified and has no app yet. Before the first upload, look that the trader status is declared and that "Create app" works.
 
 #### For Pedro
 Device: computer, and the Android phone with ram
@@ -114,6 +87,10 @@ Case of `npm run parts`: "finger: a quick stroke on the toast does not take the 
 25 Dec 2026 (RAM-11): a possible cause, not proved. The test stopped the click before ram heard it, so from the second round on the stroke began on the page behind the message, and there nothing holds it (39 of 40 strokes). This is repaired in `glass`, and the case checks now that each stroke begins on the message. No loss was seen here before or after it (960 taps each, two runs at once), and strokes on the page behind lost none for the reader either. When the case stays green on GitHub, this item can go.
 
 25 Dec 2026 (RAM-7b): 24 runs of the case with the test from before RAM-11 and 24 with the one from after it, side by side on 4 cores, 1,440 taps: none lost. Cause still not known.
+
+### 47-the-plant-run-of-the-front-proof-stops-one-plant · The plant run of the front proof stops: one plant looks for an old line of app.css
+
+- (RA-2, 26 Dec 2026) `npm run front -- plant` ends with "the plant in css/app.css changes nothing". PL-8 put `a.textbtn:focus-visible` into the rule of `www/css/app.css`, line 155, and the plant "the ring of the keys is gone" in `test/front/plants.mjs` still looks for the old rule. Repair: write the new selector into that plant, in both of its strings. Tried on a copy, with the record of RA-2: 27 found, 0 not found. The check `npm run front` is not affected.
 
 ## Done
 
@@ -295,6 +272,22 @@ Minutes: about 5
 
 Done 26 Dec 2026 (PL-7, PL-8): the contact address is in the listing and the policy, and Settings has the link (with item 22). For Play Console, the policy's address is https://apcanario.github.io/ram/privacy.html.
 
+### 15-h6-play-console-account · H6. Play Console account (S · closed 2026-12-26)
+
+- **H6. Play Console account.** Create the Google Play Console developer account (personal): a one-time registration fee and an identity check by Google, then the device check in the Play Console app. Rules and sources: `kit/play/checklist.md`, section 0.
+
+20 Dec 2026: the developer account exists. Open: identity document, trader status, device check, contact phone.
+
+Done 26 Dec 2026 (RA-2): Pedro's answer is that the account is verified and no app is in it yet. It does not name the trader status, or that "Create app" works; so that part stays open, as one line in H9 (item 18), where the account is first used.
+
+#### For Pedro
+Device: computer, and the Android phone for the device check
+App: play.google.com/console, then the Play Console app
+Button: upload the identity document; declare the trader status; in the Play Console app on the phone, do the device check; after the identity check passes, verify the contact phone. Then new session on apcanario/ram (Claude app, Code tab), paste, send
+Paste: H6 is done.
+You see: no open check on the account, and "Create app" works
+Minutes: about 20, plus Google's wait for the identity check
+
 ### 14-h5-names-in-the-archived-s1-review · H5. Names in the archived S1 review (S · closed 2026-12-22)
 
 - **H5. Names in the archived S1 review.** `docs/archive/2026-12-06-S1-review.md` line 35 quotes four real first names (S3 review, minor 5). The archive is never edited, so only Pedro can decide whether to accept it or have a chat rewrite that file. The names are also in git history.
@@ -310,6 +303,25 @@ H5: accept
 ```
 You see: the chat records your answer (the names stay in git history in both cases)
 Minutes: about 2
+
+### 12-h3-one-full-day · H3. One full day (S · closed 2026-12-26)
+
+- **H3. One full day.** Now (S4 to S6 are built): use ram from one evening to the next. What it was like goes into the `Notes:` line of a follow-up chat, which records it in `portfolio/notes.md` and sets `status` to `live`. This was S4's done-when in the design; R0 moved it here so a row never waits a day to close.
+
+The Queue note of the old docs/BACKLOG.md: (S1 to S7 are built. Next: task H3, one full day of use.)
+
+Done 26 Dec 2026 (RA-2). Pedro on the day with ram, 22 Dec 2026: "I think it works wonderfully". What he named as its weak side: "it's one more step in the process. It's one more app". He named no failure, so there is no row of fixes. Both are in `portfolio/notes.md`, and `status` in `portfolio/case.toml` is `live`: live on the web, not in the store.
+
+#### For Pedro
+Device: Android phone
+App: ram, then the Claude app, Code tab
+Button: use ram from one evening to the next; then new session on apcanario/ram, model Sonnet, paste, write your words after "Notes:", send
+Paste:
+```
+Run the prompt in docs/NEXT.md of apcanario/ram. Notes:
+```
+You see: the chat writes your words into portfolio/notes.md and sets status to live
+Minutes: about 5, after the day of use
 
 ### 11-h2-the-key · H2. The key (S · closed 2026-12-25)
 
