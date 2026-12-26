@@ -568,9 +568,9 @@ test("S7 C2: the Play screens' fixture has no Shōmen task, an invented baseline
   // Review should-fix 2: no real brand anywhere in the fixture, the categories included (Shōmen became an invented "Studio").
   const all = JSON.stringify(f).toLowerCase();
   assert.equal(all.includes("shomen") || all.includes("shōmen"), false, "no Shōmen anywhere in the fixture");
-  assert.deepEqual(f.settings.baseline.map((b) => b.label), ["water", "stretch", "read", "no screens"]);
-  // "water" is both in the app's default baseline and in the invented list the row gave (S7 default: kept as given).
-  for (const label of BASELINE.filter((l) => l !== "water")) assert.equal(f.settings.baseline.some((b) => b.label === label), false, label);
+  assert.deepEqual(f.settings.baseline.map((b) => b.label), ["plants", "tidy up", "read", "post"]);
+  // PL-12: no word about health in the store pictures, and no label of the app's own default baseline ("water" was in both).
+  for (const label of BASELINE) assert.equal(f.settings.baseline.some((b) => b.label === label), false, label);
   assert.deepEqual(BASELINE, ["no takeout", "meds", "ataraxia", "water"], "the app's own default baseline is unchanged");
   // The media kit's harness seeds the Play screens: its "play" scene reads the invented fixture, never the demo seed.
   const src = readFileSync(new URL("../tools/media/harness.js", import.meta.url), "utf8");

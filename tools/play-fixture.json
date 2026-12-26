@@ -6,11 +6,11 @@
   "baseline": [
    {
     "id": "6c1f2a7e-3d4b-4e8a-9c21-5a7b8d9e0f11",
-    "label": "water"
+    "label": "plants"
    },
    {
     "id": "7d2e3b8f-4e5c-4f9b-8d32-6b8c9e0f1a22",
-    "label": "stretch"
+    "label": "tidy up"
    },
    {
     "id": "8e3f4c9a-5f6d-4a0c-9e43-7c9d0f1a2b33",
@@ -18,7 +18,7 @@
    },
    {
     "id": "9f4a5d0b-6a7e-4b1d-8f54-8d0e1a2b3c44",
-    "label": "no screens"
+    "label": "post"
    }
   ]
  },
@@ -101,7 +101,7 @@
    "name": "Sports",
    "hue": "#5AA7F2",
    "bakedIn": [],
-   "description": "own training: karate, running, gym, swimming, cycling",
+   "description": "own training: running, swimming, cycling",
    "order": 3,
    "deleted": false
   },
@@ -119,7 +119,7 @@
    "name": "Coaching",
    "hue": "#FFC233",
    "bakedIn": [],
-   "description": "coaching athletes and the karate team: rosters, federation, trips",
+   "description": "coaching: workshops, plans, halls, trips",
    "order": 5,
    "deleted": false
   },
@@ -208,11 +208,11 @@
   {
    "id": "ff3da5be-d7e7-40f5-b8a3-c02b09bb6872",
    "slot": "coaching",
-   "title": "Send the federation the team roster",
+   "title": "Book the hall for the spring workshop",
    "who": null,
-   "why": "entries close Friday",
+   "why": "it fills up by Friday",
    "due": "2026-12-11",
-   "transcript": "Send the federation the team roster, entries close Friday",
+   "transcript": "Book the hall for the spring workshop, it fills up by Friday",
    "createdAt": "2026-12-05T21:10:00.000Z",
    "status": "parked",
    "day": null,

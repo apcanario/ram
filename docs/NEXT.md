@@ -1,3 +1,9 @@
+# PL-12 is done (2026-12-26): the pictures for Google Play
+
+- **State.** Items 47 and 48 are done. The six pictures are of the app of today; three are new, because the example data has no health words and nothing like Pedro's own coaching now.
+- **Next step** is still the one of RA-2, below: item 13 (H4), and it needs Pedro (place: a chat on apcanario/ram; model: Sonnet 5.6).
+- **For Pedro to decide, both in the inbox:** item 49, Settings cuts "Paste", "Clear" and "Add" to "P…", "C…" and "A…", also in the store picture; item 50, two case shots of the portfolio show "meds" and "water".
+
 # RA-2 is done (2026-12-26): Pedro's answers are in the records, and ram is live on the web
 
 - **State.** Items 12 (H3, the full day) and 15 (H6, the Play Console account) are done. `status` in `portfolio/case.toml` is `live`. The record of the front is made again from `8810945`; `known.json` is empty and `meant.txt` is gone.
@@ -16,7 +22,7 @@ H4: the captions, the decisions and the changes stand.
 Record the answer in backlog/13 and portfolio/notes.md, word for word, and close the item when it covers all of its done_when. In the reply, ask Pedro one question: does S4's call stand, that a default Plan wrote and nobody touched is not a plan (SPEC 6.2)? Do not change it unasked.
 ```
 
-- **Then nothing is ready for an agent.** 16 and 18 wait for "rlx first". Item 47 (inbox) is one line of a test: `npm run front -- plant` stops until it is repaired. The check `npm run front` is green.
+- **Then nothing is ready for an agent.** 16 and 18 wait for "rlx first".
 
 # PL-9 is done (2026-12-26): one signed bundle for Google Play
 
@@ -60,7 +66,7 @@ Carried from S6 (docs/archive/2026-12-06-S6-build.md, docs/archive/2026-12-06-S6
 - kit/play/ is the Play Store kit. Its screenshots, and portfolio/shots/, come from the shared media kit (media.toml and tools/media/; commands at the top of media.toml; media.lock holds their hashes) and must not be hand-edited; smoke drives the same Play screens; www/privacy.html is written by npm run privacy from kit/play/privacy-policy.md, and check fails if they differ. An F1 change to what the app sends, stores or asks for must update privacy-policy.md and data-safety.md in the same commit; a change to a screen in the shots retakes them.
 - .github/workflows/release.yml alone makes the signed AAB (since PL-9), on a release and only when Pedro has added the four secrets (H7); otherwise the release is made with no signed bundle. apk.yml is unchanged. No agent creates or handles a keystore, password or key.
 - Before Pedro installs a Play build on his phone: Copy backup first. The Play build cannot install over the debug APK (a different signature), and uninstalling the debug APK deletes all of ram's data; Paste backup after installing.
-- Open for Pedro's veto, not failures unless his notes say so: the Settings screenshot keeps the key row's "Paste" and "Clear" cut to "P…" and "C…" by SPEC 11's shrink-then-ellipsis rule (review minor 5); the screenshots show the default baseline labels (minor 9); there is no privacy-policy link inside the app, which Play asks for (an Ideas line and H8).
+- Open for Pedro's veto, not failures unless his notes say so: the Settings screenshot keeps the key row's "Paste" and "Clear" cut to "P…" and "C…" by SPEC 11's shrink-then-ellipsis rule (review minor 5); there is no privacy-policy link inside the app, which Play asks for (an Ideas line and H8).
 - Seen while building S6, not yet a failure: at 360x640 css px (short phones), Today with three slots of three items cuts the third item off its tile. If Pedro's phone shows it, it is a failure for F1 (SPEC 11: text never overflows).
 
 Carried from S7 (docs/archive/2026-12-06-S7-build.md, docs/archive/2026-12-06-S7-review.md):
@@ -69,7 +75,7 @@ Carried from S7 (docs/archive/2026-12-06-S7-build.md, docs/archive/2026-12-06-S7
 - The prompt: built from the live categories ("- id, Name: description." plus " Fixed items: …"); personal reads "partner, home, pets, shopping, errands, meals, chores, admin, inbox"; titles are imperative ("Buy cat food").
 - Categories: schemaVersion 2 (v1 databases and backups migrate with nothing lost). Settings › Categories adds, renames, recolours (the seven hues, repeats allowed), describes, reorders and deletes (confirm sheet, Undo 6 s, the last one cannot go). A deleted category stays in the store marked deleted: its parked tasks go to Unfiltered, today and later days drop its slot, past days keep it with its name and hue snapshotted. Every category can have fixed items (chips); family keeps "+ person".
 - Edit and delete: a 500 ms long-press on any item (Today, the focus view, a past day, the slot sheet) or any note in Parked opens Edit and Delete; Parked's opened row has both as text buttons. Delete has no confirm and a 6 s Undo (so does a baseline label or fixed item removed in Settings) (store.undo puts back what the delete changed unless it was changed since). Rule 5 is now "Nothing is deleted without Pedro's action; every delete has Undo for 6 s."
-- Open for Pedro's veto (SPEC marks each "S7 default"): thinking turned off; the prompt's line format and " Fixed items:" in place of "People:"; the entry form per category (chips when it has fixed items, Big 3 for work without them, else free text); the error line shows the message and stays after a move; a new category's hue starts as pistachio and its description may be empty; a saved day's only slot goes when its category is deleted; Undo skips a record changed since; "water" kept in the shots' invented baseline; editing a chip item changes that day only. If his notes veto one, it is a failure for F1.
+- Open for Pedro's veto (SPEC marks each "S7 default"): thinking turned off; the prompt's line format and " Fixed items:" in place of "People:"; the entry form per category (chips when it has fixed items, Big 3 for work without them, else free text); the error line shows the message and stays after a move; a new category's hue starts as pistachio and its description may be empty; a saved day's only slot goes when its category is deleted; Undo skips a record changed since; editing a chip item changes that day only. If his notes veto one, it is a failure for F1.
 
 Carried from 11 Dec 2026 (portfolio row T3f, docs/archive/2026-12-11-t3f-portfolio-rewrite.md): `portfolio/` is in the portfolio's new shape. `case.md` places six shots (today, crossed, plan, capture, parked, settings-categories; since F2 named `<screen>-case.png`) and the portfolio's coverage fails on any other file in `portfolio/shots/`. Since F2 only the media kit writes there (`media.toml`); `npm run smoke` writes its own screenshots to `.gate/shots/`. `[outcome]` now has `result`, `use`, `learned` (`next` is out since RAM-3); `use` and `why` are Pedro's words and are never reworded by a chat.
 
