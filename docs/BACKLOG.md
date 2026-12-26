@@ -7,6 +7,16 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
+## Doing
+
+### 47-the-plant-run-of-the-front-proof-stops-one-plant · The plant run of the front proof stops: one plant looks for an old line of app.css (XS)
+
+- (RA-2, 26 Dec 2026) `npm run front -- plant` ends with "the plant in css/app.css changes nothing". PL-8 put `a.textbtn:focus-visible` into the rule of `www/css/app.css`, line 155, and the plant "the ring of the keys is gone" in `test/front/plants.mjs` still looks for the old rule. Repair: write the new selector into that plant, in both of its strings. Tried on a copy, with the record of RA-2: 27 found, 0 not found. The check `npm run front` is not affected.
+
+### 48-pl-12-the-pictures-for-google-play-made-again-fr · PL-12: the pictures for Google Play, made again from the app of today (S)
+
+
+
 ## Waiting
 
 ### 13-h4-the-case-study-s-words · H4. The case study's words (S · needs Pedro)
@@ -87,10 +97,6 @@ Case of `npm run parts`: "finger: a quick stroke on the toast does not take the 
 25 Dec 2026 (RAM-11): a possible cause, not proved. The test stopped the click before ram heard it, so from the second round on the stroke began on the page behind the message, and there nothing holds it (39 of 40 strokes). This is repaired in `glass`, and the case checks now that each stroke begins on the message. No loss was seen here before or after it (960 taps each, two runs at once), and strokes on the page behind lost none for the reader either. When the case stays green on GitHub, this item can go.
 
 25 Dec 2026 (RAM-7b): 24 runs of the case with the test from before RAM-11 and 24 with the one from after it, side by side on 4 cores, 1,440 taps: none lost. Cause still not known.
-
-### 47-the-plant-run-of-the-front-proof-stops-one-plant · The plant run of the front proof stops: one plant looks for an old line of app.css
-
-- (RA-2, 26 Dec 2026) `npm run front -- plant` ends with "the plant in css/app.css changes nothing". PL-8 put `a.textbtn:focus-visible` into the rule of `www/css/app.css`, line 155, and the plant "the ring of the keys is gone" in `test/front/plants.mjs` still looks for the old rule. Repair: write the new selector into that plant, in both of its strings. Tried on a copy, with the record of RA-2: 27 found, 0 not found. The check `npm run front` is not affected.
 
 ## Done
 

@@ -1,15 +1,15 @@
 ---
 id: 47-the-plant-run-of-the-front-proof-stops-one-plant
 type: code
-size:
-state: inbox
+size: XS
+state: doing
 blocked_by: []
 touches:
 needs_pedro:
 place:
 model:
-done_when:
-claim:
+done_when: `npm run front -- plant` runs to its end with every plant found
+claim: sprint/PL-12 2026-12-26T19:35:11Z
 ---
 
 # The plant run of the front proof stops: one plant looks for an old line of app.css
