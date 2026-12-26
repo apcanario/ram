@@ -7,12 +7,6 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
-## Doing
-
-### 49-settings-cuts-the-words-of-three-buttons-paste-c · Settings cuts the words of three buttons: Paste, Clear and Add show as P…, C… and A… (S)
-
-- (PL-12, 26 Dec 2026) In the Play picture 6-settings, at 414 px, and so in the app. The fitted words get smaller to 12 px and are then cut (SPEC 11). It is an app fault that a store visitor can see. NEXT has "P…" and "C…" open for Pedro's veto since S6; the "Add" buttons do the same. After a repair: the picture 6-settings again, and its copy in fastlane/; and the case shot settings-categories, which shows "A…" too.
-
 ## Waiting
 
 ### 13-h4-the-case-study-s-words · H4. The case study's words (S · needs Pedro)
@@ -99,6 +93,12 @@ Case of `npm run parts`: "finger: a quick stroke on the toast does not take the 
 - (PL-12, 26 Dec 2026) `tools/seed-demo.json` carries the app's default baseline, and the case shots `today` and `crossed` show it; `crossed` ticks "meds". The Play pictures no longer show such words. Pedro's call: the shots are on his portfolio page.
 
 ## Done
+
+### 49-settings-cuts-the-words-of-three-buttons-paste-c · Settings cuts the words of three buttons: Paste, Clear and Add show as P…, C… and A… (S · closed 2026-12-26)
+
+- (PL-12, 26 Dec 2026) In the Play picture 6-settings, at 414 px, and so in the app. The fitted words get smaller to 12 px and are then cut (SPEC 11). It is an app fault that a store visitor can see. NEXT has "P…" and "C…" open for Pedro's veto since S6; the "Add" buttons do the same. After a repair: the picture 6-settings again, and its copy in fastlane/; and the case shot settings-categories, which shows "A…" too.
+
+Done 26 Dec 2026 (RA-49): the field of a row begins at 0 and takes what the buttons leave (`www/css/app.css`). Sheet: `docs/archive/2026-12-26-RA-49/old-new.png`.
 
 ### 48-pl-12-the-pictures-for-google-play-made-again-fr · PL-12: the pictures for Google Play, made again from the app of today (S · closed 2026-12-26)
 

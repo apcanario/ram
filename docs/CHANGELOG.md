@@ -4,9 +4,25 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 ## [Unreleased]
 
-First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also with two fingers that go to the side, and also when the message goes while the finger is on it. Two fingers that only rest on a message no longer put it away. In Settings, a second tap on Add no longer deletes the label that was just added. A tap counts also when a message comes in under the finger. When the phone closes ram while you type a note, an edit or a new label, the words are there when you open it again. Two open tabs of the web preview no longer overwrite each other's lists and ticks. Settings has a link to the privacy policy.
+First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also with two fingers that go to the side, and also when the message goes while the finger is on it. Two fingers that only rest on a message no longer put it away. In Settings, a second tap on Add no longer deletes the label that was just added. A tap counts also when a message comes in under the finger. When the phone closes ram while you type a note, an edit or a new label, the words are there when you open it again. Two open tabs of the web preview no longer overwrite each other's lists and ticks. Settings has a link to the privacy policy. In Settings, "Paste", "Clear" and "Add" show the whole word.
 
 - Project template updated to v0.27.0-799-g29442dac.
+
+## 26 Dec 2026 · RA-49: Paste, Clear and Add are whole words in Settings (item 49)
+
+RA-49 · 2026-12-26 · 20:10 to END_TIME
+
+Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and one fresh reader agent that did not build it.
+
+- **Cause:** in a row of Settings the field asked for 100 % of the width, so the button beside it lost room. Its word got smaller, the button got narrower with it, and at 12 px the word was still cut. Tested one at a time at 414 px: the field begins at 0 (whole, 18 px); no limit of 45 % on the button (still cut); the words fitted again after the fonts (still cut).
+- **Repair:** one value in `www/css/app.css`: `.row .field` begins at 0 and takes what the buttons leave. The buttons keep their kind, their size of word (18 px) and their padding. The field of the key and the fields to add a label are narrower by that room; no other row changes its size.
+- **Test:** `wholeWords()` in `tools/smoke.js`: installed app and web preview, 360, 375, 393, 414 and 430 px, text at 1, 1.3 and 2 times. Red before (30 cases), green after. The larger text is played: each `--text-` size is multiplied. A real phone with larger text was not tried.
+- **Pictures:** all twelve were made again with the media kit at the commit that `media.toml` names. `6-settings-play.png` (and its copy in `fastlane/`) and the case shot `settings-categories-case.png` are new; the other ten are the same bytes.
+- **Front proof:** the meant differences are named in `test/front/known.json`, by place and by property. They are all in Settings; the 64 cases of behaviour are equal. After the merge: make the record again from that commit of `main`, and empty the file.
+- **Left as it is:** at 2 times the text and 360 px, the field of the key is about 100 px wide, so its "Not set" is cut there. The key itself shows as dots.
+- **No limit changed.** Sheet: `docs/archive/2026-12-26-RA-49/old-new.png`.
+- **Review:** REVIEW_LINE
+- **Models:** Opus 5.6 (worker and reader).
 
 ## 26 Dec 2026 · PL-12: the pictures for Google Play, made again (items 47 and 48)
 
