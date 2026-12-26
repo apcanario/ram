@@ -9,7 +9,7 @@ export const PLANTS = [
   { name: "the lines are 1 px", files: token("--line-width: 2px", "--line-width: 1px"), see: ["p390 home"] },
   { name: "a ticked item is a little lighter", files: token("--done: .5;", "--done: .49;"), see: ["p390 ticked"] },
   { name: "a sheet has a dark mode", files: more("@media (prefers-color-scheme: dark) { .sheet { background: #0b0b0b; } }"), see: ["dark settings"] },
-  { name: "the ring of the keys is gone", files: css("button:focus-visible, .field:focus-visible { outline:", "button:focus-visible, .field:focus-visible { outline: 0; x:"), see: ["p390 ring-item"] },
+  { name: "the ring of the keys is gone", files: css("button:focus-visible, a.textbtn:focus-visible, .field:focus-visible { outline:", "button:focus-visible, a.textbtn:focus-visible, .field:focus-visible { outline: 0; x:"), see: ["p390 ring-item"] },
   { name: "words are not made smaller to fit", files: fit("size -= 1}", "size -= 40}"), see: ["p390 home"] },
   { name: "a tile under a mouse changes", files: more("@media (hover: hover) { .tile-main:hover { opacity: .9; } }"), see: ["desk over-tile"] },
   { name: "the toast lies over the button for a note", files: app("$(\"views\").style.paddingBottom = box.hidden ? \"\" : `${box.offsetHeight}px`;", ""), see: ["p390 deleted"] },

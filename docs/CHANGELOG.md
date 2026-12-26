@@ -8,6 +8,21 @@ First release. Plan each day in up to four slots of three things, cross things o
 
 - Project template updated to v0.27.0-799-g29442dac.
 
+## 26 Dec 2026 · PL-12: the pictures for Google Play, made again (items 47 and 48)
+
+Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and one fresh reader agent that did not build it. Nothing in the app changes.
+
+- **The look in the pictures was not old.** The media kit made all six again from the app of today, with the old example data: each one is the same as before, pixel for pixel. So are the six case shots. Control: a line of 3 px in place of 2 gives another picture. Nine files of the live site (page, styles, main scripts) equal `www/`.
+- **Changed: the example baseline,** in `tools/play-fixture.json`. "water", "stretch", "read", "no screens" are now "plants", "tidy up", "read", "post". The old words were about health, and "water" is also a default of the app. So `1-today-play.png` and `6-settings-play.png` are new, in `kit/play/` and `fastlane/`, with their two lines in `media.lock`. The other four are the same bytes. The icon, the feature graphic and the text of the listing are unchanged.
+- **Test:** the fixture test in `test/s7.test.js` holds the new four words, and now refuses every default label of the app; before, "water" was allowed.
+- **Item 47:** the plant "the ring of the keys is gone" names the selector that PL-8 wrote. `npm run front -- plant` stopped before; now 27 found, 0 not found.
+- **Decided:** the case shots stay. They show "meds" and "water", but this row is the store's: item 50.
+- **A fault of the app that a picture shows:** in Settings, "Paste", "Clear" and "Add" are cut to "P…", "C…" and "A…". Not repaired here: item 49.
+- **The kit** was read from apcanario/toolkit at the commit that `media.toml` names; nothing was written there. No limit changed.
+- **Sheet:** `docs/archive/2026-12-26-PL-12/old-new.png`.
+- **Review:** REVIEW_LINE
+- **Models:** Opus 5.6 (worker and reader).
+
 ## 26 Dec 2026 · RA-2: Pedro's answers go into the records, and ram is live on the web (items 12, 13 and 15)
 
 Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and one fresh reader agent for the front record. Nothing in the app changes.

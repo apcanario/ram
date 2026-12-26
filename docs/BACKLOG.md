@@ -7,16 +7,6 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
-## Doing
-
-### 47-the-plant-run-of-the-front-proof-stops-one-plant · The plant run of the front proof stops: one plant looks for an old line of app.css (XS)
-
-- (RA-2, 26 Dec 2026) `npm run front -- plant` ends with "the plant in css/app.css changes nothing". PL-8 put `a.textbtn:focus-visible` into the rule of `www/css/app.css`, line 155, and the plant "the ring of the keys is gone" in `test/front/plants.mjs` still looks for the old rule. Repair: write the new selector into that plant, in both of its strings. Tried on a copy, with the record of RA-2: 27 found, 0 not found. The check `npm run front` is not affected.
-
-### 48-pl-12-the-pictures-for-google-play-made-again-fr · PL-12: the pictures for Google Play, made again from the app of today (S)
-
-
-
 ## Waiting
 
 ### 13-h4-the-case-study-s-words · H4. The case study's words (S · needs Pedro)
@@ -98,7 +88,27 @@ Case of `npm run parts`: "finger: a quick stroke on the toast does not take the 
 
 25 Dec 2026 (RAM-7b): 24 runs of the case with the test from before RAM-11 and 24 with the one from after it, side by side on 4 cores, 1,440 taps: none lost. Cause still not known.
 
+### 49-settings-cuts-the-words-of-three-buttons-paste-c · Settings cuts the words of three buttons: Paste, Clear and Add show as P…, C… and A…
+
+- (PL-12, 26 Dec 2026) In the Play picture 6-settings, at 414 px, and so in the app. The fitted words get smaller to 12 px and are then cut (SPEC 11). It is an app fault that a store visitor can see. NEXT has "P…" and "C…" open for Pedro's veto since S6; the "Add" buttons do the same. After a repair: the picture 6-settings again, and its copy in fastlane/.
+
+### 50-the-case-shots-of-portfolio-show-health-words-of · The case shots of portfolio/ show health words of the demo seed (meds, water)
+
+- (PL-12, 26 Dec 2026) `tools/seed-demo.json` carries the app's default baseline, and the case shots `today` and `crossed` show it; `crossed` ticks "meds". The Play pictures no longer show such words. Pedro's call: the shots are on his portfolio page.
+
 ## Done
+
+### 48-pl-12-the-pictures-for-google-play-made-again-fr · PL-12: the pictures for Google Play, made again from the app of today (S · closed 2026-12-26)
+
+Asked by the conductor of the product pipeline.
+
+Done 26 Dec 2026 (PL-12): the look had not changed: with the old example data all six came out the same, pixel for pixel. The example baseline changed, so 1-today and 6-settings are new. Sheet: `docs/archive/2026-12-26-PL-12/old-new.png`.
+
+### 47-the-plant-run-of-the-front-proof-stops-one-plant · The plant run of the front proof stops: one plant looks for an old line of app.css (S · closed 2026-12-26)
+
+- (RA-2, 26 Dec 2026) `npm run front -- plant` ends with "the plant in css/app.css changes nothing". PL-8 put `a.textbtn:focus-visible` into the rule of `www/css/app.css`, line 155, and the plant "the ring of the keys is gone" in `test/front/plants.mjs` still looks for the old rule. Repair: write the new selector into that plant, in both of its strings. Tried on a copy, with the record of RA-2: 27 found, 0 not found. The check `npm run front` is not affected.
+
+Done 26 Dec 2026 (PL-12): the plant names the new selector. Before: it stopped. After: 27 found, 0 not found.
 
 ### 46-two-fingers-to-the-side-on-a-message-still-take · Two fingers to the side on a message still take the next tap when their first px is not mostly to the side; core.js of apcanario/toolkit (S · closed 2026-12-25)
 
