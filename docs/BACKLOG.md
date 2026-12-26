@@ -7,6 +7,12 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
+## Doing
+
+### 28-one-signed-bundle-not-two-aab-yml-or-release-yml · One signed bundle, not two: aab.yml or release.yml (S)
+
+- (P12, 22 Dec 2026) Two workflows can make a signed bundle from the same four secrets. `aab.yml` runs on each push to `main` and gives versionCode 15, 16 and so on; `release.yml` runs on a release and gives 3000 for 0.2.0. Play refuses a versionCode that is not above the last one, so after the first upload from a release no bundle of `aab.yml` can be uploaded. To settle before H9: keep `release.yml` alone, then `aab.yml` goes, with its test in `test/kit.test.js` and the lines in `kit/play/checklist.md` and H7 that name it.
+
 ## Waiting
 
 ### 13-h4-the-case-study-s-words · H4. The case study's words (S · needs Pedro)
@@ -104,10 +110,6 @@ Minutes: about 5, after the day of use
 ### 21-optional-workspace-id-field-in-settings · Optional Workspace ID field in Settings
 
 - (S7) An optional "Workspace ID" field in Settings, sent as `anthropic-workspace-id`, for a key scoped to the whole organisation (until then: a key scoped to one workspace; SPEC 8.7).
-
-### 28-one-signed-bundle-not-two-aab-yml-or-release-yml · One signed bundle, not two: aab.yml or release.yml
-
-- (P12, 22 Dec 2026) Two workflows can make a signed bundle from the same four secrets. `aab.yml` runs on each push to `main` and gives versionCode 15, 16 and so on; `release.yml` runs on a release and gives 3000 for 0.2.0. Play refuses a versionCode that is not above the last one, so after the first upload from a release no bundle of `aab.yml` can be uploaded. To settle before H9: keep `release.yml` alone, then `aab.yml` goes, with its test in `test/kit.test.js` and the lines in `kit/play/checklist.md` and H7 that name it.
 
 ### 44-a-quick-stroke-on-a-message-took-the-next-tap-aw · A quick stroke on a message took the next tap away one time on GitHub: a chance red, cause unknown
 

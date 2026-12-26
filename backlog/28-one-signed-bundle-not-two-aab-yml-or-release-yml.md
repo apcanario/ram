@@ -1,15 +1,15 @@
 ---
 id: 28-one-signed-bundle-not-two-aab-yml-or-release-yml
 type: code
-size:
-state: inbox
+size: S
+state: doing
 blocked_by: []
 touches:
 needs_pedro:
 place:
 model:
-done_when:
-claim:
+done_when: aab.yml and its test are gone, what the test protected is tested for release.yml, and each live text names only release.yml
+claim: PL-9 2026-12-26T18:50:36Z
 ---
 
 # One signed bundle, not two: aab.yml or release.yml
