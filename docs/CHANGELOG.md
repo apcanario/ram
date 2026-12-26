@@ -8,6 +8,21 @@ First release. Plan each day in up to four slots of three things, cross things o
 
 - Project template updated to v0.27.0-799-g29442dac.
 
+## 26 Dec 2026 · PL-9: one signed bundle for Google Play, from `release.yml` alone (item 28)
+
+Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and one fresh reader agent that did not build it. Nothing in the app changes.
+
+- **Removed:** `.github/workflows/aab.yml`. Pedro allowed this change of a guarded file on 26 December. It gave each bundle its run number as versionCode (34 by now); `release.yml` gives 3000 for 0.2.0, and Google Play takes only a higher number than the last one. `apk.yml` and `release.yml` are unchanged.
+- **Tests:** the case of `aab.yml` in `test/kit.test.js` is now two cases for `release.yml`, with each thing it protected: the four secrets, no bundle without them, an artifact and never a file of the release, the keystore deleted, no password on a command line or in a log, read-only rights. New: one workflow alone makes a bundle and reads the upload key, the versionCode comes from the version, the job with the key runs no code of the repo, and an unsigned bundle is red. 22 planted faults, all found; one of them puts `aab.yml` back. No limit changed.
+- **Texts:** `kit/play/checklist.md`, H7 (item 16), H9 (item 18), `docs/SPEC.md` section 14, `README.md` and `docs/NEXT.md` name `release.yml`. H7 has no "Run workflow" any more. H9 says where the bundle is.
+- **`release.yml`, read line by line:** it makes a signed bundle for a first upload by hand. The merge of a release pull request builds it with no key, another job signs it and checks the signature, and the run keeps `release-aab` for 30 days. With a secret missing, the release is made with no bundle; with a wrong value, `release-sign` is red and nothing is published. The unsigned bundle is kept for one day: later than that, run all jobs again, not only the failed ones.
+- **Proved here:** `release.py plan` gives 3000 for 0.2.0, and the build line stamps it and syncs `www/` into `android/`. The exact text of the signing step ran on a stand-in file with a throwaway key: right secrets sign it; a wrong password, a wrong alias and an unsigned file end red; no keystore stays and no password is in the log.
+- **Not proved; only a real release can:** the four real secrets, the whole run on GitHub, and that Google Play takes the file. `bundleRelease` has no run on record in this repo either (all 34 runs of `aab.yml` skipped it): it was tried here two times, and Maven Central refused the downloads (429).
+- **Cost of the change:** no workflow can be started by hand to try the four secrets before a release. `aab.yml` also ran `npm run check` before it built; `release.yml` does not, so the checks of the release pull request must be green before its merge.
+- **Left:** a comment in `.agent/profile.toml` (line 28, `code_base`) names `aab.yml`. This row may not change `.agent/`.
+- **Review:** 0 error, 5 should-fix, 5 minor, all applied: three holes in the new tests, and which run has the bundle. `docs/archive/2026-12-26-PL-9-review.md`.
+- **Models:** Opus 5.6 (worker and reader).
+
 ## 26 Dec 2026 · PL-7, PL-8: the contact address and the privacy link, for Google Play (H8; items 17 and 22)
 
 Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and one fresh reader agent that did not build it.

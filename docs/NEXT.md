@@ -1,3 +1,11 @@
+# PL-9 is done (2026-12-26): one signed bundle for Google Play
+
+This section stands above the others and replaces none of them: the board's next item is still H3, below.
+
+- **State.** Item 28 is done: `release.yml` alone makes the signed bundle. H7 and H9 (items 16 and 18) say so, and still wait for "rlx first".
+- **Next step, at the first release after H7** (place: cloud; model: the builder's of `docs/PROCESS.md`): look at its run of `release`. `release-sign` is green and the artifact `release-aab` is there: H7's values are right. If it is red, Pedro corrects the secret, and all jobs of that run go again. It is also the first `bundleRelease` on record.
+- **A guarded line, for a change with the label `guard-change`:** in `.agent/profile.toml`, line 28, the comment of `code_base` names `aab.yml`, which is gone.
+
 # PL-7 and PL-8 are done (2026-12-26): ram for Google Play
 
 This section stands above the others and replaces none of them: the board's next item is still H3, below.
@@ -63,7 +71,7 @@ Carried from S5 (docs/archive/2026-12-06-S5-build.md, docs/archive/2026-12-06-S5
 Carried from S6 (docs/archive/2026-12-06-S6-build.md, docs/archive/2026-12-06-S6-review.md):
 - The icon is drawn by tools/make_icon.py (2x2 grid, bottom-right tile empty and cream; in the themed icon the empty tile is transparent). It also renders kit/play/'s icon masters and feature graphic. The S6 phone check (launcher icon, themed icon, the app as before) is in docs/BACKLOG.md, Done; a failure there is a failure for F1.
 - kit/play/ is the Play Store kit. Its screenshots, and portfolio/shots/, come from the shared media kit (media.toml and tools/media/; commands at the top of media.toml; media.lock holds their hashes) and must not be hand-edited; smoke drives the same Play screens; www/privacy.html is written by npm run privacy from kit/play/privacy-policy.md, and check fails if they differ. An F1 change to what the app sends, stores or asks for must update privacy-policy.md and data-safety.md in the same commit; a change to a screen in the shots retakes them.
-- .github/workflows/aab.yml builds the signed AAB only when Pedro has added the four secrets (H7); otherwise its aab job is skipped and the run is green. apk.yml is unchanged. No agent creates or handles a keystore, password or key.
+- .github/workflows/release.yml alone makes the signed AAB (since PL-9), on a release and only when Pedro has added the four secrets (H7); otherwise the release is made with no signed bundle. apk.yml is unchanged. No agent creates or handles a keystore, password or key.
 - Before Pedro installs a Play build on his phone: Copy backup first. The Play build cannot install over the debug APK (a different signature), and uninstalling the debug APK deletes all of ram's data; Paste backup after installing.
 - Open for Pedro's veto, not failures unless his notes say so: the Settings screenshot keeps the key row's "Paste" and "Clear" cut to "P…" and "C…" by SPEC 11's shrink-then-ellipsis rule (review minor 5); the screenshots show the default baseline labels (minor 9); there is no privacy-policy link inside the app, which Play asks for (an Ideas line and H8).
 - Seen while building S6, not yet a failure: at 360x640 css px (short phones), Today with three slots of three items cuts the third item off its tile. If Pedro's phone shows it, it is a failure for F1 (SPEC 11: text never overflows).

@@ -7,12 +7,6 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
-## Doing
-
-### 28-one-signed-bundle-not-two-aab-yml-or-release-yml · One signed bundle, not two: aab.yml or release.yml (S)
-
-- (P12, 22 Dec 2026) Two workflows can make a signed bundle from the same four secrets. `aab.yml` runs on each push to `main` and gives versionCode 15, 16 and so on; `release.yml` runs on a release and gives 3000 for 0.2.0. Play refuses a versionCode that is not above the last one, so after the first upload from a release no bundle of `aab.yml` can be uploaded. To settle before H9: keep `release.yml` alone, then `aab.yml` goes, with its test in `test/kit.test.js` and the lines in `kit/play/checklist.md` and H7 that name it.
-
 ## Waiting
 
 ### 13-h4-the-case-study-s-words · H4. The case study's words (S · needs Pedro)
@@ -47,21 +41,23 @@ Minutes: about 20, plus Google's wait for the identity check
 
 ### 16-h7-the-upload-keystore · H7. The upload keystore (S · waits for rlx: on Google Play first)
 
-- **H7. The upload keystore.** Make the upload keystore on your own computer (Android Studio or `keytool`; RSA 2048 or more), keep it and its passwords out of every chat, prompt and file in the repo, and add the four secrets in the repo's Settings › Secrets and variables › Actions: `ANDROID_KEYSTORE_B64` (the keystore, base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Until then the AAB workflow (`.github/workflows/aab.yml`) skips. Keep a backup of the keystore: Google can reset a lost upload key, but only on request.
+- **H7. The upload keystore.** Make the upload keystore on your own computer (Android Studio or `keytool`; RSA 2048 or more), keep it and its passwords out of every chat, prompt and file in the repo, and add the four secrets in the repo's Settings › Secrets and variables › Actions: `ANDROID_KEYSTORE_B64` (the keystore, base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Until then a release (`.github/workflows/release.yml`) has no signed bundle for Google Play. Keep a backup of the keystore: Google can reset a lost upload key, but only on request.
 
 20 Dec 2026: an upload key already exists (pedro-upload). Use it; make a new one only if you do not want to share it.
 
 25 Dec 2026: Pedro was asked "Does an app go on Google Play now?" and answered on a card, 21:49 UTC: "rlx first". So this waits, and nothing here is asked of him now. When rlx is on Google Play: clear `waits_for` and write `needs_pedro: Use the upload key you made on 20 Dec for ram too, and add the four signing secrets?` again.
 
+26 Dec 2026 (PL-9): `release.yml` alone makes the signed bundle, on a release. No workflow can be started by hand any more to try the four secrets; the first release tries them.
+
 #### For Pedro
 Device: your laptop (Windows)
 App: PowerShell, then github.com, apcanario/ram
-Button: run the one command below (it copies the key file as text). Then Settings, Secrets and variables, Actions, New repository secret, four times: ANDROID_KEYSTORE_B64 (paste), ANDROID_KEYSTORE_PASSWORD (the key file's password), ANDROID_KEY_ALIAS (pedro-upload), ANDROID_KEY_PASSWORD (the same password again: this kind of key file has one). Then Actions, "Build release AAB", Run workflow. Then, in a session on apcanario/ram, paste "H7 is done."
+Button: run the one command below (it copies the key file as text). Then Settings, Secrets and variables, Actions, New repository secret, four times: ANDROID_KEYSTORE_B64 (paste), ANDROID_KEYSTORE_PASSWORD (the key file's password), ANDROID_KEY_ALIAS (pedro-upload), ANDROID_KEY_PASSWORD (the same password again: this kind of key file has one). Then, in a session on apcanario/ram, paste "H7 is done."
 Paste:
 ```
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\keys\pedro-upload.jks")) | Set-Clipboard
 ```
-You see: four secrets listed, and a green run with the artifact ram-release-aab. If it says the alias does not exist, tell a chat on apcanario/ram
+You see: four secrets listed. The first release tries them: when its pull request is merged, the run of "release" for that merge (Actions) has the artifact release-aab. If the job release-sign is red there, tell a chat on apcanario/ram
 Minutes: about 10
 
 ### 18-h9-closed-test-then-production · H9. Closed test, then production (M · blocked by 15-h6-play-console-account, 16-h7-the-upload-keystore, 17-h8-contact-and-privacy-url · waits for rlx: on Google Play first)
@@ -73,7 +69,7 @@ Minutes: about 10
 #### For Pedro
 Device: computer, and the Android phone with ram
 App: ram, then play.google.com/console
-Button: in Play Console: Testing, Closed testing, upload the AAB, add at least 12 testers, release it. When the test is live: in ram, Copy backup into a private note; uninstall the debug APK; install ram from the test link; Paste backup. Keep the testers opted in for 14 days in a row, then Apply for production. Then new session on apcanario/ram (Claude app, Code tab), paste, send
+Button: in Play Console: Testing, Closed testing, upload the AAB (on github.com, apcanario/ram: Actions, "release", the run of the merged release pull request, "Release x.y.z": the one that has the artifact release-aab; unzip it; it is there for 30 days, and after that a new release makes a new one), add at least 12 testers, release it. When the test is live: in ram, Copy backup into a private note; uninstall the debug APK; install ram from the test link; Paste backup. Keep the testers opted in for 14 days in a row, then Apply for production. Then new session on apcanario/ram (Claude app, Code tab), paste, send
 Paste: H9 is done.
 You see: "Production access" is requested
 Minutes: about 45, plus 14 days
@@ -239,6 +235,12 @@ Done 24 Dec 2026 (restructure row RAM-3), with the words of Pedro: "Your phone i
 - (P12, 22 Dec 2026) The custom properties in `www/css/app.css` are written by hand; `design/tokens.json` mirrors them and nothing compares the two. The step: toolkit `tokens/README.md`, "Adopt step 2". `tools/tokens.mjs` comes with the next update of the guard, because `guard/install.py` copies and locks it. The seven hues are also in `www/js/rules.js`.
 
 Done 22 Dec 2026 (restructure step G4): 13 names became 48, `npm run tokens` writes `www/css/tokens.css`, `test/tokens.test.js` holds both together and compares the seven hues of `www/js/rules.js`. Proof: `docs/archive/2026-12-22-g4-tokens/`. `tools/tokens.mjs` gets its lock line with the next update of the guard.
+
+### 28-one-signed-bundle-not-two-aab-yml-or-release-yml · One signed bundle, not two: aab.yml or release.yml (S · closed 2026-12-26)
+
+- (P12, 22 Dec 2026) Two workflows can make a signed bundle from the same four secrets. `aab.yml` runs on each push to `main` and gives versionCode 15, 16 and so on; `release.yml` runs on a release and gives 3000 for 0.2.0. Play refuses a versionCode that is not above the last one, so after the first upload from a release no bundle of `aab.yml` can be uploaded. To settle before H9: keep `release.yml` alone, then `aab.yml` goes, with its test in `test/kit.test.js` and the lines in `kit/play/checklist.md` and H7 that name it.
+
+Done 26 Dec 2026 (PL-9): `aab.yml` is removed; its test protects `release.yml` now; H7, H9 and the checklist name `release.yml`.
 
 ### 27-the-nightly-run-take-the-toolkit-s-newest-full-n · The nightly run: take the toolkit's newest full-nightly.yml (S · closed 2026-12-23)
 
