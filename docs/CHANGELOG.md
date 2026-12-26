@@ -6,6 +6,8 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also with two fingers that go to the side, and also when the message goes while the finger is on it. Two fingers that only rest on a message no longer put it away. In Settings, a second tap on Add no longer deletes the label that was just added. A tap counts also when a message comes in under the finger. When the phone closes ram while you type a note, an edit or a new label, the words are there when you open it again. Two open tabs of the web preview no longer overwrite each other's lists and ticks.
 
+- Project template updated to v0.27.0-799-g29442dac.
+
 ## 25 Dec 2026 · RAM-7b: the newest parts of the library, two fingers with any start, and a held key (restructure row; items 46, 43, 11, 16, 18)
 
 Asked by the restructure run's conductor, on the branch of RAM-7, whose first pull request is merged; so this entry has a "b". One cloud worker chat, and one fresh reader agent that did not build it. No word, no look and no stored data changes.
