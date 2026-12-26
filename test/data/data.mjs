@@ -117,7 +117,7 @@ simple("open: the browser has no database, or refuses it", async () => {
 });
 
 // ---- import ----
-const backup = () => readFileSync(join(ROOT, "tools/play-fixture.json"), "utf8"), v1 = () => JSON.parse(read("fixtures/v1-last.json")), v2 = () => JSON.parse(read("fixtures/v2.json"));
+const backup = () => read("fixtures/backup.json"), v1 = () => JSON.parse(read("fixtures/v1-last.json")), v2 = () => JSON.parse(read("fixtures/v2.json"));
 const LINES = async ({ v1, v2, fx }) => {
   await T.load(indexedDB, "other", fx); const o = await T.writer.openStore({ name: "other" }), mine = await o.exportJSON(T.NOON); o.close();
   const s = await T.writer.openStore(), out = []; await s.setApiKey("invented-key");
