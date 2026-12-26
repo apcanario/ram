@@ -66,6 +66,12 @@ Paste: H9 is done.
 You see: "Production access" is requested
 Minutes: about 45, plus 14 days
 
+## Ready
+
+### 53-store-the-pictures-of-google-play-in-the-look-of · STORE: the pictures of Google Play in the look of the family (S)
+
+- Pedro, 26 Dec 2026: "redo all of the Play Store icon sets and showcase images for all of the apps, take new screenshots, update the everything that's needed to match the fonts and colors".
+
 ## Inbox
 
 ### 19-surface-a-parked-task-on-the-day-it-is-due · Surface a parked task on the day it is due
@@ -93,6 +99,12 @@ Case of `npm run parts`: "finger: a quick stroke on the toast does not take the 
 - (PL-12, 26 Dec 2026) `tools/seed-demo.json` carries the app's default baseline, and the case shots `today` and `crossed` show it; `crossed` ticks "meds". The Play pictures no longer show such words. Pedro's call: the shots are on his portfolio page.
 
 ## Done
+
+### 52-icon-the-app-icon-is-the-word-and-the-circle · ICON: the app icon is the word and the circle (S · closed 2026-12-26)
+
+- Pedro, 26 Dec 2026: "I wanted a plain font with the circles. Go back to the first ones you drew. Those are the ones." and "Maximize the space of the circles so that they have the same spacing on the left and right."
+
+Done 26 Dec 2026 (ICON): the launcher files, the themed icon, the 512 icon and the masters, and the banner. The web page has no icon file (`href="data:,"`), and it got none.
 
 ### 51-ks-name-the-installed-name-is-ks-ram · KS-NAME: the installed name is KS RAM (S · closed 2026-12-26)
 

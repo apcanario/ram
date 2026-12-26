@@ -4,9 +4,23 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 ## [Unreleased]
 
-First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also with two fingers that go to the side, and also when the message goes while the finger is on it. Two fingers that only rest on a message no longer put it away. In Settings, a second tap on Add no longer deletes the label that was just added. A tap counts also when a message comes in under the finger. When the phone closes ram while you type a note, an edit or a new label, the words are there when you open it again. Two open tabs of the web preview no longer overwrite each other's lists and ticks. Settings has a link to the privacy policy. In Settings, "Paste", "Clear" and "Add" show the whole word. The name under the icon is now "KS RAM"; it is the same app, and your data stays.
+First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also with two fingers that go to the side, and also when the message goes while the finger is on it. Two fingers that only rest on a message no longer put it away. In Settings, a second tap on Add no longer deletes the label that was just added. A tap counts also when a message comes in under the finger. When the phone closes ram while you type a note, an edit or a new label, the words are there when you open it again. Two open tabs of the web preview no longer overwrite each other's lists and ticks. Settings has a link to the privacy policy. In Settings, "Paste", "Clear" and "Add" show the whole word. The name under the icon is now "KS RAM"; it is the same app, and your data stays. The icon is new: the word "ram" and one circle.
 
 - Project template updated to v0.27.0-799-g29442dac.
+
+## 26 Dec 2026 · ICON: the app icon is the word and one circle (item 52)
+
+ICON · 2026-12-26 · 22:44 to @@ UTC · @@ min
+
+Asked by Pedro: "I wanted a plain font with the circles. Go back to the first ones you drew. Those are the ones." One cloud worker chat, and one fresh reader agent that did not build it.
+
+- **One source:** `tools/icon.svg`, the drawing as Pedro chose it; a test holds its hash. `npm run icon` (`tools/make_icon.py`) draws every file from it, in the sizes that were there: 20 launcher files, the background colour, the 512 icon, the two 1024 masters and the banner.
+- **Square form:** the 512 icon and the old square launcher files. **Round form** (0.8, centred): the adaptive foreground, the themed icon and the old round files. In the adaptive layer the 96 units take 88 of the 108 dp, as in all apps of the family.
+- **Not changed:** the look inside the page, the package name, the addresses, the database. The page has no icon file (`href="data:,"`), and it got none. The launch screen and the microphone of the shortcut "Capture" are not the icon of the app: they stay cream.
+- **Gone:** the grid of four tiles, and the two variants that S6 rejected (`--rejected`); their pictures are in the archive.
+- **Test:** `test/kit.test.js`, red before and green after: each file in its size, the letters and the circle in their places and colours, one shape in both layers, all of it inside the circle that every launcher shows.
+- **Found on the way:** the fill of the picture library made the letters a little too thick, because it also fills what an edge only touches. The script now fills row by row; it agrees with the browser's own drawing of the same source.
+- **Sheet:** `docs/archive/2026-12-26-ICON/icon-before-after.png`. Not proved here: a real phone.
 
 ## 26 Dec 2026 · KS-NAME: installed, the app is "KS RAM" (item 51)
 
