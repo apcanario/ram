@@ -3,7 +3,6 @@
 // The PNGs are read here with a small decoder (zlib from Node, no dependency) and their pixels asserted.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { inflateSync } from "node:zlib";
@@ -61,102 +60,159 @@ function png(path) {
 }
 
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const GROUND = [...hex("#1c1d1f"), 255];
-const DOT = [...hex("#F58FB8"), 255];
+const CREAM = [...hex("#F1E9DA"), 255];
+const INK = [...hex("#0b0b0b"), 255];
+const WORK = [...hex("#B6DB3F"), 255];
+const PERSONAL = [...hex("#FF8F80"), 255];
+const FAMILY = [...hex("#A98BF0"), 255];
+const MUSTARD = hex("#FFC233").join(",");
+const CLEAR = [0, 0, 0, 0];
 const WHITE = [255, 255, 255, 255];
 
-test("icon: the one source is the drawing that Pedro chose, letter for letter", () => {
-  const sha = createHash("sha256").update(readFileSync(join(ROOT, "tools/icon.svg"))).digest("hex");
-  assert.equal(sha, "279060d5819905b34838a9eae1940c7ee45b605076a9eaaf2423c87b4d72ef95");
-});
+/**
+ * The centres of the four tiles and two points on the rules, for an icon `size` px whose art is `artFrac` of it, centred:
+ * the art is a 2x2 grid of tiles in a frame, each tile about half the art.
+ */
+function points(size, artFrac) {
+  const art = size * artFrac;
+  const x0 = (size - art) / 2;
+  const q = (f) => Math.floor(x0 + art * f);
+  return {
+    tl: [q(0.25), q(0.25)], tr: [q(0.75), q(0.25)], bl: [q(0.25), q(0.75)], br: [q(0.75), q(0.75)],
+    middle: [q(0.5), q(0.5)], // where the rules cross
+    frameEdge: [q(0.75), Math.floor(x0) + 1], // the top frame, above the top-right tile
+    outside: [2, 2], // the corner, outside the art
+  };
+}
 
-/** Where a point of the drawing (96 units) is, in a picture of `size` px: the square form, and the round form on `part` of it. */
-const inSquare = (size) => (x, y) => [x, y].map((v) => Math.floor((v * size) / 96));
-const inRound = (size, part = 1) => (x, y) => [0.8 * (x - 48) + 48, 0.8 * (y - 57) + 48].map((v) => Math.floor(size * ((1 - part) / 2 + (v / 96) * part)));
-const IN_ADAPTIVE = 88 / 108; // the same value in all apps of the family
+/**
+ * Review minor 3: the widths of the ink runs along a row (or a column) through the top-left tile's centre. The grid
+ * gives three: the frame, the middle rule, the frame; all one width, so the frame is as thick on every side.
+ */
+function inkRuns(img, at, vertical = false) {
+  const runs = [];
+  let n = 0;
+  const len = vertical ? img.height : img.width;
+  for (let i = 0; i < len; i++) {
+    const [r, g, b, a] = vertical ? img.px(at, i) : img.px(i, at);
+    if (r === 11 && g === 11 && b === 11 && a === 255) n++;
+    else if (n) { runs.push(n); n = 0; }
+  }
+  if (n) runs.push(n);
+  return runs;
+}
 
-/** The stem of the "r", the last stem of the "m" and the circle have their colours; `ground` shows above, in the "a" and below. */
-function drawing(img, at, { letters = WHITE, dot = DOT, ground }, what) {
-  assert.deepEqual(img.px(...at(12.5, 52)), letters, `${what}: the r`);
-  assert.deepEqual(img.px(...at(71.6, 52)), letters, `${what}: the m`);
-  assert.deepEqual(img.px(...at(15.5, 78)), dot, `${what}: the circle`);
-  for (const p of [[48, 30], [48, 68], [80.5, 78], [22, 52]]) assert.deepEqual(img.px(...at(...p)), ground, `${what}: nothing at ${p}`);
+function sameRules(img, artFrac, what) {
+  const p = points(img.width, artFrac);
+  for (const [at, vertical] of [[p.tl[1], false], [p.tl[0], true]]) {
+    const r = inkRuns(img, at, vertical);
+    assert.equal(r.length, 3, `${what}: frame, rule, frame (${r})`);
+    assert.ok(r.every((w) => w === r[0]), `${what}: one rule width on every side (${r})`);
+  }
 }
 
 const DENSITIES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 
 for (const [name, scale] of Object.entries(DENSITIES)) {
-  test(`icon ${name}: the four files at their sizes, the letters and the circle in their places`, () => {
+  test(`icon ${name}: the four files at their sizes, three hue tiles and the empty cream tile`, () => {
     const dir = join(RES, `mipmap-${name}`);
     const big = Math.round(108 * scale);
     const small = Math.round(48 * scale);
-    const read = (f, size) => {
-      const i = png(join(dir, f));
-      assert.deepEqual([i.width, i.height], [size, size], `${name}/${f}`);
-      return i;
-    };
-    adaptiveLayers(read("ic_launcher_foreground.png", big), read("ic_launcher_monochrome.png", big), big, name);
-    const square = read("ic_launcher.png", small);
-    drawing(square, inSquare(small), { ground: GROUND }, `${name} square`);
-    assert.deepEqual(square.px(0, 0), GROUND, "the square form fills its corners");
-    const round = read("ic_launcher_round.png", small);
-    drawing(round, inRound(small), { ground: GROUND }, `${name} round`);
-    assert.equal(round.px(0, 0)[3], 0, "the round form is a disc");
-    assert.deepEqual(round.px(small / 2, 1), GROUND, "the disc goes to the edge");
+    for (const f of ["ic_launcher_foreground.png", "ic_launcher_monochrome.png", "ic_launcher.png", "ic_launcher_round.png"]) {
+      assert.ok(existsSync(join(dir, f)), `${name}/${f}`);
+    }
+    // Adaptive foreground: transparent around the art; tiles in their hues, the bottom-right one cream; ink rules.
+    const fg = png(join(dir, "ic_launcher_foreground.png"));
+    assert.equal(fg.width, big);
+    assert.equal(fg.height, big);
+    const p = points(big, 44 / 108);
+    assert.deepEqual(fg.px(...p.tl), WORK, "top-left: work");
+    assert.deepEqual(fg.px(...p.tr), PERSONAL, "top-right: personal");
+    assert.deepEqual(fg.px(...p.bl), FAMILY, "bottom-left: family");
+    assert.deepEqual(fg.px(...p.br), CREAM, "bottom-right: empty, cream");
+    assert.deepEqual(fg.px(...p.middle), INK, "the rules cross in ink");
+    assert.deepEqual(fg.px(...p.frameEdge), INK, "the frame in ink");
+    assert.deepEqual(fg.px(...p.outside), CLEAR, "transparent outside the art");
+    sameRules(fg, 44 / 108, `${name} foreground`);
+    assert.equal(inkRuns(fg, p.tl[1])[0], Math.max(1, Math.round(2 * scale)), `${name}: the rule is 2 dp`);
+    // Only the five colours and transparency: no grey, no anti-aliasing, no mustard, nothing drawn in the empty tile.
+    const allowed = new Set([CREAM, INK, WORK, PERSONAL, FAMILY, CLEAR].map((c) => c.join(",")));
+    assert.deepEqual([...fg.all()].filter((c) => !allowed.has(c)), [], "only the palette");
+    assert.ok(!fg.all().has(`${MUSTARD},255`), "the coaching mustard tile is gone");
+    // Monochrome: the three tiles opaque, the empty tile and the rules transparent.
+    const mono = png(join(dir, "ic_launcher_monochrome.png"));
+    assert.equal(mono.width, big);
+    for (const k of ["tl", "tr", "bl"]) assert.deepEqual(mono.px(...p[k]), WHITE, `monochrome ${k}: opaque`);
+    assert.equal(mono.px(...p.br)[3], 0, "monochrome: the empty tile stays empty");
+    assert.equal(mono.px(...p.middle)[3], 0, "monochrome: the rules are gaps");
+    // Legacy 48 dp, square and round: the same grid on cream, the art at 44/66 of the icon.
+    for (const f of ["ic_launcher.png", "ic_launcher_round.png"]) {
+      const leg = png(join(dir, f));
+      assert.equal(leg.width, small, f);
+      const q = points(small, 44 / 66);
+      assert.deepEqual(leg.px(...q.tl), WORK, `${f} top-left`);
+      assert.deepEqual(leg.px(...q.tr), PERSONAL, `${f} top-right`);
+      assert.deepEqual(leg.px(...q.bl), FAMILY, `${f} bottom-left`);
+      assert.deepEqual(leg.px(...q.br), CREAM, `${f} bottom-right: empty`);
+      assert.deepEqual(leg.px(...q.middle), INK, `${f} rules`);
+      sameRules(leg, 44 / 66, `${name} ${f}`);
+    }
   });
 }
 
-/** Foreground and monochrome: no ground, the same shape, and each point inside the 66 dp circle that every launcher shows. */
-function adaptiveLayers(fg, mono, size, what) {
-  const at = inRound(size, IN_ADAPTIVE);
-  const clear = (i) => ({ ...i, px: (x, y) => (i.px(x, y)[3] ? i.px(x, y) : [0, 0, 0, 0]) });
-  drawing(clear(fg), at, { ground: [0, 0, 0, 0] }, `${what} foreground`);
-  drawing(clear(mono), at, { dot: WHITE, ground: [0, 0, 0, 0] }, `${what} monochrome`);
-  let far = 0;
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const a = fg.px(x, y)[3];
-    assert.equal(mono.px(x, y)[3], a, `${what}: one shape in both layers (${x}, ${y})`);
-    if (a) far = Math.max(far, Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2));
-  }
-  assert.ok(far <= (33 / 108) * size, `${what}: inside the safe circle (${far} px of ${(33 / 108) * size})`);
-}
-
-test("icon: the adaptive XML has background, foreground and monochrome; the background is the ground of the drawing", () => {
+test("icon: the adaptive XML has background, foreground and monochrome; the background is cream", () => {
   for (const f of ["ic_launcher.xml", "ic_launcher_round.xml"]) {
     const x = readFileSync(join(RES, "mipmap-anydpi-v26", f), "utf8");
     assert.match(x, /<background android:drawable="@color\/ic_launcher_background"\/>/);
     assert.match(x, /<foreground android:drawable="@mipmap\/ic_launcher_foreground"\/>/);
     assert.match(x, /<monochrome android:drawable="@mipmap\/ic_launcher_monochrome"\/>/);
   }
-  assert.match(readFileSync(join(RES, "values/ic_launcher_background.xml"), "utf8"), />#1c1d1f</);
+  assert.match(readFileSync(join(RES, "values/ic_launcher_background.xml"), "utf8"), /#F1E9DA/);
 });
 
-test("kit: icon-512 is 512x512, 32-bit, full-bleed (opaque corners), under 1 MB, the square form", () => {
+test("kit: icon-512 is 512x512, 32-bit, full-bleed (opaque corners), under 1 MB, the same grid", () => {
   const f = join(KIT, "icon-512.png");
   assert.ok(statSync(f).size < 1024 * 1024);
   const i = png(f);
-  assert.deepEqual([i.width, i.height], [512, 512]);
+  assert.equal(i.width, 512);
+  assert.equal(i.height, 512);
   assert.equal(i.colorType, 6, "RGBA, 32-bit");
-  for (const c of [[0, 0], [511, 0], [0, 511], [511, 511]]) assert.deepEqual(i.px(...c), GROUND, `corner ${c}: no pre-rounded corner`);
-  drawing(i, inSquare(512), { ground: GROUND }, "icon-512");
+  for (const c of [[0, 0], [511, 0], [0, 511], [511, 511]]) assert.deepEqual(i.px(...c), CREAM, `corner ${c}: no pre-rounded corner`);
+  const p = points(512, 44 / 66);
+  assert.deepEqual(i.px(...p.tl), WORK);
+  assert.deepEqual(i.px(...p.tr), PERSONAL);
+  assert.deepEqual(i.px(...p.bl), FAMILY);
+  assert.deepEqual(i.px(...p.br), CREAM);
+  assert.deepEqual(i.px(...p.middle), INK);
+  sameRules(i, 44 / 66, "icon-512");
 });
 
 test("kit: the 1024 foreground and monochrome masters", () => {
-  const [fg, mono] = ["foreground", "monochrome"].map((n) => png(join(KIT, `icon-${n}-1024.png`)));
-  for (const i of [fg, mono]) assert.deepEqual([i.width, i.height], [1024, 1024]);
-  adaptiveLayers(fg, mono, 1024, "1024");
+  const fg = png(join(KIT, "icon-foreground-1024.png"));
+  const mono = png(join(KIT, "icon-monochrome-1024.png"));
+  assert.equal(fg.width, 1024);
+  assert.equal(fg.height, 1024);
+  assert.equal(mono.width, 1024);
+  assert.equal(mono.height, 1024);
+  const p = points(1024, 44 / 108);
+  assert.deepEqual(fg.px(...p.br), CREAM);
+  assert.equal(mono.px(...p.br)[3], 0);
+  assert.deepEqual(mono.px(...p.tl), WHITE);
+  sameRules(fg, 44 / 108, "icon-foreground-1024");
 });
 
-test("kit: the banner is 1024x500, 24-bit (no alpha), the letters and one circle on the ground", () => {
+test("kit: the feature graphic is 1024x500, 24-bit (no alpha), with the empty tile", () => {
   const g = png(join(KIT, "feature-graphic-1024x500.png"));
-  assert.deepEqual([g.width, g.height], [1024, 500]);
+  assert.equal(g.width, 1024);
+  assert.equal(g.height, 500);
   assert.equal(g.colorType, 2, "RGB, no alpha");
-  const at = (x, y) => [Math.floor(72 + 6.3889 * (x - 10)), Math.floor(285 + 6.3889 * (y - 58))];
-  assert.deepEqual(g.px(...at(12.5, 52)), WHITE, "the r");
-  assert.deepEqual(g.px(...at(71.6, 52)), WHITE, "the m");
-  assert.deepEqual(g.px(106, 400), DOT);
-  assert.deepEqual(g.px(74, 400), DOT, "its left edge is under the r");
-  for (const p of [[0, 0], [1023, 499], [70, 400], [142, 400], [900, 250]]) assert.deepEqual(g.px(...p), GROUND, `nothing at ${p}`);
+  // The grid: 300 px at (100, 100).
+  assert.deepEqual(g.px(175, 175), WORK);
+  assert.deepEqual(g.px(325, 175), PERSONAL);
+  assert.deepEqual(g.px(175, 325), FAMILY);
+  assert.deepEqual(g.px(325, 325), CREAM);
+  assert.deepEqual(g.px(250, 250), INK);
+  assert.deepEqual(g.px(5, 5), CREAM);
 });
 
 test("kit: 2 to 8 phone screenshots, each 1080x1920 PNG without alpha, under 8 MB", () => {
@@ -170,31 +226,6 @@ test("kit: 2 to 8 phone screenshots, each 1080x1920 PNG without alpha, under 8 M
     assert.equal(s.height, 1920, f);
     assert.equal(s.colorType, 2, `${f}: no alpha`);
     assert.ok(statSync(join(dir, f)).size < 8 * 1024 * 1024, f);
-    // Google's limits for the sides and the shape, and the frame of the family (STORE).
-    assert.ok(Math.min(s.width, s.height) >= 320 && Math.max(s.width, s.height) <= 3840 && Math.max(s.width, s.height) <= 2 * Math.min(s.width, s.height), f);
-    for (const p of [[0, 0], [1079, 1919], [81, 321], [998, 1838], [79, 1000], [1000, 1000], [500, 319], [500, 1840], [150, 240]]) assert.deepEqual(s.px(...p), GROUND, `${f}: ground at ${p}`);
-    for (const p of [[114, 240], [82, 240], [146, 240], [114, 208], [114, 272]]) assert.deepEqual(s.px(...p), DOT, `${f}: the circle at ${p}`);
-    // The caption: one white line on the baseline 160, from x 80, with nothing under it or beside it. (A "p" may go below the line.)
-    const white = [];
-    for (let y = 0; y < 206; y++) for (let x = 0; x < 1080; x++) if (s.px(x, y).join() === WHITE.join()) white.push([x, y]);
-    const [xs, ys] = [0, 1].map((i) => white.map((w) => w[i]));
-    const range = (v) => v.reduce(([lo, hi], n) => [Math.min(lo, n), Math.max(hi, n)], [Infinity, -Infinity]);
-    const [[left, right], [top, foot]] = [range(xs), range(ys)];
-    assert.ok(white.length > 5000 && left >= 80 && left <= 92 && right <= 1000 && top >= 95 && foot >= 158 && foot <= 182, `${f}: the caption (${left}-${right}, ${top}-${foot}, ${white.length})`);
-    for (const p of [[500, 322], [82, 1000], [997, 1000], [500, 1837]]) assert.notDeepEqual(s.px(...p), GROUND, `${f}: the app at ${p}`);
-  }
-});
-
-test("kit: a caption is at most four words, and they stand in the texts of the listing", () => {
-  const toml = readFileSync(join(ROOT, "media.toml"), "utf8");
-  const captions = [...toml.matchAll(/^caption = "(.+)"$/gm)].map((m) => m[1]);
-  assert.equal(captions.length, readdirSync(join(KIT, "screenshots")).length);
-  const fields = [...readFileSync(join(KIT, "listing.md"), "utf8").matchAll(/```text\n([\s\S]*?)\n```/g)].map((m) => m[1]);
-  assert.equal(fields.length, 3, "name, short and full description");
-  const listing = fields.join("\n").toLowerCase(); // a caption begins with a capital letter also when the listing does not
-  for (const c of captions) {
-    assert.ok(c.split(" ").length <= 4, c);
-    assert.ok(listing.includes(c.toLowerCase()), `"${c}" is not in kit/play/listing.md`);
   }
 });
 

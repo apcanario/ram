@@ -1,1 +1,1 @@
-ks ram: one-day planner
+ram: one-day planner

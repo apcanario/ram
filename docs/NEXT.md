@@ -1,21 +1,15 @@
-# ICON and STORE are done (2026-12-26): the new icon, and the pictures of Google Play
+# ram keeps its own icon and name (2026-12-26, ICON-2)
 
-- **State.** Items 52 and 53 are done. `npm run store` makes the icon, the banner and the six framed screens; the source of the icon is `tools/icon.svg`.
-- **Next step for an agent** is still RA-8, below, under KS-NAME, with its question (place: cloud; model: the builder's of `docs/PROCESS.md`). Nothing in `www/` changed, so the record of the front is not touched by these rows.
-- **For Pedro, before the merge, 1 minute:** read the six captions in the pull request. They are words of the listing.
-- **For Pedro, with the next APK, 1 minute:** the icon on the home screen is the word "ram" and one pink circle, also as a themed icon.
-- **For Pedro to decide:** the listing says "seven fixed types"; since S7 a person can add, change and delete them. It is older than this row and not about the name or the look, so it stays.
-
-# KS-NAME is done (2026-12-26): installed, the app is "ks ram"
-
-- **State.** Item 51 is done: the APK and the store title say "ks ram". The name inside the page is still "ram".
-- **Next step for an agent** is RA-8, the record of the front made again (under RA-49, below, with its place and model). **One question goes with it:** a shortcut to the web preview still gets the name "ram", from `<title>` in `www/index.html`. A line `<meta name="apple-mobile-web-app-title" content="ks ram">` (and `application-name`) would change that, but the record holds each named meta tag, so it goes in before the record is made.
-- **For Pedro, with the next APK, 1 minute:** install it over the old one. The name under the icon is "ks ram", there is one icon, and your days are there.
+- **State.** Pedro: "Ram is not kuro". The new icon, the framed store pictures and the name "ks ram" of items 51 to 53 are taken back. The app, the icon, the listing and the pictures are as they were before that evening.
+- **Next step for an agent** is RA-8, the record of the front made again (under RA-49, below, with its place and model).
+- **For Pedro, with the next APK, 1 minute:** the icon is the grid with the empty slot, and the name under it is "ram".
+- **For Pedro to decide:** the listing says "seven fixed types"; since S7 a person can add, change and delete them.
+- **For Pedro to decide:** in the example data of the store pictures, a parked task speaks of "the groove app". No picture shows it.
 
 # RA-49 is done (2026-12-26): Paste, Clear and Add are whole words in Settings
 
 - **State.** Item 49 is done. `6-settings` is new in `kit/play/` and `fastlane/`, and so is the case shot `settings-categories`.
-- **Next step for an agent, after the merge** (place: cloud; model: the builder's of `docs/PROCESS.md`): (RA-8) make the record of the front again from the commit of `main` that has RA-49 (`npm run front -- write <commit>`), and empty `test/front/known.json`.
+- **Next step for an agent, after the merge** (place: cloud; model: the builder's of `docs/PROCESS.md`): RA-8: make the record of the front again from the commit of `main` that has RA-49 (`npm run front -- write <commit>`), and empty `test/front/known.json`.
 - **For Pedro, with the next APK, 1 minute:** Settings: "Paste", "Clear" and "Add" are whole, also with the larger text of the phone.
 - **Next step for Pedro** is still item 13 (H4), below, under RA-2, with its place and model.
 
@@ -83,8 +77,8 @@ Carried from S5 (docs/archive/2026-12-06-S5-build.md, docs/archive/2026-12-06-S5
 - The S5 phone check is in docs/BACKLOG.md, Done; a failure there is a failure for F1 like any other.
 
 Carried from S6 (docs/archive/2026-12-06-S6-build.md, docs/archive/2026-12-06-S6-review.md):
-- The icon is drawn by tools/make_icon.py from tools/icon.svg (the word and one circle, since ICON). It also renders kit/play/'s icon masters and banner. The S6 phone check (launcher icon, themed icon, the app as before) is in docs/BACKLOG.md, Done; a failure there is a failure for F1. Its words on the icon are of the old one: for the icon, the line under ICON counts.
-- kit/play/ is the Play Store kit. Its pictures come from `npm run store`, and portfolio/shots/ from the shared media kit (both: media.toml and tools/media/; commands at the top of media.toml; media.lock holds the hashes) and must not be hand-edited; smoke drives the same Play screens; www/privacy.html is written by npm run privacy from kit/play/privacy-policy.md, and check fails if they differ. An F1 change to what the app sends, stores or asks for must update privacy-policy.md and data-safety.md in the same commit; a change to a screen in the shots retakes them.
+- The icon is drawn by tools/make_icon.py (2x2 grid, bottom-right tile empty and cream; in the themed icon the empty tile is transparent). It also renders kit/play/'s icon masters and feature graphic. The S6 phone check (launcher icon, themed icon, the app as before) is in docs/BACKLOG.md, Done; a failure there is a failure for F1.
+- kit/play/ is the Play Store kit. Its screenshots, and portfolio/shots/, come from the shared media kit (media.toml and tools/media/; commands at the top of media.toml; media.lock holds their hashes) and must not be hand-edited; smoke drives the same Play screens; www/privacy.html is written by npm run privacy from kit/play/privacy-policy.md, and check fails if they differ. An F1 change to what the app sends, stores or asks for must update privacy-policy.md and data-safety.md in the same commit; a change to a screen in the shots retakes them.
 - .github/workflows/release.yml alone makes the signed AAB (since PL-9), on a release and only when Pedro has added the four secrets (H7); otherwise the release is made with no signed bundle. apk.yml is unchanged. No agent creates or handles a keystore, password or key.
 - Before Pedro installs a Play build on his phone: Copy backup first. The Play build cannot install over the debug APK (a different signature), and uninstalling the debug APK deletes all of ram's data; Paste backup after installing.
 - Open for Pedro's veto, not failures unless his notes say so: there is no privacy-policy link inside the app, which Play asks for (an Ideas line and H8).

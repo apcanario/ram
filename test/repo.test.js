@@ -64,9 +64,9 @@ test("the Capture shortcut: a static shortcut whose intent www/ reads as com.apc
   assert.match(readFileSync(join(ROOT, "www/js/app.js"), "utf8"), /com\\\.apcanario\\\.ram:\\\/\\\/capture/);
 });
 
-test("KS-NAME: installed, the app is ks ram in each place that gives the name; what makes it the same app is unchanged", () => {
+test("KS-NAME: installed, the app is ram in each place that gives the name; what makes it the same app is unchanged", () => {
   const read = (f) => readFileSync(join(ROOT, f), "utf8");
-  const NAME = "ks ram"; // the one place to change when the name changes: the test is then red for each place that is left
+  const NAME = "ram"; // the one place to change when the name changes: the test is then red for each place that is left
   const x = read("android/app/src/main/res/values/strings.xml");
   const string = (k) => x.match(new RegExp(`<string name="${k}">([^<]*)</string>`))?.[1];
   // The launcher shows the label of the activity, and Android's Settings the label of the application.
@@ -79,8 +79,8 @@ test("KS-NAME: installed, the app is ks ram in each place that gives the name; w
   const c = read("capacitor.config.ts");
   assert.equal(c.match(/appName: "([^"]*)"/)?.[1], NAME);
   assert.equal(read("fastlane/metadata/android/en-GB/title.txt"), `${NAME}: one-day planner\n`);
-  assert.ok(read("docs/INSTALL.md").includes(`The name under the icon is "${NAME}"`), "docs/INSTALL.md");
-  assert.ok(read("docs/CHANGELOG.md").split("\n## ")[1].includes(`The name under the icon is now "${NAME}"`), "the release notes, [Unreleased]");
+  // Pedro: "Ram is not kuro". The release notes and the texts of the store give it no other name.
+  for (const [f, t] of [["[Unreleased]", read("docs/CHANGELOG.md").split("\n## ")[1]], ["listing.md", read("kit/play/listing.md")], ["INSTALL.md", read("docs/INSTALL.md")], ["README.md", read("README.md")]]) assert.doesNotMatch(t, /\bks\b|kuro/i, f);
   // The web preview has no manifest. One that comes later needs this name too.
   assert.doesNotMatch(read("www/index.html"), /rel="?manifest/, "a manifest: test its name and short_name here");
   assert.deepEqual(files.filter((f) => /^www\/.*(manifest.*\.json|\.webmanifest)$/.test(f)), []);

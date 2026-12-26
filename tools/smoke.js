@@ -26,23 +26,24 @@
 // view, the slot sheet and Parked, and a delete there has Undo; a category added in Settings with fixed items appears in
 // the picker and its sheet (chips); a deleted category's past day still renders in its hue; rules 2 and 4 on every
 // screen S7 touches. The retaken Play shots pass S6's cases (S6 runs them from tools/play-fixture.json).
-// S6 cases: tools/store.mjs takes the six Play screenshots (Today, the focus view, Plan, a slot sheet, Parked,
+// S6 cases: tools/play-shots.js takes the six Play screenshots (Today, the focus view, Plan, a slot sheet, Parked,
 // Settings without a key) from the fixture; each file is 1080x1920; no request leaves the page; no key is set or shown;
 // rule 2 and rule 4 hold on the screens they cover; only invented names appear. The privacy page (www/privacy.html)
 // opens at 360 px with no overflow, in the look, with the bundled fonts and no outside request.
-// The S6 cases drive the Play screens of `npm run store` ([store] in media.toml, tools/media/harness.js) and check the committed PNGs.
-// Writes its own 720 px screenshots (360 css px at 2x) to .gate/shots/, for looking only: the committed store
-// pictures come from `npm run store` and the case shots from the media kit (see media.toml), never from here.
+// The S6 cases drive the media kit's Play screens (media.toml, tools/media/harness.js) and check the committed PNGs.
+// Writes its own 720 px screenshots (360 css px at 2x) to .gate/shots/, for looking only: the committed store and case
+// shots come from the media kit (see media.toml), never from here.
 import { chromium } from "playwright";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { serve } from "./serve.js";
-import { storeScreens } from "./store.mjs";
 import { css } from "./css.js";
+import { buildMediaApp } from "./media/build.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SHOTS = `${ROOT}.gate/shots/`;
-const PLAY_SHOTS = ["1-today", "2-plan", "3-parked", "4-focus", "5-slot-sheet", "6-settings"];
+const PLAY_SHOTS = ["1-today", "2-focus", "3-plan", "4-slot-sheet", "5-parked", "6-settings"];
 const seed = JSON.parse(readFileSync(`${ROOT}tools/seed-demo.json`, "utf8"));
 const parkedTitles = seed.tasks.map((t) => t.title);
 const KEY = "test-key-not-real";
@@ -1868,23 +1869,39 @@ function pngSize(path) {
   return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), alpha: b[25] === 6 };
 }
 
-/** Drives each Play screen as `npm run store` does; returns its text and requests. */
+/** The kit's screens and sizes, from media.toml (Python reads the TOML; node has no reader). */
+function media() {
+  return JSON.parse(execFileSync("python3", ["-c", "import json,tomllib;print(json.dumps(tomllib.load(open('media.toml','rb'))))"], { cwd: ROOT, encoding: "utf8" }));
+}
+
+/** Drives each Play screen as the kit does (same harness, clicks, wait and fixed Date); returns its text and requests. */
 async function playScreens() {
-  const out = { shots: [], outside: [], errors: [], cut: [], keyField: null, storedKey: undefined };
-  await storeScreens(browser, async (page, s) => {
-    out.shots.push({ name: s.name, file: `${ROOT}kit/play/screenshots/${s.name}-play.png`, text: await page.locator(s.text).innerText() });
-    if (s.name === "1-today") {
-      out.cut = await page.evaluate(() => [...document.querySelectorAll("#today-board .day-tile")].flatMap((t) => [...t.querySelectorAll(".item")]
-        .filter((i) => i.getBoundingClientRect().bottom > t.getBoundingClientRect().bottom).map((i) => i.textContent.trim())));
+  const cfg = media();
+  const app = await serve(0, buildMediaApp());
+  const base = `http://127.0.0.1:${app.address().port}`;
+  const size = cfg.sizes.play;
+  const out = { shots: [], outside: [], errors: [], keyField: null, storedKey: undefined };
+  try {
+    for (const s of cfg.screens.filter((x) => x.sizes.includes("play"))) {
+      const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: size.scale, reducedMotion: "reduce", timezoneId: "UTC", locale: "en-US" });
+      const page = await context.newPage();
+      await page.clock.setFixedTime(cfg.time.fixed);
+      page.on("request", (r) => { if (!r.url().startsWith(base)) out.outside.push(r.url()); });
+      page.on("pageerror", (e) => out.errors.push(String(e)));
+      await page.goto(base + s.route);
+      for (const sel of s.clicks ?? []) await page.click(sel);
+      await page.waitForSelector(s.wait);
+      await page.evaluate(() => document.fonts.ready);
+      out.shots.push({ name: s.name, file: `${ROOT}${cfg.out.store}/${s.name}-play.png`, text: await page.locator(s.text).innerText() });
+      if (s.name === "6-settings") {
+        out.keyField = await page.locator("#api-key").inputValue();
+        out.storedKey = await page.evaluate(async () => { const { openStore } = await import("./js/store.js"); const st = await openStore(); const k = await st.apiKey(); st.close(); return k; });
+      }
+      await context.close();
     }
-    if (s.name === "6-settings") {
-      out.keyField = await page.locator("#api-key").inputValue();
-      out.storedKey = await page.evaluate(async () => { const { openStore } = await import("./js/store.js"); const st = await openStore(); const k = await st.apiKey(); st.close(); return k; });
-    }
-  }, (page, base) => {
-    page.on("request", (r) => { if (!r.url().startsWith(base)) out.outside.push(r.url()); });
-    page.on("pageerror", (e) => out.errors.push(String(e)));
-  });
+  } finally {
+    app.close();
+  }
   return out;
 }
 
@@ -1896,21 +1913,20 @@ async function s6() {
     ok(d.w === 1080 && d.h === 1920 && !d.alpha, `S6 play shot ${x.name}: 1080x1920, no alpha (${d.w}x${d.h})`);
     ok(!/sk-ant-/.test(x.text) && !x.text.includes(KEY), `S6 play shot ${x.name}: no key on screen`);
   }
-  ok(r.cut.length === 0, `STORE play shot 1-today: each item is whole${r.cut.length ? ` (cut: ${r.cut.join(", ")})` : ""}`);
   ok(r.outside.length === 0, `S6 play shots: no request left the page${r.outside.length ? ` (${r.outside.join(", ")})` : ""}`);
   ok(r.errors.length === 0, `S6 play shots: no page errors${r.errors.length ? ` (${r.errors.join(" | ")})` : ""}`);
   ok(r.keyField === "" && r.storedKey === null, `S6 play shots: Settings without a key (field ${JSON.stringify(r.keyField)}, stored ${JSON.stringify(r.storedKey)})`);
   const text = Object.fromEntries(r.shots.map((x) => [x.name, x.text]));
   const parked = seed.tasks.filter((t) => t.title !== "Fix the leaking kitchen tap").map((t) => t.title); // that one is pulled onto today
-  for (const name of ["1-today", "2-plan", "4-focus", "5-slot-sheet"]) {
+  for (const name of ["1-today", "2-focus", "3-plan", "4-slot-sheet"]) {
     const shown = parked.filter((t) => text[name].includes(t));
     ok(shown.length === 0, `S6 play shot ${name}: no parked title${shown.length ? ` (${shown.join(", ")})` : ""}`);
     ok(!/\d\s*parked|parked\s*[·:(]?\s*\d/i.test(text[name]), `S6 play shot ${name}: no number next to "parked"`);
   }
-  for (const name of ["1-today", "4-focus"]) {
+  for (const name of ["1-today", "2-focus"]) {
     ok(!/\d\s*(\/|of)\s*\d/i.test(text[name]) && !/streak/i.test(text[name]), `S6 play shot ${name}: no counter (rule 4)`);
   }
-  ok(text["3-parked"].includes("Send the roadmap draft to Marta"), "S6 play shot 3-parked: the parked tasks are there");
+  ok(text["5-parked"].includes("Send the roadmap draft to Marta"), "S6 play shot 5-parked: the parked tasks are there");
   // Invented names only (SPEC rule 7): every capitalised word that is not a UI word, a slot or a sentence start is one
   // of the seed's invented people.
   const people = new Set(["Sofia", "Marta", "Leo", "Tomás"]);

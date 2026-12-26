@@ -1,6 +1,6 @@
 # The tokens of ram
 
-`design/tokens.json` is the source. `npm run tokens` writes `www/css/tokens.css`; each page links it before `www/css/app.css`. `npm run check` fails when the two do not agree, when a page has no link, when `app.css` holds a colour or a token of its own, and when a copy of a colour outside the CSS is not the token (the seeded categories in `www/js/rules.js`, `theme-color`, the ground in `capacitor.config.ts`; the ground of the icon is its own since ICON). The names are ram's own. The report before this step: `docs/archive/2026-12-22-g4-tokens/tokens-report-before.md`.
+`design/tokens.json` is the source. `npm run tokens` writes `www/css/tokens.css`; each page links it before `www/css/app.css`. `npm run check` fails when the two do not agree, when a page has no link, when `app.css` holds a colour or a token of its own, and when a copy of a colour outside the CSS is not the token (the seeded categories in `www/js/rules.js`, `theme-color`, the ground in `capacitor.config.ts` and in `ic_launcher_background.xml`). The names are ram's own. The report before this step: `docs/archive/2026-12-22-g4-tokens/tokens-report-before.md`.
 
 ram has one theme, light (`docs/PROCESS.md`, Hard rules). The state of a slot is not a theme: a tile gets its hue from `--c`, which the app sets from the data on that tile. `--c` is therefore not a token.
 

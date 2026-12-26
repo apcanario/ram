@@ -20,3 +20,5 @@ closed: 2026-12-26
 Done 26 Dec 2026 (KS-NAME): both APK labels, `appName` and the store title. The web preview has no manifest; its title stays "ram" (`docs/NEXT.md`).
 
 Pedro, later the same day: "And it's all lowercase. It's always been lowercase." The name was "KS RAM" for one hour; it is "ks ram" since ICON.
+
+**Taken back the same evening (ICON-2).** Pedro: "Ram is not kuro". The installed name and the store title are "ram" again.
