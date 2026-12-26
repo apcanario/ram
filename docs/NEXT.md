@@ -1,6 +1,6 @@
 # PL-12 is done (2026-12-26): the pictures for Google Play
 
-- **State.** Items 47 and 48 are done. The six pictures are of the app of today; two are new, because the example baseline has no health words now.
+- **State.** Items 47 and 48 are done. The six pictures are of the app of today; three are new, because the example data has no health words and nothing like Pedro's own coaching now.
 - **Next step** is still the one of RA-2, below: item 13 (H4), and it needs Pedro (place: a chat on apcanario/ram; model: Sonnet 5.6).
 - **For Pedro to decide, both in the inbox:** item 49, Settings cuts "Paste", "Clear" and "Add" to "P…", "C…" and "A…", also in the store picture; item 50, two case shots of the portfolio show "meds" and "water".
 

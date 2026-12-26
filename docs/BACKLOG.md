@@ -90,7 +90,7 @@ Case of `npm run parts`: "finger: a quick stroke on the toast does not take the 
 
 ### 49-settings-cuts-the-words-of-three-buttons-paste-c · Settings cuts the words of three buttons: Paste, Clear and Add show as P…, C… and A…
 
-- (PL-12, 26 Dec 2026) In the Play picture 6-settings, at 414 px, and so in the app. The fitted words get smaller to 12 px and are then cut (SPEC 11). It is an app fault that a store visitor can see. NEXT has "P…" and "C…" open for Pedro's veto since S6; the "Add" buttons do the same. After a repair: the picture 6-settings again, and its copy in fastlane/.
+- (PL-12, 26 Dec 2026) In the Play picture 6-settings, at 414 px, and so in the app. The fitted words get smaller to 12 px and are then cut (SPEC 11). It is an app fault that a store visitor can see. NEXT has "P…" and "C…" open for Pedro's veto since S6; the "Add" buttons do the same. After a repair: the picture 6-settings again, and its copy in fastlane/; and the case shot settings-categories, which shows "A…" too.
 
 ### 50-the-case-shots-of-portfolio-show-health-words-of · The case shots of portfolio/ show health words of the demo seed (meds, water)
 
@@ -102,7 +102,7 @@ Case of `npm run parts`: "finger: a quick stroke on the toast does not take the 
 
 Asked by the conductor of the product pipeline.
 
-Done 26 Dec 2026 (PL-12): the look had not changed: with the old example data all six came out the same, pixel for pixel. The example baseline changed, so 1-today and 6-settings are new. Sheet: `docs/archive/2026-12-26-PL-12/old-new.png`.
+Done 26 Dec 2026 (PL-12): the look had not changed: with the old example data all six came out the same, pixel for pixel. The example data changed, so 1-today, 5-parked and 6-settings are new. Sheet: `docs/archive/2026-12-26-PL-12/old-new.png`.
 
 ### 47-the-plant-run-of-the-front-proof-stops-one-plant · The plant run of the front proof stops: one plant looks for an old line of app.css (S · closed 2026-12-26)
 
