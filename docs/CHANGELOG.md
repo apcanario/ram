@@ -8,6 +8,20 @@ First release. Plan each day in up to four slots of three things, cross things o
 
 - Project template updated to v0.27.0-799-g29442dac.
 
+## 26 Dec 2026 · RA-2: Pedro's answers go into the records, and ram is live on the web (items 12, 13 and 15)
+
+Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and one fresh reader agent for the front record. Nothing in the app changes.
+
+- **Item 12 (H3), closed.** Pedro on the full day, 22 December: "I think it works wonderfully". Its weak side: "it's one more step in the process. It's one more app". Both stand in the row and in `portfolio/notes.md`. He named no failure, so there is no row of fixes.
+- **Status:** `portfolio/case.toml` goes from `building` to `live`, for the web. The store is not live. No sentence of the case changes.
+- **Item 15 (H6), closed:** the account is verified, with no app in it yet. The answer does not name the trader status or "Create app". **Ruling:** the row closes, as the conductor asked, and that part stays open as one line in H9 (item 18), where the account is first used — cost if wrong: one line.
+- **Item 13 (H4), stays open.** His yes of 24 December ("Good", "Right on", "Good") covers three texts. The row also asks for the captions, the decisions and the changes. `case.toml` says that he approved more lines, named in row PF9b of apcanario/portfolio, which this session cannot read; so this repo shows no answer on them, and the question is now only that.
+- **Front record:** made again from `8810945`, the commit of `main` with the privacy link, as PL-8 left it to do. `known.json` is empty and `meant.txt` is gone. Before that: exactly the 11 cases of `meant.txt` changed in `behaviour.txt`, each equal letter for letter. After it: `npm run front` EQUAL in two runs (318 states, 318 pictures, 64 cases).
+- **Found, not repaired:** `npm run front -- plant` stops, on `main` too, because one plant looks for a line of `app.css` that PL-8 changed. This row may change no code, so it is item 47. With that line right, on a copy: 27 found, 0 not found.
+- **Not run:** `tools/check.py` of the portfolio; that repo is not in this session.
+- **Review:** 0 error, 3 should-fix, 4 minor. The reader made the record again and got the same two files, byte for byte. The should-fix are applied (what is known about H4, the ruling on H6, the prompt in `docs/NEXT.md`), and minors 4 and 5. Minor 6 stays: an inbox item gets its done-when when it is sized. Minor 7 needs nothing: the two EQUAL runs were made here before the review, and the gate made a third. `docs/archive/2026-12-26-RA-2-review.md`.
+- **Models:** Opus 5.6 (worker and reader).
+
 ## 26 Dec 2026 · PL-9: one signed bundle for Google Play, from `release.yml` alone (item 28)
 
 Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and two fresh reader agents that did not build it. Nothing in the app changes.
