@@ -4,9 +4,15 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 ## [Unreleased]
 
-First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also with two fingers that go to the side, and also when the message goes while the finger is on it. Two fingers that only rest on a message no longer put it away. In Settings, a second tap on Add no longer deletes the label that was just added. A tap counts also when a message comes in under the finger. When the phone closes ram while you type a note, an edit or a new label, the words are there when you open it again. Two open tabs of the web preview no longer overwrite each other's lists and ticks. Settings has a link to the privacy policy. In Settings, "Paste", "Clear" and "Add" show the whole word. The name under the icon is now "ks ram"; it is the same app, and your data stays. The icon is new: the word "ram" and one circle.
+First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also with two fingers that go to the side, and also when the message goes while the finger is on it. Two fingers that only rest on a message no longer put it away. In Settings, a second tap on Add no longer deletes the label that was just added. A tap counts also when a message comes in under the finger. When the phone closes ram while you type a note, an edit or a new label, the words are there when you open it again. Two open tabs of the web preview no longer overwrite each other's lists and ticks. Settings has a link to the privacy policy. In Settings, "Paste", "Clear" and "Add" show the whole word. The icon is new: the word "ram" and one circle.
 
 - Project template updated to v0.27.0-799-g29442dac.
+
+## 26 Dec 2026 · ICON-2: the installed name is "ram" again (item 51)
+
+ICON-2 · 2026-12-26 · 23:08 to 23:08 UTC · 1 min
+
+Pedro: "Ram is not kuro". Both APK labels, `appName`, the store title ("ram: one-day planner", 20 of 30 characters) and `docs/INSTALL.md` say "ram"; the entries below that say "ks ram" or "KS RAM" are history. The icon and the pictures are not changed. `test/repo.test.js` was red before and green after; it also refuses "ks" in the release notes, the listing, the install guide and the README. No fresh reader: only a name, in the places that one test holds.
 
 ## 26 Dec 2026 · STORE: the pictures of Google Play in the look of the family (item 53)
 
@@ -45,7 +51,7 @@ Asked by Pedro: "I wanted a plain font with the circles. Go back to the first on
 
 KS-NAME · 2026-12-26 · 22:03 to 22:09 UTC · 6 min
 
-Asked by Pedro: "All app names now carry KS before the name when installed standalone". KS stands for Kuro Suite. One cloud worker chat, and one fresh reader agent that did not build it.
+Asked by Pedro: "All app names now carry KS before the name when installed standalone". One cloud worker chat, and one fresh reader agent that did not build it.
 
 - **Changed:** both labels in `strings.xml` (`app_name`, and `title_activity_main`, which is the one under the icon), `appName` in `capacitor.config.ts`, and the store title, now "KS RAM: one-day planner" (23 of 30 characters), in `fastlane/` and in `kit/play/listing.md`. `docs/INSTALL.md` says the new name.
 - **Not changed:** the package name, the address of the shortcut, the database, the file names, the icons, the name inside the page, and the other texts of the listing.

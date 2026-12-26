@@ -1,16 +1,16 @@
 # ICON and STORE are done (2026-12-26): the new icon, and the pictures of Google Play
 
 - **State.** Items 52 and 53 are done. `npm run store` makes the icon, the banner and the six framed screens; the source of the icon is `tools/icon.svg`.
-- **Next step for an agent** is still RA-8, below, under KS-NAME, with its question (place: cloud; model: the builder's of `docs/PROCESS.md`). Nothing in `www/` changed, so the record of the front is not touched by these rows.
+- **Next step for an agent** is still RA-8, below, under RA-49 (place: cloud; model: the builder's of `docs/PROCESS.md`). Nothing in `www/` changed, so the record of the front is not touched by these rows.
 - **For Pedro, before the merge, 1 minute:** read the six captions in the pull request. They are words of the listing.
 - **For Pedro, with the next APK, 1 minute:** the icon on the home screen is the word "ram" and one pink circle, also as a themed icon.
 - **For Pedro to decide:** the listing says "seven fixed types"; since S7 a person can add, change and delete them. It is older than this row and not about the name or the look, so it stays.
 
-# KS-NAME is done (2026-12-26): installed, the app is "ks ram"
+# The installed name is "ram" (2026-12-26, KS-NAME and ICON-2)
 
-- **State.** Item 51 is done: the APK and the store title say "ks ram". The name inside the page is still "ram".
-- **Next step for an agent** is RA-8, the record of the front made again (under RA-49, below, with its place and model). **One question goes with it:** a shortcut to the web preview still gets the name "ram", from `<title>` in `www/index.html`. A line `<meta name="apple-mobile-web-app-title" content="ks ram">` (and `application-name`) would change that, but the record holds each named meta tag, so it goes in before the record is made.
-- **For Pedro, with the next APK, 1 minute:** install it over the old one. The name under the icon is "ks ram", there is one icon, and your days are there.
+- **State.** Item 51 is closed: Pedro said "Ram is not kuro", so the APK and the store title say "ram", as before that day. A shortcut to the web preview says "ram" too, so nothing about the name is open.
+- **Next step for an agent** is RA-8, the record of the front made again (under RA-49, below, with its place and model).
+- **For Pedro, with the next APK, 1 minute:** install it over the old one. The name under the icon is "ram", there is one icon, and your days are there.
 
 # RA-49 is done (2026-12-26): Paste, Clear and Add are whole words in Settings
 
