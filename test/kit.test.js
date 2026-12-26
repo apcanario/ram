@@ -174,15 +174,24 @@ test("kit: 2 to 8 phone screenshots, each 1080x1920 PNG without alpha, under 8 M
     assert.ok(Math.min(s.width, s.height) >= 320 && Math.max(s.width, s.height) <= 3840 && Math.max(s.width, s.height) <= 2 * Math.min(s.width, s.height), f);
     for (const p of [[0, 0], [1079, 1919], [81, 321], [998, 1838], [79, 1000], [1000, 1000], [500, 319], [500, 1840], [150, 240]]) assert.deepEqual(s.px(...p), GROUND, `${f}: ground at ${p}`);
     for (const p of [[114, 240], [82, 240], [146, 240], [114, 208], [114, 272]]) assert.deepEqual(s.px(...p), DOT, `${f}: the circle at ${p}`);
+    // The caption: one white line on the baseline 160, from x 80, with nothing under it or beside it. (A "p" may go below the line.)
+    const white = [];
+    for (let y = 0; y < 206; y++) for (let x = 0; x < 1080; x++) if (s.px(x, y).join() === WHITE.join()) white.push([x, y]);
+    const [xs, ys] = [0, 1].map((i) => white.map((w) => w[i]));
+    const range = (v) => v.reduce(([lo, hi], n) => [Math.min(lo, n), Math.max(hi, n)], [Infinity, -Infinity]);
+    const [[left, right], [top, foot]] = [range(xs), range(ys)];
+    assert.ok(white.length > 5000 && left >= 80 && left <= 92 && right <= 1000 && top >= 95 && foot >= 158 && foot <= 182, `${f}: the caption (${left}-${right}, ${top}-${foot}, ${white.length})`);
     for (const p of [[500, 322], [82, 1000], [997, 1000], [500, 1837]]) assert.notDeepEqual(s.px(...p), GROUND, `${f}: the app at ${p}`);
   }
 });
 
-test("kit: a caption is at most four words, and they stand in the listing as they are", () => {
+test("kit: a caption is at most four words, and they stand in the texts of the listing", () => {
   const toml = readFileSync(join(ROOT, "media.toml"), "utf8");
   const captions = [...toml.matchAll(/^caption = "(.+)"$/gm)].map((m) => m[1]);
   assert.equal(captions.length, readdirSync(join(KIT, "screenshots")).length);
-  const listing = readFileSync(join(KIT, "listing.md"), "utf8").toLowerCase();
+  const fields = [...readFileSync(join(KIT, "listing.md"), "utf8").matchAll(/```text\n([\s\S]*?)\n```/g)].map((m) => m[1]);
+  assert.equal(fields.length, 3, "name, short and full description");
+  const listing = fields.join("\n").toLowerCase(); // a caption begins with a capital letter also when the listing does not
   for (const c of captions) {
     assert.ok(c.split(" ").length <= 4, c);
     assert.ok(listing.includes(c.toLowerCase()), `"${c}" is not in kit/play/listing.md`);

@@ -31,8 +31,8 @@
 // rule 2 and rule 4 hold on the screens they cover; only invented names appear. The privacy page (www/privacy.html)
 // opens at 360 px with no overflow, in the look, with the bundled fonts and no outside request.
 // The S6 cases drive the Play screens of `npm run store` ([store] in media.toml, tools/media/harness.js) and check the committed PNGs.
-// Writes its own 720 px screenshots (360 css px at 2x) to .gate/shots/, for looking only: the committed store and case
-// shots come from the media kit (see media.toml), never from here.
+// Writes its own 720 px screenshots (360 css px at 2x) to .gate/shots/, for looking only: the committed store
+// pictures come from `npm run store` and the case shots from the media kit (see media.toml), never from here.
 import { chromium } from "playwright";
 import { mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
