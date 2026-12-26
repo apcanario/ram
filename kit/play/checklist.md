@@ -73,7 +73,7 @@ marked **Not confirmed**. The tasks for Pedro are H6 to H9 in `docs/BACKLOG.md`.
   6 Dec 2026). Title rules: no emojis, no ALL CAPS unless the brand, no ranking, price or Play-programme claims.
   https://support.google.com/googleplay/android-developer/answer/9898842 (read 6 Dec 2026; stored copy of 6 Dec 2026).
   ram: `kit/play/listing.md` (20, 77 and 2494 characters, counted by `npm run check`).
-- [ ] **Contact email (H8).** The placeholder "Contact: to be added." in `kit/play/listing.md` and `kit/play/privacy-policy.md`.
+- [ ] **Contact email (H8).** ram: in `kit/play/listing.md`, "Contact details", and in `kit/play/privacy-policy.md`.
 - [ ] **App icon.** "32-bit PNG (with alpha)", "512px by 512px", "Maximum file size: 1024KB"; no badges or text that
   "suggest ranking, price, Google Play categories, or otherwise mislead users."
   https://support.google.com/googleplay/android-developer/answer/9866151 (read 6 Dec 2026; stored copy of 6 Dec 2026).
@@ -91,8 +91,8 @@ marked **Not confirmed**. The tasks for Pedro are H6 to H9 in `docs/BACKLOG.md`.
 - [ ] **Privacy policy.** "You must link to a privacy policy on your store listing and within your app", even when the app
   accesses no personal or sensitive data. https://support.google.com/googleplay/android-developer/answer/9859455 (read
   6 Dec 2026; stored copy of 5 Dec 2026). ram: `kit/play/privacy-policy.md`, served as
-  https://apcanario.github.io/ram/privacy.html once Pages deploys (H8). **Open:** the app has no link to it inside the
-  app (SPEC section 10 lists none); see the build notes. Pedro's call before submitting.
+  https://apcanario.github.io/ram/privacy.html on Pages (H8). In the app: Settings,
+  "Privacy policy" (SPEC section 10).
 - [ ] **App access.** "You must provide all required details to enable access to your app" when parts of it are
   restricted by login or other authentication (same page, answer/9859455). ram has no login. Answer: all functionality is
   available without special access, with the note that filing a note under a slot uses the user's own Anthropic API key

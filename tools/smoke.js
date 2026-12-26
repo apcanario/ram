@@ -1453,6 +1453,28 @@ function storeState(page) {
   });
 }
 
+/** PL-8: the one link of Settings, by a tap and by keyboard. The page itself is played here: no request leaves the test. */
+async function privacyLink(page, context, where) {
+  const URL_ = "https://apcanario.github.io/ram/privacy.html", link = page.locator("#settings").getByRole("link");
+  ok(await link.count() === 1 && (await link.getAttribute("href")) === URL_, `PL-8 ${where}: Settings has one link, the privacy policy`);
+  await context.route(URL_, (r) => r.fulfill({ contentType: "text/html", body: "<title>policy</title>" }));
+  await link.scrollIntoViewIfNeeded();
+  const box = await link.boundingBox();
+  ok(box.height >= 44 && box.width >= 44, `PL-8 ${where}: the link is a target of 44 px (${Math.round(box.width)}x${Math.round(box.height)})`);
+  const opens = async (act) => {
+    const [tab] = await Promise.all([context.waitForEvent("page", { timeout: 5000 }), act()]);
+    await tab.waitForLoadState();
+    const got = tab.url();
+    await tab.close();
+    return got === URL_ && await page.locator("#settings").isVisible();
+  };
+  ok(await opens(() => link.click()), `PL-8 ${where}: a tap opens the policy beside ram; Settings stays open`);
+  await page.locator("#paste-backup").focus();
+  for (let i = 0; i < 4 && !(await link.evaluate((n) => n === document.activeElement)); i++) await page.keyboard.press("Tab");
+  ok(await link.evaluate((n) => n === document.activeElement && getComputedStyle(n).outlineStyle === "solid"), `PL-8 ${where}: Tab comes to the link and shows it`);
+  ok(await opens(() => page.keyboard.press("Enter")), `PL-8 ${where}: Enter opens it`);
+}
+
 async function s5() {
   const MON = new Date(2026, 11, 7, 9, 0, 0); // Monday 7 Dec 2026, the fake clock
   const { context, page: p } = await newPage({ native: true, clockAt: MON });
@@ -1535,6 +1557,7 @@ async function s5() {
   ok(await storeState(p) === before, "S5 copy export: nothing in the store changed");
   await noOverflow(p, "S5 settings");
   await look(p, "S5 settings");
+  await privacyLink(p, context, "APK");
   await p.click("#close-settings");
   await settled(p);
   await tab(p, "today");
@@ -1569,6 +1592,7 @@ async function s5() {
   ok((await q.locator("#backup-status").innerText()).startsWith("Could not reach the clipboard"), "S5 fallback: the status says so");
   await noOverflow(q, "S5 settings (fallback box)");
   await look(q, "S5 settings (fallback box)");
+  await privacyLink(q, c2, "web");
   ok(q.errors.length === 0, `S5 fallback: no page errors${q.errors.length ? ` (${q.errors.join(" | ")})` : ""}`);
   await c2.close();
 }

@@ -58,23 +58,6 @@ Paste:
 You see: four secrets listed, and a green run with the artifact ram-release-aab. If it says the alias does not exist, tell a chat on apcanario/ram
 Minutes: about 10
 
-### 17-h8-contact-and-privacy-url · H8. Contact and privacy URL (S · needs Pedro)
-
-- **H8. Contact and privacy URL.** Supply the contact email (it replaces "Contact: to be added." in `kit/play/listing.md` and `kit/play/privacy-policy.md`, then `npm run privacy`) and give Play the privacy policy URL once Pages serves it: https://apcanario.github.io/ram/privacy.html. Play also asks for a link to the policy inside the app, which ram does not have (SPEC 10 lists none; see Ideas): decide before H9.
-
-The email is the public support address chosen on 20 Dec 2026. The in-app link is not a choice: kit/play/checklist.md, section 4, quotes Google: "You must link to a privacy policy on your store listing and within your app".
-
-#### For Pedro
-Device: phone or computer
-App: the Claude app, Code tab, on apcanario/ram
-Button: new session, paste, send; then merge its pull request
-Paste:
-```
-H8: put pedro.canario.92@gmail.com as the contact in kit/play/listing.md and kit/play/privacy-policy.md, run npm run privacy, and add a link to https://apcanario.github.io/ram/privacy.html in Settings (update docs/SPEC.md). Open a pull request.
-```
-You see: a pull request; its merge deploys the app, so you press Merge
-Minutes: about 5
-
 ### 18-h9-closed-test-then-production · H9. Closed test, then production (M · blocked by 15-h6-play-console-account, 16-h7-the-upload-keystore, 17-h8-contact-and-privacy-url · waits for rlx: on Google Play first)
 
 - **H9. Closed test, then production.** Run the closed test the current rules require before production (for a personal account made after 13 Nov 2023: at least 12 testers opted in for 14 days in a row, then "Apply for production"; `kit/play/checklist.md`, section 1), with the testers Google asks for. Before installing the Play build on your own phone: Copy backup, uninstall the debug APK (a different signature cannot install over it, and the uninstall deletes ram's data), install from Play, Paste backup.
@@ -121,10 +104,6 @@ Minutes: about 5, after the day of use
 ### 21-optional-workspace-id-field-in-settings · Optional Workspace ID field in Settings
 
 - (S7) An optional "Workspace ID" field in Settings, sent as `anthropic-workspace-id`, for a key scoped to the whole organisation (until then: a key scoped to one workspace; SPEC 8.7).
-
-### 22-privacy-policy-link-in-settings · Privacy policy link in Settings
-
-- (S6 review) A "Privacy policy" link in Settings to https://apcanario.github.io/ram/privacy.html, which Play asks for inside the app; Pedro's call with H8.
 
 ### 28-one-signed-bundle-not-two-aab-yml-or-release-yml · One signed bundle, not two: aab.yml or release.yml
 
@@ -286,6 +265,31 @@ Done 22 Dec 2026: claim true, package removed with npm; source and version (5.3.
 docs/lean-report.md, priority 35. No code reads it; www/fonts/ holds byte-equal copies of its two woff2 files (checked 22 Dec). docs/SPEC.md section 11 names the package as the source: keep that sentence or record the version first.
 
 Done 22 Dec 2026: claim true, package removed with npm; source and version (5.3.1) recorded in docs/SPEC.md section 11. Evidence: the four www/fonts woff2 files were byte-equal to the packages before removal.
+
+### 22-privacy-policy-link-in-settings · Privacy policy link in Settings (S · closed 2026-12-26)
+
+- (S6 review) A "Privacy policy" link in Settings to https://apcanario.github.io/ram/privacy.html, which Play asks for inside the app; Pedro's call with H8.
+
+Done 26 Dec 2026 (PL-7, PL-8): built with H8 (item 17): the link is under the version, SPEC 10.
+
+### 17-h8-contact-and-privacy-url · H8. Contact and privacy URL (S · closed 2026-12-26)
+
+- **H8. Contact and privacy URL.** Supply the contact email (it replaces "Contact: to be added." in `kit/play/listing.md` and `kit/play/privacy-policy.md`, then `npm run privacy`) and give Play the privacy policy URL once Pages serves it: https://apcanario.github.io/ram/privacy.html. Play also asks for a link to the policy inside the app, which ram does not have (SPEC 10 lists none; see Ideas): decide before H9.
+
+The email is the public support address chosen on 20 Dec 2026. The in-app link is not a choice: kit/play/checklist.md, section 4, quotes Google: "You must link to a privacy policy on your store listing and within your app".
+
+#### For Pedro
+Device: phone or computer
+App: the Claude app, Code tab, on apcanario/ram
+Button: new session, paste, send; then merge its pull request
+Paste:
+```
+H8: put pedro.canario.92@gmail.com as the contact in kit/play/listing.md and kit/play/privacy-policy.md, run npm run privacy, and add a link to https://apcanario.github.io/ram/privacy.html in Settings (update docs/SPEC.md). Open a pull request.
+```
+You see: a pull request; its merge deploys the app, so you press Merge
+Minutes: about 5
+
+Done 26 Dec 2026 (PL-7, PL-8): the contact address is in the listing and the policy, and Settings has the link (with item 22). For Play Console, the policy's address is https://apcanario.github.io/ram/privacy.html.
 
 ### 14-h5-names-in-the-archived-s1-review · H5. Names in the archived S1 review (S · closed 2026-12-22)
 

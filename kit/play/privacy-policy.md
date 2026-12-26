@@ -58,4 +58,4 @@ A change to this policy is published at this address with a new effective date.
 
 ## Contact
 
-Contact: to be added.
+Contact: pedro.canario.92@gmail.com
