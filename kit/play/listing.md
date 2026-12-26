@@ -8,7 +8,7 @@ full description 4000 (https://support.google.com/googleplay/android-developer/a
 ## App name
 
 ```text
-KS RAM: one-day planner
+ks ram: one-day planner
 ```
 
 ## Short description

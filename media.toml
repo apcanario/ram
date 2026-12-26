@@ -1,12 +1,14 @@
-# The shared media kit (apcanario/toolkit media/, pinned at commit a46300335416cb2319360bf4fcef821636d614a5) makes
-# the Play Store shots (kit/play/screenshots/) and the case shots (portfolio/shots/). With a clone of it at $TOOLKIT and
-# `pip install playwright==1.66.1`:
-#   npm run media:build
-#   python3 $TOOLKIT/media/shots.py --config media.toml
-#   python3 $TOOLKIT/media/hashes.py write --config media.toml     (or `check`)
+# Two makers of pictures read this file.
+# 1. The pictures of Google Play (kit/play/, and the same in fastlane/): `npm run store`, from this repo alone (tools/store.mjs;
+#    needs Pillow and a Chromium). It draws the icon and the banner, takes the screens of [store], frames them, writes media.lock.
+# 2. The case shots (portfolio/shots/): the shared media kit (apcanario/toolkit media/, pinned at commit
+#    a46300335416cb2319360bf4fcef821636d614a5). With a clone of it at $TOOLKIT and `pip install playwright==1.66.1`:
+#      npm run media:build
+#      python3 $TOOLKIT/media/shots.py --config media.toml
+#      python3 $TOOLKIT/media/hashes.py write --config media.toml     (or `check`)
+#    The kit takes only [[screens]]; [store] is ours.
 # tools/media/harness.js seeds each ?scene=. body[data-ready] in the first click and in wait: the app has booted.
-# `text` is ours (the kit ignores it): what smoke reads on a Play screen.
-# No [icons]: tools/make_icon.py stays the icons' source; the lock only records the committed icon files.
+# No [icons]: tools/make_icon.py is the icons' source; the lock only records the committed icon files.
 
 [app]
 dir = ".media/app"
@@ -20,12 +22,6 @@ store = "kit/play/screenshots"
 cards = "kit/play/screenshots"   # no cards are configured; this keeps the lock from looking elsewhere
 lock = "media.lock"
 
-[sizes.play]                      # 1080x1920, 9:16
-width = 414
-height = 736
-scale = 2.608695652173913
-to = ["store"]
-
 [sizes.case]                      # 720x1480
 width = 360
 height = 740
@@ -37,53 +33,6 @@ include = [
   "android/app/src/main/res/mipmap-*/*.png",
   "kit/play/*.png",
 ]
-
-[[screens]]
-name = "1-today"
-route = "/?scene=play"
-wait = "body[data-ready='1']:not([data-busy]) #view-today:not([hidden]) .day-tile"
-sizes = ["play"]
-text = "#view-today"
-
-[[screens]]
-name = "2-focus"
-route = "/?scene=play"
-clicks = ["body[data-ready='1'] #today-board [data-type=work] .tile-name"]
-wait = "body[data-ready='1']:not([data-busy]) #focus"
-sizes = ["play"]
-text = "#focus"
-
-[[screens]]
-name = "3-plan"
-route = "/?scene=play"
-clicks = ["body[data-ready='1'] #tab-plan"]
-wait = "body[data-ready='1']:not([data-busy]) #plan-board .tile.set"
-sizes = ["play"]
-text = "#view-plan"
-
-[[screens]]
-name = "4-slot-sheet"
-route = "/?scene=play"
-clicks = ["body[data-ready='1'] #tab-plan", "#plan-board .tile.set[data-type=work] .tile-main"]
-wait = "body[data-ready='1']:not([data-busy]) #slot"
-sizes = ["play"]
-text = "#slot"
-
-[[screens]]
-name = "5-parked"
-route = "/?scene=play"
-clicks = ["body[data-ready='1'] #tab-parked"]
-wait = "body[data-ready='1']:not([data-busy]) #parked-body .pgroup"
-sizes = ["play"]
-text = "#view-parked"
-
-[[screens]]
-name = "6-settings"
-route = "/?scene=play"
-clicks = ["body[data-ready='1'] #tab-parked", "#open-settings"]
-wait = "body[data-ready='1']:not([data-busy]) #api-key"
-sizes = ["play"]
-text = "#settings"
 
 [[screens]]
 name = "today"
@@ -125,3 +74,57 @@ route = "/?scene=case-categories"
 clicks = ["body[data-ready='1'] #tab-parked", "#open-settings"]
 wait = "body[data-scrolled]:not([data-busy])"
 sizes = ["case"]
+
+# The app at 460x760, twice as large, is the 920x1520 px inside the frame of 1080x1920 (tools/store.mjs). Best picture first.
+# caption: at most four words, taken from kit/play/listing.md. text: what smoke reads on the screen.
+[store]
+width = 460
+height = 760
+scale = 2
+
+[[store.screens]]
+name = "1-today"
+caption = "Up to four slots"
+route = "/?scene=play"
+wait = "body[data-ready='1']:not([data-busy]) #view-today:not([hidden]) .day-tile"
+text = "#view-today"
+
+[[store.screens]]
+name = "2-plan"
+caption = "Plan tomorrow"
+route = "/?scene=play"
+clicks = ["body[data-ready='1'] #tab-plan"]
+wait = "body[data-ready='1']:not([data-busy]) #plan-board .tile.set"
+text = "#view-plan"
+
+[[store.screens]]
+name = "3-parked"
+caption = "Park the rest"
+route = "/?scene=play"
+clicks = ["body[data-ready='1'] #tab-parked"]
+wait = "body[data-ready='1']:not([data-busy]) #parked-body .pgroup"
+text = "#view-parked"
+
+[[store.screens]]
+name = "4-focus"
+caption = "Three things each"
+route = "/?scene=play"
+clicks = ["body[data-ready='1'] #today-board [data-type=work] .tile-name"]
+wait = "body[data-ready='1']:not([data-busy]) #focus"
+text = "#focus"
+
+[[store.screens]]
+name = "5-slot-sheet"
+caption = "A sheet per slot"
+route = "/?scene=play"
+clicks = ["body[data-ready='1'] #tab-plan", "#plan-board .tile.set[data-type=work] .tile-main"]
+wait = "body[data-ready='1']:not([data-busy]) #slot"
+text = "#slot"
+
+[[store.screens]]
+name = "6-settings"
+caption = "A daily baseline"
+route = "/?scene=play"
+clicks = ["body[data-ready='1'] #tab-parked", "#open-settings"]
+wait = "body[data-ready='1']:not([data-busy]) #api-key"
+text = "#settings"

@@ -4,9 +4,42 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 ## [Unreleased]
 
-First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also with two fingers that go to the side, and also when the message goes while the finger is on it. Two fingers that only rest on a message no longer put it away. In Settings, a second tap on Add no longer deletes the label that was just added. A tap counts also when a message comes in under the finger. When the phone closes ram while you type a note, an edit or a new label, the words are there when you open it again. Two open tabs of the web preview no longer overwrite each other's lists and ticks. Settings has a link to the privacy policy. In Settings, "Paste", "Clear" and "Add" show the whole word. The name under the icon is now "KS RAM"; it is the same app, and your data stays.
+First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also with two fingers that go to the side, and also when the message goes while the finger is on it. Two fingers that only rest on a message no longer put it away. In Settings, a second tap on Add no longer deletes the label that was just added. A tap counts also when a message comes in under the finger. When the phone closes ram while you type a note, an edit or a new label, the words are there when you open it again. Two open tabs of the web preview no longer overwrite each other's lists and ticks. Settings has a link to the privacy policy. In Settings, "Paste", "Clear" and "Add" show the whole word. The name under the icon is now "ks ram"; it is the same app, and your data stays. The icon is new: the word "ram" and one circle.
 
 - Project template updated to v0.27.0-799-g29442dac.
+
+## 26 Dec 2026 · STORE: the pictures of Google Play in the look of the family (item 53)
+
+STORE · 2026-12-26 · 22:44 to 23:01 UTC · 17 min
+
+Asked by Pedro: "redo all of the Play Store icon sets and showcase images for all of the apps, take new screenshots, update the everything that's needed to match the fonts and colors". The same worker chat, pull request and reader as ICON; the time is that of both.
+
+- **One command:** `npm run store` draws the icon and the banner, takes the six screens from the app as it is, frames them, copies them to `fastlane/` and writes `media.lock`. Two runs give the same bytes. It needs no other repo; the case shots still come from the media kit (`media.toml` says both).
+- **Frame,** the same in all apps of the family: ground #1c1d1f, the caption in DM Sans 800, one circle, the app at 920x1520. `@fontsource/dm-sans` 6.0.0 is a new development package, for the script only; nothing of it goes into the app.
+- **Order and captions,** best first: Today "Up to four slots", Plan "Plan tomorrow", Parked "Park the rest", the focus view "Three things each", a slot sheet "A sheet per slot", Settings "A daily baseline". Each one stands word for word in the texts of the listing (two begin there with a small letter), and a test holds that. The files have new numbers.
+- **Example data:** one parked task named an app like one of Pedro's; it is now "Fix the date in the recipe app".
+- **Banner:** the letters and one circle, 1024x500, no alpha.
+- **Listing:** the words are unchanged; none names the old icon or look. "Seven fixed types" is not true since S7; it is not about the name or the look, so it waits for Pedro. **Tablets:** no pictures, for the kit had none.
+- **Tests:** sizes, sides, shape and frame of each picture; smoke also proves that no item on Today is cut. The first try, at 400x660, cut two; the pictures are taken at 460x760.
+- **One old check is narrower:** the ground of the icon is no longer the cream of the page, so `test/tokens.test.js` does not compare it; `test/kit.test.js` holds it as #1c1d1f.
+- **Portfolio:** the six case shots show no icon and no store picture, so they stay.
+- **Sheet:** `docs/archive/2026-12-26-STORE/pictures-before-after.png`.
+- **Review:** 0 error, 2 should-fix, 4 minor. Applied: a test of the caption in each picture (before, a picture without one was green), and the four minors, all of text and of the caption test. Not applied: the sentence of the listing, above; this row may change only the name and the look there. `docs/archive/2026-12-26-ICON-STORE-review.md`.
+
+## 26 Dec 2026 · ICON: the app icon is the word and one circle (item 52)
+
+ICON · 2026-12-26 · 22:44 to 23:01 UTC · 17 min
+
+Asked by Pedro: "I wanted a plain font with the circles. Go back to the first ones you drew. Those are the ones." One cloud worker chat, and one fresh reader agent that did not build it.
+
+- **One source:** `tools/icon.svg`, the drawing as Pedro chose it; a test holds its hash. `npm run icon` (`tools/make_icon.py`) draws every file from it, in the sizes that were there: 20 launcher files, the background colour, the 512 icon, the two 1024 masters and the banner.
+- **Square form:** the 512 icon and the old square launcher files. **Round form** (0.8, centred): the adaptive foreground, the themed icon and the old round files. In the adaptive layer the 96 units take 88 of the 108 dp, as in all apps of the family.
+- **Not changed:** the look inside the page, the package name, the addresses, the database. The page has no icon file (`href="data:,"`), and it got none. The launch screen and the microphone of the shortcut "Capture" are not the icon of the app: they stay cream.
+- **Gone:** the grid of four tiles, and the two variants that S6 rejected (`--rejected`); their pictures are in the archive.
+- **Test:** `test/kit.test.js`, red before and green after: each file in its size, the letters and the circle in their places and colours, one shape in both layers, all of it inside the circle that every launcher shows.
+- **Found on the way:** the fill of the picture library made the letters a little too thick, because it also fills what an edge only touches. The script now fills row by row; it agrees with the browser's own drawing of the same source.
+- **The name, in the same pull request:** Pedro: "And it's all lowercase. It's always been lowercase." The installed name and the store title now say "ks ram": both APK labels, `appName`, `fastlane/`, `kit/play/listing.md`, `docs/INSTALL.md` and the release notes. One constant in `test/repo.test.js` holds all these places. "ks" stands nowhere else: not in the icon, the banner, a picture or a screen of the app. This part came after the review; the test was red before and green after.
+- **Sheet:** `docs/archive/2026-12-26-ICON/icon-before-after.png`. Not proved here: a real phone.
 
 ## 26 Dec 2026 · KS-NAME: installed, the app is "KS RAM" (item 51)
 

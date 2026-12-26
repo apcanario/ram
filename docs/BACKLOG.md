@@ -94,11 +94,25 @@ Case of `npm run parts`: "finger: a quick stroke on the toast does not take the 
 
 ## Done
 
-### 51-ks-name-the-installed-name-is-ks-ram · KS-NAME: the installed name is KS RAM (S · closed 2026-12-26)
+### 53-store-the-pictures-of-google-play-in-the-look-of · STORE: the pictures of Google Play in the look of the family (S · closed 2026-12-26)
+
+- Pedro, 26 Dec 2026: "redo all of the Play Store icon sets and showcase images for all of the apps, take new screenshots, update the everything that's needed to match the fonts and colors".
+
+Done 26 Dec 2026 (STORE): `npm run store`, six phone pictures with a caption from the listing, the banner. No pictures for tablets: the kit had none. The words of the listing are unchanged; "seven fixed types" is older and waits for Pedro (`docs/NEXT.md`).
+
+### 52-icon-the-app-icon-is-the-word-and-the-circle · ICON: the app icon is the word and the circle (S · closed 2026-12-26)
+
+- Pedro, 26 Dec 2026: "I wanted a plain font with the circles. Go back to the first ones you drew. Those are the ones." and "Maximize the space of the circles so that they have the same spacing on the left and right."
+
+Done 26 Dec 2026 (ICON): the launcher files, the themed icon, the 512 icon and the masters, and the banner. The web page has no icon file (`href="data:,"`), and it got none.
+
+### 51-ks-name-the-installed-name-is-ks-ram · KS-NAME: the installed name is ks ram (S · closed 2026-12-26)
 
 - Pedro, 26 Dec 2026: "All app names now carry KS before the name when installed standalone", "Ks fnt, ks esc, ks rstr, etc". KS stands for Kuro Suite.
 
 Done 26 Dec 2026 (KS-NAME): both APK labels, `appName` and the store title. The web preview has no manifest; its title stays "ram" (`docs/NEXT.md`).
+
+Pedro, later the same day: "And it's all lowercase. It's always been lowercase." The name was "KS RAM" for one hour; it is "ks ram" since ICON.
 
 ### 49-settings-cuts-the-words-of-three-buttons-paste-c · Settings cuts the words of three buttons: Paste, Clear and Add show as P…, C… and A… (S · closed 2026-12-26)
 
