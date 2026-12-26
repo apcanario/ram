@@ -57,7 +57,7 @@ Productivity, Organizer, Voice notes.
 
 ## Contact details
 
-- Email: `Contact: to be added.` (required; task H8 in docs/BACKLOG.md).
+- Email: `pedro.canario.92@gmail.com` (required; task H8 in docs/BACKLOG.md).
 - Website: https://apcanario.github.io/ram/ (optional; the web preview).
 - Privacy policy URL: https://apcanario.github.io/ram/privacy.html (served once Pages deploys this commit, task H8).
 

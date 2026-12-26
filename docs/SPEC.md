@@ -234,7 +234,7 @@ On Pages the Settings sheet has no API key field and a line "Capture files in th
 
 ## 10. Settings
 
-A sheet: API key (APK only; a password field, shown as dots, "Paste" and "Clear"), baseline list (add, rename, remove, reorder), **Categories** **(S7, Pedro, 6 Dec 2026)**, "Copy backup", "Copy export", "Paste backup", the app version (the APK's build number).
+A sheet: API key (APK only; a password field, shown as dots, "Paste" and "Clear"), baseline list (add, rename, remove, reorder), **Categories** **(S7, Pedro, 6 Dec 2026)**, "Copy backup", "Copy export", "Paste backup", the app version (the APK's build number), and under it one link, "Privacy policy" **(PL-8, 26 Dec 2026)**, to https://apcanario.github.io/ram/privacy.html (Google Play asks for it inside the app): a new tab on the web, the phone's browser from the APK.
 
 **Categories** **(S7, Pedro, 6 Dec 2026)** (Pedro: "I need to create categories, fixed items in the categories, and be able to delete them"; it replaces S1's "Baked in" chips for personal and family):
 - One block per live category, in order: its name (a field, up to 24 characters) on a band in its hue; the seven hues as swatches to recolour it (repeats allowed); its description (a field, up to 80 characters, one line; it goes into Haiku's prompt, 8.3); "↑" and "↓" to reorder; "Delete"; then its fixed items (add, rename, remove, reorder), for every category, not only personal and family.

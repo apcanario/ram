@@ -252,7 +252,8 @@ test("kit: the listing's lengths are within Play's limits and the stated counts 
   assert.match(full, /needs the network/);
   assert.match(full, /your own Anthropic API key/);
   assert.match(s, /## Category\n\nProductivity/);
-  assert.match(s, /Contact: to be added\./);
+  assert.ok(s.includes("- Email: `pedro.canario.92@gmail.com`"));
+  assert.doesNotMatch(s, /to be added/);
   assert.doesNotMatch(name + short + full, /\b(best|#1|free|sale)\b/i, "no ranking or price claims");
 });
 
@@ -290,12 +291,12 @@ test("privacy: www/privacy.html is what tools/make_privacy.js writes from kit/pl
   assert.equal(readFileSync(PAGE, "utf8"), render(readFileSync(SOURCE, "utf8")), "run: node tools/make_privacy.js");
 });
 
-test("privacy: the policy names the one network call, the key on the phone, uninstall, and has a contact placeholder", () => {
+test("privacy: the policy names the one network call, the key on the phone, uninstall, and has the contact address", () => {
   const s = readFileSync(SOURCE, "utf8");
   const api = readFileSync(join(ROOT, "www/js/rules.js"), "utf8").match(/export const API_URL = "([^"]+)"/)[1];
   assert.ok(s.includes(api), "the API URL in rules.js");
   for (const words of ["no account, no server, no sync, no analytics", "stored on your phone only", "Uninstall ram", "SpeechRecognizer",
-    "android.permission.INTERNET", "android.permission.RECORD_AUDIO", "Contact: to be added."]) {
+    "android.permission.INTERNET", "android.permission.RECORD_AUDIO", "Contact: pedro.canario.92@gmail.com"]) {
     assert.ok(s.includes(words), words);
   }
   // Review should-fix 1: the retries as the code does them (8.5), not "at most three attempts in all".
@@ -303,6 +304,16 @@ test("privacy: the policy names the one network call, the key on the phone, unin
   assert.ok(s.includes("after three failed attempts") && s.includes("with no limit, until the key is corrected"));
   // Review minor 6: no internal task text on the public page.
   assert.doesNotMatch(s, /task H\d|Pedro/);
+});
+
+test("privacy: Settings links to the page that Pages serves, as a whole address, and the APK keeps no such address inside", () => {
+  const a = readFileSync(join(ROOT, "www/index.html"), "utf8").match(/<dialog [^>]*id="settings"[\s\S]*?<\/dialog>/)[0].match(/<a [^>]*>Privacy policy<\/a>/g);
+  assert.equal(a?.length, 1, "one link in Settings");
+  const url = a[0].match(/href="([^"]+)"/)[1];
+  assert.equal(url, "https://apcanario.github.io/ram/privacy.html");
+  assert.ok(readFileSync(join(KIT, "listing.md"), "utf8").includes(`- Privacy policy URL: ${url} `), "the same address as in the listing");
+  // Capacitor gives an address of another host to the phone's browser, unless the config keeps that host in the app.
+  assert.doesNotMatch(readFileSync(join(ROOT, "capacitor.config.ts"), "utf8"), /allowNavigation|hostname|server\s*:/);
 });
 
 test("privacy: the code has exactly one network call, the parse in haiku.js; no other way out", () => {

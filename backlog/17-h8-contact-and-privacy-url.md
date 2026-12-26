@@ -2,14 +2,15 @@
 id: 17-h8-contact-and-privacy-url
 type: code
 size: S
-state: doing
+state: done
 blocked_by: []
 touches:
-needs_pedro: Start the chat that fills in the contact email and adds the privacy-policy link in the app (Play requires the link).
+needs_pedro:
 place:
 model:
 done_when: listing.md and privacy-policy.md hold the email, www/privacy.html matches, and the app links to the privacy policy
-claim: PL-8 2026-12-26T17:37:10Z
+claim:
+closed: 2026-12-26
 ---
 
 # H8. Contact and privacy URL
@@ -28,3 +29,5 @@ H8: put pedro.canario.92@gmail.com as the contact in kit/play/listing.md and kit
 ```
 You see: a pull request; its merge deploys the app, so you press Merge
 Minutes: about 5
+
+Done 26 Dec 2026 (PL-7, PL-8): the contact address is in the listing and the policy, and Settings has the link (with item 22). For Play Console, the policy's address is https://apcanario.github.io/ram/privacy.html.

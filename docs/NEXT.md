@@ -1,3 +1,12 @@
+# PL-7 and PL-8 are done (2026-12-26): ram for Google Play
+
+This section stands above the others and replaces none of them: the board's next item is still H3, below.
+
+- **State.** Items 17 and 22 are done: the contact address is in the listing and in the policy, and Settings links to the policy. 18 still waits for 15 and 16, and for "rlx first".
+- **Next step, one row after the merge** (place: cloud; model: the builder's of `docs/PROCESS.md`): make the record of the front again from the commit of `main` that has the link (`npm run front -- write <commit>`), and empty `test/front/known.json` and delete `test/front/record/meant.txt`, if it is there.
+- **For Pedro, with the next APK, 1 minute:** Settings, at the foot, tap "Privacy policy": the phone's browser opens the page; go back, and ram is as you left it.
+- **Two lines of the policy to decide on** (`kit/play/privacy-policy.md`; nobody changed them): "What is stored" does not name the words that are typed and not stored yet (`draft` in `meta`, since RAM-9); and "Changes" promises a new effective date, while the contact address came in under the date of 6 December.
+
 # RAM-7b is done (2026-12-25): what the next session of the restructure takes
 
 This section stands above Pedro's prompt and does not replace it: the board's next item is still H3, below.
@@ -5,7 +14,6 @@ This section stands above Pedro's prompt and does not replace it: the board's ne
 - **State.** Items 43, 46 and 11 are done; 16 and 18 wait, for Pedro said "rlx first". `www/lib/` and `www/engines/` are those of `main` of `apcanario/toolkit` at `391e8a9`. The record of the front is of `3c0ca6f`, and `known.json` is empty.
 - **Next step, when the restructure run says so** (place: cloud; model: the builder's of `docs/PROCESS.md`): nothing waits for the library. Item 44 (a chance red, cause not known) can go when its case stays green on GitHub.
 - **To take the library again:** `python3 <toolkit>/ui/take.py --into www/lib`, `python3 <toolkit>/ui/take.py --engines --into www/engines`, the commit in `test/engines/lock.json` (with the engine's test, when that changed). A new file of the library goes into the list at the end of `www/index.html`. When `core.js` changes: the next number behind `core.js?v=`, two places in `www/index.html`, and the hash in `test/storage.test.js`, which is red until then.
-- **Open, for Pedro:** does item 17 (contact and privacy link, for Google Play) wait for rlx too? It still asks him.
 - **A new name in `rules.js` or `store.js`** that another file needs at its start is read with `import * as`, or an old file in a cache stops the app; the cases "old files: …" say so.
 - **A guarded line, for a change with the label `guard-change`:** in `.agent/gate.toml`, `[unit.map]`, `"docs/plans/ram-1/engines/**" = ["test/storage.test.js"]` starts nothing any more and can go.
 - **For Pedro, before the next APK goes on the phone:** make one "Copy backup". After it: look if your days, parked notes and categories are all there; open each sheet one time, type a word in a slot and tap Done, hold an item, delete one and tap Undo, swipe a message away and tap a tab at once, add two labels in Settings with quick taps on Add (when the list grows under your finger, that tap does nothing and the word stays in the field: tap again), type half a note in the capture sheet, close ram from the list of open apps, open it and look if the half note is there, step back in Today with "‹" and return, and say if anything feels different.
