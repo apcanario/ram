@@ -1,6 +1,6 @@
-// Builds .media/app, the folder that `npm run store` and the media kit (apcanario/toolkit media/) serve: a copy of www/ as it is, plus one
+// Builds .media/app, the folder the media kit (apcanario/toolkit media/) serves: a copy of www/ as it is, plus one
 // harness that seeds the database from the invented fixtures before the real app boots. Nothing in www/ changes.
-// For the case shots: run `npm run media:build`, then the kit's shots.py and hashes.py with media.toml (the commands are at its top).
+// Run `npm run media:build`, then the kit's shots.py and hashes.py with media.toml (the commands are at its top).
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 

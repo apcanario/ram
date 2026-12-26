@@ -12,7 +12,6 @@
     "gate": "python3 .agent/gate.py run --base origin/main",
     "serve": "node tools/serve.js",
     "icon": "python3 tools/make_icon.py",
-    "store": "python3 tools/make_icon.py && node tools/store.mjs",
     "media:build": "node tools/media/build.mjs",
     "tokens": "node tools/tokens.mjs design/tokens.json www/css/tokens.css --write",
     "privacy": "node tools/make_privacy.js",
@@ -24,7 +23,6 @@
     "@capacitor/app": "8.1.2",
     "@capacitor/cli": "8.6.3",
     "@capacitor/core": "8.6.3",
-    "@fontsource/dm-sans": "6.0.0",
     "fake-indexeddb": "^6.2.9",
     "playwright": "^1.65.2",
     "typescript": "7.1.2"

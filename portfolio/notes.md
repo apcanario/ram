@@ -93,4 +93,4 @@ Dated lines from build chats: who said what, what was cut, what went wrong and w
 - 2026-12-26: Pedro: "All app names now carry KS before the name when installed standalone". For some hours the icon on the phone and the store title said "KS RAM" (`backlog/51`).
 - 2026-12-26: Pedro on the icon: "I wanted a plain font with the circles. Go back to the first ones you drew. Those are the ones." The grid with the empty slot, his idea of 6 December, is gone; the icon is the word "ram" and one circle, in a look that Pedro's apps share. The screens inside keep their own look (`backlog/52`, `backlog/53`).
 - 2026-12-26: Pedro on the names of the apps: "And it's all lowercase. It's always been lowercase." The name was "ks ram" for a few minutes (`backlog/51`).
-- 2026-12-26: Pedro: "Ram is not kuro". The app is called "ram" everywhere again: on the phone, in the store and inside (`backlog/51`).
+- 2026-12-26: Pedro: "Ram is not kuro". ram stands alone: the name "ram", the grid with the empty slot and its own store pictures are back, a few minutes after the shared look was merged (`backlog/51` to `backlog/53`).

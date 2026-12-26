@@ -4,15 +4,20 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 ## [Unreleased]
 
-First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also with two fingers that go to the side, and also when the message goes while the finger is on it. Two fingers that only rest on a message no longer put it away. In Settings, a second tap on Add no longer deletes the label that was just added. A tap counts also when a message comes in under the finger. When the phone closes ram while you type a note, an edit or a new label, the words are there when you open it again. Two open tabs of the web preview no longer overwrite each other's lists and ticks. Settings has a link to the privacy policy. In Settings, "Paste", "Clear" and "Add" show the whole word. The icon is new: the word "ram" and one circle.
+First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also with two fingers that go to the side, and also when the message goes while the finger is on it. Two fingers that only rest on a message no longer put it away. In Settings, a second tap on Add no longer deletes the label that was just added. A tap counts also when a message comes in under the finger. When the phone closes ram while you type a note, an edit or a new label, the words are there when you open it again. Two open tabs of the web preview no longer overwrite each other's lists and ticks. Settings has a link to the privacy policy. In Settings, "Paste", "Clear" and "Add" show the whole word.
 
 - Project template updated to v0.27.0-799-g29442dac.
 
-## 26 Dec 2026 · ICON-2: the installed name is "ram" again (item 51)
+## 26 Dec 2026 · ICON-2: ram keeps its own icon and name (items 51, 52, 53)
 
-ICON-2 · 2026-12-26 · 23:08 to 23:08 UTC · 1 min
+ICON-2 · 2026-12-26 · 23:08 to @@ UTC · @@ min
 
-Pedro: "Ram is not kuro". Both APK labels, `appName`, the store title ("ram: one-day planner", 20 of 30 characters) and `docs/INSTALL.md` say "ram"; the entries below that say "ks ram" or "KS RAM" are history. The icon and the pictures are not changed. `test/repo.test.js` was red before and green after; it also refuses "ks" in the release notes, the listing, the install guide and the README. No fresh reader: only a name, in the places that one test holds.
+Pedro: "Ram is not kuro". ram stands alone, so what KS-NAME, ICON and STORE did on this evening is taken back. Their entries below stay as history.
+
+- **As before (`3f96442`):** the icon of the grid with the empty slot and all its files, `docs/SPEC.md` section 11, the banner and the six store pictures, `media.toml`, `media.lock`, the script of the icon, the tests of the pictures, the listing and its title ("ram: one-day planner"), both APK labels and `appName`. `npm run store`, `tools/icon.svg` and the package `@fontsource/dm-sans` are gone.
+- **What stays of the evening:** the records, and the test of the installed name in `test/repo.test.js`, which now holds "ram" and refuses "ks" in the release notes, the listing, the install guide and the README.
+- **Not changed at any time:** `www/`.
+- **Review:** @@REVIEW
 
 ## 26 Dec 2026 · STORE: the pictures of Google Play in the look of the family (item 53)
 

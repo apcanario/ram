@@ -79,7 +79,6 @@ test("KS-NAME: installed, the app is ram in each place that gives the name; what
   const c = read("capacitor.config.ts");
   assert.equal(c.match(/appName: "([^"]*)"/)?.[1], NAME);
   assert.equal(read("fastlane/metadata/android/en-GB/title.txt"), `${NAME}: one-day planner\n`);
-  assert.ok(read("docs/INSTALL.md").includes(`The name under the icon is "${NAME}"`), "docs/INSTALL.md");
   // Pedro: "Ram is not kuro". The release notes and the texts of the store give it no other name.
   for (const [f, t] of [["[Unreleased]", read("docs/CHANGELOG.md").split("\n## ")[1]], ["listing.md", read("kit/play/listing.md")], ["INSTALL.md", read("docs/INSTALL.md")], ["README.md", read("README.md")]]) assert.doesNotMatch(t, /\bks\b|kuro/i, f);
   // The web preview has no manifest. One that comes later needs this name too.

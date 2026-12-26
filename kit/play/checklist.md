@@ -81,10 +81,10 @@ marked **Not confirmed**. The tasks for Pedro are H6 to H9 in `docs/BACKLOG.md`.
   https://support.google.com/googleplay/android-developer/answer/9866151 (read 6 Dec 2026; stored copy of 6 Dec 2026).
   ram: `kit/play/icon-512.png`, RGBA, full-bleed (Google applies the mask).
 - [ ] **Feature graphic.** "JPEG or 24-bit PNG (no alpha)", "1024px by 500px"; no "Best", "#1", "Free" or "Sale"; avoid
-  device imagery (same page). ram: `kit/play/feature-graphic-1024x500.png`, RGB, made by `npm run store`.
+  device imagery (same page). ram: `kit/play/feature-graphic-1024x500.png`, RGB.
 - [ ] **Phone screenshots.** "between 2 and 8 phone screenshots", "JPEG or 24-bit PNG (no alpha)", each side 320 to 3,840
   px, the long side at most 2.3 times the short, 9:16 portrait, "up to 8 MB each"; at least four at 1080 px or more for
-  large-format promotion (same page). ram: six in `kit/play/screenshots/`, 1080x1920 RGB, made by `npm run store` ([store] in `media.toml`).
+  large-format promotion (same page). ram: six in `kit/play/screenshots/`, 1080x1920 RGB, from the shared media kit (`media.toml`; the commands are at its top).
 - [ ] **Category: Productivity. Tags:** picked in Play Console from Google's list. **Not confirmed:** the tag names
   (the list is only visible in Play Console).
 

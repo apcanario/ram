@@ -100,11 +100,15 @@ Case of `npm run parts`: "finger: a quick stroke on the toast does not take the 
 
 Done 26 Dec 2026 (STORE): `npm run store`, six phone pictures with a caption from the listing, the banner. No pictures for tablets: the kit had none. The words of the listing are unchanged; "seven fixed types" is older and waits for Pedro (`docs/NEXT.md`).
 
+**Taken back the same evening (ICON-2).** Pedro: "Ram is not kuro". ram keeps its own icon and pictures.
+
 ### 52-icon-the-app-icon-is-the-word-and-the-circle · ICON: the app icon is the word and the circle (S · closed 2026-12-26)
 
 - Pedro, 26 Dec 2026: "I wanted a plain font with the circles. Go back to the first ones you drew. Those are the ones." and "Maximize the space of the circles so that they have the same spacing on the left and right."
 
 Done 26 Dec 2026 (ICON): the launcher files, the themed icon, the 512 icon and the masters, and the banner. The web page has no icon file (`href="data:,"`), and it got none.
+
+**Taken back the same evening (ICON-2).** Pedro: "Ram is not kuro". ram keeps its own icon and pictures.
 
 ### 51-ks-name-the-installed-name-is-ks-ram · KS-NAME: the installed name (ram) (S · closed 2026-12-26)
 

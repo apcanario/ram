@@ -33,11 +33,11 @@ test("app.css defines no token, uses no unknown name and holds no colour of its 
   assert.deepEqual([...new Set([...css().matchAll(/var\(--([\w-]+)/g)].map((m) => m[1]))].filter((k) => !(k in tokens())), ["c"]); // --c: the hue the app sets
 });
 
-test("the same colours outside the CSS: the seeded categories, the browser bar, the ground of the web view", () => {
+test("the same colours outside the CSS: the seeded categories, the browser bar, the APK's ground", () => {
   const t = tokens();
   assert.equal(SLOT_TYPES.length, 7);
   for (const s of SLOT_TYPES) assert.equal(s.hue, t[s.id], s.id);
   for (const f of ["www/index.html", "www/privacy.html"]) assert.equal(read(f).match(/name="theme-color" content="([^"]+)"/)[1], t.ground, f);
   assert.equal(read("capacitor.config.ts").match(/backgroundColor: "([^"]+)"/)[1], t.ground);
-  // The ground of the icon is not a token of the page: test/kit.test.js holds it (ICON).
+  assert.equal(read("android/app/src/main/res/values/ic_launcher_background.xml").match(/>(#[^<]+)</)[1], t.ground);
 });
