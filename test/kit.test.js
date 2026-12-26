@@ -170,6 +170,22 @@ test("kit: 2 to 8 phone screenshots, each 1080x1920 PNG without alpha, under 8 M
     assert.equal(s.height, 1920, f);
     assert.equal(s.colorType, 2, `${f}: no alpha`);
     assert.ok(statSync(join(dir, f)).size < 8 * 1024 * 1024, f);
+    // Google's limits for the sides and the shape, and the frame of the family (STORE).
+    assert.ok(Math.min(s.width, s.height) >= 320 && Math.max(s.width, s.height) <= 3840 && Math.max(s.width, s.height) <= 2 * Math.min(s.width, s.height), f);
+    for (const p of [[0, 0], [1079, 1919], [81, 321], [998, 1838], [79, 1000], [1000, 1000], [500, 319], [500, 1840], [150, 240]]) assert.deepEqual(s.px(...p), GROUND, `${f}: ground at ${p}`);
+    for (const p of [[114, 240], [82, 240], [146, 240], [114, 208], [114, 272]]) assert.deepEqual(s.px(...p), DOT, `${f}: the circle at ${p}`);
+    for (const p of [[500, 322], [82, 1000], [997, 1000], [500, 1837]]) assert.notDeepEqual(s.px(...p), GROUND, `${f}: the app at ${p}`);
+  }
+});
+
+test("kit: a caption is at most four words, and they stand in the listing as they are", () => {
+  const toml = readFileSync(join(ROOT, "media.toml"), "utf8");
+  const captions = [...toml.matchAll(/^caption = "(.+)"$/gm)].map((m) => m[1]);
+  assert.equal(captions.length, readdirSync(join(KIT, "screenshots")).length);
+  const listing = readFileSync(join(KIT, "listing.md"), "utf8").toLowerCase();
+  for (const c of captions) {
+    assert.ok(c.split(" ").length <= 4, c);
+    assert.ok(listing.includes(c.toLowerCase()), `"${c}" is not in kit/play/listing.md`);
   }
 });
 

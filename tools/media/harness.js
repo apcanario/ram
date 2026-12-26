@@ -1,6 +1,6 @@
-// The media kit's seeding harness (built into .media/app by tools/media/build.mjs; never shipped). ?scene= names what
+// The seeding harness of the pictures, for `npm run store` and the media kit (built into .media/app by tools/media/build.mjs; never shipped). ?scene= names what
 // the database holds before the real app boots. All content is invented (tools/play-fixture.json, tools/seed-demo.json,
-// and the words below), written through the store as Plan would. The kit freezes Date at media.toml's [time].
+// and the words below), written through the store as Plan would. Both freeze Date at media.toml's [time].
 import { openStore } from "./js/store.js";
 import * as r from "./js/rules.js";
 

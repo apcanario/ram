@@ -8,6 +8,24 @@ First release. Plan each day in up to four slots of three things, cross things o
 
 - Project template updated to v0.27.0-799-g29442dac.
 
+## 26 Dec 2026 · STORE: the pictures of Google Play in the look of the family (item 53)
+
+STORE · 2026-12-26 · 22:44 to @@ UTC · @@ min
+
+Asked by Pedro: "redo all of the Play Store icon sets and showcase images for all of the apps, take new screenshots, update the everything that's needed to match the fonts and colors". The same worker chat, pull request and reader as ICON; the time is that of both.
+
+- **One command:** `npm run store` draws the icon and the banner, takes the six screens from the app as it is, frames them, copies them to `fastlane/` and writes `media.lock`. Two runs give the same bytes. It needs no other repo; the case shots still come from the media kit (`media.toml` says both).
+- **Frame,** the same in all apps of the family: ground #1c1d1f, the caption in DM Sans 800, one circle, the app at 920x1520. `@fontsource/dm-sans` 6.0.0 is a new development package, for the script only; nothing of it goes into the app.
+- **Order and captions,** best first: Today "Up to four slots", Plan "Plan tomorrow", Parked "Park the rest", the focus view "Three things each", a slot sheet "A sheet per slot", Settings "A daily baseline". Each one stands in the listing as it is, and a test holds that. The files have new numbers.
+- **Example data:** one parked task named an app like one of Pedro's; it is now "Fix the date in the recipe app".
+- **Banner:** the letters and one circle, 1024x500, no alpha.
+- **Listing:** the words are unchanged; none names the old icon or look. **Tablets:** no pictures, for the kit had none.
+- **Tests:** sizes, sides, shape and frame of each picture; smoke also proves that no item on Today is cut. The first try, at 400x660, cut two; the pictures are taken at 460x760.
+- **One old check is narrower:** the ground of the icon is no longer the cream of the page, so `test/tokens.test.js` does not compare it; `test/kit.test.js` holds it as #1c1d1f.
+- **Portfolio:** the six case shots show no icon and no store picture, so they stay.
+- **Sheet:** `docs/archive/2026-12-26-STORE/pictures-before-after.png`.
+- **Review:** @@REVIEW
+
 ## 26 Dec 2026 · ICON: the app icon is the word and one circle (item 52)
 
 ICON · 2026-12-26 · 22:44 to @@ UTC · @@ min
