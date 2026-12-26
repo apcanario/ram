@@ -110,15 +110,15 @@ Done 26 Dec 2026 (ICON): the launcher files, the themed icon, the 512 icon and t
 
 **Taken back the same evening (ICON-2).** Pedro: "Ram is not kuro". ram keeps its own icon and pictures.
 
-### 51-ks-name-the-installed-name-is-ks-ram · KS-NAME: the installed name (ram) (S · closed 2026-12-26)
+### 51-ks-name-the-installed-name-is-ks-ram · KS-NAME: the installed name is ks ram (S · closed 2026-12-26)
 
-- Pedro, 26 Dec 2026: "All app names now carry KS before the name when installed standalone", "Ks fnt, ks esc, ks rstr, etc". ram is not one of them (below).
+- Pedro, 26 Dec 2026: "All app names now carry KS before the name when installed standalone", "Ks fnt, ks esc, ks rstr, etc". KS stands for Kuro Suite.
 
 Done 26 Dec 2026 (KS-NAME): both APK labels, `appName` and the store title. The web preview has no manifest; its title stays "ram" (`docs/NEXT.md`).
 
 Pedro, later the same day: "And it's all lowercase. It's always been lowercase." The name was "KS RAM" for one hour; it is "ks ram" since ICON.
 
-Pedro, 26 Dec 2026, at the end of the day: "Ram is not kuro". The installed name and the store title are "ram" again (ICON-2). No "ks" stands in the app or the store.
+**Taken back the same evening (ICON-2).** Pedro: "Ram is not kuro". The installed name and the store title are "ram" again.
 
 ### 49-settings-cuts-the-words-of-three-buttons-paste-c · Settings cuts the words of three buttons: Paste, Clear and Add show as P…, C… and A… (S · closed 2026-12-26)
 

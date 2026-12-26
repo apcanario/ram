@@ -10,14 +10,14 @@ First release. Plan each day in up to four slots of three things, cross things o
 
 ## 26 Dec 2026 · ICON-2: ram keeps its own icon and name (items 51, 52, 53)
 
-ICON-2 · 2026-12-26 · 23:08 to @@ UTC · @@ min
+ICON-2 · 2026-12-26 · 23:08 to 23:26 UTC · 18 min
 
 Pedro: "Ram is not kuro". ram stands alone, so what KS-NAME, ICON and STORE did on this evening is taken back. Their entries below stay as history.
 
 - **As before (`3f96442`):** the icon of the grid with the empty slot and all its files, `docs/SPEC.md` section 11, the banner and the six store pictures, `media.toml`, `media.lock`, the script of the icon, the tests of the pictures, the listing and its title ("ram: one-day planner"), both APK labels and `appName`. `npm run store`, `tools/icon.svg` and the package `@fontsource/dm-sans` are gone.
-- **What stays of the evening:** the records, and the test of the installed name in `test/repo.test.js`, which now holds "ram" and refuses "ks" in the release notes, the listing, the install guide and the README.
+- **What stays of the evening:** the records, and the test of the installed name in `test/repo.test.js`, which now holds "ram" and refuses "ks" and "kuro" in the release notes, the listing, the install guide and the README. Its two lines for the sentence "The name under the icon is …" went with that sentence.
 - **Not changed at any time:** `www/`.
-- **Review:** @@REVIEW
+- **Review:** 0 error, 2 should-fix, 3 minor, all about the records, all applied. The reader compared the tree with `3f96442`: only the records and that one test differ. `docs/archive/2026-12-26-ICON-2-review.md`.
 
 ## 26 Dec 2026 · STORE: the pictures of Google Play in the look of the family (item 53)
 
@@ -56,7 +56,7 @@ Asked by Pedro: "I wanted a plain font with the circles. Go back to the first on
 
 KS-NAME · 2026-12-26 · 22:03 to 22:09 UTC · 6 min
 
-Asked by Pedro: "All app names now carry KS before the name when installed standalone". One cloud worker chat, and one fresh reader agent that did not build it.
+Asked by Pedro: "All app names now carry KS before the name when installed standalone". KS stands for Kuro Suite. One cloud worker chat, and one fresh reader agent that did not build it.
 
 - **Changed:** both labels in `strings.xml` (`app_name`, and `title_activity_main`, which is the one under the icon), `appName` in `capacitor.config.ts`, and the store title, now "KS RAM: one-day planner" (23 of 30 characters), in `fastlane/` and in `kit/play/listing.md`. `docs/INSTALL.md` says the new name.
 - **Not changed:** the package name, the address of the shortcut, the database, the file names, the icons, the name inside the page, and the other texts of the listing.
