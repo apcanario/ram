@@ -10,7 +10,7 @@ First release. Plan each day in up to four slots of three things, cross things o
 
 ## 26 Dec 2026 · RA-49: Paste, Clear and Add are whole words in Settings (item 49)
 
-RA-49 · 2026-12-26 · 20:10 to END_TIME
+RA-49 · 2026-12-26 · 20:10 to 20:29 UTC · 19 min
 
 Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and one fresh reader agent that did not build it.
 
@@ -21,8 +21,8 @@ Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and o
 - **Front proof:** the meant differences are named in `test/front/known.json`, by place and by property. They are all in Settings; the 64 cases of behaviour are equal. After the merge: make the record again from that commit of `main`, and empty the file.
 - **Left as it is:** at 2 times the text and 360 px, the field of the key is about 100 px wide, so its "Not set" is cut there. The key itself shows as dots.
 - **No limit changed.** Sheet: `docs/archive/2026-12-26-RA-49/old-new.png`.
-- **Review:** REVIEW_LINE
-- **Models:** Opus 5.6 (worker and reader).
+- **Review:** 0 error, 0 should-fix, 2 minor, both of text and both applied (`docs/NEXT.md`, `portfolio/notes.md`). The reader put the old value back: the same 30 cases are red. `docs/archive/2026-12-26-RA-49-review.md`.
+- **Models:** one model for worker and reader; its name is in the attribution line of the commits.
 
 ## 26 Dec 2026 · PL-12: the pictures for Google Play, made again (items 47 and 48)
 
