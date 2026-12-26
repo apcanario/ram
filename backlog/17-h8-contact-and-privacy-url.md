@@ -2,14 +2,14 @@
 id: 17-h8-contact-and-privacy-url
 type: code
 size: S
-state: waiting
+state: doing
 blocked_by: []
 touches:
 needs_pedro: Start the chat that fills in the contact email and adds the privacy-policy link in the app (Play requires the link).
 place:
 model:
 done_when: listing.md and privacy-policy.md hold the email, www/privacy.html matches, and the app links to the privacy policy
-claim:
+claim: PL-8 2026-12-26T17:37:10Z
 ---
 
 # H8. Contact and privacy URL
