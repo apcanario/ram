@@ -7,12 +7,6 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
-## Doing
-
-### 51-ks-name-the-installed-name-is-ks-ram · KS-NAME: the installed name is KS RAM (S)
-
-- Pedro, 26 Dec 2026: "All app names now carry KS before the name when installed standalone", "Ks fnt, ks esc, ks rstr, etc". KS stands for Kuro Suite.
-
 ## Waiting
 
 ### 13-h4-the-case-study-s-words · H4. The case study's words (S · needs Pedro)
@@ -99,6 +93,12 @@ Case of `npm run parts`: "finger: a quick stroke on the toast does not take the 
 - (PL-12, 26 Dec 2026) `tools/seed-demo.json` carries the app's default baseline, and the case shots `today` and `crossed` show it; `crossed` ticks "meds". The Play pictures no longer show such words. Pedro's call: the shots are on his portfolio page.
 
 ## Done
+
+### 51-ks-name-the-installed-name-is-ks-ram · KS-NAME: the installed name is KS RAM (S · closed 2026-12-26)
+
+- Pedro, 26 Dec 2026: "All app names now carry KS before the name when installed standalone", "Ks fnt, ks esc, ks rstr, etc". KS stands for Kuro Suite.
+
+Done 26 Dec 2026 (KS-NAME): both APK labels, `appName` and the store title. The web preview has no manifest; its title stays "ram" (`docs/NEXT.md`).
 
 ### 49-settings-cuts-the-words-of-three-buttons-paste-c · Settings cuts the words of three buttons: Paste, Clear and Add show as P…, C… and A… (S · closed 2026-12-26)
 

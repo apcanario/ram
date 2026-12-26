@@ -7,7 +7,7 @@
 # RA-49 is done (2026-12-26): Paste, Clear and Add are whole words in Settings
 
 - **State.** Item 49 is done. `6-settings` is new in `kit/play/` and `fastlane/`, and so is the case shot `settings-categories`.
-- **Next step for an agent, after the merge** (place: cloud; model: the builder's of `docs/PROCESS.md`): make the record of the front again from the commit of `main` that has RA-49 (`npm run front -- write <commit>`), and empty `test/front/known.json`.
+- **Next step for an agent, after the merge** (place: cloud; model: the builder's of `docs/PROCESS.md`): (RA-8) make the record of the front again from the commit of `main` that has RA-49 (`npm run front -- write <commit>`), and empty `test/front/known.json`.
 - **For Pedro, with the next APK, 1 minute:** Settings: "Paste", "Clear" and "Add" are whole, also with the larger text of the phone.
 - **Next step for Pedro** is still item 13 (H4), below, under RA-2, with its place and model.
 

@@ -10,7 +10,7 @@ First release. Plan each day in up to four slots of three things, cross things o
 
 ## 26 Dec 2026 · KS-NAME: installed, the app is "KS RAM" (item 51)
 
-KS-NAME · 2026-12-26 · 22:03 to @@READY@@
+KS-NAME · 2026-12-26 · 22:03 to 22:09 UTC · 6 min
 
 Asked by Pedro: "All app names now carry KS before the name when installed standalone". KS stands for Kuro Suite. One cloud worker chat, and one fresh reader agent that did not build it.
 
@@ -19,7 +19,7 @@ Asked by Pedro: "All app names now carry KS before the name when installed stand
 - **Test:** one new case in `test/repo.test.js`, red before and green after. It holds the name in each place, and also what makes it the same app.
 - **The web preview stays "ram".** It has no web manifest and no meta tag for a name, so a shortcut to it takes its name from the title of the tab. The record of the front proof holds the title and each named meta tag, and that record is made again in RA-8. **Ruling:** left for RA-8 — cost if wrong: one line.
 - **Not proved here:** no APK was built and no phone was used. `npx cap sync android` on a copy keeps both labels and writes "KS RAM" into the config.
-- **Review:** @@REVIEW@@
+- **Review:** 0 error, 0 should-fix, 3 minor. Two are applied, both of text. The third stays: it asked for the name of the model here, and this row may put none in a file. The reader planted five faults, and the new test is red on each. `docs/archive/2026-12-26-KS-NAME-review.md`.
 - **Models:** one model for worker and reader; its name is in the attribution line of the commits.
 
 ## 26 Dec 2026 · RA-49: Paste, Clear and Add are whole words in Settings (item 49)
