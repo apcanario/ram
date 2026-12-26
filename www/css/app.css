@@ -169,7 +169,7 @@ button:focus-visible, a.textbtn:focus-visible, .field:focus-visible { outline: v
 .field::placeholder { color: var(--text); opacity: var(--dim); }
 .field.area { padding: var(--space-snug) var(--space-inner); min-height: 96px; resize: vertical; font-size: var(--text-fine); }
 .row { display: flex; gap: var(--space-gap); align-items: stretch; margin-bottom: var(--space-gap); }
-.row .field { flex: 1 1 auto; }
+.row .field { flex: 1 1 0; } /* it takes what the buttons leave: from its own width of 100 % it took their room, and cut their words */
 
 /* ---- Settings sheet ---- */
 .sheet {

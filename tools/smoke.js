@@ -174,6 +174,44 @@ async function tab(page, name) {
   await page.evaluate(() => document.fonts.ready);
 }
 
+/** RA-49: a field beside a button leaves it room. "Paste", "Clear" and each "Add" of Settings are whole at each phone width and with larger text. */
+async function wholeWords() {
+  for (const native of [true, false]) {
+    const { context, page } = await newPage({ native });
+    await loadSeed(page);
+    await page.click("#tab-parked");
+    await page.click("#open-settings");
+    await page.waitForSelector(native ? "#api-key" : "#baseline-list [data-el=add]");
+    await settled(page);
+    await page.evaluate(() => document.fonts.ready);
+    // the phone's larger text makes each size of the text larger, and no space
+    const sizes = await page.evaluate(() => [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((r) => r.selectorText === ":root")
+      .flatMap((r) => [...r.style].filter((k) => k.startsWith("--text-")).map((k) => [k, parseFloat(r.style.getPropertyValue(k))])));
+    ok(sizes.length > 10 && sizes.every(([, n]) => n > 0), `RA-49: the sizes of the text are read (${sizes.length})`);
+    for (const width of [360, 375, 393, 414, 430]) for (const larger of [1, 1.3, 2]) {
+      await page.setViewportSize({ width, height: 740 });
+      const got = await page.evaluate(async ([list, by]) => {
+        for (const [k, n] of list) document.documentElement.style.setProperty(k, `${n * by}px`);
+        const { fitAll } = await import("./js/fit.js");
+        fitAll();
+        return [...document.querySelectorAll("#settings .row > .field ~ .btn.fit")].filter((e) => e.clientWidth).map((e) => {
+          const words = document.createRange(), s = getComputedStyle(e);
+          words.selectNodeContents(e);
+          const row = e.parentElement.getBoundingClientRect(), own = e.getBoundingClientRect();
+          return { text: e.textContent, wide: words.getBoundingClientRect().width, room: e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight),
+            size: parseFloat(s.fontSize), inside: own.right <= row.right + 0.5, field: e.parentElement.querySelector(".field").getBoundingClientRect().width };
+        });
+      }, [sizes, larger]);
+      const where = `RA-49 ${native ? "APK" : "web"} ${width} px, text x${larger}`, names = new Set(got.map((x) => x.text));
+      ok(names.has("Add") && (!native || (names.has("Paste") && names.has("Clear"))), `${where}: the buttons are there (${[...names].join(", ")})`);
+      const cut = got.filter((x) => x.wide > x.room + 0.5 || x.size < 18 * larger - 0.01);
+      ok(cut.length === 0, `${where}: whole, at the size of a button${cut.length ? ` (${cut.slice(0, 3).map((x) => `${x.text} ${x.size}px: ${x.wide.toFixed(1)} in ${x.room.toFixed(1)}`).join("; ")})` : ""}`);
+      ok(got.every((x) => x.inside && x.field >= 44), `${where}: the field keeps a place, and nothing leaves the row`);
+    }
+    await context.close();
+  }
+}
+
 const shot = (page, name) => page.screenshot({ path: `${SHOTS}${name}.png` });
 
 try {
@@ -337,6 +375,7 @@ try {
   await look(apk.page, "settings (APK)");
   ok(apk.page.errors.length === 0, `APK: no page errors${apk.page.errors.length ? ` (${apk.page.errors.join(" | ")})` : ""}`);
   await apk.context.close();
+  await wholeWords();
 
   // ---------------- S2: capture and Parked ----------------
   await s2();
