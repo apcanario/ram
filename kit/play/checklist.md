@@ -74,7 +74,7 @@ marked **Not confirmed**. The tasks for Pedro are H6 to H9 in `docs/BACKLOG.md`.
   category and tags chosen in Play Console. https://support.google.com/googleplay/android-developer/answer/113469 (read
   6 Dec 2026). Title rules: no emojis, no ALL CAPS unless the brand, no ranking, price or Play-programme claims.
   https://support.google.com/googleplay/android-developer/answer/9898842 (read 6 Dec 2026; stored copy of 6 Dec 2026).
-  ram: `kit/play/listing.md` (20, 77 and 2494 characters, counted by `npm run check`).
+  ram: `kit/play/listing.md` (23, 77 and 2494 characters, counted by `npm run check`).
 - [ ] **Contact email (H8).** ram: in `kit/play/listing.md`, "Contact details", and in `kit/play/privacy-policy.md`.
 - [ ] **App icon.** "32-bit PNG (with alpha)", "512px by 512px", "Maximum file size: 1024KB"; no badges or text that
   "suggest ranking, price, Google Play categories, or otherwise mislead users."

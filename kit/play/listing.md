@@ -8,7 +8,7 @@ full description 4000 (https://support.google.com/googleplay/android-developer/a
 ## App name
 
 ```text
-ram: one-day planner
+KS RAM: one-day planner
 ```
 
 ## Short description
@@ -65,6 +65,6 @@ Productivity, Organizer, Voice notes.
 
 Counted in code (Unicode code points, as `[...text].length`); `npm run check` fails if these numbers are wrong.
 
-- App name: 20 of 30
+- App name: 23 of 30
 - Short description: 77 of 80
 - Full description: 2494 of 4000

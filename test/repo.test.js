@@ -64,6 +64,32 @@ test("the Capture shortcut: a static shortcut whose intent www/ reads as com.apc
   assert.match(readFileSync(join(ROOT, "www/js/app.js"), "utf8"), /com\\\.apcanario\\\.ram:\\\/\\\/capture/);
 });
 
+test("KS-NAME: installed, the app is KS RAM in each place that gives the name; what makes it the same app is unchanged", () => {
+  const read = (f) => readFileSync(join(ROOT, f), "utf8");
+  const NAME = "KS RAM";
+  const x = read("android/app/src/main/res/values/strings.xml");
+  const string = (k) => x.match(new RegExp(`<string name="${k}">([^<]*)</string>`))?.[1];
+  // The launcher shows the label of the activity, and Android's Settings the label of the application.
+  const m = read("android/app/src/main/AndroidManifest.xml");
+  const labels = [...m.matchAll(/android:label="([^"]*)"/g)].map((l) => l[1]);
+  assert.deepEqual(labels, ["@string/app_name", "@string/title_activity_main"]);
+  for (const l of labels) assert.equal(string(l.slice("@string/".length)), NAME, l);
+  // No other strings.xml (a language, a build type) gives another name.
+  assert.deepEqual(files.filter((f) => /^android\/.*\/strings\.xml$/.test(f)), ["android/app/src/main/res/values/strings.xml"]);
+  const c = read("capacitor.config.ts");
+  assert.equal(c.match(/appName: "([^"]*)"/)?.[1], NAME);
+  assert.equal(read("fastlane/metadata/android/en-GB/title.txt"), `${NAME}: one-day planner\n`);
+  // The web preview has no manifest. One that comes later needs this name too.
+  assert.doesNotMatch(read("www/index.html"), /rel="?manifest/, "a manifest: test its name and short_name here");
+  assert.deepEqual(files.filter((f) => /^www\/.*(manifest.*\.json|\.webmanifest)$/.test(f)), []);
+  // The same app for the phone and the same data: the package, the address of the shortcut, the database.
+  assert.match(read("android/app/build.gradle"), /applicationId "com\.apcanario\.ram"/);
+  assert.match(c, /appId: "com\.apcanario\.ram"/);
+  assert.equal(string("package_name"), "com.apcanario.ram");
+  assert.equal(string("custom_url_scheme"), "com.apcanario.ram");
+  assert.match(read("www/js/store.js"), /name = "ram"/);
+});
+
 test("the native plugins: pinned to Capacitor 8, synced into android/, reached only through window.Capacitor", () => {
   const p = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
   assert.equal(p.devDependencies["@capacitor-community/speech-recognition"], "8.0.0");

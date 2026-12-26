@@ -90,3 +90,4 @@ Dated lines from build chats: who said what, what was cut, what went wrong and w
 - 2026-12-24: Pedro on three texts of the case: "Good", "Right on", "Good". For the captions, the decisions and the changes this repo shows no answer yet (`backlog/13`).
 - 2026-12-26: a planted fault of the front proof had pointed at a line of `app.css` that the privacy link changed, so the plant run stopped, on `main` too. The check itself was not touched by it. It was found when the record was made again.
 - 2026-12-26: in Settings "Paste" and "Clear" stood as "P…" and "C…" since 6 December, and the records said that a wider screen does not help. The cause was the field beside them: it asked for the whole row. One value repaired it (`backlog/49`).
+- 2026-12-26: Pedro: "All app names now carry KS before the name when installed standalone". KS stands for Kuro Suite. The icon on the phone and the store title say "KS RAM"; inside the page the app is still "ram" (`backlog/51`).
