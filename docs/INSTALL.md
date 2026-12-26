@@ -12,7 +12,7 @@ Download `ram-debug.apk` on the phone.
 
 1. Open the downloaded file (from the browser's downloads or the Files app).
 2. The first time, Android asks to allow installs from that app (the browser or Files). Allow it once.
-3. Tap Install. The name under the icon is "KS RAM" (KS: Kuro Suite). An older APK shows "ram"; it is the same app, and an update keeps your data.
+3. Tap Install. The name under the icon is "ks ram" (KS: Kuro Suite). An older APK shows "ram"; it is the same app, and an update keeps your data.
 4. Play Protect may say the app is unsafe or unrecognised, because it is a debug build signed with a debug key and not from the Play Store. Tap More details, then Install anyway.
 
 ## Update

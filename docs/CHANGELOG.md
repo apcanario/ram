@@ -4,13 +4,13 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 ## [Unreleased]
 
-First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also with two fingers that go to the side, and also when the message goes while the finger is on it. Two fingers that only rest on a message no longer put it away. In Settings, a second tap on Add no longer deletes the label that was just added. A tap counts also when a message comes in under the finger. When the phone closes ram while you type a note, an edit or a new label, the words are there when you open it again. Two open tabs of the web preview no longer overwrite each other's lists and ticks. Settings has a link to the privacy policy. In Settings, "Paste", "Clear" and "Add" show the whole word. The name under the icon is now "KS RAM"; it is the same app, and your data stays. The icon is new: the word "ram" and one circle.
+First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also with two fingers that go to the side, and also when the message goes while the finger is on it. Two fingers that only rest on a message no longer put it away. In Settings, a second tap on Add no longer deletes the label that was just added. A tap counts also when a message comes in under the finger. When the phone closes ram while you type a note, an edit or a new label, the words are there when you open it again. Two open tabs of the web preview no longer overwrite each other's lists and ticks. Settings has a link to the privacy policy. In Settings, "Paste", "Clear" and "Add" show the whole word. The name under the icon is now "ks ram"; it is the same app, and your data stays. The icon is new: the word "ram" and one circle.
 
 - Project template updated to v0.27.0-799-g29442dac.
 
 ## 26 Dec 2026 · STORE: the pictures of Google Play in the look of the family (item 53)
 
-STORE · 2026-12-26 · 22:44 to 22:55 UTC · 11 min
+STORE · 2026-12-26 · 22:44 to 23:01 UTC · 17 min
 
 Asked by Pedro: "redo all of the Play Store icon sets and showcase images for all of the apps, take new screenshots, update the everything that's needed to match the fonts and colors". The same worker chat, pull request and reader as ICON; the time is that of both.
 
@@ -28,7 +28,7 @@ Asked by Pedro: "redo all of the Play Store icon sets and showcase images for al
 
 ## 26 Dec 2026 · ICON: the app icon is the word and one circle (item 52)
 
-ICON · 2026-12-26 · 22:44 to 22:55 UTC · 11 min
+ICON · 2026-12-26 · 22:44 to 23:01 UTC · 17 min
 
 Asked by Pedro: "I wanted a plain font with the circles. Go back to the first ones you drew. Those are the ones." One cloud worker chat, and one fresh reader agent that did not build it.
 
@@ -38,6 +38,7 @@ Asked by Pedro: "I wanted a plain font with the circles. Go back to the first on
 - **Gone:** the grid of four tiles, and the two variants that S6 rejected (`--rejected`); their pictures are in the archive.
 - **Test:** `test/kit.test.js`, red before and green after: each file in its size, the letters and the circle in their places and colours, one shape in both layers, all of it inside the circle that every launcher shows.
 - **Found on the way:** the fill of the picture library made the letters a little too thick, because it also fills what an edge only touches. The script now fills row by row; it agrees with the browser's own drawing of the same source.
+- **The name, in the same pull request:** Pedro: "And it's all lowercase. It's always been lowercase." The installed name and the store title now say "ks ram": both APK labels, `appName`, `fastlane/`, `kit/play/listing.md`, `docs/INSTALL.md` and the release notes. One constant in `test/repo.test.js` holds all these places. "ks" stands nowhere else: not in the icon, the banner, a picture or a screen of the app. This part came after the review; the test was red before and green after.
 - **Sheet:** `docs/archive/2026-12-26-ICON/icon-before-after.png`. Not proved here: a real phone.
 
 ## 26 Dec 2026 · KS-NAME: installed, the app is "KS RAM" (item 51)

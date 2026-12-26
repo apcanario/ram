@@ -6,11 +6,11 @@
 - **For Pedro, with the next APK, 1 minute:** the icon on the home screen is the word "ram" and one pink circle, also as a themed icon.
 - **For Pedro to decide:** the listing says "seven fixed types"; since S7 a person can add, change and delete them. It is older than this row and not about the name or the look, so it stays.
 
-# KS-NAME is done (2026-12-26): installed, the app is "KS RAM"
+# KS-NAME is done (2026-12-26): installed, the app is "ks ram"
 
-- **State.** Item 51 is done: the APK and the store title say "KS RAM". The name inside the page is still "ram".
-- **Next step for an agent** is RA-8, the record of the front made again (under RA-49, below, with its place and model). **One question goes with it:** a shortcut to the web preview still gets the name "ram", from `<title>` in `www/index.html`. A line `<meta name="apple-mobile-web-app-title" content="KS RAM">` (and `application-name`) would change that, but the record holds each named meta tag, so it goes in before the record is made.
-- **For Pedro, with the next APK, 1 minute:** install it over the old one. The name under the icon is "KS RAM", there is one icon, and your days are there.
+- **State.** Item 51 is done: the APK and the store title say "ks ram". The name inside the page is still "ram".
+- **Next step for an agent** is RA-8, the record of the front made again (under RA-49, below, with its place and model). **One question goes with it:** a shortcut to the web preview still gets the name "ram", from `<title>` in `www/index.html`. A line `<meta name="apple-mobile-web-app-title" content="ks ram">` (and `application-name`) would change that, but the record holds each named meta tag, so it goes in before the record is made.
+- **For Pedro, with the next APK, 1 minute:** install it over the old one. The name under the icon is "ks ram", there is one icon, and your days are there.
 
 # RA-49 is done (2026-12-26): Paste, Clear and Add are whole words in Settings
 
