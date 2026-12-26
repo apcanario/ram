@@ -26,6 +26,8 @@ Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and o
 
 ## 26 Dec 2026 · PL-12: the pictures for Google Play, made again (items 47 and 48)
 
+PL-12 · 2026-12-26 · 19:34 to 19:53 UTC · 19 min
+
 Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and one fresh reader agent that did not build it. Nothing in the app changes.
 
 - **The look in the pictures was not old.** The media kit made all six again from the app of today, with the old example data: each one is the same as before, pixel for pixel. So are the six case shots. Control: a line of 3 px in place of 2 gives another picture. Nine files of the live site (page, styles, main scripts) equal `www/`.
@@ -42,6 +44,8 @@ Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and o
 
 ## 26 Dec 2026 · RA-2: Pedro's answers go into the records, and ram is live on the web (items 12, 13 and 15)
 
+RA-2 · 2026-12-26 · 19:10 to 19:26 UTC · 16 min
+
 Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and one fresh reader agent for the front record. Nothing in the app changes.
 
 - **Item 12 (H3), closed.** Pedro on the full day, 22 December: "I think it works wonderfully". Its weak side: "it's one more step in the process. It's one more app". Both stand in the row and in `portfolio/notes.md`. He named no failure, so there is no row of fixes.
@@ -55,6 +59,8 @@ Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and o
 - **Models:** Opus 5.6 (worker and reader).
 
 ## 26 Dec 2026 · PL-9: one signed bundle for Google Play, from `release.yml` alone (item 28)
+
+PL-9 · 2026-12-26 · 18:49 to 19:03 UTC · 14 min
 
 Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and two fresh reader agents that did not build it. Nothing in the app changes.
 
@@ -70,6 +76,8 @@ Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and t
 - **Models:** Opus 5.6 (worker and readers).
 
 ## 26 Dec 2026 · PL-7, PL-8: the contact address and the privacy link, for Google Play (H8; items 17 and 22)
+
+PL-7, PL-8 · 2026-12-26 · 17:36 to 17:49 UTC · 13 min
 
 Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and one fresh reader agent that did not build it.
 
