@@ -1,7 +1,13 @@
+# KS-NAME is done (2026-12-26): installed, the app is "KS RAM"
+
+- **State.** Item 51 is done: the APK and the store title say "KS RAM". The name inside the page is still "ram".
+- **Next step for an agent** is RA-8, the record of the front made again (under RA-49, below, with its place and model). **One question goes with it:** a shortcut to the web preview still gets the name "ram", from `<title>` in `www/index.html`. A line `<meta name="apple-mobile-web-app-title" content="KS RAM">` (and `application-name`) would change that, but the record holds each named meta tag, so it goes in before the record is made.
+- **For Pedro, with the next APK, 1 minute:** install it over the old one. The name under the icon is "KS RAM", there is one icon, and your days are there.
+
 # RA-49 is done (2026-12-26): Paste, Clear and Add are whole words in Settings
 
 - **State.** Item 49 is done. `6-settings` is new in `kit/play/` and `fastlane/`, and so is the case shot `settings-categories`.
-- **Next step for an agent, after the merge** (place: cloud; model: the builder's of `docs/PROCESS.md`): make the record of the front again from the commit of `main` that has RA-49 (`npm run front -- write <commit>`), and empty `test/front/known.json`.
+- **Next step for an agent, after the merge** (place: cloud; model: the builder's of `docs/PROCESS.md`): (RA-8) make the record of the front again from the commit of `main` that has RA-49 (`npm run front -- write <commit>`), and empty `test/front/known.json`.
 - **For Pedro, with the next APK, 1 minute:** Settings: "Paste", "Clear" and "Add" are whole, also with the larger text of the phone.
 - **Next step for Pedro** is still item 13 (H4), below, under RA-2, with its place and model.
 

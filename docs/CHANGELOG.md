@@ -4,9 +4,23 @@ Newest first. Each entry: date, row, what changed, review findings and what was 
 
 ## [Unreleased]
 
-First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also with two fingers that go to the side, and also when the message goes while the finger is on it. Two fingers that only rest on a message no longer put it away. In Settings, a second tap on Add no longer deletes the label that was just added. A tap counts also when a message comes in under the finger. When the phone closes ram while you type a note, an edit or a new label, the words are there when you open it again. Two open tabs of the web preview no longer overwrite each other's lists and ticks. Settings has a link to the privacy policy. In Settings, "Paste", "Clear" and "Add" show the whole word.
+First release. Plan each day in up to four slots of three things, cross things off on Today, and park everything else by voice. Parked notes are filed under their slot by Claude Haiku with your own Anthropic API key, and stay out of sight until you look. ram keeps everything on the phone; only a note's text, with the date and your chip labels, goes to Anthropic to be filed. When the phone is full, ram says that a note or a change isn't saved, until it is saved. Undo brings an item back also when the day has changed since; when its slot is full by then, it is in Parked, and ram says so. When ram cannot open its data, it says why and what to do. A quick swipe on a message no longer takes the next tap away, also with two fingers that go to the side, and also when the message goes while the finger is on it. Two fingers that only rest on a message no longer put it away. In Settings, a second tap on Add no longer deletes the label that was just added. A tap counts also when a message comes in under the finger. When the phone closes ram while you type a note, an edit or a new label, the words are there when you open it again. Two open tabs of the web preview no longer overwrite each other's lists and ticks. Settings has a link to the privacy policy. In Settings, "Paste", "Clear" and "Add" show the whole word. The name under the icon is now "KS RAM"; it is the same app, and your data stays.
 
 - Project template updated to v0.27.0-799-g29442dac.
+
+## 26 Dec 2026 · KS-NAME: installed, the app is "KS RAM" (item 51)
+
+KS-NAME · 2026-12-26 · 22:03 to 22:09 UTC · 6 min
+
+Asked by Pedro: "All app names now carry KS before the name when installed standalone". KS stands for Kuro Suite. One cloud worker chat, and one fresh reader agent that did not build it.
+
+- **Changed:** both labels in `strings.xml` (`app_name`, and `title_activity_main`, which is the one under the icon), `appName` in `capacitor.config.ts`, and the store title, now "KS RAM: one-day planner" (23 of 30 characters), in `fastlane/` and in `kit/play/listing.md`. `docs/INSTALL.md` says the new name.
+- **Not changed:** the package name, the address of the shortcut, the database, the file names, the icons, the name inside the page, and the other texts of the listing.
+- **Test:** one new case in `test/repo.test.js`, red before and green after. It holds the name in each place, and also what makes it the same app.
+- **The web preview stays "ram".** It has no web manifest and no meta tag for a name, so a shortcut to it takes its name from the title of the tab. The record of the front proof holds the title and each named meta tag, and that record is made again in RA-8. **Ruling:** left for RA-8 — cost if wrong: one line.
+- **Not proved here:** no APK was built and no phone was used. `npx cap sync android` on a copy keeps both labels and writes "KS RAM" into the config.
+- **Review:** 0 error, 0 should-fix, 3 minor. Two are applied, both of text. The third stays: it asked for the name of the model here, and this row may put none in a file. The reader planted five faults, and the new test is red on each. `docs/archive/2026-12-26-KS-NAME-review.md`.
+- **Models:** one model for worker and reader; its name is in the attribution line of the commits.
 
 ## 26 Dec 2026 · RA-49: Paste, Clear and Add are whole words in Settings (item 49)
 
