@@ -12,15 +12,15 @@ First release. Plan each day in up to four slots of three things, cross things o
 
 Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and one fresh reader agent that did not build it.
 
-- **PL-7.** The public support address that H8 names stands in `kit/play/listing.md` and `kit/play/privacy-policy.md` in place of "Contact: to be added."; `npm run privacy` made `www/privacy.html` again. The `fastlane/` listing has no contact line. No other sentence of the two changed. The checklist for Play Console says that both points are met.
+- **PL-7.** The public support address that H8 names stands in `kit/play/listing.md` and `kit/play/privacy-policy.md` in place of "Contact: to be added."; `npm run privacy` made `www/privacy.html` again. The `fastlane/` listing has no contact line. No other sentence of the two changed. The checklist for Play Console says where the address and the link are; its boxes stay open for the day of the submission.
 - **PL-8.** Settings, under the version: one link, "Privacy policy", to https://apcanario.github.io/ram/privacy.html. It has the look of the text buttons that Settings has. SPEC 10 says so.
 - **Decided:** the whole address, also in the APK, and not the copy of the page inside the app: it is the page that Google reads, and the newest one. On the web it opens a new tab, so Settings stays open. In the APK, Capacitor gives an address of another host to the phone's browser (`Bridge.launchIntent`, read in 8.6.3).
 - **Rejected:** a section "Privacy" of its own, and a plugin for a browser inside the app: more than one link needs.
 - **Tests:** `npm run check` holds the address equal to the one of the listing, and the config free of a setting that would keep it in the app. `npm run smoke`, as web and as APK: one link, 44 px, a tap and Enter open it, Tab comes to it and shows it, Settings stays open.
-- **Meant difference:** FRONT
+- **Meant difference:** Settings alone, 49 of 318 states and 11 of 64 cases: the link, its block 44 px higher, and the rest of the sheet moved by the scroll. `test/front/known.json` names it, and `record/meant.txt` holds the cases. Picture: `docs/archive/2026-12-26-PL-8/settings-390.png`.
 - **Not proved:** the tap in a real APK. It is in `docs/NEXT.md` for Pedro's phone.
 - **Seen and not changed:** two lines of the policy, in `docs/NEXT.md`.
-- **Review:** REVIEW `docs/archive/2026-12-26-PL-8-review.md`.
+- **Review:** 0 error, 2 should-fix, 3 minor. Both should-fix are applied (narrower rules in `known.json`; the old SPEC is in the archive), and minors 1 and 2. Minor 3 stays: `app.css` keeps `?v=2`, for with the old file from a cache, ten minutes at most, the link works and is only less high. `docs/archive/2026-12-26-PL-8-review.md`.
 - **Models:** Opus 5.6 (worker and reader).
 
 ## 25 Dec 2026 · RAM-7b: the newest parts of the library, two fingers with any start, and a held key (restructure row; items 46, 43, 11, 16, 18)

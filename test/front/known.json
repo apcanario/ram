@@ -17,10 +17,16 @@
       "states": "(p390|dark|desk|small) (settings.*|confirm|(ring|over|press)-(hue|remove))",
       "where": "tree",
       "what": "text",
-      "why": "PL-8: Settings has one link more, \"Privacy policy\", under the version (Google Play asks for it). Its block is 44 px higher; at the end of the sheet the rest stands 24 or 44 px higher"
+      "why": "PL-8: Settings has one link more, \"Privacy policy\", under the version (Google Play asks for it). Its block is 44 px higher; at the end of the sheet the rest stands 24 or 44 px higher. The tree is one text, so a rule cannot name the link alone; record/meant.txt holds the line of the link"
     },
     {
       "states": "(p390|dark|desk|small) (settings.*|confirm|(ring|over|press)-(hue|remove))",
+      "where": "#settings|#settings/5",
+      "what": "box",
+      "why": "PL-8: Settings has one link more, \"Privacy policy\", under the version (Google Play asks for it). Its block is 44 px higher; at the end of the sheet the rest stands 24 or 44 px higher"
+    },
+    {
+      "states": "(p390|dark|desk|small) settings-(cat|new|end|copied|no-clip|paste|bad|last)",
       "where": ".*",
       "what": "box",
       "why": "PL-8: Settings has one link more, \"Privacy policy\", under the version (Google Play asks for it). Its block is 44 px higher; at the end of the sheet the rest stands 24 or 44 px higher"
@@ -35,7 +41,7 @@
   "cases": [
     {
       "cases": "settings: .*|keys: where the focus goes when a sheet closes.*|names: Parked and Settings",
-      "lines": "(come|gone): Settings .*|\\d+ lines, [0-9a-f]{10}|at: .*#settings.*|- link \"Privacy policy\".*|- /url: .*",
+      "lines": "(come|gone): Settings .*|\\d+ lines, [0-9a-f]{10}|at: .*#settings.*|- link \"Privacy policy\".*|- /url: https://apcanario\\.github\\.io/ram/privacy\\.html",
       "why": "PL-8: Settings has one link more, \"Privacy policy\", under the version (Google Play asks for it). Its block is 44 px higher; at the end of the sheet the rest stands 24 or 44 px higher"
     }
   ]
