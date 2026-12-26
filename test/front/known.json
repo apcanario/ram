@@ -1,5 +1,42 @@
 {
   "names": {},
-  "looks": [],
+  "looks": [
+    {
+      "states": "(p390|dark|desk|small) (settings.*|confirm|(ring|over|press)-(hue|remove))",
+      "where": "#api-key|#baseline-list/\\d+/0|#chips-[a-z]+/\\d+/0|#cat-list/\\d+/0/0",
+      "what": "flex-basis",
+      "why": "RA-49: in Settings the field of a row begins at 0 and takes what the buttons leave, so \"Paste\", \"Clear\" and \"Add\" have room for their word"
+    },
+    {
+      "states": "(p390|dark|desk|small) (settings.*|confirm|(ring|over|press)-(hue|remove))",
+      "where": "(#api-key|#chips-(work|sports|shomen|coaching|apps)/0/0|#chips-(family|garden)/2/0|#chips-personal/5/0|#baseline-list/4/0)(::placeholder)?",
+      "what": "box|inline-size|width|perspective-origin|transform-origin",
+      "why": "RA-49: in Settings the field of a row begins at 0 and takes what the buttons leave, so \"Paste\", \"Clear\" and \"Add\" have room for their word. The field is narrower by what the button gets"
+    },
+    {
+      "states": "(p390|dark|desk|small) (settings.*|confirm|(ring|over|press)-(hue|remove))",
+      "where": "#key-body/0/[12]|#chips-(work|sports|shomen|coaching|apps)/0/1|#chips-(family|garden)/2/1|#chips-personal/5/1|#baseline-list/4/1",
+      "what": "box|inline-size|width|perspective-origin|transform-origin|font-size|line-height",
+      "why": "RA-49: in Settings the field of a row begins at 0 and takes what the buttons leave, so \"Paste\", \"Clear\" and \"Add\" have room for their word, at 18 px in place of 12 px"
+    },
+    {
+      "states": "(p390|dark|desk) settings-label-gone",
+      "where": "#baseline-list/3/0(::placeholder)?",
+      "what": "box|inline-size|width|perspective-origin|transform-origin",
+      "why": "RA-49: in Settings the field of a row begins at 0 and takes what the buttons leave, so \"Paste\", \"Clear\" and \"Add\" have room for their word. One label is gone here, so the row to add one is the fourth"
+    },
+    {
+      "states": "(p390|dark|desk) settings-label-gone",
+      "where": "#baseline-list/3/1",
+      "what": "box|inline-size|width|perspective-origin|transform-origin|font-size|line-height",
+      "why": "RA-49: in Settings the field of a row begins at 0 and takes what the buttons leave, so \"Paste\", \"Clear\" and \"Add\" have room for their word. One label is gone here, so the row to add one is the fourth"
+    },
+    {
+      "states": "(p390|dark|desk|small) (settings.*|confirm|(ring|over|press)-(hue|remove))",
+      "where": "-",
+      "what": "picture",
+      "why": "RA-49: in Settings the field of a row begins at 0 and takes what the buttons leave, so \"Paste\", \"Clear\" and \"Add\" have room for their word"
+    }
+  ],
   "cases": []
 }
