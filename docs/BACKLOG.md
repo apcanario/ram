@@ -7,12 +7,6 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
-## Doing
-
-### 50-the-case-shots-of-portfolio-show-health-words-of · The case shots of portfolio/ show health words of the demo seed (meds, water) (S)
-
-- (PL-12, 26 Dec 2026) `tools/seed-demo.json` carries the app's default baseline, and the case shots `today` and `crossed` show it; `crossed` ticks "meds". The Play pictures no longer show such words. Pedro's call: the shots are on his portfolio page.
-
 ## Waiting
 
 ### 13-h4-the-case-study-s-words · H4. The case study's words (S · needs Pedro)
@@ -127,6 +121,12 @@ Done 26 Dec 2026 (KS-NAME): both APK labels, `appName` and the store title. The 
 Pedro, later the same day: "And it's all lowercase. It's always been lowercase." The name was "KS RAM" for one hour; it is "ks ram" since ICON.
 
 **Taken back the same evening (ICON-2).** Pedro: "Ram is not kuro". The installed name and the store title are "ram" again.
+
+### 50-the-case-shots-of-portfolio-show-health-words-of · The case shots of portfolio/ show health words of the demo seed (meds, water) (S · closed 2026-12-27)
+
+- (PL-12, 26 Dec 2026) `tools/seed-demo.json` carries the app's default baseline, and the case shots `today` and `crossed` show it; `crossed` ticks "meds". The Play pictures no longer show such words. Pedro's call: the shots are on his portfolio page.
+
+Done 27 Dec 2026 (RA-9): the case shots use the neutral baseline of the store pictures ("plants", "tidy up", "read", "post"); in the category Garden the first fixed item is "mow". Pedro has not seen the new words yet. The copy of the pictures in the repo of the portfolio is a later step.
 
 ### 49-settings-cuts-the-words-of-three-buttons-paste-c · Settings cuts the words of three buttons: Paste, Clear and Add show as P…, C… and A… (S · closed 2026-12-26)
 

@@ -94,7 +94,7 @@ sizes = ["case"]
 [[screens]]
 name = "crossed"
 route = "/?scene=case-today"
-clicks = ["body[data-ready='1'] #today-board [data-type=work] .item >> nth=0", "#today-board [data-type=personal] .item:has-text('Fix the leaking kitchen tap')", "#today-baseline .chip:text-is('meds')"]
+clicks = ["body[data-ready='1'] #today-board [data-type=work] .item >> nth=0", "#today-board [data-type=personal] .item:has-text('Fix the leaking kitchen tap')", "#today-baseline .chip:text-is('tidy up')"]
 wait = "body[data-ready='1']:not([data-busy]) #today-baseline .chip[aria-pressed=true]"
 sizes = ["case"]
 
