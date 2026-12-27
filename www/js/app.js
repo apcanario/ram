@@ -117,17 +117,26 @@ function closings() {
 
 const isIn = (box, e) => { const r = box.getBoundingClientRect(); return e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom; };
 
-/** A click on the page beside a sheet closes the sheet, as its own button does, and then does what it does with no sheet there. */
+/**
+ * A click on the page beside a sheet closes the sheet, as its own button does, and then does what it does with no sheet there.
+ * Beside Edit and Delete, or the question before a delete, it closes that alone; words that are changed in Edit stay.
+ */
 function clicksBeside() {
   let began = false;
-  const isBeside = (e) => wide.matches && open.length > 0 && e.target === open.at(-1) && !isIn(e.target, e);
+  const small = () => ["act", "confirm"].map($).find((box) => !box.hidden);
+  const isBeside = (e) => {
+    const box = small();
+    if (!wide.matches || (box ? box.contains(e.target) || $("toast").contains(e.target) : false)) return false;
+    return !!box || (open.length > 0 && e.target === open.at(-1) && !isIn(e.target, e));
+  };
   document.addEventListener("pointerdown", (e) => { began = isBeside(e); }, true);
   document.addEventListener("click", async (e) => {
-    if (!began || !isBeside(e)) return; // a press that began in the sheet chose words there
+    if (!began || !e.detail || !isBeside(e)) return; // a press that began in the sheet chose words there, one that opened Edit was a hold, and the keys have no place
     e.stopImmediatePropagation();
-    const sheet = open.at(-1);
-    if (!$("confirm").hidden) { $("confirm").hidden = true; makeRoom(); return; }
-    if (!$("act").hidden) return closeAct();
+    e.preventDefault();
+    const sheet = open.at(-1), box = small();
+    if (box === $("confirm")) { box.hidden = true; makeRoom(); return; }
+    if (box) { if ($("act-edit").hidden || $("act-input").value === acting.text) closeAct(); return; }
     // found now: the page is wider when the sheet is gone. The words of a full tile go on under its edge.
     const at = [...$("app").querySelectorAll("button")].find((b) => !b.disabled && b.checkVisibility() && isIn(b, e) && isIn(b.closest(".tile") ?? b, e));
     await CLOSE[sheet.id]();
@@ -164,7 +173,10 @@ function rail() {
 function capturesByKeys(e) {
   if (!wide.matches || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === "Enter" && !e.shiftKey && e.target === $("cap-input")) { e.preventDefault(); parkTyped(); }
-  else if (speech && $("capture").dataset.mode === "listening" && e.key.length === 1 && e.key !== " ") typed(); // the letter goes into the field that has the focus now
+  else if (speech && $("capture").dataset.mode === "listening" && e.key.length === 1 && e.key !== " ") { // the letter goes into the field that has the focus now, after what was heard
+    typed();
+    if (/\S$/.test($("cap-input").value)) $("cap-input").value += " ";
+  }
 }
 
 // ---- Tabs (www/lib/tabs.js has the arrows and the one stop) ----

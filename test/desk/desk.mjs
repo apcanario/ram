@@ -22,6 +22,7 @@ const faults = (a) => a.page.evaluate(() => {
   const out = [], W = innerWidth, name = (e) => `${e.localName}${e.id ? `#${e.id}` : ""}.${String(e.className).replaceAll(" ", ".")}`;
   if (document.documentElement.scrollWidth > W || document.documentElement.scrollHeight > innerHeight) out.push("the page is larger than the window");
   for (const box of document.querySelectorAll(".view, .sheet, .board, .tile, #views, .frows")) if (box.checkVisibility() && box.scrollWidth > box.clientWidth + 1) out.push(`${name(box)} goes on to the side`);
+  if (innerHeight >= 768) for (const tile of document.querySelectorAll(".day-tile")) if (tile.checkVisibility() && tile.scrollHeight > tile.clientHeight + 1) out.push(`the tile ${tile.dataset.type} cuts its items: ${tile.scrollHeight} in ${tile.clientHeight}`);
   for (const e of document.querySelectorAll("body *")) {
     if (!e.checkVisibility()) continue;
     const r = e.getBoundingClientRect(), words = [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) || /^(input|textarea|select)$/.test(e.localName);
@@ -37,7 +38,7 @@ const add = (name, go, how = {}, screens = WIDE) => { for (const screen of scree
 
 for (const [name, state] of Object.entries(STATES.dark)) { // each state that the proof of the front knows
   const { go, ...how } = typeof state === "function" ? { go: state } : state;
-  add(`fits: ${name}`, async (a) => { await go(a); await settled(a); assert.deepEqual(await faults(a), []); }, how);
+  add(`fits: ${name}`, async (a) => { await go(a); await settled(a); assert.deepEqual(await faults(a), []); }, how, ["d900", ...WIDE]);
 }
 
 add("layout: the rail, the page and one margin", async (a) => {
@@ -115,6 +116,19 @@ add("mouse: with Edit open in a sheet, a click beside closes Edit alone", async 
   assert.ok(!await shown(a, "#act") && await shown(a, "#slot"));
 });
 
+add("mouse: a click beside Edit and Delete closes them, and does nothing else", async (a) => {
+  await right(a, "#today-board [data-item=i10]"); await press(a, ...middle(await box(a, "#today-board [data-item=i10]")));
+  assert.ok(!await shown(a, "#act")); assert.equal(await a.page.getAttribute("#today-board [data-item=i10]", "aria-pressed"), "false");
+  await a.tap("#tab-parked"); await right(a, "[data-task=t7] .prow-head"); await press(a, ...middle(await box(a, "#tab-plan")));
+  assert.ok(!await shown(a, "#act") && await shown(a, "#view-parked"));
+  await right(a, "[data-task=t7] .prow-head"); await a.tap("#act-edit-btn"); await a.type("#act-input", "Other words"); await press(a, ...middle(await box(a, "#tab-plan")));
+  assert.equal(await a.page.inputValue("#act-input"), "Other words"); assert.ok(await shown(a, "#act") && await shown(a, "#view-parked"));
+});
+add("mouse: a message stays at its place while a sheet comes", async (a) => {
+  await right(a, "#today-board [data-item=i10]"); await a.tap("#act-delete"); const was = await box(a, "#toast");
+  await a.down("#micbar"); await a.up(); for (const ms of [40, 60, 60]) { await a.run(ms); assert.deepEqual(await box(a, "#toast"), was); }
+});
+
 // ---- the keys ----
 add("keys: a note is typed with no mouse", async (a) => {
   await a.key("Shift+Tab"); assert.equal(await focus(a), "micbar");
@@ -127,6 +141,8 @@ add("keys: a letter ends the listening and is the first of the note", async (a) 
   await a.tap("#micbar"); await settled(a); assert.equal(await a.page.getAttribute("#capture", "data-mode"), "listening");
   await a.page.keyboard.press("O"); await a.page.keyboard.type("rder paper"); await a.arrived();
   assert.equal(await a.page.inputValue("#cap-input"), "Order paper");
+  await a.tap("#cap-cancel"); await a.tap("#micbar"); await a.ear("hears", "buy milk"); await a.page.keyboard.type("and eggs"); await a.arrived();
+  assert.equal(await a.page.inputValue("#cap-input"), "buy milk and eggs");
 }, { speech: true });
 add("keys: the rail comes first, and its arrows go up and down", async (a) => {
   await a.key("Tab"); assert.equal(await focus(a), "tab-today");
