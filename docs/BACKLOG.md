@@ -7,6 +7,12 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
+## Doing
+
+### 55-ra-13-the-list-for-new-users · RA-13: the list for new users (S)
+
+Pedro said yes on 27 December, 10:46 UTC: a new user of ram starts with the list plants, tidy up, read, post, in place of the old four words.
+
 ## Waiting
 
 ### 13-h4-the-case-study-s-words · H4. The case study's words (S · needs Pedro)
