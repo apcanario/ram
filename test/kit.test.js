@@ -291,6 +291,15 @@ test("privacy: www/privacy.html is what tools/make_privacy.js writes from kit/pl
   assert.equal(readFileSync(PAGE, "utf8"), render(readFileSync(SOURCE, "utf8")), "run: node tools/make_privacy.js");
 });
 
+test("copyright: each published page says to machines that text and data mining is reserved (TDMRep)", () => {
+  const html = readdirSync(join(ROOT, "www"), { recursive: true }).filter((f) => String(f).endsWith(".html"));
+  assert.ok(html.length >= 2, "index.html and privacy.html");
+  for (const f of html) {
+    const head = readFileSync(join(ROOT, "www", String(f)), "utf8").split("</head>")[0];
+    assert.equal(head.split('<meta name="tdm-reservation" content="1">').length, 2, `${f}: the tag, one time, in the head`);
+  }
+});
+
 test("privacy: the policy names the one network call, the key on the phone, uninstall, and has the contact address", () => {
   const s = readFileSync(SOURCE, "utf8");
   const api = readFileSync(join(ROOT, "www/js/rules.js"), "utf8").match(/export const API_URL = "([^"]+)"/)[1];

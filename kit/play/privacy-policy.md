@@ -1,10 +1,12 @@
 # ram · Privacy policy
 
-Effective 6 December 2026 (revised the same day: categories, fixed items and the record of a note that could not be filed). This policy covers the ram app for Android (package `com.apcanario.ram`).
+Effective 6 December 2026, revised 27 December 2026. This policy covers the ram app for Android (package `com.apcanario.ram`).
 
 ## In short
 
 ram has no account, no server, no sync, no analytics, no ads and no crash reporting. What you put in ram is stored on your phone only. Two things leave the phone, both only when you capture a note: what you say goes to your phone's own speech recognition service, and the text of the note goes to Anthropic's API with the API key you typed into Settings. Nothing else is sent anywhere.
+
+I will never gather your data. I will never use this app, or anything that you make with it, to train AI or large language models. This holds for everything that I publish.
 
 ## What is stored, and where
 
@@ -54,7 +56,11 @@ The same app can be viewed at https://apcanario.github.io/ram/ for looking at it
 
 ## Changes
 
-A change to this policy is published at this address with a new effective date.
+That promise does not change. If another part of this page changes, the new text comes to this address with a new date.
+
+## Copyright
+
+All rights reserved. You may not use my work, or any part of it, to train, test or improve AI or machine learning models, and you may not mine it for text and data. This reserves my rights under Article 4(3) of Directive (EU) 2019/790. Parts that come with their own licence keep it.
 
 ## Contact
 
