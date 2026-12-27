@@ -89,7 +89,7 @@ test("date helpers", () => {
 
 test("seed follows section 3", () => {
   const s = seed();
-  assert.deepEqual(s.settings.baseline.map((b) => b.label), ["no takeout", "meds", "ataraxia", "water"]);
+  assert.deepEqual(s.settings.baseline.map((b) => b.label), ["plants", "tidy up", "read", "post"]);
   assert.equal(s.settings.apiKey, null);
   assert.deepEqual(s.slotTypes.map((t) => [t.id, t.name, t.hue]), [
     ["work", "Work", "#B6DB3F"], ["personal", "Personal", "#FF8F80"], ["family", "Family", "#A98BF0"],

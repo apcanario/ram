@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "scenes": "open: (no database|a version with no step)",
+    "lines": "  \"settings\" \\{\"apiKey\":null,\"baseline\":\\[(\\{\"id\":\"00000000-0000-4000-8000-00000000050[1-4]\",\"label\":\"[a-z ]+\"\\},?){4}\\]\\}",
+    "why": "RA-13: a new database starts with the list plants, tidy up, read, post. Only the four labels differ; a database that was there before is in the other scenes, and none of them differs."
+  }
+]

@@ -1,3 +1,10 @@
+# RA-13 is done (2026-12-27): a new user starts with plants, tidy up, read, post
+
+- **State.** Item 55 is done. Only a new database gets the new list; a phone that has ram keeps its list, ticks and history (`test/new-user.test.js`).
+- **For Pedro, before the merge, 1 minute:** look at the picture in the pull request of RA-13. He said yes to the words; he has not seen the picture yet.
+- **Next step, after the merge** (place: cloud; model: the builder's of `docs/PROCESS.md`): make both records again from the commit of `main` that has RA-13, and look at each difference first: `npm run front -- write <commit>` and `npm run data -- write <commit>`. Then `test/front/known.json` is `{"names": {}, "looks": [], "cases": []}`, `test/data/known.json` is `[]`, and `test/front/record/meant.txt` and `test/data/meant/` go.
+- **For Pedro, with the next APK, 1 minute:** Today and Settings show your own list, as before.
+
 # RA-9 is done (2026-12-27): neutral words in the pictures of the portfolio page
 
 - **State.** Item 50 is done. `today`, `crossed` and `settings-categories` in `portfolio/shots/` are new; the chips are those of the store pictures.

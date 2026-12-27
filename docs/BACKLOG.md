@@ -90,6 +90,12 @@ Case of `npm run parts`: "finger: a quick stroke on the toast does not take the 
 
 ## Done
 
+### 55-ra-13-the-list-for-new-users · RA-13: the list for new users (S · closed 2026-12-27)
+
+Pedro said yes on 27 December, 10:46 UTC: a new user of ram starts with the list plants, tidy up, read, post, in place of the old four words.
+
+Done 27 Dec 2026 (RA-13): one line of `www/js/rules.js`; no migration, for a phone stores its own words. `test/new-user.test.js` holds it. Pedro has not seen the picture yet. The new records of the two proofs are a later step (`docs/NEXT.md`).
+
 ### 54-ra-8-the-record-of-the-front-is-made-again-and-k · RA-8: the record of the front is made again, and known.json is empty (S · closed 2026-12-27)
 
 RA-49 made the fields of Settings narrower on purpose, and named that in test/front/known.json. The record is of 8810945, before it.

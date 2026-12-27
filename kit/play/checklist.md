@@ -117,7 +117,7 @@ marked **Not confirmed**. The tasks for Pedro are H6 to H9 in `docs/BACKLOG.md`.
   stored copy of 5 Dec 2026). Health apps are those "designed to support and improve users' health", such as fitness,
   nutrition, sleep or stress trackers and medical apps.
   https://support.google.com/googleplay/android-developer/answer/13996367 (read 6 Dec 2026; stored copy of 6 Dec 2026).
-  ram is a day planner; its baseline is a user-editable tick list ("meds" and "water" are default labels), with no health
+  ram is a day planner; its baseline is a user-editable tick list ("plants" and "tidy up" are default labels), with no health
   data, no health features and no Health Connect. Answer: no health features. Pedro's call; a "yes" would also force an
   organisation account (answer/10788890).
 - [ ] **Financial features: none.** "All developers that have an app published on Google Play must complete the Financial

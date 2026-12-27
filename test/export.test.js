@@ -16,7 +16,7 @@ const task = (over = {}) => ({
   transcript: "send the draft", createdAt: "2026-12-06T10:00:00.000Z", status: "parked", day: null, attempts: 0, error: null, ...over,
 });
 const item = (text, done = false, over = {}) => ({ id: crypto.randomUUID(), text, done, kind: "text", ...over });
-const BASE = [{ id: "b1", label: "meds" }, { id: "b2", label: "water" }];
+const BASE = [{ id: "b1", label: "tidy up" }, { id: "b2", label: "post" }];
 const types = () => structuredClone(SLOT_TYPES).map((t) => ({ ...t, bakedIn: [] }));
 
 /** A fixture database: two planned days, an untouched default, a ticks-only default, tasks in every state. */
@@ -27,11 +27,11 @@ function fixture() {
   const unplaced = task({ title: "Look into the thing Tomás mentioned", slot: null, status: "unplaced", transcript: "look into the thing Tomás mentioned" });
   const pending = task({ title: "", slot: null, status: "pending", transcript: "buy new wraps for the gi" });
   const mon = { ...makeDay("2026-12-07", "weekday", ["work", "personal"]), savedAt: "2026-12-06T21:00:00.000Z",
-    baseline: [{ id: "b1", label: "meds", done: true }, { id: "b2", label: "water", done: false }] };
+    baseline: [{ id: "b1", label: "tidy up", done: true }, { id: "b2", label: "post", done: false }] };
   mon.slots[0].items = [item("Send the roadmap", true), { ...item("Book the room", true), kind: "task", taskId: done.id }, item("Write the review")];
   mon.slots[1].items = [item("partner", false, { kind: "chip", chipId: "c1" })];
   mon.stash = { sports: [item("Swim 2 km", false)] };
-  const tue = { ...makeDay("2026-12-08", "trip", ["coaching", "personal"]), baseline: [{ id: "b1", label: "meds", done: false }] };
+  const tue = { ...makeDay("2026-12-08", "trip", ["coaching", "personal"]), baseline: [{ id: "b1", label: "tidy up", done: false }] };
   tue.slots[0].items = [item("Pack the team kit, gloves", false)];
   tue.slots[1].items = [{ ...item("Fix the tap"), kind: "task", taskId: pulled.id }];
   const untouched = { ...plannedDay("2026-12-09", BASE) }; // Plan looked at it; nobody changed it
@@ -53,7 +53,7 @@ test("S5 export: every planned day, newest first, with its items marked done or 
   for (const d of f.days) assert.equal(heads.includes(d.date), isPlanned(d), d.date);
   for (const line of [
     "### Mon 7 Dec 2026 · 2026-12-07", "- [x] Send the roadmap", "- [x] Book the room · parked task", "- [ ] Write the review",
-    "- [ ] partner · chip", "Baseline: [x] meds · [ ] water", "Stash (swapped out of the day):", "- Sports: [ ] Swim 2 km",
+    "- [ ] partner · chip", "Baseline: [x] tidy up · [ ] post", "Stash (swapped out of the day):", "- Sports: [ ] Swim 2 km",
     "- [ ] Pack the team kit, gloves", "- [ ] Fix the tap · parked task", "Trip · not saved", "**Coaching**", "**Sports**\n- nothing",
   ]) assert.ok(out.includes(line), line);
   assert.match(out, /Weekday · saved 2026-12-06 \d\d:\d\d/);
@@ -73,7 +73,7 @@ test("S5 export: every task with its state and dates, the unplaced and pending c
   assert.ok(loose.includes("Look into the thing Tomás mentioned (unplaced") && loose.includes('said: "buy new wraps for the gi"'));
   assert.ok(loose.includes("(pending · created"));
   for (const t of f.tasks) assert.ok(out.includes(`said: "${t.transcript}"`), `task ${t.status} listed`);
-  assert.deepEqual(base.trim().split("\n").slice(2), ["- meds", "- water"]);
+  assert.deepEqual(base.trim().split("\n").slice(2), ["- tidy up", "- post"]);
 });
 
 test("S5 export: a CSV of every item (date, slot, text, kind, done), quoted where it must be", () => {
