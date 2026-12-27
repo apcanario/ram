@@ -10,7 +10,7 @@ First release. Plan each day in up to four slots of three things, cross things o
 
 ## 27 Dec 2026 · RA-8: the record of the front is made again, and `known.json` is empty (item 54)
 
-RA-8 · 2026-12-27 · 06:04 to @@ UTC · @@ min
+RA-8 · 2026-12-27 · 06:04 to 06:16 UTC · 12 min
 
 Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and one fresh reader agent. Nothing in the app changes: no file of `www/`, no icon, no picture.
 
@@ -24,7 +24,8 @@ Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and o
 - **KS-NAME, ICON, STORE and ICON-2** left no difference: none of them touched `www/`.
 - **Checks here:** `npm run front` EQUAL without a rule (318 states, 318 pictures, 64 cases); `npm run front -- plant` 27 found, 0 not found; `npm run check` 192 pass; `smoke`, `data`, `parts` and `release` green.
 - **Not proved here:** a shortcut on a real phone.
-- **Review:** @@
+- **Review:** 0 error, 0 should-fix, 2 minor, both about the records, both applied. The reader made the record again and got the same bytes. `docs/archive/2026-12-27-RA-8-review.md`.
+- **Models:** one model for worker and reader; its name is in the attribution line of the commits.
 
 ## 26 Dec 2026 · ICON-2: ram keeps its own icon and name (items 51, 52, 53)
 
