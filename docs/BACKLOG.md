@@ -7,12 +7,6 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
-## Doing
-
-### 56-ra-14-the-download-link-the-store-checks-and-the · RA-14: the download link, the store checks and the records (S)
-
-Asked by the conductor of Pedro's product pipeline. Pattern: apcanario/rdr, pull request 36.
-
 ## Waiting
 
 ### 13-h4-the-case-study-s-words · H4. The case study's words (S · needs Pedro)
@@ -95,6 +89,12 @@ Case of `npm run parts`: "finger: a quick stroke on the toast does not take the 
 25 Dec 2026 (RAM-7b): 24 runs of the case with the test from before RAM-11 and 24 with the one from after it, side by side on 4 cores, 1,440 taps: none lost. Cause still not known.
 
 ## Done
+
+### 56-ra-14-the-download-link-the-store-checks-and-the · RA-14: the download link, the store checks and the records (S · closed 2026-12-27)
+
+Asked by the conductor of Pedro's product pipeline. Pattern: apcanario/rdr, pull request 36.
+
+Done 27 Dec 2026 (RA-14): `apk.yml` keeps the release `latest`, `test/latest.test.js` runs that step, and the records of both proofs are of `12faccd`. The step at GitHub itself is proved only by the run that the merge starts.
 
 ### 55-ra-13-the-list-for-new-users · RA-13: the list for new users (S · closed 2026-12-27)
 

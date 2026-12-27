@@ -8,6 +8,24 @@ First release. Plan each day in up to four slots of three things, cross things o
 
 - Project template updated to v0.27.0-799-g29442dac.
 
+## 27 Dec 2026 · RA-14: the download link, the store checks and the records (item 56)
+
+RA-14 · 2026-12-27 · 11:20 UTC, not ready yet
+
+Asked by Conductor 16 of Pedro's product pipeline. One cloud worker chat, and one fresh reader agent. The lines in `.github/` are guarded and are a proposal; authorization reported by Conductor 16. Nothing in the app changes: no file of `www/`, no store text, no picture.
+
+- **The download.** The step "Publish release latest" of `apk.yml` deleted the release and its tag and made both again. Now the release stays: its tag moves, its file is replaced, and the step is red when the download does not answer 200 or the release is a draft. The lines are those of apcanario/rdr (pull request 36), which follows apcanario/groovebox (45). That the delete made the draft there is likely, not proved; the release of ram was no draft on 27 December.
+- **The store checks.** `apk.yml` and `pages.yml` ignore `fastlane/**`: a merge of the listing alone builds no APK and deploys no page. `gate.py plan` for such a change starts `test/kit.test.js` and the listing check, and no browser part; for a change of the app it starts everything, as before.
+- **Found, not changed (guarded):** `test/repo.test.js` reads the title of the listing too, and `[unit.map]` of `.agent/gate.toml` does not start it. `test/kit.test.js` is red already when `fastlane/` alone changes a word, so nothing gets through. The line is in `docs/NEXT.md`.
+- **Test:** `test/latest.test.js`, in `npm run check`: it takes the step out of `apk.yml` as it stands and runs it with a stand-in for `gh` and `curl`, in 17 cases. With the old lines 15 are red. It needs only Node and bash, and takes about 2 s.
+- **Both records are new,** from `12faccd`, the commit of `main` that has RA-13. Before that both proofs were EQUAL with only the named differences. Old and new record of the front: 3 of 318 states (`empty`, on three screens) and 1 of 64 cases ("start: no database yet") differ, in the four chips, their widths and what is stored for them. Of the data: 2 of 31 scenes, in the four labels. All of it is the change of RA-13 from the old four words. The new text is letter for letter that of the meant files.
+- **Both `known.json` are empty,** and `test/front/record/meant.txt` and `test/data/meant/` are gone. Both proofs are EQUAL with nothing named.
+- **Left:** while the new file goes up, or after an upload that fails, the release has no file, because `--clobber` deletes the old one first. The run is then red, and the next one repairs it.
+- **Not proved:** the step at GitHub itself. Only a real run of `apk.yml` shows it; the merge of this row starts one, and one of `pages.yml`.
+- **Checks here:** `check` 224 pass; `smoke`, `parts` (155) and `release` green; `data` EQUAL, 31 scenes; `front` EQUAL, 318 states, 318 pictures, 64 cases; the planted faults of both proofs are all found (25 and 27).
+- **Review:** not done yet.
+- **Models:** one model for worker and reader; its name is in the attribution line of the commits. Prompt: `docs/archive/2026-12-27-prompt-RA-14.md`.
+
 ## 27 Dec 2026 · RA-13: the list for new users (item 55)
 
 RA-13 · 2026-12-27 · 10:48 to 11:11 UTC · 23 min
