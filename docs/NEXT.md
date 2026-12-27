@@ -1,7 +1,11 @@
+# RA-8 is done (2026-12-27): the record of the front is new, and `known.json` is empty
+
+- **State.** Item 54 is done. The record of the front is of `3c732f0`; `test/front/known.json` names nothing. The shortcut of the web preview says "ram" already, from the title of the page; nothing changed there.
+- **Nothing is ready for an agent.** The next step is Pedro's: item 13 (H4), below, under RA-2, with its place and model.
+
 # ram keeps its own icon and name (2026-12-26, ICON-2)
 
 - **State.** Pedro: "Ram is not kuro". The new icon, the framed store pictures and the name "ks ram" of items 51 to 53 are taken back. The app, the icon, the listing and the pictures are as they were before that evening.
-- **Next step for an agent** is RA-8, the record of the front made again (under RA-49, below, with its place and model).
 - **For Pedro, with the next APK, 1 minute:** the icon is the grid with the empty slot, and the name under it is "ram".
 - **For Pedro to decide:** the listing says "seven fixed types"; since S7 a person can add, change and delete them.
 - **For Pedro to decide:** in the example data of the store pictures, a parked task speaks of "the groove app". No picture shows it.
@@ -9,7 +13,6 @@
 # RA-49 is done (2026-12-26): Paste, Clear and Add are whole words in Settings
 
 - **State.** Item 49 is done. `6-settings` is new in `kit/play/` and `fastlane/`, and so is the case shot `settings-categories`.
-- **Next step for an agent, after the merge** (place: cloud; model: the builder's of `docs/PROCESS.md`): RA-8: make the record of the front again from the commit of `main` that has RA-49 (`npm run front -- write <commit>`), and empty `test/front/known.json`.
 - **For Pedro, with the next APK, 1 minute:** Settings: "Paste", "Clear" and "Add" are whole, also with the larger text of the phone.
 - **Next step for Pedro** is still item 13 (H4), below, under RA-2, with its place and model.
 
@@ -21,7 +24,7 @@
 
 # RA-2 is done (2026-12-26): Pedro's answers are in the records, and ram is live on the web
 
-- **State.** Items 12 (H3, the full day) and 15 (H6, the Play Console account) are done. `status` in `portfolio/case.toml` is `live`. The record of the front is made again from `8810945`; `known.json` is empty and `meant.txt` is gone.
+- **State.** Items 12 (H3, the full day) and 15 (H6, the Play Console account) are done. `status` in `portfolio/case.toml` is `live`. (The record of the front is newer since RA-8.)
 - **Next step** (place: a chat on apcanario/ram; model: Sonnet 5.6): item 13 (H4), and it needs Pedro. His yes of 24 December covers three texts; for the captions, the decisions and the changes this repo shows no answer. If row PF9b of apcanario/portfolio names some of them as approved, only the others are left. He reads them and pastes this:
 
 ```
@@ -53,7 +56,7 @@ Record the answer in backlog/13 and portfolio/notes.md, word for word, and close
 
 # RAM-7b is done (2026-12-25): what the next session of the restructure takes
 
-- **State.** Items 43, 46 and 11 are done; 16 and 18 wait, for Pedro said "rlx first". `www/lib/` and `www/engines/` are those of `main` of `apcanario/toolkit` at `391e8a9`. The record of the front is of `8810945` since RA-2, and `known.json` is empty.
+- **State.** Items 43, 46 and 11 are done; 16 and 18 wait, for Pedro said "rlx first". `www/lib/` and `www/engines/` are those of `main` of `apcanario/toolkit` at `391e8a9`. The record of the front is of `3c732f0` since RA-8, and `known.json` is empty.
 - **Next step, when the restructure run says so** (place: cloud; model: the builder's of `docs/PROCESS.md`): nothing waits for the library. Item 44 (a chance red, cause not known) can go when its case stays green on GitHub.
 - **To take the library again:** `python3 <toolkit>/ui/take.py --into www/lib`, `python3 <toolkit>/ui/take.py --engines --into www/engines`, the commit in `test/engines/lock.json` (with the engine's test, when that changed). A new file of the library goes into the list at the end of `www/index.html`. When `core.js` changes: the next number behind `core.js?v=`, two places in `www/index.html`, and the hash in `test/storage.test.js`, which is red until then.
 - **A new name in `rules.js` or `store.js`** that another file needs at its start is read with `import * as`, or an old file in a cache stops the app; the cases "old files: …" say so.

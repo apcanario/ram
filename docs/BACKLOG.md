@@ -94,6 +94,12 @@ Case of `npm run parts`: "finger: a quick stroke on the toast does not take the 
 
 ## Done
 
+### 54-ra-8-the-record-of-the-front-is-made-again-and-k · RA-8: the record of the front is made again, and known.json is empty (S · closed 2026-12-27)
+
+RA-49 made the fields of Settings narrower on purpose, and named that in test/front/known.json. The record is of 8810945, before it.
+
+Done 27 Dec 2026 (RA-8): record of `3c732f0`; every difference is from one CSS line of RA-49 (`642c6c1`). The shortcut said "ram" already.
+
 ### 53-store-the-pictures-of-google-play-in-the-look-of · STORE: the pictures of Google Play in the look of the family (S · closed 2026-12-26)
 
 - Pedro, 26 Dec 2026: "redo all of the Play Store icon sets and showcase images for all of the apps, take new screenshots, update the everything that's needed to match the fonts and colors".
