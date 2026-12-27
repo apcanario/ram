@@ -7,6 +7,12 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
+## Doing
+
+### 50-the-case-shots-of-portfolio-show-health-words-of · The case shots of portfolio/ show health words of the demo seed (meds, water) (S)
+
+- (PL-12, 26 Dec 2026) `tools/seed-demo.json` carries the app's default baseline, and the case shots `today` and `crossed` show it; `crossed` ticks "meds". The Play pictures no longer show such words. Pedro's call: the shots are on his portfolio page.
+
 ## Waiting
 
 ### 13-h4-the-case-study-s-words · H4. The case study's words (S · needs Pedro)
@@ -87,10 +93,6 @@ Case of `npm run parts`: "finger: a quick stroke on the toast does not take the 
 25 Dec 2026 (RAM-11): a possible cause, not proved. The test stopped the click before ram heard it, so from the second round on the stroke began on the page behind the message, and there nothing holds it (39 of 40 strokes). This is repaired in `glass`, and the case checks now that each stroke begins on the message. No loss was seen here before or after it (960 taps each, two runs at once), and strokes on the page behind lost none for the reader either. When the case stays green on GitHub, this item can go.
 
 25 Dec 2026 (RAM-7b): 24 runs of the case with the test from before RAM-11 and 24 with the one from after it, side by side on 4 cores, 1,440 taps: none lost. Cause still not known.
-
-### 50-the-case-shots-of-portfolio-show-health-words-of · The case shots of portfolio/ show health words of the demo seed (meds, water)
-
-- (PL-12, 26 Dec 2026) `tools/seed-demo.json` carries the app's default baseline, and the case shots `today` and `crossed` show it; `crossed` ticks "meds". The Play pictures no longer show such words. Pedro's call: the shots are on his portfolio page.
 
 ## Done
 

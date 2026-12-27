@@ -1,15 +1,15 @@
 ---
 id: 50-the-case-shots-of-portfolio-show-health-words-of
 type: code
-size:
-state: inbox
+size: S
+state: doing
 blocked_by: []
 touches:
 needs_pedro:
 place:
 model:
-done_when:
-claim:
+done_when: no picture in portfolio/shots/ shows a health word of this item; only words changed in them; media.lock agrees with the files; check, smoke, data and front are green
+claim: sprint/RA-9 2026-12-27T09:27:49Z
 ---
 
 # The case shots of portfolio/ show health words of the demo seed (meds, water)
