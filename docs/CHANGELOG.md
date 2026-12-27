@@ -10,7 +10,7 @@ First release. Plan each day in up to four slots of three things, cross things o
 
 ## 27 Dec 2026 · RA-9: neutral words in the pictures of the portfolio page (item 50)
 
-RA-9 · 2026-12-27 · 09:26 to TIME_LINE
+RA-9 · 2026-12-27 · 09:26 to 09:41 UTC · 15 min
 
 Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and one fresh reader agent. Nothing in the app changes: no file of `www/`, no icon, no store picture.
 
@@ -22,7 +22,7 @@ Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and o
 - **Checks here:** `check`, `smoke`, `data` (31 scenes) and `front` (318 states, 318 pictures, 64 cases) green. No record changed. `media.lock` agrees with the files.
 - **A later step, not done here:** the repo of the portfolio has its own copy of these pictures.
 - **Pictures:** `docs/archive/2026-12-27-RA-9-shots.png`. The prompt, without the words: `docs/archive/2026-12-27-prompt-RA-9.md`.
-- **Review:** REVIEW_LINE
+- **Review:** 0 error, 0 should-fix, 2 minor. Applied: two messages of `smoke` name the case shots too. Not applied: "watering" stays in the description of Garden, because it speaks of plants. `docs/archive/2026-12-27-RA-9-review.md`.
 - **Models:** one model for worker and reader; its name is in the attribution line of the commits.
 
 ## 27 Dec 2026 · RA-8: the record of the front is made again, and `known.json` is empty (item 54)

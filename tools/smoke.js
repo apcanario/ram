@@ -1923,8 +1923,8 @@ async function s6() {
     const shown = BASELINE.filter((label) => new RegExp(`\\b${label}\\b`).test(x.text));
     ok(shown.length === 0, `S6 case shot ${x.name}: no default baseline label${shown.length ? ` (${shown.length} shown)` : ""}`);
   }
-  ok(r.outside.length === 0, `S6 play shots: no request left the page${r.outside.length ? ` (${r.outside.join(", ")})` : ""}`);
-  ok(r.errors.length === 0, `S6 play shots: no page errors${r.errors.length ? ` (${r.errors.join(" | ")})` : ""}`);
+  ok(r.outside.length === 0, `S6 play and case shots: no request left the page${r.outside.length ? ` (${r.outside.join(", ")})` : ""}`);
+  ok(r.errors.length === 0, `S6 play and case shots: no page errors${r.errors.length ? ` (${r.errors.join(" | ")})` : ""}`);
   ok(r.keyField === "" && r.storedKey === null, `S6 play shots: Settings without a key (field ${JSON.stringify(r.keyField)}, stored ${JSON.stringify(r.storedKey)})`);
   const text = Object.fromEntries(r.shots.map((x) => [x.name, x.text]));
   const parked = seed.tasks.filter((t) => t.title !== "Fix the leaking kitchen tap").map((t) => t.title); // that one is pulled onto today
