@@ -8,6 +8,21 @@ First release. Plan each day in up to four slots of three things, cross things o
 
 - Project template updated to v0.27.0-799-g29442dac.
 
+## 27 Dec 2026 · PV-4: the promise on the privacy page, blocked
+
+PV-4 · 2026-12-27 · 19:26 to 19:31 UTC · 5 min
+
+Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and one fresh reader agent. The page did not change: `kit/play/privacy-policy.md` and `www/privacy.html` are as before.
+
+- **The check:** the promise agrees with the code. No account, no analytics, no crash report and no server of the developer. The app's code sends one request, to Anthropic's API, with the user's own key (`www/js/haiku.js`, line 20). The code cannot prove a promise about training or about other apps.
+- **Block 1:** the approved words go under "What I collect". The page has no such heading. The nearest are "In short" and "What is stored, and where".
+- **Block 2:** the approved change is today's date only. Line 3 then says "Effective 27 December 2026 (revised the same day: categories, fixed items ...)", and that is false: that revision was on 6 December.
+- **Rejected:** a new heading, another place, or a cut in line 3 without Pedro's yes. The order permits no other word.
+- **Ready:** the sentence under "Changes" is there and can be replaced as approved. The page is generated: change the Markdown, then run `npm run privacy`.
+- **Checks here:** `check` 224 pass.
+- **Review:** both blocks confirmed, the finding of the check not disproved. `docs/archive/2026-12-27-PV-4-review.md`.
+- **Models:** one model for worker and reader; its name is in the attribution line of the commits.
+
 ## 27 Dec 2026 · RA-14: the download link, the store checks and the records (item 56)
 
 RA-14 · 2026-12-27 · 11:20 to 11:32 UTC · 12 min

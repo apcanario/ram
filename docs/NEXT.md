@@ -1,3 +1,9 @@
+# PV-4 is blocked (2026-12-27): the promise on the privacy page
+
+- **State.** The page did not change. The code agrees with the promise. The reasons are in `docs/CHANGELOG.md`.
+- **For Pedro to decide:** where the promise goes, because the page has no heading "What I collect"; and if the words in brackets in line 3 of `kit/play/privacy-policy.md` go when the date changes.
+- **Next step, after his answer** (place: cloud; model: the builder's of `docs/PROCESS.md`): put the approved words in `kit/play/privacy-policy.md`, run `npm run privacy`, then the gate.
+
 # RA-14 is done (2026-12-27): the download link, the store checks and the records
 
 - **State.** Item 56 is done. The records of both proofs are of `12faccd`; `test/front/known.json` and `test/data/known.json` name nothing. A change of `fastlane/` alone starts no page and no app.
