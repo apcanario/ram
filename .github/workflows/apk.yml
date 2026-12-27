@@ -9,6 +9,7 @@ on:
       - 'docs/**'
       - 'design/**'
       - 'portfolio/**'
+      - 'fastlane/**'
       - '.agent/**'
       - '.agents/**'
       - '.claude/**'
@@ -26,7 +27,7 @@ on:
 permissions:
   contents: write
 
-# Not cancelled in progress (as grv, G6 review M1): a cancel between `gh release delete` and `create` would leave no
+# Not cancelled in progress (as grv, G6 review M1): a cancel in "Publish release latest" can leave no APK on the
 # release. A newer push waits; GitHub drops any older run still waiting. The APK's versionCode is GITHUB_RUN_NUMBER
 # (android/app/build.gradle) and it is signed with the committed debug key android/app/debug.keystore.
 concurrency:
@@ -75,14 +76,28 @@ jobs:
         run: ./gradlew testDebugUnitTest --no-daemon
       - name: Rename the APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk ram-debug.apk
-      # The release `latest` is recreated on each push, so its tag points at the commit the APK was built from.
+      # The release `latest` stays: each push moves its tag to the commit the APK was built from and replaces the file.
+      # Never delete the tag here: GitHub makes a release without its tag a draft, and its download gives 404 (RA-14).
       - name: Publish release latest
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete latest --cleanup-tag --yes || true
-          gh release create latest ram-debug.apk \
-            --title latest \
-            --prerelease \
-            --target "$GITHUB_SHA" \
-            --notes "Debug APK built from ${GITHUB_SHA}. Install: https://github.com/apcanario/ram/blob/main/docs/INSTALL.md"
+          repo="repos/$GITHUB_REPOSITORY"
+          file="https://github.com/$GITHUB_REPOSITORY/releases/download/latest/ram-debug.apk"
+          notes="Debug APK built from ${GITHUB_SHA}. Install: https://github.com/apcanario/ram/blob/main/docs/INSTALL.md"
+          gh api -X PATCH "$repo/git/refs/tags/latest" -f sha="$GITHUB_SHA" -F force=true --silent ||
+            gh api -X POST "$repo/git/refs" -f ref=refs/tags/latest -f sha="$GITHUB_SHA" --silent
+          if gh release view latest > /dev/null; then
+            gh release upload latest ram-debug.apk --clobber
+            gh release edit latest --title latest --prerelease --draft=false --target "$GITHUB_SHA" --notes "$notes"
+          else
+            gh release create latest ram-debug.apk \
+              --title latest \
+              --prerelease \
+              --target "$GITHUB_SHA" \
+              --notes "$notes"
+          fi
+          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors --max-time 60 -o /dev/null "$file" ||
+            { echo "::error::The download does not answer 200: $file"; exit 1; }
+          test "$(gh api "$repo/releases/tags/latest" --jq .draft)" = false ||
+            { echo "::error::The release latest is a draft or is gone"; exit 1; }
