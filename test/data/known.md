@@ -1,6 +1,6 @@
 # The faults that the record of the data held
 
-Row RAM-1 named six (2026-12-24). Row RAM-4 repaired all six on the same day, and the record was made again from `603567c` after that. When a later row changes a scene on purpose: `known.json` names it with its reason, and `meant/` holds the scene as it is then (`docs/PROCESS.md`, "Meant differences").
+Row RAM-1 named six (2026-12-24). Row RAM-4 repaired all six on the same day, and the record was made again from `603567c` after that, and from `12faccd` in row RA-14. When a later row changes a scene on purpose: `known.json` names it with its reason, and `meant/` holds the scene as it is then (`docs/PROCESS.md`, "Meant differences").
 
 | Fault | Scene | Now |
 |---|---|---|
