@@ -41,10 +41,16 @@ async function putDays(s, days, { save = true } = {}) {
   }
 }
 
-async function load(s, file) {
+async function load(s, file, change = (data) => data) {
   await s.showToday(r.localDateKey()); // as the app's first open, before the data arrives
-  const b = await s.importBackup(await json(file));
+  const b = await s.importBackup(await change(await json(file)));
   if (!b.ok) throw new Error(b.reason);
+}
+
+/** The case shots: the demo seed (the tests read it too, so the file stays) with the neutral baseline of the store shots. */
+async function loadCase(s) {
+  const { baseline } = (await json("play-fixture.json")).settings;
+  await load(s, "seed-demo.json", (demo) => ({ ...demo, settings: { ...demo.settings, baseline } }));
 }
 
 const SCENES = {
@@ -71,7 +77,7 @@ const SCENES = {
     await s.tickBaseline(today, d.baseline[1].id, today);
   },
   async "case-today"(s) {
-    await load(s, "seed-demo.json");
+    await loadCase(s);
     await putDays(s, {
       [r.localDateKey()]: [
         { type: "work", items: ["Ship the roadmap", "Hiring panel notes", "Review Marta's deck"] },
@@ -82,7 +88,7 @@ const SCENES = {
   },
   async "case-plan"(s) {
     daysBack(1);
-    await load(s, "seed-demo.json");
+    await loadCase(s);
     await putDays(s, {
       [r.addDays(r.localDateKey(), 1)]: [
         { type: "work", items: ["Ship the roadmap", "Hiring panel notes", "Review Marta's deck"] },
@@ -92,7 +98,7 @@ const SCENES = {
   },
   async "case-parked"(s) {
     daysBack(1);
-    await load(s, "seed-demo.json");
+    await loadCase(s);
   },
   // Web preview with a stand-in recogniser that hears one invented note.
   async "case-capture"(s) {
@@ -103,15 +109,15 @@ const SCENES = {
       stop() { setTimeout(() => this.onend?.(), 0); }
       abort() {}
     };
-    await load(s, "seed-demo.json");
+    await loadCase(s);
   },
   // Settings, scrolled to an invented eighth category.
   async "case-categories"(s) {
     native();
-    await load(s, "seed-demo.json");
+    await loadCase(s);
     const g = await s.addCategory({ name: "Garden", hue: "#3FD0AC", description: "the garden: plants, watering, the tomatoes" }, () => "garden");
     if (!g.ok) throw new Error(g.reason);
-    await s.setFixedItems("garden", [{ id: "g1", label: "water" }, { id: "g2", label: "weed" }]);
+    await s.setFixedItems("garden", [{ id: "g1", label: "mow" }, { id: "g2", label: "weed" }]);
     // The kit has no scroll step: once Settings has drawn, put Garden's name at y = 269 css px and say so.
     const timer = setInterval(async () => {
       const name = document.querySelector('[data-cat="garden"] .cat-name');

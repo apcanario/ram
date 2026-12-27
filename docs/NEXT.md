@@ -1,3 +1,10 @@
+# RA-9 is done (2026-12-27): neutral words in the pictures of the portfolio page
+
+- **State.** Item 50 is done. `today`, `crossed` and `settings-categories` in `portfolio/shots/` are new; the chips are those of the store pictures.
+- **For Pedro, before the merge, 1 minute:** look at the picture in the pull request of RA-9. He has not seen the new words yet.
+- **Next step, after the merge** (place: a chat on apcanario/portfolio; model: Sonnet 5.6): copy the three new pictures into that repo, which has its own copy of them.
+- **In this repo** nothing is ready for an agent; item 13 (H4), below under RA-2, waits for Pedro.
+
 # RA-8 is done (2026-12-27): the record of the front is new, and `known.json` is empty
 
 - **State.** Item 54 is done. The record of the front is of `3c732f0`; `test/front/known.json` names nothing. The shortcut of the web preview says "ram" already, from the title of the page; nothing changed there.
@@ -20,7 +27,6 @@
 
 - **State.** Items 47 and 48 are done. The six pictures are of the app of today; three are new, because the example data has no health words and nothing like Pedro's own coaching now.
 - **Next step** is still the one of RA-2, below: item 13 (H4), and it needs Pedro (place: a chat on apcanario/ram; model: Sonnet 5.6).
-- **For Pedro to decide, in the inbox:** item 50, two case shots of the portfolio show "meds" and "water".
 
 # RA-2 is done (2026-12-26): Pedro's answers are in the records, and ram is live on the web
 

@@ -30,7 +30,7 @@
 // Settings without a key) from the fixture; each file is 1080x1920; no request leaves the page; no key is set or shown;
 // rule 2 and rule 4 hold on the screens they cover; only invented names appear. The privacy page (www/privacy.html)
 // opens at 360 px with no overflow, in the look, with the bundled fonts and no outside request.
-// The S6 cases drive the media kit's Play screens (media.toml, tools/media/harness.js) and check the committed PNGs.
+// The S6 cases drive the media kit's Play and case screens (media.toml, tools/media/harness.js) and check the committed PNGs.
 // Writes its own 720 px screenshots (360 css px at 2x) to .gate/shots/, for looking only: the committed store and case
 // shots come from the media kit (see media.toml), never from here.
 import { chromium } from "playwright";
@@ -40,6 +40,7 @@ import { fileURLToPath } from "node:url";
 import { serve } from "./serve.js";
 import { css } from "./css.js";
 import { buildMediaApp } from "./media/build.mjs";
+import { BASELINE } from "../www/js/rules.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SHOTS = `${ROOT}.gate/shots/`;
@@ -1874,15 +1875,16 @@ function media() {
   return JSON.parse(execFileSync("python3", ["-c", "import json,tomllib;print(json.dumps(tomllib.load(open('media.toml','rb'))))"], { cwd: ROOT, encoding: "utf8" }));
 }
 
-/** Drives each Play screen as the kit does (same harness, clicks, wait and fixed Date); returns its text and requests. */
-async function playScreens() {
+/** Drives each Play and case screen as the kit does (same harness, clicks, wait and fixed Date); returns text and requests. */
+async function kitScreens() {
   const cfg = media();
   const app = await serve(0, buildMediaApp());
   const base = `http://127.0.0.1:${app.address().port}`;
-  const size = cfg.sizes.play;
-  const out = { shots: [], outside: [], errors: [], keyField: null, storedKey: undefined };
+  const out = { shots: [], cases: [], outside: [], errors: [], keyField: null, storedKey: undefined };
   try {
-    for (const s of cfg.screens.filter((x) => x.sizes.includes("play"))) {
+    for (const s of cfg.screens) {
+      const play = s.sizes.includes("play");
+      const size = cfg.sizes[play ? "play" : "case"];
       const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: size.scale, reducedMotion: "reduce", timezoneId: "UTC", locale: "en-US" });
       const page = await context.newPage();
       await page.clock.setFixedTime(cfg.time.fixed);
@@ -1892,7 +1894,9 @@ async function playScreens() {
       for (const sel of s.clicks ?? []) await page.click(sel);
       await page.waitForSelector(s.wait);
       await page.evaluate(() => document.fonts.ready);
-      out.shots.push({ name: s.name, file: `${ROOT}${cfg.out.store}/${s.name}-play.png`, text: await page.locator(s.text).innerText() });
+      // A case screen: its words, and those in its fields.
+      if (!play) out.cases.push({ name: s.name, text: await page.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll("input, textarea")].map((f) => f.value)].join("\n").toLowerCase()) });
+      else out.shots.push({ name: s.name, file: `${ROOT}${cfg.out.store}/${s.name}-play.png`, text: await page.locator(s.text).innerText() });
       if (s.name === "6-settings") {
         out.keyField = await page.locator("#api-key").inputValue();
         out.storedKey = await page.evaluate(async () => { const { openStore } = await import("./js/store.js"); const st = await openStore(); const k = await st.apiKey(); st.close(); return k; });
@@ -1906,15 +1910,21 @@ async function playScreens() {
 }
 
 async function s6() {
-  const r = await playScreens();
+  const r = await kitScreens();
   ok(JSON.stringify(r.shots.map((x) => x.name)) === JSON.stringify(PLAY_SHOTS), `S6 play shots: the six screens (${r.shots.map((x) => x.name).join(", ")})`);
   for (const x of r.shots) {
     const d = pngSize(x.file);
     ok(d.w === 1080 && d.h === 1920 && !d.alpha, `S6 play shot ${x.name}: 1080x1920, no alpha (${d.w}x${d.h})`);
     ok(!/sk-ant-/.test(x.text) && !x.text.includes(KEY), `S6 play shot ${x.name}: no key on screen`);
   }
-  ok(r.outside.length === 0, `S6 play shots: no request left the page${r.outside.length ? ` (${r.outside.join(", ")})` : ""}`);
-  ok(r.errors.length === 0, `S6 play shots: no page errors${r.errors.length ? ` (${r.errors.join(" | ")})` : ""}`);
+  // RA-9 (item 50): the case shots (portfolio/shots/) show no label of the app's own default baseline.
+  ok(r.cases.length === 6, `S6 case shots: the six screens (${r.cases.map((x) => x.name).join(", ")})`);
+  for (const x of r.cases) {
+    const shown = BASELINE.filter((label) => new RegExp(`\\b${label}\\b`).test(x.text));
+    ok(shown.length === 0, `S6 case shot ${x.name}: no default baseline label${shown.length ? ` (${shown.length} shown)` : ""}`);
+  }
+  ok(r.outside.length === 0, `S6 play and case shots: no request left the page${r.outside.length ? ` (${r.outside.join(", ")})` : ""}`);
+  ok(r.errors.length === 0, `S6 play and case shots: no page errors${r.errors.length ? ` (${r.errors.join(" | ")})` : ""}`);
   ok(r.keyField === "" && r.storedKey === null, `S6 play shots: Settings without a key (field ${JSON.stringify(r.keyField)}, stored ${JSON.stringify(r.storedKey)})`);
   const text = Object.fromEntries(r.shots.map((x) => [x.name, x.text]));
   const parked = seed.tasks.filter((t) => t.title !== "Fix the leaking kitchen tap").map((t) => t.title); // that one is pulled onto today

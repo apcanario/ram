@@ -8,6 +8,23 @@ First release. Plan each day in up to four slots of three things, cross things o
 
 - Project template updated to v0.27.0-799-g29442dac.
 
+## 27 Dec 2026 · RA-9: neutral words in the pictures of the portfolio page (item 50)
+
+RA-9 · 2026-12-27 · 09:26 to 09:41 UTC · 15 min
+
+Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and one fresh reader agent. Nothing in the app changes: no file of `www/`, no icon, no store picture.
+
+- **Three of the six case shots are new:** `today` and `crossed` have the chips "plants", "tidy up", "read" and "post", the baseline of the store pictures since PL-12: one set of words for one app. In `settings-categories` the first fixed item of the invented category Garden is "mow"; it was one of the health words of item 50. The description of Garden stays.
+- **Pedro has not seen the new words yet.** He looks at the pictures before the merge.
+- **How:** the case scenes of `tools/media/harness.js` take the baseline of `tools/play-fixture.json` when they load `tools/seed-demo.json`. Rejected: a change of the seed file, because `smoke`, two unit tests and the proof of the data read it. `media.toml` taps "tidy up" in `crossed`, the second chip as before.
+- **Only the words changed.** On the base commit the kit gave all 12 pictures again, byte for byte. After the change `plan`, `capture`, `parked` and the six store pictures are still the same bytes; the three new ones differ only in the row of chips, or in that one word. The chips have other widths, because they fit their words.
+- **New check in `npm run smoke`:** it drives the six case screens too, and none may show a label of the app's own default baseline, also not in a field. It was red on four screens before the change.
+- **Checks here:** `check`, `smoke`, `data` (31 scenes) and `front` (318 states, 318 pictures, 64 cases) green. No record changed. `media.lock` agrees with the files.
+- **A later step, not done here:** the repo of the portfolio has its own copy of these pictures.
+- **Pictures:** `docs/archive/2026-12-27-RA-9-shots.png`. The prompt, without the words: `docs/archive/2026-12-27-prompt-RA-9.md`.
+- **Review:** 0 error, 0 should-fix, 2 minor. Applied: two messages of `smoke` name the case shots too. Not applied: "watering" stays in the description of Garden, because it speaks of plants. `docs/archive/2026-12-27-RA-9-review.md`.
+- **Models:** one model for worker and reader; its name is in the attribution line of the commits.
+
 ## 27 Dec 2026 · RA-8: the record of the front is made again, and `known.json` is empty (item 54)
 
 RA-8 · 2026-12-27 · 06:04 to 06:16 UTC · 12 min
