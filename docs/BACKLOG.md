@@ -7,12 +7,6 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
-## Doing
-
-### 55-ra-13-the-list-for-new-users · RA-13: the list for new users (S)
-
-Pedro said yes on 27 December, 10:46 UTC: a new user of ram starts with the list plants, tidy up, read, post, in place of the old four words.
-
 ## Waiting
 
 ### 13-h4-the-case-study-s-words · H4. The case study's words (S · needs Pedro)
@@ -95,6 +89,12 @@ Case of `npm run parts`: "finger: a quick stroke on the toast does not take the 
 25 Dec 2026 (RAM-7b): 24 runs of the case with the test from before RAM-11 and 24 with the one from after it, side by side on 4 cores, 1,440 taps: none lost. Cause still not known.
 
 ## Done
+
+### 55-ra-13-the-list-for-new-users · RA-13: the list for new users (S · closed 2026-12-27)
+
+Pedro said yes on 27 December, 10:46 UTC: a new user of ram starts with the list plants, tidy up, read, post, in place of the old four words.
+
+Done 27 Dec 2026 (RA-13): one line of `www/js/rules.js`; no migration, for a phone stores its own words. `test/new-user.test.js` holds it. Pedro has not seen the picture yet. The new records of the two proofs are a later step (`docs/NEXT.md`).
 
 ### 54-ra-8-the-record-of-the-front-is-made-again-and-k · RA-8: the record of the front is made again, and known.json is empty (S · closed 2026-12-27)
 

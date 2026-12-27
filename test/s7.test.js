@@ -569,9 +569,13 @@ test("S7 C2: the Play screens' fixture has no Shōmen task, an invented baseline
   const all = JSON.stringify(f).toLowerCase();
   assert.equal(all.includes("shomen") || all.includes("shōmen"), false, "no Shōmen anywhere in the fixture");
   assert.deepEqual(f.settings.baseline.map((b) => b.label), ["plants", "tidy up", "read", "post"]);
-  // PL-12: no word about health in the store pictures, and no label of the app's own default baseline ("water" was in both).
-  for (const label of BASELINE) assert.equal(f.settings.baseline.some((b) => b.label === label), false, label);
-  assert.deepEqual(BASELINE, ["no takeout", "meds", "ataraxia", "water"], "the app's own default baseline is unchanged");
+  // PL-12: no word about health in the store pictures. RA-13: the app's own default is the same four neutral words since then, so the words that
+  // must not come back are those of the first default list, out of the database that the first version of ram wrote; also not in the default or the demo seed.
+  const first = read("./data/fixtures/v1-new.json").stores.find((s) => s.name === "settings").rows[0][1].baseline.map((b) => b.label);
+  assert.equal(first.length, 4);
+  const lists = { store: f.settings.baseline.map((b) => b.label), default: BASELINE, demo: read("../tools/seed-demo.json").settings.baseline.map((b) => b.label) };
+  for (const [name, list] of Object.entries(lists)) for (const label of first) assert.equal(list.includes(label), false, `an old word in the list "${name}"`);
+  assert.deepEqual(BASELINE, ["plants", "tidy up", "read", "post"], "the app's own default baseline");
   // The media kit's harness seeds the Play screens: its "play" scene reads the invented fixture, never the demo seed.
   const src = readFileSync(new URL("../tools/media/harness.js", import.meta.url), "utf8");
   const play = src.slice(src.indexOf("async play(s)"), src.indexOf('async "case-today"'));
@@ -636,11 +640,11 @@ test("S7 review should-fix 1: a baseline label or a fixed item removed in Settin
   assert.deepEqual(await s.undoLabels({ kind: "fixed", id: "family", before: fam, after: short }, at, at + 100), { ok: true });
   assert.deepEqual((await s.categories()).find((t) => t.id === "family").bakedIn, [...fam, { id: "n", label: "new" }]);
   // the other change stays: a new name, a new label, a move. The same label is not there two times, and a deleted category stays as it is
-  const [a, b, c] = ["water", "read", "walk"].map((label) => ({ id: label, label })), list = async (to, undo) => { await s.setBaseline(to); assert.deepEqual(await s.undoLabels({ kind: "baseline", ...undo }, at, at + 100), { ok: true }); return (await s.baseline()).map((x) => x.label); };
+  const [a, b, c] = ["sweep", "read", "walk"].map((label) => ({ id: label, label })), list = async (to, undo) => { await s.setBaseline(to); assert.deepEqual(await s.undoLabels({ kind: "baseline", ...undo }, at, at + 100), { ok: true }); return (await s.baseline()).map((x) => x.label); };
   const cut = { before: [a, b, c], after: [a, c] };
   assert.deepEqual(await list([{ ...a, label: "tea" }, c], cut), ["tea", "read", "walk"]);
-  assert.deepEqual(await list([c, a, { id: "d", label: "sew" }], cut), ["walk", "read", "water", "sew"]);
-  assert.deepEqual(await list([a, c, { id: "x", label: "Read" }], cut), ["water", "walk", "Read"]);
+  assert.deepEqual(await list([c, a, { id: "d", label: "sew" }], cut), ["walk", "read", "sweep", "sew"]);
+  assert.deepEqual(await list([a, c, { id: "x", label: "Read" }], cut), ["sweep", "walk", "Read"]);
   await s.deleteCategory("family", TODAY);
   assert.deepEqual(await s.undoLabels({ kind: "fixed", id: "family", before: fam, after: short }, at, at + 100), { ok: false, reason: "changed" });
   s.close();

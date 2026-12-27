@@ -24,7 +24,7 @@ planner: `docs/SPEC.md` sections 1 to 10.
 | Fear, horror | No | as above |
 | Sexuality, nudity | No | as above |
 | Language (profanity, crude humour) | No | The app's own words are fixed UI labels (`www/index.html`, `www/js/app.js`). What a user types stays on their phone. |
-| Controlled substances (drugs, alcohol, tobacco) | No | No such content. The default baseline label "meds" is a user's own editable tick, not content about substances (`docs/SPEC.md` section 3). |
+| Controlled substances (drugs, alcohol, tobacco) | No | No such content. The default baseline labels are "plants", "tidy up", "read" and "post", and the user edits them (`docs/SPEC.md` section 3). |
 | Gambling, simulated gambling | No | none |
 | Crude humour, discrimination | No | none |
 | Users can interact or exchange content with other users | No | No account, no server, no sharing between users: nothing a user writes reaches another user (`www/js/` has one network call, to Anthropic, `www/js/haiku.js`). |

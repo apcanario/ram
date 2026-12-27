@@ -1,5 +1,30 @@
 {
   "names": {},
-  "looks": [],
-  "cases": []
+  "looks": [
+    {
+      "states": "(p390|dark|desk) empty",
+      "where": "#today-baseline/[0-3]",
+      "what": "text|box|inline-size|width|perspective-origin|transform-origin",
+      "why": "RA-13: a new user starts with the list plants, tidy up, read, post. Only the first start with no database shows it: the words of the four chips, and the width that each word needs. The row, its height and its place stay"
+    },
+    {
+      "states": "(p390|dark|desk) empty",
+      "where": "tree",
+      "what": "text",
+      "why": "RA-13: a new user starts with the list plants, tidy up, read, post. Only the first start with no database shows it: a screen reader says the four new words"
+    },
+    {
+      "states": "(p390|dark|desk) empty",
+      "where": "-",
+      "what": "picture",
+      "why": "RA-13: a new user starts with the list plants, tidy up, read, post. Only the first start with no database shows it: the four chips in the picture"
+    }
+  ],
+  "cases": [
+    {
+      "cases": "start: no database yet",
+      "lines": "\\| [a-z]+( [a-z]+)?|begins: tab: Today, over: -, at: the top, focus: nothing; 12 lines, [0-9a-f]{10}|new days 2026-12-09: \\{\"date\":\"2026-12-09\",\"preset\":\"weekday\",\"savedAt\":null,\"slots\":\\[\\{\"type\":\"work\",\"items\":\\[\\]\\},\\{\"type\":\"personal\",\"items\":\\[\\]\\}\\],\"stash\":\\{\\},\"baseline\":\\[\\{\"id\":\"new-901… 33[28] letters, [0-9a-f]{12}|new settings settings: \\{\"apiKey\":null,\"baseline\":\\[(\\{\"id\":\"new-90[1-4]\",\"label\":\"[a-z ]+\"\\},?){4}\\]\\}",
+      "why": "RA-13: a new user starts with the list plants, tidy up, read, post. Only the first start with no database shows it: the four words on the screen, in the first day and in Settings"
+    }
+  ]
 }

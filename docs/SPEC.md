@@ -28,7 +28,7 @@ Purpose: each evening pick tomorrow's focus slots (up to 4); anything outside th
 
 ## 3. Layers
 
-1. **Baseline** (health, daily, outside slots): no takeout · meds · ataraxia · water. Editable list in Settings, tick chips on Today.
+1. **Baseline** (daily, outside slots): plants · tidy up · read · post for a new user **(RA-13, Pedro, 27 Dec 2026)**; a phone that has a list keeps it. Editable list in Settings, tick chips on Today.
 2. **Slots:** 1 to 4 per day (4 is the ceiling, not a target). A slot's type is a **category** **(S7, Pedro, 6 Dec 2026)**: Settings adds, renames, recolours, describes, reorders and deletes them (section 10); at least one always remains. Pedro: "I need to create categories, fixed items in the categories, and be able to delete them". (In v1 until S7 the seven types were fixed.) A category is: a stable id (the seven seeded ones keep theirs; a new one gets a generated id that is never reused), a name (up to 24 characters), a hue from the seven below (repeats allowed), a one-line description (up to 80 characters) that goes into Haiku's prompt (8.3), its fixed items (the chips, formerly "baked in"), and its place in the order. The seven seeded rows below are ordinary categories: each can be renamed, recoloured or deleted like a new one. How a category's items are entered: a category with fixed items shows them as a chip row, then "Also" free text; `work` without fixed items keeps its 3 numbered fields (Big 3); any other category is free text **(S7 default, Pedro may veto)**.
 
 | id | name | hue | description (seeded) | fixed items (seeded) |

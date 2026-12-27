@@ -40,12 +40,14 @@ import { fileURLToPath } from "node:url";
 import { serve } from "./serve.js";
 import { css } from "./css.js";
 import { buildMediaApp } from "./media/build.mjs";
-import { BASELINE } from "../www/js/rules.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SHOTS = `${ROOT}.gate/shots/`;
 const PLAY_SHOTS = ["1-today", "2-focus", "3-plan", "4-slot-sheet", "5-parked", "6-settings"];
 const seed = JSON.parse(readFileSync(`${ROOT}tools/seed-demo.json`, "utf8"));
+// RA-13: the four words of the first default list. They stand only in the database that the first version of ram wrote; no picture may show one.
+const OLD_WORDS = JSON.parse(readFileSync(`${ROOT}test/data/fixtures/v1-new.json`, "utf8")).stores.find((s) => s.name === "settings").rows[0][1].baseline.map((b) => b.label);
+const NEUTRAL = ["plants", "tidy up", "read", "post"]; // the chips of every picture
 const parkedTitles = seed.tasks.map((t) => t.title);
 const KEY = "test-key-not-real";
 const REPLIES = JSON.parse(readFileSync(`${ROOT}test/fixtures/haiku-replies.json`, "utf8"));
@@ -1303,7 +1305,7 @@ async function s4() {
   // ---- 7.2 ticks: two items and a baseline chip ----
   await p.click("#today-board [data-type=work] .item >> nth=0");
   await p.click("#today-board [data-type=personal] .item:has-text('Fix the leaking kitchen tap')");
-  await p.click("#today-baseline .chip:text-is('meds')");
+  await p.click("#today-baseline .chip:text-is('tidy up')");
   await settled(p);
   const ticked = p.locator("#today-board .item.done");
   ok(await ticked.count() === 2, "tick: two items crossed out");
@@ -1314,7 +1316,7 @@ async function s4() {
   });
   ok(style.opacity === "0.5" && (style.line === "none" || style.line === "matrix(1, 0, 0, 1, 0, 0)") && style.height === "2px" && style.color === "rgb(11, 11, 11)",
     `tick: a strikethrough line and the text at 50 % (${JSON.stringify(style)})`);
-  const chip = p.locator("#today-baseline .chip:text-is('meds')");
+  const chip = p.locator("#today-baseline .chip:text-is('tidy up')");
   ok(await chip.evaluate((e) => getComputedStyle(e).backgroundColor) === "rgb(11, 11, 11)" && await chip.evaluate((e) => getComputedStyle(e).color) === "rgb(241, 233, 218)",
     "baseline chip ticked: black fill, cream text");
   ok((await readStore(p, "tasks")).find((t) => t.title === "Fix the leaking kitchen tap").status === "done", "ticking a pulled task item: pulled → done");
@@ -1372,13 +1374,13 @@ async function s4() {
   await tab(p, "parked");
   await p.click("#open-settings");
   await settled(p);
-  const meds = p.locator("#baseline-list input").nth(1);
-  await meds.fill("pills");
-  await meds.press("Enter");
-  await p.waitForFunction(() => document.querySelectorAll("#baseline-list input")[1]?.value === "pills");
+  const second = p.locator("#baseline-list input").nth(1);
+  await second.fill("laundry");
+  await second.press("Enter");
+  await p.waitForFunction(() => document.querySelectorAll("#baseline-list input")[1]?.value === "laundry");
   await p.click("#close-settings");
   await tab(p, "today");
-  ok(JSON.stringify(await p.locator("#today-baseline .chip").allTextContents()) === JSON.stringify(["no takeout", "meds", "ataraxia", "water"]),
+  ok(JSON.stringify(await p.locator("#today-baseline .chip").allTextContents()) === JSON.stringify(["plants", "tidy up", "read", "post"]),
     "a baseline edit in Settings does not rewrite today's snapshot");
 
   // ---- 7.3 the date changes: Tuesday, on coming to the foreground ----
@@ -1386,7 +1388,7 @@ async function s4() {
   await foreground(p);
   ok((await p.locator("#today-date").textContent()) === R.labels[1], `foreground on the next day: Today shows ${R.labels[1]}`);
   ok(await p.locator("#plan-today").isVisible(), "the new day has no plan: the empty state");
-  ok(JSON.stringify(await p.locator("#today-baseline .chip").allTextContents()) === JSON.stringify(["no takeout", "pills", "ataraxia", "water"]),
+  ok(JSON.stringify(await p.locator("#today-baseline .chip").allTextContents()) === JSON.stringify(["plants", "laundry", "read", "post"]),
     "the new day's snapshot is taken from Settings when it is first shown as today");
   const after = await readStore(p, "tasks");
   ok(after.find((t) => t.title === "Fix the leaking kitchen tap").status === "parked", "the rollover: yesterday's unticked pulled task is back to parked");
@@ -1404,7 +1406,7 @@ async function s4() {
   ok(await p.locator("#today-back").isVisible() && await p.locator("#today-prev").isHidden(), "past day: a \"Today\" button; no earlier day, so no \"‹\"");
   ok(await p.locator("#today-board .item.done").count() === 3, "past day: as it ended");
   ok(await p.locator("#view-today input, #view-today textarea, #view-today .tag, #view-today .tile.open").count() === 0, "past day: nothing to edit, only ticks");
-  ok(JSON.stringify(await p.locator("#today-baseline .chip").allTextContents()) === JSON.stringify(["no takeout", "meds", "ataraxia", "water"]),
+  ok(JSON.stringify(await p.locator("#today-baseline .chip").allTextContents()) === JSON.stringify(["plants", "tidy up", "read", "post"]),
     "past day: its own baseline snapshot, not the Settings list");
   const forward = await p.evaluate(() => [...document.querySelectorAll("#view-today button")].filter((b) => !b.hidden && /›$/.test(b.textContent) && !b.classList.contains("tile-name")).length);
   ok(forward === 0, "history: no forward step");
@@ -1413,10 +1415,10 @@ async function s4() {
   await look(p, "past day");
   // A forgotten tick, fixed: an item and a baseline chip.
   await p.click("#today-board [data-type=sports] .item >> nth=1");
-  await p.click("#today-baseline .chip:text-is('water')");
+  await p.click("#today-baseline .chip:text-is('post')");
   await settled(p);
   const mon = await readStore(p, "day", R.today);
-  ok(mon.slots.find((x) => x.type === "sports").items[1].done === true && mon.baseline.find((c) => c.label === "water").done, "past day: ticks are taken (items and baseline)");
+  ok(mon.slots.find((x) => x.type === "sports").items[1].done === true && mon.baseline.find((c) => c.label === "post").done, "past day: ticks are taken (items and baseline)");
   await p.click("#today-board [data-type=work] .tile-name");
   await p.waitForSelector("#focus:not([hidden])");
   await settled(p);
@@ -1585,13 +1587,13 @@ async function s5() {
   ok(clip.startsWith("# ram export"), "S5 copy export: the readable export is on the clipboard");
   ok(clip.includes("- [x] Draft the brief") && clip.includes("- [ ] Call the printer"), "S5 copy export: done and not-done marks on items");
   ok(clip.includes("- [x] partner · chip") && clip.includes("- [ ] Fix the leaking kitchen tap · parked task"), "S5 copy export: a chip and a pulled task, with their marks");
-  ok(/Baseline: \[ \] no takeout · \[x\] meds/.test(clip), "S5 copy export: the baseline chips, ticked or not");
+  ok(/Baseline: \[ \] plants · \[x\] tidy up/.test(clip), "S5 copy export: the baseline chips, ticked or not");
   ok(clip.indexOf("· 2026-12-07") < clip.indexOf("· 2026-12-06") && clip.includes("- [x] Swim 2 km") && clip.includes("- [ ] Stretch"), "S5 copy export: every planned day, newest first");
   const tasks = await readStore(p, "tasks");
   const missing = tasks.filter((t) => !clip.includes(t.title));
   ok(missing.length === 0, `S5 copy export: every task listed (parked, pulled and the capture)${missing.length ? ` (missing ${missing.map((t) => t.title).join(", ")})` : ""}`);
   ok(clip.includes("Look into the thing Tomás mentioned (unplaced"), "S5 copy export: the unplaced capture");
-  ok(/## Baseline list\n\n- no takeout\n- meds\n- ataraxia\n- water/.test(clip), "S5 copy export: the baseline list");
+  ok(/## Baseline list\n\n- plants\n- tidy up\n- read\n- post/.test(clip), "S5 copy export: the baseline list");
   ok(clip.includes("date,slot,text,kind,done") && clip.includes("2026-12-07,Work,Draft the brief,text,yes") && clip.includes("2026-12-07,Work,Call the printer,text,no"), "S5 copy export: the CSV of every item");
   ok(!clip.includes(KEY) && !/apiKey/i.test(clip) && !/sk-ant-/.test(clip), "S5 copy export (APK, key set): no key in it");
   ok(await storeState(p) === before, "S5 copy export: nothing in the store changed");
@@ -1880,7 +1882,7 @@ async function kitScreens() {
   const cfg = media();
   const app = await serve(0, buildMediaApp());
   const base = `http://127.0.0.1:${app.address().port}`;
-  const out = { shots: [], cases: [], outside: [], errors: [], keyField: null, storedKey: undefined };
+  const out = { shots: [], cases: [], all: [], outside: [], errors: [], keyField: null, storedKey: undefined };
   try {
     for (const s of cfg.screens) {
       const play = s.sizes.includes("play");
@@ -1894,8 +1896,10 @@ async function kitScreens() {
       for (const sel of s.clicks ?? []) await page.click(sel);
       await page.waitForSelector(s.wait);
       await page.evaluate(() => document.fonts.ready);
-      // A case screen: its words, and those in its fields.
-      if (!play) out.cases.push({ name: s.name, text: await page.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll("input, textarea")].map((f) => f.value)].join("\n").toLowerCase()) });
+      // Each screen: all its words, and those in its fields; and the chips of the list on Today.
+      const all = await page.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll("input, textarea")].map((f) => f.value)].join("\n").toLowerCase());
+      out.all.push({ name: s.name, play, text: all, chips: await page.locator("#today-baseline .chip:visible").allTextContents() });
+      if (!play) out.cases.push({ name: s.name });
       else out.shots.push({ name: s.name, file: `${ROOT}${cfg.out.store}/${s.name}-play.png`, text: await page.locator(s.text).innerText() });
       if (s.name === "6-settings") {
         out.keyField = await page.locator("#api-key").inputValue();
@@ -1917,12 +1921,17 @@ async function s6() {
     ok(d.w === 1080 && d.h === 1920 && !d.alpha, `S6 play shot ${x.name}: 1080x1920, no alpha (${d.w}x${d.h})`);
     ok(!/sk-ant-/.test(x.text) && !x.text.includes(KEY), `S6 play shot ${x.name}: no key on screen`);
   }
-  // RA-9 (item 50): the case shots (portfolio/shots/) show no label of the app's own default baseline.
+  // RA-9 (item 50), RA-13: no picture shows a word about health. Neither the case shots (portfolio/shots/) nor the store pictures show a word of the
+  // first default list, also not in a field, and the chips on Today are the four neutral words, each and in order.
+  ok(OLD_WORDS.length === 4 && OLD_WORDS.every((w) => !NEUTRAL.includes(w)), "S6 shots: the four words of the first default list are known, and none is a neutral word");
   ok(r.cases.length === 6, `S6 case shots: the six screens (${r.cases.map((x) => x.name).join(", ")})`);
-  for (const x of r.cases) {
-    const shown = BASELINE.filter((label) => new RegExp(`\\b${label}\\b`).test(x.text));
-    ok(shown.length === 0, `S6 case shot ${x.name}: no default baseline label${shown.length ? ` (${shown.length} shown)` : ""}`);
+  for (const x of r.all) {
+    const what = `S6 ${x.play ? "play" : "case"} shot ${x.name}`, shown = OLD_WORDS.filter((label) => new RegExp(`\\b${label}\\b`).test(x.text));
+    ok(shown.length === 0, `${what}: no word of the first default list${shown.length ? ` (${shown.length} shown)` : ""}`);
+    ok(x.chips.length === 0 || JSON.stringify(x.chips) === JSON.stringify(NEUTRAL), `${what}: only neutral words in the chips of Today (${x.chips.length} chips)`);
   }
+  const withChips = r.all.filter((x) => x.chips.length).map((x) => x.name).join();
+  ok(["1-today", "today", "crossed"].every((n) => withChips.split(",").includes(n)), `S6 shots: the chips of Today were seen in the pictures of Today (${withChips})`);
   ok(r.outside.length === 0, `S6 play and case shots: no request left the page${r.outside.length ? ` (${r.outside.join(", ")})` : ""}`);
   ok(r.errors.length === 0, `S6 play and case shots: no page errors${r.errors.length ? ` (${r.errors.join(" | ")})` : ""}`);
   ok(r.keyField === "" && r.storedKey === null, `S6 play shots: Settings without a key (field ${JSON.stringify(r.keyField)}, stored ${JSON.stringify(r.storedKey)})`);

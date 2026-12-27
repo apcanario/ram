@@ -28,7 +28,7 @@ export const SLOT_IDS = SLOT_TYPES.map((t) => t.id); // the seeded ids
 export const HUES = SLOT_TYPES.map((t) => t.hue);
 export const HUE_NAMES = ["pistachio", "salmon", "violet", "sky blue", "coral red", "mustard", "mint"];
 
-export const BASELINE = ["no takeout", "meds", "ataraxia", "water"];
+export const BASELINE = ["plants", "tidy up", "read", "post"];
 
 export const newId = () => crypto.randomUUID();
 

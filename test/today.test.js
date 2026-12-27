@@ -16,7 +16,7 @@ const task = (over = {}) => ({
   transcript: "send the draft", createdAt: "2026-12-06T10:00:00.000Z", status: "parked", day: null, attempts: 0, error: null, ...over,
 });
 const text = (s) => ({ kind: "text", text: s });
-const BASE = [{ id: "b1", label: "meds" }, { id: "b2", label: "water" }];
+const BASE = [{ id: "b1", label: "tidy up" }, { id: "b2", label: "post" }];
 
 /** The fake clock: Date (and so localDateKey()) reads `at` until the returned reset is called. */
 function clock(at) {
@@ -27,12 +27,12 @@ function clock(at) {
 // 2026-12-07 is a Monday, 2026-12-12 a Saturday.
 
 test("7.4 the baseline snapshot: labels from Settings, unticked; a chip already in it keeps its tick", () => {
-  assert.deepEqual(baselineSnapshot(BASE), [{ id: "b1", label: "meds", done: false }, { id: "b2", label: "water", done: false }]);
-  const prior = [{ id: "b1", label: "meds", done: true }, { id: "gone", label: "old", done: true }];
+  assert.deepEqual(baselineSnapshot(BASE), [{ id: "b1", label: "tidy up", done: false }, { id: "b2", label: "post", done: false }]);
+  const prior = [{ id: "b1", label: "tidy up", done: true }, { id: "gone", label: "old", done: true }];
   assert.deepEqual(baselineSnapshot([{ id: "b1", label: "pills" }, { id: "b3", label: "walk" }], prior),
     [{ id: "b1", label: "pills", done: true }, { id: "b3", label: "walk", done: false }]);
   const d = plannedDay("2026-12-07", BASE);
-  assert.deepEqual(d.baseline.map((c) => c.label), ["meds", "water"]);
+  assert.deepEqual(d.baseline.map((c) => c.label), ["tidy up", "post"]);
   assert.equal(dayError(d), null);
 });
 
@@ -45,7 +45,7 @@ test("S4's decision: an untouched default that Plan wrote is not a planned day; 
   assert.equal(isPlanned(addSlot(d, "sports").day), true, "a slot added");
   assert.equal(isPlanned(swapSlot(d, "work", "apps").day), true, "a slot swapped");
   assert.equal(isPlanned({ ...d, stash: { work: [{ id: "x", text: "a", done: false, kind: "text" }] } }), true, "something stashed");
-  assert.equal(isPlanned({ ...d, baseline: [{ id: "b1", label: "meds", done: true }] }), false, "a baseline tick is not a plan");
+  assert.equal(isPlanned({ ...d, baseline: [{ id: "b1", label: "tidy up", done: true }] }), false, "a baseline tick is not a plan");
   assert.equal(isPlanned(makeDay("2026-12-07", "trip", [])), false, "no slot: not a day (6.2)");
   assert.equal(isPlanned(saveDay(plannedDay("2026-12-12")).day), true, "a saved weekend");
   assert.equal(isPlanned(null), false);
@@ -193,7 +193,7 @@ test("store: showToday runs the rollover too, and creates today's default for th
   assert.equal((await s.task(t.id)).status, "parked");
   assert.equal(day.date, "2026-12-08");
   assert.equal(isPlanned(day), false, "a default nobody touched: the empty state");
-  assert.deepEqual(day.baseline.map((c) => c.label), ["no takeout", "meds", "ataraxia", "water"]);
+  assert.deepEqual(day.baseline.map((c) => c.label), ["plants", "tidy up", "read", "post"]);
   assert.equal((await s.tickBaseline("2026-12-08", day.baseline[1].id, "2026-12-08")).ok, true, "the chips still work");
   s.close();
 });
@@ -237,7 +237,7 @@ test("store, fake clock: the baseline snapshot is taken on creation and on the f
     const today = localDateKey();
     const tomorrow = addDays(today, 1);
     // Plan creates tomorrow tonight: its snapshot is tonight's list.
-    assert.deepEqual((await s.planDay(tomorrow)).baseline.map((c) => c.label), ["no takeout", "meds", "ataraxia", "water"]);
+    assert.deepEqual((await s.planDay(tomorrow)).baseline.map((c) => c.label), ["plants", "tidy up", "read", "post"]);
     const shown = await s.showToday();
     await s.tickBaseline(today, shown.baseline[0].id);
     // Settings changes tonight: today's day (already shown) and tomorrow's are not rewritten yet...
@@ -245,18 +245,18 @@ test("store, fake clock: the baseline snapshot is taken on creation and on the f
     await s.setBaseline([...list.slice(1), { id: "new", label: "walk" }]);
     await s.showToday();
     const todayDay = await s.day(today);
-    assert.deepEqual(todayDay.baseline.map((c) => c.label), ["no takeout", "meds", "ataraxia", "water"], "today, already shown: unchanged");
+    assert.deepEqual(todayDay.baseline.map((c) => c.label), ["plants", "tidy up", "read", "post"], "today, already shown: unchanged");
     assert.equal(todayDay.baseline[0].done, true);
     // ...and the next morning tomorrow is first shown as today: its snapshot is retaken from Settings.
     mock.timers.setTime(new Date(2026, 11, 7, 7, 0).getTime());
     const next = await s.showToday();
     assert.equal(next.date, tomorrow);
-    assert.deepEqual(next.baseline.map((c) => c.label), ["meds", "ataraxia", "water", "walk"]);
+    assert.deepEqual(next.baseline.map((c) => c.label), ["tidy up", "read", "post", "walk"]);
     // A later Settings edit never rewrites it, nor yesterday.
     await s.setBaseline([{ id: "x", label: "only this" }]);
     await s.showToday();
-    assert.deepEqual((await s.day(tomorrow)).baseline.map((c) => c.label), ["meds", "ataraxia", "water", "walk"]);
-    assert.deepEqual((await s.day(today)).baseline.map((c) => c.label), ["no takeout", "meds", "ataraxia", "water"]);
+    assert.deepEqual((await s.day(tomorrow)).baseline.map((c) => c.label), ["tidy up", "read", "post", "walk"]);
+    assert.deepEqual((await s.day(today)).baseline.map((c) => c.label), ["plants", "tidy up", "read", "post"]);
     assert.equal((await s.day(today)).baseline[0].done, true, "yesterday's tick is history");
   } finally { reset(); s.close(); }
 });
@@ -302,6 +302,6 @@ test("store (review): a clock moved backwards never retakes a snapshot already f
   await s.showToday("2026-12-08");
   await s.setBaseline([{ id: "x", label: "only this" }]);
   const back = await s.showToday("2026-12-07"); // the phone's date moved back a day
-  assert.deepEqual(back.baseline.map((c) => c.label), ["no takeout", "meds", "ataraxia", "water"]);
+  assert.deepEqual(back.baseline.map((c) => c.label), ["plants", "tidy up", "read", "post"]);
   s.close();
 });

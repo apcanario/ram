@@ -24,7 +24,7 @@ test("a new database has the five stores of section 5, seeded, at schemaVersion 
     assert.equal(t.order, i);
     assert.equal(t.deleted, false);
   }
-  assert.deepEqual((await s.baseline()).map((b) => b.label), ["no takeout", "meds", "ataraxia", "water"]);
+  assert.deepEqual((await s.baseline()).map((b) => b.label), ["plants", "tidy up", "read", "post"]);
   assert.equal(await s.apiKey(), null);
   const settings = await s._read(["settings"], (tx) => new Promise((r) => { tx.objectStore("settings").get("settings").onsuccess = (e) => r(e.target.result); }));
   assert.deepEqual(Object.keys(settings).sort(), ["apiKey", "baseline"]);
@@ -115,7 +115,7 @@ test("export never contains the API key", async () => {
 
 test("import round trip: everything replaced, the key kept", async () => {
   const a = await fresh();
-  await a.setBaseline([{ id: "b1", label: "stretch" }, { id: "b2", label: "water" }]);
+  await a.setBaseline([{ id: "b1", label: "stretch" }, { id: "b2", label: "post" }]);
   const types = await a.slotTypes();
   await a.setBakedIn("family", [...types.find((t) => t.id === "family").bakedIn, { id: "c9", label: "Tomás" }]);
   await a.putTask(task({ slot: "shomen", title: "Order SHŌMEN samples" }));
@@ -172,7 +172,7 @@ test("the demo seed is a valid backup with invented names and parked tasks in ev
 test("migration mechanism: onupgradeneeded runs one step per version and keeps the data", async () => {
   const idb = new IDBFactory();
   const v1 = await openStore({ idb, name: "m", version: 1 });
-  await v1.setBaseline([{ id: "b1", label: "meds" }]);
+  await v1.setBaseline([{ id: "b1", label: "tidy up" }]);
   v1.close();
   const ran = [];
   const steps = {
@@ -183,7 +183,7 @@ test("migration mechanism: onupgradeneeded runs one step per version and keeps t
   const v3 = await openStore({ idb, name: "m", version: 3, steps });
   assert.deepEqual(ran, [2, 3]);
   assert.deepEqual(await v3.meta(), { schemaVersion: 3 });
-  assert.deepEqual((await v3.baseline()).map((b) => b.label), ["meds"]);
+  assert.deepEqual((await v3.baseline()).map((b) => b.label), ["tidy up"]);
   v3.close();
   await assert.rejects(openStore({ idb, name: "m", version: 4, steps }));
 });

@@ -118,6 +118,9 @@ simple("open: the browser has no database, or refuses it", async () => {
 
 // ---- import ----
 const backup = () => read("fixtures/backup.json"), v1 = () => JSON.parse(read("fixtures/v1-last.json")), v2 = () => JSON.parse(read("fixtures/v2.json"));
+// a backup of version 1 with the default list of its time: the demo seed, with the words that the first version wrote (RA-13 gave the seed the list of today)
+const firstBackup = () => { const demo = JSON.parse(readFileSync(join(ROOT, "tools/seed-demo.json"), "utf8")), words = JSON.parse(read("fixtures/v1-new.json")).stores.find((s) => s.name === "settings").rows[0][1].baseline;
+  demo.settings.baseline = demo.settings.baseline.map((c, i) => ({ ...c, label: words[i].label })); return JSON.stringify(demo); };
 const LINES = async ({ v1, v2, fx }) => {
   await T.load(indexedDB, "other", fx); const o = await T.writer.openStore({ name: "other" }), mine = await o.exportJSON(T.NOON); o.close();
   const s = await T.writer.openStore(), out = []; await s.setApiKey("invented-key");
@@ -130,7 +133,7 @@ const LINES = async ({ v1, v2, fx }) => {
   for (const [name, b] of Object.entries(bad)) out.push(`${name}: ${await T.said(s.importBackup(b))}; the database is ${await T.text() === was ? "as it was" : "OTHER"}`);
   s.close(); return `${out.join("\n")}\n\n${await T.text()}`;
 };
-scene("import: old and new backups, and bad ones", async ({ page }) => (await page()).evaluate(LINES, { v1: readFileSync(join(ROOT, "tools/seed-demo.json"), "utf8"), v2: backup(), fx: v2() }), { hand: true });
+scene("import: old and new backups, and bad ones", async ({ page }) => (await page()).evaluate(LINES, { v1: firstBackup(), v2: backup(), fx: v2() }), { hand: true });
 
 // ---- a write that is cut off ----
 scene("cut: the import, by a fault in the code", async ({ page }) => (await page()).evaluate(async ({ fx, b }) => {

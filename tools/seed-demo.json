@@ -6,19 +6,19 @@
   "baseline": [
    {
     "id": "f41f73d3-7f00-4c72-ba8a-9979471c1d1c",
-    "label": "no takeout"
+    "label": "plants"
    },
    {
     "id": "88dbd216-3d05-4067-b7c1-84c5d9f43a27",
-    "label": "meds"
+    "label": "tidy up"
    },
    {
     "id": "32985c57-29ab-4434-8dc4-24b2ba369e87",
-    "label": "ataraxia"
+    "label": "read"
    },
    {
     "id": "f9b06cde-fa10-46b5-b789-a9a731e2b819",
-    "label": "water"
+    "label": "post"
    }
   ]
  },
