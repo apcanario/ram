@@ -77,6 +77,7 @@ export async function open(b, url, screen, { db = (d) => d, low, native, speech,
     if (typeof got === "string") throw new Error(got);
     [at.x, at.y] = got;
   };
+  // What is under a mouse that stands still while the page changes, the browser finds out on real time: look() moves it to where it is, and then it is known.
   // :active goes away on real time, about 0.1 s after a tap; Playwright's own wait would use the clock that is held
   const calm = async () => { for (let i = 0; i < 100 && await page.evaluate(() => !!document.querySelector("button:active, input:active")); i++) await new Promise((ok) => setTimeout(ok, 5)); };
   const app = {
@@ -94,7 +95,7 @@ export async function open(b, url, screen, { db = (d) => d, low, native, speech,
     ear: async (what, v) => { await page.evaluate(([k, x]) => { const e = window.__ear; if (k === "hears") { e.heard.push(x); e.onresult({ results: e.heard.map((y) => [{ transcript: y }]) }); } else if (k === "error") e.onerror({ error: x }); else e.onend(); }, [what, v]); await arrived(); await run(50); },
     phone: async (what, v) => { await page.evaluate(([k, x]) => { for (const fn of window.__app[k] ?? []) fn(x); }, [what, v]); await arrived(); await run(100); },
     front: async (on) => { await page.evaluate((x) => window.__still.front(x), on); await arrived(); await run(100); },
-    look: async () => { if (touch) await calm(); return page.evaluate(() => window.__still.look()); }, state: () => page.evaluate(() => window.__still.state()), stored: () => page.evaluate(() => window.__still.stored()),
+    look: async () => { if (touch) await calm(); else if (at.x || at.y) { await page.mouse.move(at.x, at.y); await arrived(); } return page.evaluate(() => window.__still.look()); }, state: () => page.evaluate(() => window.__still.state()), stored: () => page.evaluate(() => window.__still.stored()),
     log: async () => [...await page.evaluate(() => window.__still.log()), ...extra.splice(0)],
     tree: (s = "body") => page.locator(s).ariaSnapshot(),
     picture: () => page.screenshot(),

@@ -10,7 +10,7 @@ First release. Plan each day in up to four slots of three things, cross things o
 
 ## 27 Dec 2026 · DT-3: the desktop layout, 900 px and up
 
-DT-3 · 2026-12-27 · 20:57 to @@END@@
+DT-3 · 2026-12-27 · 20:57 to 21:36 UTC · 39 min
 
 Pedro: "add desktop layouts for each app to the plan"; "The ux is the same always, the ui adapts". Asked by the conductor of his product pipeline. One cloud worker chat, and one fresh reader agent.
 
@@ -18,9 +18,10 @@ Pedro: "add desktop layouts for each app to the plan"; "The ux is the same alway
 - **Mouse and keys** (`www/js/app.js`, from 900 px only): the right button opens Edit and Delete; a click beside a sheet closes it and does its own work; the arrows go up and down in the rail; a note is typed and parked with Enter, also out of the listening; Escape puts a message away.
 - **Rulings:** the ground stays cream, for SPEC 11 says light only and Pedro said "Ram is not kuro". Parked notes stand beside the plan only after "Look in parked", for rule 2 of the spec is above all others.
 - **Rejected:** one key that opens the capture sheet from everywhere: nothing on the screen would say it, and Shift and Tab, then Enter, does it.
-- **Below 900 px nothing differs.** The record of the front is made again from `0777aa3`, a commit of this branch and not yet of `main`, as the brief of the row allows. Old record (`35cf8fd`) against new: `p390` 104 states, `dark` 82, `small` 6: 0 values and 0 pictures differ. Only `desk` (1280 px) differs, in its 126 states and in 7 cases, all of the keys and the mouse.
-- **Tests:** `test/desk/desk.mjs`, in `npm run smoke`: 389 cases at 900, 1024, 1440 and 1920 px. No test is taken away or made weaker.
-- **Pictures,** before and after: `docs/archive/2026-12-27-DT-3/`. The review: `docs/archive/2026-12-27-DT-3-review.md`, 1 error, 3 should-fix, 4 minor, all applied.
+- **Below 900 px nothing differs.** The record of the front is made again from `18b4c06`, a commit of this branch and not yet of `main`, as the brief of the row allows. Old record (`35cf8fd`) against new: `p390` 104 states, `dark` 82, `small` 6: 0 values and 0 pictures differ. Only `desk` (1280 px) differs, in its 126 states and in 7 cases, all of the keys and the mouse.
+- **The proof of the front was not still on the desktop.** One state (`desk past-3`) differed by chance: Chromium finds out on its own timer what is under a mouse that stands still while the page changes, and from this row on a button under the mouse has a line. 17 of 60 runs differed. `look()` in `test/front/app.mjs` moves the mouse to where it is before it reads: 0 of 120, and `npm run front -- twice` is equal.
+- **Tests:** `test/desk/desk.mjs`, in `npm run smoke`: 390 cases at 900, 1024, 1440 and 1920 px. No test is taken away or made weaker.
+- **Pictures,** before and after: `docs/archive/2026-12-27-DT-3/`. The review: `docs/archive/2026-12-27-DT-3-review.md`, 1 error, 3 should-fix, 4 minor; at the confirmation 2 should-fix, 2 minor; all applied.
 - **Models:** one model for worker and reader; its name is in the attribution line of the commits.
 
 ## 27 Dec 2026 · PV-15: the record of the front is made again, and `known.json` is empty

@@ -2704,13 +2704,16 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     32 lines, a0d13bdca0
 - key Shift+F10
 - hold #today-board .item
-    over: act -> -
-    focus: #act-edit-btn "Edit" (ring) -> nothing
-    gone: Item | Draft the plan | Edit | Delete | Cancel
-    come: -
-    27 lines, 4390229e43
+    focus: #act-edit-btn "Edit" (ring) -> #act-edit-btn "Edit"
 - key Tab
+    focus: #act-edit-btn "Edit" -> #act-delete "Delete" (ring)
 - key Enter
+    writes days 2026-12-09: slots [{"type":"work","items":[{"id":"i11","text":"Ask Marta about the invoice","done":false,"kind":"task","taskId":"t21"},{"id":"i12","text":"Review the hiring loop,… 544 letters, 7f3add3da6bc
+    over: act -> -
+    focus: #act-delete "Delete" (ring) -> nothing
+    gone: Draft the plan | button | Item | Draft the plan | Edit | Delete | Cancel
+    come: Deleted | Undo
+    27 lines, aa875c32dd
 
 ## keys: where the focus goes when a sheet closes (desk)
 begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
