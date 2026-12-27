@@ -7,12 +7,6 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
-## Doing
-
-### 54-ra-8-the-record-of-the-front-is-made-again-and-k · RA-8: the record of the front is made again, and known.json is empty (S)
-
-RA-49 made the fields of Settings narrower on purpose, and named that in test/front/known.json. The record is of 8810945, before it.
-
 ## Waiting
 
 ### 13-h4-the-case-study-s-words · H4. The case study's words (S · needs Pedro)
@@ -99,6 +93,12 @@ Case of `npm run parts`: "finger: a quick stroke on the toast does not take the 
 - (PL-12, 26 Dec 2026) `tools/seed-demo.json` carries the app's default baseline, and the case shots `today` and `crossed` show it; `crossed` ticks "meds". The Play pictures no longer show such words. Pedro's call: the shots are on his portfolio page.
 
 ## Done
+
+### 54-ra-8-the-record-of-the-front-is-made-again-and-k · RA-8: the record of the front is made again, and known.json is empty (S · closed 2026-12-27)
+
+RA-49 made the fields of Settings narrower on purpose, and named that in test/front/known.json. The record is of 8810945, before it.
+
+Done 27 Dec 2026 (RA-8): record of `3c732f0`; every difference is from one CSS line of RA-49 (`642c6c1`). The shortcut said "ram" already.
 
 ### 53-store-the-pictures-of-google-play-in-the-look-of · STORE: the pictures of Google Play in the look of the family (S · closed 2026-12-26)
 

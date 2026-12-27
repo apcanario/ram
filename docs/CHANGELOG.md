@@ -8,6 +8,24 @@ First release. Plan each day in up to four slots of three things, cross things o
 
 - Project template updated to v0.27.0-799-g29442dac.
 
+## 27 Dec 2026 · RA-8: the record of the front is made again, and `known.json` is empty (item 54)
+
+RA-8 · 2026-12-27 · 06:04 to @@ UTC · @@ min
+
+Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and one fresh reader agent. Nothing in the app changes: no file of `www/`, no icon, no picture.
+
+- **The web shortcut says "ram" already.** The preview has no web manifest, no meta tag for a name, and no script that sets the title, so a shortcut takes its name from the title of the page, `ram`. Nothing changed.
+- **Front record:** made again with `npm run front -- write 3c732f0` (before: `8810945`), in the same version of Chromium. `test/front/known.json` is empty.
+- **Old record against new, before it was accepted:** 8197 differences in 49 of the 318 states, all in Settings, 49 pictures among them. The six rules of RA-49 name each one; none is left over. The 64 cases of behaviour are the same bytes.
+- **Cause and commit:** one line of `www/css/app.css`, `.row .field { flex: 1 1 0 }`, from `642c6c1` (RA-49, item 49). It is the only commit between the two records that touches `www/`: `www/` of `8810945` equals that before `642c6c1`, and `www/` of `3c732f0` equals that after it. So each difference comes from this line:
+  - the basis of each field in a row: `auto` to `0px`. For most fields that is all;
+  - "Paste", "Clear" and "Add": their word 12 px to 18 px, and the button wider (Add 47 to 59 px, Paste 50 to 72 px);
+  - the field beside such a button: narrower by the same room (the field to add a label 313 to 302 px, the key 254 to 210 px).
+- **KS-NAME, ICON, STORE and ICON-2** left no difference: none of them touched `www/`.
+- **Checks here:** `npm run front` EQUAL without a rule (318 states, 318 pictures, 64 cases); `npm run front -- plant` 27 found, 0 not found; `npm run check` 192 pass; `smoke`, `data`, `parts` and `release` green.
+- **Not proved here:** a shortcut on a real phone.
+- **Review:** @@
+
 ## 26 Dec 2026 · ICON-2: ram keeps its own icon and name (items 51, 52, 53)
 
 ICON-2 · 2026-12-26 · 23:08 to 23:26 UTC · 18 min
