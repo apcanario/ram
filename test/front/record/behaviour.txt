@@ -2503,7 +2503,9 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     asks to keep the data
     says release: page ready
 - key Tab
-    focus: nothing -> #today-prev "Earlier day" (ring)
+    focus: nothing -> #tab-today "Today" (ring)
+- key Tab
+    focus: #tab-today "Today" (ring) -> #today-prev "Earlier day" (ring)
 - key Tab
     focus: #today-prev "Earlier day" (ring) -> #today-baseline/0 "water" (ring)
 - key Tab
@@ -2535,11 +2537,11 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - key Tab
     focus: #today-board/3/0 "Garden and balcony ›" (ring) -> #micbar "Park something" (ring)
 - key Tab
-    focus: #micbar "Park something" (ring) -> #tab-today "Today" (ring)
+    focus: #micbar "Park something" (ring) -> nothing
 - key Tab
-    focus: #tab-today "Today" (ring) -> nothing
+    focus: nothing -> #tab-today "Today" (ring)
 - key Tab
-    focus: nothing -> #today-prev "Earlier day" (ring)
+    focus: #tab-today "Today" (ring) -> #today-prev "Earlier day" (ring)
 - key Tab
     focus: #today-prev "Earlier day" (ring) -> #today-baseline/0 "water" (ring)
 - key Tab
@@ -2548,8 +2550,6 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     focus: #today-baseline/1 "stretch" (ring) -> #today-baseline/2 "read" (ring)
 - key Tab
     focus: #today-baseline/2 "read" (ring) -> #today-baseline/3 "no screens" (ring)
-- key Tab
-    focus: #today-baseline/3 "no screens" (ring) -> #today-board/0/0 "Work ›" (ring)
 
 ## keys: Tab over Plan and its sheet (desk)
 begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
@@ -2562,9 +2562,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     come: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | Work | 2 of 3 | swap (Swap Work) | (Personal, 3 of 3) | Personal | 3 of 3 | swap (Swap Personal) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
     25 lines, 6c28993ac9
 - key Tab
-    focus: #tab-plan "Plan" -> nothing
-- key Tab
-    focus: nothing -> #plan-prev "One day back" (ring)
+    focus: #tab-plan "Plan" -> #plan-prev "One day back" (ring)
 - key Tab
     focus: #plan-prev "One day back" (ring) -> #plan-next "One day ahead" (ring)
 - key Tab
@@ -2588,9 +2586,11 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - key Tab
     focus: #plan-board/3 "Add a slot (optional)" (ring) -> #save-day "Save day" (ring)
 - key Tab
-    focus: #save-day "Save day" (ring) -> #tab-plan "Plan" (ring)
+    focus: #save-day "Save day" (ring) -> nothing
+- key Tab
+    focus: nothing -> #tab-plan "Plan" (ring)
 - tap #plan-board [data-type=work] .tile-main
-    moves #slot slide-up 220ms linear
+    moves #slot slide-in 220ms linear
     over: - -> slot
     focus: #tab-plan "Plan" (ring) -> #slot-done "Done"
     gone: -
@@ -2644,7 +2644,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     41 lines, 673949128e
 - key Enter
 - key Tab
-    focus: #tab-parked "Parked" (ring) -> nothing
+    focus: #tab-parked "Parked" (ring) -> #parked-body/0/1/0/0 "Answer the survey2 days ago · Ines" (ring)
 
 ## keys: Enter and Space on each kind (desk)
 begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
@@ -2667,7 +2667,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - focus #today-board .tile-name
     focus: #today-board/0/1/0 "Draft the plan" (ring) -> #today-board/0/0 "Work ›" (ring)
 - key Enter
-    moves #focus slide-up 220ms linear
+    moves #focus slide-over 220ms linear
     over: - -> focus
     focus: #today-board/0/0 "Work ›" (ring) -> #focus-back "‹ Today" (ring)
     gone: -
@@ -2682,7 +2682,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - focus #micbar
     focus: #today-board/0/0 "Work ›" (ring) -> #micbar "Park something" (ring)
 - key Space
-    moves #capture slide-up 220ms linear
+    moves #capture slide-in 220ms linear
     over: - -> capture
     focus: #micbar "Park something" (ring) -> #cap-input "" (ring)
     gone: -
@@ -2696,7 +2696,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
 - focus #today-board .item
     focus: nothing -> #today-board/0/1/0 "Draft the plan" (ring)
 - key ContextMenu
-    moves #act slide-up 220ms linear
+    moves #act slide-in 220ms linear
     over: - -> act
     focus: #today-board/0/1/0 "Draft the plan" (ring) -> #act-edit-btn "Edit" (ring)
     gone: -
@@ -2704,23 +2704,20 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     32 lines, a0d13bdca0
 - key Shift+F10
 - hold #today-board .item
-    focus: #act-edit-btn "Edit" (ring) -> #act-edit-btn "Edit"
-- key Tab
-    focus: #act-edit-btn "Edit" -> #act-delete "Delete" (ring)
-- key Enter
-    writes days 2026-12-09: slots [{"type":"work","items":[{"id":"i11","text":"Ask Marta about the invoice","done":false,"kind":"task","taskId":"t21"},{"id":"i12","text":"Review the hiring loop,… 544 letters, 7f3add3da6bc
     over: act -> -
-    focus: #act-delete "Delete" (ring) -> nothing
-    gone: Draft the plan | button | Item | Draft the plan | Edit | Delete | Cancel
-    come: Deleted | Undo
-    27 lines, aa875c32dd
+    focus: #act-edit-btn "Edit" (ring) -> nothing
+    gone: Item | Draft the plan | Edit | Delete | Cancel
+    come: -
+    27 lines, 4390229e43
+- key Tab
+- key Enter
 
 ## keys: where the focus goes when a sheet closes (desk)
 begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     asks to keep the data
     says release: page ready
 - tap #today-board .tile-name|Work
-    moves #focus slide-up 220ms linear
+    moves #focus slide-over 220ms linear
     over: - -> focus
     focus: nothing -> #focus-back "‹ Today"
     gone: -
@@ -2739,7 +2736,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     come: Thu 10 Dec | tomorrow | ‹ (One day back) | › (One day ahead) | Weekday pressed | Weekend | Trip | (Work, 2 of 3) | Work | 2 of 3 | swap (Swap Work) | (Personal, 3 of 3) | Personal | 3 of 3 | swap (Swap Personal) | (Add a slot (optional)) | + Slot | optional | (Add a slot (optional)) | + Slot | optional | Save day
     25 lines, 6c28993ac9
 - tap #plan-board [data-type=work] .tile-main
-    moves #slot slide-up 220ms linear
+    moves #slot slide-in 220ms linear
     over: - -> slot
     focus: #tab-plan "Plan" -> #slot-done "Done"
     gone: -
@@ -2752,7 +2749,7 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     come: -
     25 lines, 6c28993ac9
 - tap #plan-board .open
-    moves #picker slide-up 220ms linear
+    moves #picker slide-in 220ms linear
     over: - -> picker
     focus: #plan-board/0/0 "Work, 2 of 3" (ring) -> #picker-grid/2 "Family"
     gone: -
@@ -2771,9 +2768,9 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     come: button | Answer the survey | 2 days ago · Ines | button | Write to the bank | 3 days ago | button | Clean the shared folder | 4 days ago | button | Plan the offsite | 5 days ago | button | Read the contract | 6 days ago | +2 older | button | Fix the kitchen tap that drips and wakes the whole house at night before spring | yesterday | Family | button | Find the old photos | 19 days ago · Leo | Garden and balcony | button | Buy seeds | 4 days ago | Unfiltered | button | Something about the blue one | 2 days ago | button | Look up the opening hours | 7 days ago | Settings | Parked
     41 lines, 673949128e
 - tap #open-settings
-    moves #settings slide-up 220ms linear
+    moves #settings slide-over 220ms linear
     over: - -> settings
-    at: the top -> #view-parked 363
+    at: the top -> #view-parked 158
     focus: #tab-parked "Parked" -> #close-settings "Done"
     gone: -
     come: Settings | Done | API key | Capture files in the installed app. | Baseline | holds "water" (Baseline 1) | ↑ (Move water up) off | ↓ (Move water down) | × (Remove water) | holds "stretch" (Baseline 2) | ↑ (Move stretch up) | ↓ (Move stretch down) | × (Remove stretch) | holds "read" (Baseline 3) | ↑ (Move read up) | ↓ (Move read down) | × (Remove read) | holds "no screens" (Baseline 4) | ↑ (Move no screens up) | ↓ (Move no screens down) off | × (Remove no screens) | holds "" (Add to Baseline) | Add | Categories | holds "Work" (Work: name) | ↑ (Move Work up) off | ↓ (Move Work down) | × (Delete Work) | (Work: pistachio) pressed | (Work: salmon) | (Work: violet) | (Work: sky blue) | (Work: coral red) | (Work: mustard) | (Work: mint) | holds "what goes under Work" (Work: description) | Fixed items | holds "" (Add to Work fixed items) | Add | holds "Personal" (Personal: name) | ↑ (Move Personal up) | ↓ (Move Personal down) | × (Delete Personal) | (Personal: pistachio) | (Personal: salmon) pressed | (Personal: violet) | (Personal: sky blue) | (Personal: coral red) | (Personal: mustard) | (Personal: mint) | holds "what goes under Personal" (Personal: description) | Fixed items | holds "plants" (Personal fixed items 1) | ↑ (Move plants up) off | ↓ (Move plants down) | × (Remove plants) | holds "post" (Personal fixed items 2) | ↑ (Move post up) | ↓ (Move post down) | × (Remove post) | holds "meals" (Personal fixed items 3) | ↑ (Move meals up) | ↓ (Move meals down) | × (Remove meals) | holds "house" (Personal fixed items 4) | ↑ (Move house up) | ↓ (Move house down) | × (Remove house) | holds "a very long label indeed" (Personal fixed items 5) | ↑ (Move a very long label indeed up) | ↓ (Move a very long label indeed down) off | × (Remove a very long label indeed) | holds "" (Add to Personal fixed items) | Add | holds "Family" (Family: name) | ↑ (Move Family up) | ↓ (Move Family down) | × (Delete Family) | (Family: pistachio) | (Family: salmon) | (Family: violet) pressed | (Family: sky blue) | (Family: coral red) | (Family: mustard) | (Family: mint) | holds "what goes under Family" (Family: description) | Fixed items | holds "parents" (Family fixed items 1) | ↑ (Move parents up) off | ↓ (Move parents down) | × (Remove parents) | holds "Leo" (Family fixed items 2) | ↑ (Move Leo up) | ↓ (Move Leo down) off | × (Remove Leo) | holds "" (Add to Family fixed items) | Add | holds "Sports" (Sports: name) | ↑ (Move Sports up) | ↓ (Move Sports down) | × (Delete Sports) | (Sports: pistachio) | (Sports: salmon) | (Sports: violet) | (Sports: sky blue) pressed | (Sports: coral red) | (Sports: mustard) | (Sports: mint) | holds "what goes under Sports" (Sports: description) | Fixed items | holds "" (Add to Sports fixed items) | Add | holds "Shōmen" (Shōmen: name) | ↑ (Move Shōmen up) | ↓ (Move Shōmen down) | × (Delete Shōmen) | (Shōmen: pistachio) | (Shōmen: salmon) | (Shōmen: violet) | (Shōmen: sky blue) | (Shōmen: coral red) pressed | (Shōmen: mustard) | (Shōmen: mint) | holds "what goes under Shōmen" (Shōmen: description) | Fixed items | holds "" (Add to Shōmen fixed items) | Add | holds "Coaching" (Coaching: name) | ↑ (Move Coaching up) | ↓ (Move Coaching down) | × (Delete Coaching) | (Coaching: pistachio) | (Coaching: salmon) | (Coaching: violet) | (Coaching: sky blue) | (Coaching: coral red) | (Coaching: mustard) pressed | (Coaching: mint) | holds "what goes under Coaching" (Coaching: description) | Fixed items | holds "" (Add to Coaching fixed items) | Add | holds "Apps" (Apps: name) | ↑ (Move Apps up) | ↓ (Move Apps down) | × (Delete Apps) | (Apps: pistachio) | (Apps: salmon) | (Apps: violet) | (Apps: sky blue) | (Apps: coral red) | (Apps: mustard) | (Apps: mint) pressed | holds "what goes under Apps" (Apps: description) | Fixed items | holds "" (Add to Apps fixed items) | Add | holds "Garden and balcony" (Garden and balcony: name) | ↑ (Move Garden and balcony up) | ↓ (Move Garden and balcony down) off | × (Delete Garden and balcony) | (Garden and balcony: pistachio) | (Garden and balcony: salmon) | (Garden and balcony: violet) | (Garden and balcony: sky blue) | (Garden and balcony: coral red) | (Garden and balcony: mustard) | (Garden and balcony: mint) pressed | holds "what goes under Garden and balcony" (Garden and balcony: description) | Fixed items | holds "water" (Garden and balcony fixed items 1) | ↑ (Move water up) off | ↓ (Move water down) | × (Remove water) | holds "weed" (Garden and balcony fixed items 2) | ↑ (Move weed up) | ↓ (Move weed down) off | × (Remove weed) | holds "" (Add to Garden and balcony fixed items) | Add | New category | holds "" (New category: name) | (New category: pistachio) pressed | (New category: salmon) | (New category: violet) | (New category: sky blue) | (New category: coral red) | (New category: mustard) | (New category: mint) | holds "" (New category: description) | Add category | Backup | Copy backup | Copy export | Paste backup | Version | ram 0.1.0 · web preview | Privacy policy
@@ -2790,9 +2787,14 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43
     asks to keep the data
     says release: page ready
 - the right button on #today-board .item
-    focus: nothing -> #today-board/0/1/0 "Draft the plan"
+    moves #act slide-in 220ms linear
+    over: - -> act
+    focus: nothing -> #act-edit-btn "Edit"
+    gone: -
+    come: Item | Draft the plan | Edit | Delete | Cancel
+    32 lines, a0d13bdca0
 - the right button on #today-baseline .chip
-    focus: #today-board/0/1/0 "Draft the plan" -> #today-baseline/0 "water"
+    focus: #act-edit-btn "Edit" -> #today-baseline/0 "water"
 
 ## names: Today, a day before, the focus view
 begins: tab: Today, over: -, at: the top, focus: nothing; 27 lines, 4390229e43

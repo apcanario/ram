@@ -1,6 +1,12 @@
+# DT-3 is done (2026-12-27): the desktop layout, 900 px and up
+
+- **State.** Item 57 is done. The layout is the last block of `www/css/app.css`; `test/desk/desk.mjs` holds it, in `npm run smoke`. The record of the front is of the commit of the branch that has the layout; `known.json` names nothing.
+- **For Pedro, 2 minutes:** open https://apcanario.github.io/ram/ on a computer after the merge. The ground stays cream (SPEC 11); a dark ram would be a change of the spec, and nobody asked for it.
+- **Nothing is ready for an agent.** The next step is Pedro's: item 13 (H4), below, under RA-2, with its place and model.
+
 # PV-15 is done (2026-12-27): the record of the front is new, and `known.json` is empty
 
-- **State.** The record of the front is of `35cf8fd`, the commit of `main` that has PV-4. `test/front/known.json` names nothing, so the proof sees a change of the title, the language or a named `meta` tag again.
+- **State.** The record of the front was of `35cf8fd`; it is newer since DT-3. `test/front/known.json` names nothing, so the proof sees a change of the title, the language or a named `meta` tag again.
 - **Nothing is ready for an agent.** The next step is Pedro's: item 13 (H4), below, under RA-2, with its place and model.
 
 # PV-4 is done (2026-12-27): the promise and the copyright on the privacy page

@@ -88,7 +88,17 @@ Case of `npm run parts`: "finger: a quick stroke on the toast does not take the 
 
 25 Dec 2026 (RAM-7b): 24 runs of the case with the test from before RAM-11 and 24 with the one from after it, side by side on 4 cores, 1,440 taps: none lost. Cause still not known.
 
+### 58-when-ram-cannot-open-its-data-the-empty-board-of · When ram cannot open its data, the empty board of Today is a black area (phone and desktop)
+
+
+
 ## Done
+
+### 57-dt-3-the-desktop-layout · DT-3: the desktop layout (M · closed 2026-12-27)
+
+Pedro, 27 December 2026: "add desktop layouts for each app to the plan". "The ux is the same always, the ui adapts": same tasks, same words, same order; below 900 px nothing changes.
+
+Done 27 Dec 2026 (DT-3): the layout is the last block of `www/css/app.css`; mouse and keys are in `www/js/app.js`; `test/desk/desk.mjs` holds it (`npm run smoke`).
 
 ### 56-ra-14-the-download-link-the-store-checks-and-the · RA-14: the download link, the store checks and the records (S · closed 2026-12-27)
 
