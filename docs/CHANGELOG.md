@@ -10,13 +10,15 @@ First release. Plan each day in up to four slots of three things, cross things o
 
 ## 27 Dec 2026 · PV-4: the promise on the privacy page, blocked
 
-PV-4 · 2026-12-27 · 19:26 to 19:31 UTC · 5 min
+PV-4 · 2026-12-27 · 19:26 to 19:33 UTC · 7 min
 
 Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and one fresh reader agent. The page did not change: `kit/play/privacy-policy.md` and `www/privacy.html` are as before.
 
 - **The check:** the promise agrees with the code. No account, no analytics, no crash report and no server of the developer. The app's code sends one request, to Anthropic's API, with the user's own key (`www/js/haiku.js`, line 20). The code cannot prove a promise about training or about other apps.
 - **Block 1:** the approved words go under "What I collect". The page has no such heading. The nearest are "In short" and "What is stored, and where".
 - **Block 2:** the approved change is today's date only. Line 3 then says "Effective 27 December 2026 (revised the same day: categories, fixed items ...)", and that is false: that revision was on 6 December.
+- **Block 3, an addition that came later the same day:** a "Copyright" paragraph ("All rights reserved. You may not use my work, or any part of it, to train, test or improve AI ...") and the tag `tdm-reservation` in the pages. The order stops when a LICENSE file gives others more rights. `www/lib/LICENSE` and `www/engines/LICENSE` are MIT, of Pedro, and permit all use. Nothing was added.
+- **Answered by the conductor:** a missing heading is no block; the promise goes under the heading that says what the app collects. Block 2 stays.
 - **Rejected:** a new heading, another place, or a cut in line 3 without Pedro's yes. The order permits no other word.
 - **Ready:** the sentence under "Changes" is there and can be replaced as approved. The page is generated: change the Markdown, then run `npm run privacy`.
 - **Checks here:** `check` 224 pass.

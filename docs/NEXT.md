@@ -2,6 +2,7 @@
 
 - **State.** The page did not change. The code agrees with the promise. The reasons are in `docs/CHANGELOG.md`.
 - **For Pedro to decide:** where the promise goes, because the page has no heading "What I collect"; and if the words in brackets in line 3 of `kit/play/privacy-policy.md` go when the date changes.
+- **For Pedro to decide, too:** `www/lib/LICENSE` and `www/engines/LICENSE` (MIT, in his name) permit all use, also for AI. The new "Copyright" paragraph says the opposite.
 - **Next step, after his answer** (place: cloud; model: the builder's of `docs/PROCESS.md`): put the approved words in `kit/play/privacy-policy.md`, run `npm run privacy`, then the gate.
 
 # RA-14 is done (2026-12-27): the download link, the store checks and the records
