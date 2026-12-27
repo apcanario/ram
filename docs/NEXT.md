@@ -1,12 +1,17 @@
+# PV-15 is done (2026-12-27): the record of the front is new, and `known.json` is empty
+
+- **State.** The record of the front is of `35cf8fd`, the commit of `main` that has PV-4. `test/front/known.json` names nothing, so the proof sees a change of the title, the language or a named `meta` tag again.
+- **Nothing is ready for an agent.** The next step is Pedro's: item 13 (H4), below, under RA-2, with its place and model.
+
 # PV-4 is done (2026-12-27): the promise and the copyright on the privacy page
 
 - **State.** The words are in `kit/play/privacy-policy.md` and `www/privacy.html`; both published pages have the tag `tdm-reservation`. The MIT parts in `www/lib/` and `www/engines/` stay MIT.
-- **Next step, after the merge** (place: cloud; model: the builder's of `docs/PROCESS.md`): make the record of the front again from that commit of `main` (`npm run front -- write <commit>`) and empty `test/front/known.json`.
+- **The record of the front** is made again: PV-15, above.
 - **In this repo** nothing is ready for an agent; item 13 (H4), below under RA-2, waits for Pedro.
 
 # RA-14 is done (2026-12-27): the download link, the store checks and the records
 
-- **State.** Item 56 is done. The records of both proofs are of `12faccd`; `test/front/known.json` and `test/data/known.json` name nothing. A change of `fastlane/` alone starts no page and no app.
+- **State.** Item 56 is done. The record of the data is of `12faccd`, that of the front of `35cf8fd` since PV-15; `test/front/known.json` and `test/data/known.json` name nothing. A change of `fastlane/` alone starts no page and no app.
 - **Next step, after the merge** (place: the chat that merges; model: any): look at the run of `apk.yml` that the merge starts. It must be green, and https://github.com/apcanario/ram/releases/download/latest/ram-debug.apk must answer. If it is red, the download may have no file: the next green run repairs it.
 - **A guarded line, for a change with the label `guard-change`:** in `.agent/gate.toml`, `[unit.map]`, `"fastlane/**" = ["test/kit.test.js", "test/repo.test.js"]`: `test/repo.test.js` reads the title of the listing too. Nothing gets past the gate without it: `test/kit.test.js` is red already when `fastlane/` alone changes a word.
 - **In this repo** nothing is ready for an agent; item 13 (H4), below under RA-2, waits for Pedro.
@@ -27,7 +32,7 @@
 
 # RA-8 is done (2026-12-27): the record of the front is new, and `known.json` is empty
 
-- **State.** Item 54 is done. The record of the front was of `3c732f0`; it is newer since RA-14, and `test/front/known.json` names nothing. The shortcut of the web preview says "ram" already, from the title of the page; nothing changed there.
+- **State.** Item 54 is done. The record of the front was of `3c732f0`; it is newer since PV-15, and `test/front/known.json` names nothing. The shortcut of the web preview says "ram" already, from the title of the page; nothing changed there.
 - **Nothing is ready for an agent.** The next step is Pedro's: item 13 (H4), below, under RA-2, with its place and model.
 
 # ram keeps its own icon and name (2026-12-26, ICON-2)
@@ -50,7 +55,7 @@
 
 # RA-2 is done (2026-12-26): Pedro's answers are in the records, and ram is live on the web
 
-- **State.** Items 12 (H3, the full day) and 15 (H6, the Play Console account) are done. `status` in `portfolio/case.toml` is `live`. (The record of the front is newer since RA-14.)
+- **State.** Items 12 (H3, the full day) and 15 (H6, the Play Console account) are done. `status` in `portfolio/case.toml` is `live`. (The record of the front is newer since PV-15.)
 - **Next step** (place: a chat on apcanario/ram; model: Sonnet 5.6): item 13 (H4), and it needs Pedro. His yes of 24 December covers three texts; for the captions, the decisions and the changes this repo shows no answer. If row PF9b of apcanario/portfolio names some of them as approved, only the others are left. He reads them and pastes this:
 
 ```
@@ -82,7 +87,7 @@ Record the answer in backlog/13 and portfolio/notes.md, word for word, and close
 
 # RAM-7b is done (2026-12-25): what the next session of the restructure takes
 
-- **State.** Items 43, 46 and 11 are done; 16 and 18 wait, for Pedro said "rlx first". `www/lib/` and `www/engines/` are those of `main` of `apcanario/toolkit` at `391e8a9`. The record of the front is of `12faccd` since RA-14, and `known.json` is empty.
+- **State.** Items 43, 46 and 11 are done; 16 and 18 wait, for Pedro said "rlx first". `www/lib/` and `www/engines/` are those of `main` of `apcanario/toolkit` at `391e8a9`. The record of the front is of `35cf8fd` since PV-15, and `known.json` is empty.
 - **Next step, when the restructure run says so** (place: cloud; model: the builder's of `docs/PROCESS.md`): nothing waits for the library. Item 44 (a chance red, cause not known) can go when its case stays green on GitHub.
 - **To take the library again:** `python3 <toolkit>/ui/take.py --into www/lib`, `python3 <toolkit>/ui/take.py --engines --into www/engines`, the commit in `test/engines/lock.json` (with the engine's test, when that changed). A new file of the library goes into the list at the end of `www/index.html`. When `core.js` changes: the next number behind `core.js?v=`, two places in `www/index.html`, and the hash in `test/storage.test.js`, which is red until then.
 - **A new name in `rules.js` or `store.js`** that another file needs at its start is read with `import * as`, or an old file in a cache stops the app; the cases "old files: …" say so.
