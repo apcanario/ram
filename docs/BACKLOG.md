@@ -7,6 +7,12 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
+## Doing
+
+### 54-ra-8-the-record-of-the-front-is-made-again-and-k · RA-8: the record of the front is made again, and known.json is empty (S)
+
+RA-49 made the fields of Settings narrower on purpose, and named that in test/front/known.json. The record is of 8810945, before it.
+
 ## Waiting
 
 ### 13-h4-the-case-study-s-words · H4. The case study's words (S · needs Pedro)
