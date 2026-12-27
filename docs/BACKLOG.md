@@ -7,6 +7,12 @@ Each build row has two tests. **Done when** is what the agents prove before the 
 
 The items H1 and up are tasks no agent can do. Each stays until Pedro says it is done. Items in the inbox are ideas and are not built in v1.
 
+## Doing
+
+### 56-ra-14-the-download-link-the-store-checks-and-the · RA-14: the download link, the store checks and the records (S)
+
+Asked by the conductor of Pedro's product pipeline. Pattern: apcanario/rdr, pull request 36.
+
 ## Waiting
 
 ### 13-h4-the-case-study-s-words · H4. The case study's words (S · needs Pedro)
