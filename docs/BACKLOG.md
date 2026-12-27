@@ -90,6 +90,12 @@ Case of `npm run parts`: "finger: a quick stroke on the toast does not take the 
 
 ## Done
 
+### 56-ra-14-the-download-link-the-store-checks-and-the · RA-14: the download link, the store checks and the records (S · closed 2026-12-27)
+
+Asked by the conductor of Pedro's product pipeline. Pattern: apcanario/rdr, pull request 36.
+
+Done 27 Dec 2026 (RA-14): `apk.yml` keeps the release `latest`, `test/latest.test.js` runs that step, and the records of both proofs are of `12faccd`. The step at GitHub itself is proved only by the run that the merge starts.
+
 ### 55-ra-13-the-list-for-new-users · RA-13: the list for new users (S · closed 2026-12-27)
 
 Pedro said yes on 27 December, 10:46 UTC: a new user of ram starts with the list plants, tidy up, read, post, in place of the old four words.

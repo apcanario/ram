@@ -1,12 +1,12 @@
 ## start: no database yet
-begins: tab: Today, over: -, at: the top, focus: nothing; 12 lines, e016607371
+begins: tab: Today, over: -, at: the top, focus: nothing; 12 lines, 5ddfb2064e
     asks to keep the data
     says release: page ready
     | Wed 9 Dec
-    | no takeout
-    | meds
-    | ataraxia
-    | water
+    | plants
+    | tidy up
+    | read
+    | post
     | Nothing planned for today.
     | Plan today
     | button
@@ -14,10 +14,10 @@ begins: tab: Today, over: -, at: the top, focus: nothing; 12 lines, e016607371
     | Today
     | Plan
     | Parked
-    new days 2026-12-09: {"date":"2026-12-09","preset":"weekday","savedAt":null,"slots":[{"type":"work","items":[]},{"type":"personal","items":[]}],"stash":{},"baseline":[{"id":"new-901… 338 letters, 441cf2dc9e7f
+    new days 2026-12-09: {"date":"2026-12-09","preset":"weekday","savedAt":null,"slots":[{"type":"work","items":[]},{"type":"personal","items":[]}],"stash":{},"baseline":[{"id":"new-901… 332 letters, da9bc565811c
     new meta meta: {"schemaVersion":2}
     new meta shown: {"date":"2026-12-09"}
-    new settings settings: {"apiKey":null,"baseline":[{"id":"new-901","label":"no takeout"},{"id":"new-902","label":"meds"},{"id":"new-903","label":"ataraxia"},{"id":"new-904","label":"water"}]}
+    new settings settings: {"apiKey":null,"baseline":[{"id":"new-901","label":"plants"},{"id":"new-902","label":"tidy up"},{"id":"new-903","label":"read"},{"id":"new-904","label":"post"}]}
     new slotTypes apps: {"id":"apps","name":"Apps","hue":"#3FD0AC","bakedIn":[],"description":"building apps and side projects with AI","order":6,"deleted":false}
     new slotTypes coaching: {"id":"coaching","name":"Coaching","hue":"#FFC233","bakedIn":[],"description":"coaching athletes and the karate team: rosters, federation, trips","order":5,"deleted":false}
     new slotTypes family: {"id":"family","name":"Family","hue":"#A98BF0","bakedIn":[{"id":"new-910","label":"parents"},{"id":"new-911","label":"best friends"}],"description":"parents, relatives, friends","order":2,"deleted":false}
