@@ -1,3 +1,9 @@
+# PV-4 is done (2026-12-27): the promise and the copyright on the privacy page
+
+- **State.** The words are in `kit/play/privacy-policy.md` and `www/privacy.html`; both published pages have the tag `tdm-reservation`. The MIT parts in `www/lib/` and `www/engines/` stay MIT.
+- **Next step, after the merge** (place: cloud; model: the builder's of `docs/PROCESS.md`): make the record of the front again from that commit of `main` (`npm run front -- write <commit>`) and empty `test/front/known.json`.
+- **In this repo** nothing is ready for an agent; item 13 (H4), below under RA-2, waits for Pedro.
+
 # RA-14 is done (2026-12-27): the download link, the store checks and the records
 
 - **State.** Item 56 is done. The records of both proofs are of `12faccd`; `test/front/known.json` and `test/data/known.json` name nothing. A change of `fastlane/` alone starts no page and no app.
@@ -72,7 +78,7 @@ Record the answer in backlog/13 and portfolio/notes.md, word for word, and close
 
 - **State.** Items 17 and 22 are done: the contact address is in the listing and in the policy, and Settings links to the policy. 15 is done too (RA-2); 18 waits for 16, and for "rlx first".
 - **For Pedro, with the next APK, 1 minute:** Settings, at the foot, tap "Privacy policy": the phone's browser opens the page; go back, and ram is as you left it.
-- **Two lines of the policy to decide on** (`kit/play/privacy-policy.md`; nobody changed them): "What is stored" does not name the words that are typed and not stored yet (`draft` in `meta`, since RAM-9); and "Changes" promises a new effective date, while the contact address came in under the date of 6 December.
+- **One line of the policy to decide on** (`kit/play/privacy-policy.md`): "What is stored" does not name the words that are typed and not stored yet (`draft` in `meta`, since RAM-9). (The date is settled since PV-4.)
 
 # RAM-7b is done (2026-12-25): what the next session of the restructure takes
 
