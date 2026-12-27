@@ -36,6 +36,8 @@
   --space-part: 18px; /** Between unlike parts. */
   --target: 44px; /** The smallest thing to tap (SPEC 11). */
   --target-wide: 52px; /** The wide button and the full-width rows of that rank. */
+  --space-page: 24px; /** Desktop (900 px and up): the one margin of the page, its panes and its tiles. */
+  --rail: 240px; /** Desktop: the column of the tabs at the left; a message stands at its foot. */
   --small-line: 21px; /** The place kept for one line of text-small. */
   --dim: .35; /** Opacity of a disabled control and of a placeholder. */
   --done: .5; /** Opacity of a ticked item. */
@@ -47,4 +49,5 @@
   --fill: var(--ink); /** A black-filled control: the chosen tab, the main button, a ticked chip or box. */
   --on-fill: var(--cream); /** Text on fill. */
   --rule: var(--line-width) solid var(--line);
+  --pane: calc((100vw - var(--rail)) / 2); /** Desktop: a sheet beside the page takes one half of what the rail leaves. */
 }

@@ -12,7 +12,7 @@ export const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = resolve(HERE
 const STILL = readFileSync(join(HERE, "still.js"), "utf8"), PARTS = readFileSync(join(HERE, "../data/parts.js"));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".woff2": "font/woff2" };
 const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
-export const SCREENS = { p390: phone, dark: { ...phone, colorScheme: "dark" }, desk: { viewport: { width: 1280, height: 800 } }, small: { viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true } };
+export const SCREENS = { p390: phone, dark: { ...phone, colorScheme: "dark" }, desk: { viewport: { width: 1280, height: 800 } }, d1024: { viewport: { width: 1024, height: 768 } }, d1440: { viewport: { width: 1440, height: 900 } }, d1920: { viewport: { width: 1920, height: 1080 } }, small: { viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true } };
 
 const git = (...a) => execFileSync("git", a, { cwd: ROOT, stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 26 });
 /** from: a folder with www/ in it, or "git:<commit>". plant: { file: text => text }, a change of the app that is not on the disk. */

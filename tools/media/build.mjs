@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 export const APP_DIR = `${ROOT}.media/app/`;
-const TAG = '<script type="module" src="js/app.js?v=2"></script>';
+const TAG = '<script type="module" src="js/app.js?v=3"></script>';
 
 export function buildMediaApp() {
   rmSync(APP_DIR, { recursive: true, force: true });

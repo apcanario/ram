@@ -18,7 +18,7 @@ test("every page links tokens.css, then app.css; the page of the app the library
   assert.deepEqual(pages, ["index.html", "privacy.html"]);
   for (const f of pages) {
     const sheets = [...read(`www/${f}`).replace(/<!--[\s\S]*?-->/g, "").matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1]);
-    assert.deepEqual(sheets, f === "index.html" ? ["lib/lib.css", "css/tokens.css", "css/app.css?v=2"] : ["css/tokens.css", "css/app.css"], f);
+    assert.deepEqual(sheets, f === "index.html" ? ["lib/lib.css", "css/tokens.css", "css/app.css?v=3"] : ["css/tokens.css", "css/app.css"], f);
   }
 });
 

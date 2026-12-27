@@ -27,6 +27,9 @@ import { VERSION, BUILD } from "./version.js";
 /** True only inside the Capacitor APK. The API key field exists only there (section 8.6). */
 export const isNative = () => !!globalThis.Capacitor?.isNativePlatform?.();
 
+/** The desktop layout (app.css, at its end): the tabs in a rail at the left, a message at its foot, a sheet beside the page. */
+const wide = matchMedia("(min-width: 900px)");
+
 let store;
 let tab = "today";
 let cats = SLOT_TYPES; // S7: every category row (deleted ones too), read again at each draw
@@ -54,12 +57,14 @@ function carry() {
     else home.insertBefore(box, next);
   }
   makeRoom();
+  if (wide.matches) requestAnimationFrame(() => fitAll()); // a sheet beside the page makes the page narrower
 }
 
 function showSheet(id) {
   const sheet = $(id);
   if (!sheet.hidden) return;
   sheet.hidden = false;
+  sheet._from = document.activeElement;
   if (!sheet.showModal) return; // the page of an older version, from a cache: there a sheet is a section, and it works as it did
   sheet.showModal();
   open.push(sheet);
@@ -102,9 +107,64 @@ function closings() {
     else if (!$("confirm").hidden) $("confirm").hidden = true;
     else if (!$("act").hidden) closeAct();
     else if (top) CLOSE[top]();
+    else if (wide.matches && !$("toast").hidden) endToast(); // a finger sweeps it away; the keys had no way
     else return;
     e.preventDefault(); // or the browser closes the next one with the same key
   });
+}
+
+// ---- The desktop: what a finger does by a hold or a sweep, a mouse and the keys do too ----
+
+const isIn = (box, e) => { const r = box.getBoundingClientRect(); return e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom; };
+
+/** A click on the page beside a sheet closes the sheet, as its own button does, and then does what it does with no sheet there. */
+function clicksBeside() {
+  let began = false;
+  const isBeside = (e) => wide.matches && open.length > 0 && e.target === open.at(-1) && !isIn(e.target, e);
+  document.addEventListener("pointerdown", (e) => { began = isBeside(e); }, true);
+  document.addEventListener("click", async (e) => {
+    if (!began || !isBeside(e)) return; // a press that began in the sheet chose words there
+    e.stopImmediatePropagation();
+    const sheet = open.at(-1);
+    if (!$("confirm").hidden) { $("confirm").hidden = true; makeRoom(); return; }
+    if (!$("act").hidden) return closeAct();
+    // found now: the page is wider when the sheet is gone. The words of a full tile go on under its edge.
+    const at = [...$("app").querySelectorAll("button")].find((b) => !b.disabled && b.checkVisibility() && isIn(b, e) && isIn(b.closest(".tile") ?? b, e));
+    await CLOSE[sheet.id]();
+    if (sheet.hidden && at !== sheet._from && at?.isConnected) { at.focus(); at.click(); }
+  }, true);
+}
+
+/** The right button opens Edit and Delete, as the hold and the key for a menu do. */
+function rightButton(e) {
+  const held = e.target.closest?.("[data-hold]");
+  if (wide.matches && held && e.pointerType !== "touch" && (e.button === 2 || e.ctrlKey)) held.dispatchEvent(new CustomEvent("partchange", { bubbles: true, cancelable: true, detail: { hold: "key" } }));
+}
+
+/** The rail: the tabs stand one under the other, so the arrows up and down move too. */
+function rail() {
+  const bar = $("tab-today").parentElement;
+  const turn = () => {
+    if (wide.matches) bar.setAttribute("aria-orientation", "vertical"); else bar.removeAttribute("aria-orientation");
+    makeRoom();
+  };
+  wide.addEventListener("change", turn);
+  turn();
+  bar.addEventListener("keydown", (e) => {
+    const by = { ArrowDown: 1, ArrowUp: -1 }[e.key], tabs = [...bar.querySelectorAll("button")], at = tabs.indexOf(e.target);
+    if (!wide.matches || !by || at < 0 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    e.preventDefault();
+    const next = tabs[(at + by + tabs.length) % tabs.length];
+    next.focus();
+    showTab(next.dataset.tab);
+  });
+}
+
+/** A note needs no mouse: a letter ends the listening and begins the words, Enter parks them, Shift and Enter is a new line. */
+function capturesByKeys(e) {
+  if (!wide.matches || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "Enter" && !e.shiftKey && e.target === $("cap-input")) { e.preventDefault(); parkTyped(); }
+  else if (speech && $("capture").dataset.mode === "listening" && e.key.length === 1 && e.key !== " ") typed(); // the letter goes into the field that has the focus now
 }
 
 // ---- Tabs (www/lib/tabs.js has the arrows and the one stop) ----
@@ -878,6 +938,11 @@ function putAway() {
  * It also stands above Edit and Delete, or its Undo would lie on Delete. The sheet that one that stays is in gives it room.
  */
 function makeRoom() {
+  if (wide.matches) { // it stands at the foot of the rail, over nothing
+    $("toast").style.bottom = $("views").style.paddingBottom = "";
+    for (const id of Object.keys(CLOSE)) $(id).style.paddingBottom = "";
+    return;
+  }
   const box = $("toast"), stays = tellsUnsaved(), bar = /** @type {HTMLElement} */ (document.querySelector(".tabs")).offsetHeight;
   const small = ["act", "confirm"].map((id) => $(id).offsetHeight).find(Boolean); // 0 when it is hidden
   if (!box.hidden) box.style.bottom = `${small || bar}px`;
@@ -1619,6 +1684,10 @@ async function start() {
   $("cap-park").addEventListener("click", parkTyped);
   swipeable($("toast"));
   tapsBeside($("toast"));
+  clicksBeside();
+  document.addEventListener("contextmenu", rightButton);
+  $("capture").addEventListener("keydown", capturesByKeys);
+  rail();
   window.addEventListener("online", () => filer.retry().then(render));
 
   mount(document);
