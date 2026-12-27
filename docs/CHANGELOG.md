@@ -8,6 +8,20 @@ First release. Plan each day in up to four slots of three things, cross things o
 
 - Project template updated to v0.27.0-799-g29442dac.
 
+## 27 Dec 2026 · PV-15: the record of the front is made again, and `known.json` is empty
+
+PV-15 · 2026-12-27 · 20:13 to 20:25 UTC · 12 min
+
+Asked by the conductor of Pedro's product pipeline. One cloud worker chat, and one fresh reader agent. Nothing in the app changes: no file of `www/`, no test case.
+
+- **Why:** the one rule of `test/front/known.json` (PV-4) let the text of `html` differ in all 318 states. The proof holds the title, the language and the named `meta` tags as one text there, so it did not see another change of them.
+- **Proof before the record was written,** with `known.json` empty and the old record (of `12faccd`): `main` was DIFFERENT in one value of each of the 318 states, the text of `html`; the same `main` without the line `<meta name="tdm-reservation" content="1">` was EQUAL: 318 states, 318 pictures, 64 cases. So the tag is the only difference.
+- **The record is new,** from `35cf8fd`, the commit of `main` that has PV-4, with the same Chromium as before (159.0.8154.112). Old and new record, value by value: in each of the 318 states the text of `html` has ` | tdm-reservation 1` more; no other value and no picture differs, and `behaviour.txt` is the same, byte for byte.
+- **`known.json` names nothing.** `front` is EQUAL with no rule, and it sees a change of a named `meta` tag again: with `content="0"` in that tag it is DIFFERENT.
+- **Checks here:** `check` 225 pass; `smoke`, `parts` (155) and `release` green; `data` EQUAL, 31 scenes; `front` EQUAL, 318 states, 318 pictures, 64 cases; the planted faults of the front are all found (27).
+- **Review:** 0 error, 0 should-fix, 1 minor, applied: these records say what the proof sees of the head. `docs/archive/2026-12-27-PV-15-review.md`.
+- **Models:** one model for worker and reader; its name is in the attribution line of the commits.
+
 ## 27 Dec 2026 · PV-4: the promise and the copyright on the privacy page
 
 PV-4 · 2026-12-27 · 19:26 to 19:51 UTC · 25 min

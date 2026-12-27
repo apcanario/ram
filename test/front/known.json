@@ -1,12 +1,5 @@
 {
   "names": {},
-  "looks": [
-    {
-      "states": ".*",
-      "where": "html",
-      "what": "text",
-      "why": "PV-4: the head of the page has one tag more, <meta name=\"tdm-reservation\" content=\"1\">, the signal to machines that text and data mining is reserved. The head is one text, so a rule cannot name the tag alone; test/kit.test.js holds the tag. Nothing on the screen changes"
-    }
-  ],
+  "looks": [],
   "cases": []
 }
