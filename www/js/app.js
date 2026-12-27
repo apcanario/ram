@@ -121,8 +121,8 @@ const isIn = (box, e) => { const r = box.getBoundingClientRect(); return e.clien
  * A click on the page beside a sheet closes the sheet, as its own button does, and then does what it does with no sheet there.
  * Beside Edit and Delete, or the question before a delete, it closes that alone; words that are changed in Edit stay.
  */
+let began = false; // a press beside is under way; openAct() ends it, for the end of a hold is no click beside what it opened
 function clicksBeside() {
-  let began = false;
   const small = () => ["act", "confirm"].map($).find((box) => !box.hidden);
   const isBeside = (e) => {
     const box = small();
@@ -131,7 +131,7 @@ function clicksBeside() {
   };
   document.addEventListener("pointerdown", (e) => { began = isBeside(e); }, true);
   document.addEventListener("click", async (e) => {
-    if (!began || !e.detail || !isBeside(e)) return; // a press that began in the sheet chose words there, one that opened Edit was a hold, and the keys have no place
+    if (!began || !e.detail || !isBeside(e)) return; // a press that began in the sheet chose words there, and the keys have no place
     e.stopImmediatePropagation();
     e.preventDefault();
     const sheet = open.at(-1), box = small();
@@ -249,6 +249,7 @@ let acting = null;
 
 function openAct(target, { edit = false, back = null } = {}) {
   acting = { back, ...target };
+  began = false;
   const kept = edit ? waitingEdits.findIndex((w) => sameTarget(w, target)) : -1; // words that the app was ended on
   $("act-text").textContent = target.text;
   $("act-input").value = kept < 0 ? target.text : waitingEdits.splice(kept, 1)[0].words;

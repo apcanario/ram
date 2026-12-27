@@ -669,7 +669,7 @@ button.tile.open { border: 0; border-radius: var(--radius); color: var(--text); 
   .tabs button[aria-selected="true"]:focus-visible { outline-color: var(--on-fill); }
 }
 /* a low window: three slots of three items fit in it */
-@media (min-width: 900px) and (max-height: 850px) {
+@media (min-width: 900px) and (max-height: 899px) {
   .today-head { padding: var(--space-edge) var(--space-page) var(--space-gap); }
   .baseline { padding-bottom: var(--space-edge); }
   .baseline .chip { min-width: 0; padding: 0 var(--space-edge); }

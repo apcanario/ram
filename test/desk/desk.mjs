@@ -22,6 +22,7 @@ const faults = (a) => a.page.evaluate(() => {
   const out = [], W = innerWidth, name = (e) => `${e.localName}${e.id ? `#${e.id}` : ""}.${String(e.className).replaceAll(" ", ".")}`;
   if (document.documentElement.scrollWidth > W || document.documentElement.scrollHeight > innerHeight) out.push("the page is larger than the window");
   for (const box of document.querySelectorAll(".view, .sheet, .board, .tile, #views, .frows")) if (box.checkVisibility() && box.scrollWidth > box.clientWidth + 1) out.push(`${name(box)} goes on to the side`);
+  // lower than that a full tile scrolls, as it does on a phone of 360 x 640: three rows of 44 px and a name have no place in it
   if (innerHeight >= 768) for (const tile of document.querySelectorAll(".day-tile")) if (tile.checkVisibility() && tile.scrollHeight > tile.clientHeight + 1) out.push(`the tile ${tile.dataset.type} cuts its items: ${tile.scrollHeight} in ${tile.clientHeight}`);
   for (const e of document.querySelectorAll("body *")) {
     if (!e.checkVisibility()) continue;
@@ -71,6 +72,9 @@ add("layout: a message is at the foot of the rail and moves nothing", async (a) 
   assert.deepEqual([t.left, t.right, t.bottom], [0, RAIL, a.page.viewportSize().height]); assert.ok(t.top > bar.bottom);
   assert.deepEqual(await box(a, "#today-board"), was);
 });
+add("layout: three full slots fit at each height", async (a) => {
+  for (const height of [768, 820, 850, 851, 890, 899, 900, 950]) { await a.page.setViewportSize({ width: 1440, height }); await a.arrived(); await settled(a); assert.deepEqual(await faults(a), [], `${height}`); }
+}, STATES.p390["slots-3"], ["d1440"]);
 add("layout: the window gets narrow and wide again", async (a) => {
   await a.page.setViewportSize({ width: 899, height: 800 }); await a.arrived(); await settled(a);
   const bar = await box(a, ".tabs"); assert.deepEqual([bar.left, bar.width, bar.bottom], [0, 899, 800]);
@@ -89,7 +93,10 @@ add("mouse: the right button opens Edit and Delete", async (a) => {
   await a.tap("#tab-parked"); await right(a, "[data-task=t7] .prow-head"); assert.ok(await shown(a, "#act")); await a.tap("#act-cancel");
   await work(a); await right(a, "#slot-body [data-item=i20]"); assert.ok(await shown(a, "#act"));
 });
-add("mouse: a hold with the left button", async (a) => { await a.hold("#today-board [data-item=i10]"); assert.ok(await shown(a, "#act")); });
+add("mouse: a hold with the left button", async (a) => {
+  await a.hold("#today-board [data-item=i10]"); assert.ok(await shown(a, "#act"));
+  await a.hold("#today-board [data-item=i11]"); assert.ok(await shown(a, "#act")); assert.equal(await a.page.textContent("#act-text"), "Ask Marta about the invoice"); // from one to the next
+});
 add("mouse: a message is dragged away", async (a) => {
   await right(a, "#today-board [data-item=i10]"); await a.tap("#act-delete"); assert.ok(await shown(a, "#toast"));
   await a.down("#toast .toast-text"); for (let i = 0; i < 4; i++) await a.by(25, 0); await a.up(); await settled(a);
@@ -157,6 +164,8 @@ add("keys: the ring of an empty position is not its own dashed line", async (a) 
 add("keys: Edit and Delete, and the focus goes back", async (a) => {
   await a.page.focus("#today-board [data-item=i10]"); await a.key("ContextMenu"); assert.ok(await shown(a, "#act"));
   await a.key("Escape"); assert.equal(await focus(a), "i10");
+  await a.key("Shift+F10"); await a.key("Tab"); assert.equal(await focus(a), "act-delete"); await a.key("Enter"); await settled(a);
+  assert.doesNotMatch(await a.page.textContent("#today-board"), /Draft the plan/); assert.ok(await shown(a, "#toast"));
 });
 add("keys: a slot is filled, and a parked note taken", async (a) => {
   await plan(a); await a.page.focus("#plan-board [data-type=work] .tile-main"); await a.key("Enter"); await settled(a);
