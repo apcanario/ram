@@ -588,3 +588,96 @@ button.tile.open { border: 0; border-radius: var(--radius); color: var(--text); 
 .doc li + li { margin-top: var(--space-gap); }
 .doc code { font: inherit; font-style: italic; }
 .doc a { color: var(--text); }
+
+/* ---- The desktop (DT-3): 900 px and up. The same page, words and order; under 900 px no rule below counts.
+   A rail with the tabs at the left and a message at its foot; the page; a sheet beside the page, in its right half. One margin: --space-page. ---- */
+@media (min-width: 900px) {
+  body { display: flex; flex-direction: column; } /* the line that ram could not open its data stands above the page, not on top of its height */
+  body > .status { padding: var(--space-page); margin: 0; border-bottom: var(--rule); }
+  #app { flex: 1; height: auto; min-height: 0; grid-template-columns: var(--rail) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); reading-flow: grid-columns; }
+  #views { grid-area: 1 / 2; }
+  body:has(dialog:is(.slot, .picker, .capture)[open]) #views { padding-right: var(--pane); }
+
+  .tabs { grid-area: 1 / 1; grid-template-columns: minmax(0, 1fr); align-content: start; border-top: 0; border-right: var(--rule); }
+  .tabs button { min-height: 72px; padding: 0 var(--space-page); font-size: var(--text-band); text-align: left; border-bottom: var(--rule); }
+  .tabs button + button { border-left: 0; }
+  .toast { left: 0; right: auto; bottom: 0; width: var(--rail); padding: var(--space-page); border-bottom: 0; border-right: var(--rule); }
+  .toast-line { flex-wrap: wrap; }
+  .toast-text, .toast-title { white-space: normal; overflow: visible; overflow-wrap: anywhere; } /* the rail is narrow and has the height */
+
+  .head, .today-head { padding: var(--space-page) var(--space-page) var(--space-edge); }
+  .date { font-size: 64px; }
+  .plan-when, .today-head .date { flex: 0 1 320px; } /* one width for each date, so ‹ and › stay under the mouse */
+  .presets, .baseline { display: flex; flex-wrap: wrap; padding: 0 var(--space-page) var(--space-page); }
+  .presets .chip, .baseline .chip { flex: 0 1 auto; min-width: 96px; padding: 0 var(--space-page); font-size: var(--text-button); }
+  .foot { padding: var(--space-page); }
+  .foot > .btn.wide, .empty-in .btn.wide { width: 320px; max-width: 100%; }
+  .empty-in { padding: var(--space-page); align-items: flex-start; gap: var(--space-page); }
+  .empty-line { font-size: 40px; }
+
+  .tile-name { padding: var(--space-page) var(--space-page) var(--space-snug); font-size: 40px; }
+  .day-items { padding: 0 var(--space-page) var(--space-page); }
+  .item { font-size: var(--text-read); min-height: 48px; }
+  .tile-main { padding: var(--space-page) var(--space-page) var(--space-line); }
+  .tile-main b { font-size: 40px; }
+  .tile-main b, .tile.open b { padding-bottom: var(--space-gap); } /* the line of a mouse is under the name */
+  .tile-main span, .tile.open span { margin-top: 0; font-size: var(--text-title); }
+  .tag { margin: 0 var(--space-page) var(--space-page); font-size: var(--text-body); }
+  .tile.open { padding: var(--space-page); }
+  #view-today .micbar { min-height: 72px; justify-content: flex-start; padding: var(--space-edge) var(--space-page); font-size: var(--text-band); }
+  .micbar span { flex: 0 1 auto; }
+
+  .parked-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: var(--space-page); align-content: start; padding: var(--space-page); }
+  .pgroup { margin-top: 0; }
+  .parked-body > .empty { grid-column: 1 / -1; padding-top: 0; font-size: 40px; }
+
+  /* the sheets */
+  dialog.sheet { left: var(--rail); animation-name: slide-over; }
+  dialog.sheet:is(.slot, .picker, .capture), .sheet.small { left: auto; width: var(--pane); border-left: var(--rule); animation-name: slide-in; }
+  dialog.sheet::backdrop { display: block; background: none; } /* it takes the click beside a sheet (js/app.js, clicksBeside) */
+  .sheet-head { padding: var(--space-page) var(--space-page) var(--space-edge); }
+  .slot-band, .slot-body, .cap-foot, .small-in { padding: var(--space-page); }
+  .slot-band .btn { max-width: 160px; }
+  .cap-body { padding: var(--space-page); }
+  .cap-body .date { font-size: 64px; }
+  .field.cap-input { min-height: 240px; font-size: var(--text-read); }
+  .picker-grid { flex: 1; grid-auto-rows: minmax(72px, 1fr); }
+  .pick { min-height: 72px; padding: var(--space-page); }
+
+  /* one slot: its name at the left, its items at the right */
+  .sheet.focus { display: grid; grid-template: auto minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); }
+  .focus-head { padding: var(--space-page); }
+  .focus-name { grid-area: 2 / 1; padding: 0 var(--space-page); font-size: 120px; border-bottom: 0; }
+  .frows { grid-area: 1 / 2 / 3; border-left: var(--rule); overflow-y: auto; }
+  .frow { min-height: 96px; padding: var(--space-page); font-size: 30px; }
+
+  /* Settings: the name of a part at the left, the part at the right */
+  .sec { display: grid; grid-template-columns: 176px minmax(0, 1fr); column-gap: var(--space-page); padding: var(--space-page); }
+  .sec > :not(h2) { grid-column: 2; }
+  .sec h2 { grid-row: 1 / span 9; }
+  #key-body, #baseline-list, .sec > .row, #export-fallback, #paste-fallback { max-width: 640px; }
+  #cat-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: var(--space-page); }
+  .cat, .cat:first-child { border-top: var(--rule); padding: var(--space-edge) 0 0; }
+
+  /* a mouse is over it; the ring of the keys stands inside what goes to the edge */
+  button:enabled:hover { text-decoration: underline var(--line-width); text-underline-offset: 4px; }
+  :is(.tile-main, .tile.open):enabled:hover { text-decoration: none; }
+  :is(.tile-main, .tile.open):enabled:hover b { text-decoration: underline var(--line-width); }
+  :is(.tabs button, .tile-name, .tile-main, .micbar, .pick, .frow, .prow-head, .look-row):focus-visible { outline-offset: -4px; }
+  .item:focus-visible { outline-offset: 4px; }
+  button.tile.open:focus-visible { outline-style: solid; }
+  .tabs button[aria-selected="true"]:focus-visible { outline-color: var(--on-fill); }
+}
+/* a low window: three slots of three items fit in it */
+@media (min-width: 900px) and (max-height: 899px) {
+  .today-head { padding: var(--space-edge) var(--space-page) var(--space-gap); }
+  .baseline { padding-bottom: var(--space-edge); }
+  .baseline .chip { min-width: 0; padding: 0 var(--space-edge); }
+  .tile-name { padding: var(--space-gap) var(--space-page) var(--space-hair); font-size: var(--text-name); }
+  .day-items { padding-bottom: 0; }
+  .item { min-height: var(--target); }
+  #view-today .micbar { min-height: var(--target-wide); padding: var(--space-line) var(--space-page); }
+}
+/* no transform: a message in a sheet is placed from the window, and it would move with the sheet */
+@keyframes slide-in { from { right: calc(-1 * var(--pane)); } to { right: 0; } }
+@keyframes slide-over { from { top: 100%; bottom: -100%; } to { top: 0; bottom: 0; } }
