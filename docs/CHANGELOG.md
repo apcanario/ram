@@ -8,6 +8,12 @@ First release. Plan each day in up to four slots of three things, cross things o
 
 - Project template updated to v0.27.0-799-g29442dac.
 
+## 30 Dec 2026 · MP-1: the Minto Pyramid Principle
+
+MP-1 · 2026-12-30 · 13:35 to 13:36 UTC · 1 min
+
+`AGENTS.md` has one rule more: all text for Pedro follows the Minto Pyramid Principle.
+
 ## 27 Dec 2026 · DT-3: the desktop layout, 900 px and up
 
 DT-3 · 2026-12-27 · 20:57 to 21:36 UTC · 39 min
