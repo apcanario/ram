@@ -23,11 +23,13 @@ App: GitHub, then the Claude app, Code tab, on apcanario/ram
 Button: read the [[decisions]] and [[changes]] blocks in https://github.com/apcanario/ram/blob/main/portfolio/case.toml and the six captions at the top of https://github.com/apcanario/ram/blob/main/portfolio/case.md ; then new session, paste, send
 Paste:
 ```
-H4: the captions, the decisions and the changes stand.
+H4: the captions, the three decisions and the changes stand.
 (or) H4: change: <your words>
 ```
 You see: the chat records your answer; your words are not reworded
 Minutes: about 5
+
+**1 January 2027.** What PF9b names is read now (`docs/plans/pf9b/texts.txt`, branch `restructure/PF9b` of apcanario/portfolio). Approved for ram: `why`, `[role].me`, `[outcome].learned`, the line, the decision "Outside Claude, on purpose." and three passages of `case.md` (the capture, the reviewer, the colours). **Left:** the six captions, the three other decisions ("A no gets somewhere to go.", "Only one day on screen.", "The pile is the point.") and the three changes.
 
 ### 16-h7-the-upload-keystore · H7. The upload keystore (S · waits for rlx: on Google Play first)
 
@@ -80,17 +82,9 @@ Minutes: about 45, plus 14 days
 
 - (S7) An optional "Workspace ID" field in Settings, sent as `anthropic-workspace-id`, for a key scoped to the whole organisation (until then: a key scoped to one workspace; SPEC 8.7).
 
-### 44-a-quick-stroke-on-a-message-took-the-next-tap-aw · A quick stroke on a message took the next tap away one time on GitHub: a chance red, cause unknown
-
-Case of `npm run parts`: "finger: a quick stroke on the toast does not take the next tap away". 25 Dec 2026 (RAM-10): 1 of 30 taps gave no click, one time, on GitHub in the first run of the gate at `4807fed`; the one re-run was green. `www/` and `test/parts/` were equal to `main`. Here 80 runs of the case, 2,400 taps, lost none, also with 8 runs at once on 4 cores.
-
-25 Dec 2026 (RAM-11): a possible cause, not proved. The test stopped the click before ram heard it, so from the second round on the stroke began on the page behind the message, and there nothing holds it (39 of 40 strokes). This is repaired in `glass`, and the case checks now that each stroke begins on the message. No loss was seen here before or after it (960 taps each, two runs at once), and strokes on the page behind lost none for the reader either. When the case stays green on GitHub, this item can go.
-
-25 Dec 2026 (RAM-7b): 24 runs of the case with the test from before RAM-11 and 24 with the one from after it, side by side on 4 cores, 1,440 taps: none lost. Cause still not known.
-
 ### 58-when-ram-cannot-open-its-data-the-empty-board-of · When ram cannot open its data, the empty board of Today is a black area (phone and desktop)
 
-
+Found with DT-3; seen in the code, 1 January 2027: `www/js/app.js` shows only the sentence of the fault, and the board keeps its black ground (`www/css/app.css`).
 
 ## Done
 
@@ -185,6 +179,16 @@ There before RAM-11, measured in Chromium on `main` at `2f99dac` and after RAM-1
 Cause, read in `swipeable()` of `www/js/app.js`: the second finger writes over `x0`, and the first one that goes up is measured from the place of the second. A way to repair it: follow the first `pointerId` alone.
 
 Done 25 Dec 2026 (RAM-11): the message follows the finger that came first. The case is "finger: two that rest on a message …" in `test/parts/parts.mjs`.
+
+### 44-a-quick-stroke-on-a-message-took-the-next-tap-aw · A quick stroke on a message took the next tap away one time on GitHub: a chance red, cause unknown (closed 2027-01-01)
+
+Case of `npm run parts`: "finger: a quick stroke on the toast does not take the next tap away". 25 Dec 2026 (RAM-10): 1 of 30 taps gave no click, one time, on GitHub in the first run of the gate at `4807fed`; the one re-run was green. `www/` and `test/parts/` were equal to `main`. Here 80 runs of the case, 2,400 taps, lost none, also with 8 runs at once on 4 cores.
+
+25 Dec 2026 (RAM-11): a possible cause, not proved. The test stopped the click before ram heard it, so from the second round on the stroke began on the page behind the message, and there nothing holds it (39 of 40 strokes). This is repaired in `glass`, and the case checks now that each stroke begins on the message. No loss was seen here before or after it (960 taps each, two runs at once), and strokes on the page behind lost none for the reader either. When the case stays green on GitHub, this item can go.
+
+25 Dec 2026 (RAM-7b): 24 runs of the case with the test from before RAM-11 and 24 with the one from after it, side by side on 4 cores, 1,440 taps: none lost. Cause still not known.
+
+**Done, 1 January 2027.** Since RAM-11 the case is green in each of the 28 runs on GitHub whose log has it: 22 of the check `gate` (25 to 27 December) and 6 nights (26 to 31 December; the last: run 52955288048). That is more than the 20 of `done_when`. The cause is not named; RAM-11 repaired a possible one.
 
 ### 43-lists-a-key-that-is-held-while-the-window-change · Lists: a key that is held while the window changes, and whose keyup never comes, makes the next click from code or a screen reader do nothing; edit-list.js of the toolkit could forget the key at blur of the window (S · closed 2026-12-25)
 

@@ -8,6 +8,13 @@ First release. Plan each day in up to four slots of three things, cross things o
 
 - Project template updated to v0.27.0-799-g29442dac.
 
+## 1 Jan 2027 · the records brought up to the truth
+
+Records only; no file of the app. One worker session, no reader.
+
+- **Closed:** item 44: the case is green in 28 runs on GitHub since RAM-11.
+- **Put right:** item 13 names the approved lines of PF9b and what is left; item 58 has its place in the code and a `done_when`. `docs/NEXT.md` has the next step of today.
+
 ## 30 Dec 2026 · MP-1: the Minto Pyramid Principle
 
 MP-1 · 2026-12-30 · 13:35 to 13:36 UTC · 1 min
