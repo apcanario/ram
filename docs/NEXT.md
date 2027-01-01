@@ -1,3 +1,10 @@
+# The records are brought up to the truth (1 January 2027)
+
+- **State.** Item 44 is done (28 green runs on GitHub). Item 13 says which words of the case study are approved and which are left. No file of the app changed.
+- **Seen after the merges of 27 December:** `apk.yml` is green on `main`, and the release `latest` is no draft and has its file. The three pictures of RA-9 are in apcanario/portfolio.
+- **Google Play waits:** rlx goes first, and not before hikiteOS has its MVP (Pedro, 1 January 2027). Items 16 and 18 wait with it.
+- **Next step** (place: cloud; model: the builder's of `docs/PROCESS.md`): item 58. For Pedro: item 13, 5 minutes.
+
 # DT-3 is done (2026-12-27): the desktop layout, 900 px and up
 
 - **State.** Item 57 is done. The layout is the last block of `www/css/app.css`; `test/desk/desk.mjs` holds it, in `npm run smoke`. The record of the front is of the commit of the branch that has the layout; `known.json` names nothing.
