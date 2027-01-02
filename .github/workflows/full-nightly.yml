@@ -29,7 +29,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  TOOLKIT_REF: 98390dc3514edb3dc3c985620c58dcff579c6eaa
+  TOOLKIT_REF: 451fb7970be3d777ac6ca28a7aabbc4c57373cfb
   NODE_VERSION: '22'
   PYTHON_VERSION: '3.12'
   GATE_CONFIG: .agent/gate.toml
@@ -188,6 +188,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Checkout toolkit
